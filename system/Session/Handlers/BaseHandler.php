@@ -134,7 +134,9 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
         $this->ipAddress = $ipAddress;
     }
 
-    // Preserve the previous behavior for custom handlers.
+    /**
+     * Preserve the previous behavior for custom handlers.
+     */
     #[Override]
     public function validateId(string $id): bool
     {
@@ -145,6 +147,14 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
     public function updateTimestamp(string $id, string $data): bool
     {
         return $this->write($id, $data);
+    }
+
+    /**
+     * Generates a session ID of 32 hexadecimal characters, as enforced by `Session::configure()`.
+     */
+    public function create_sid(): string
+    {
+        return bin2hex(random_bytes(16));
     }
 
     /**
