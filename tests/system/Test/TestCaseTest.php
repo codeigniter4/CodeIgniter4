@@ -101,6 +101,7 @@ final class TestCaseTest extends CIUnitTestCase
 
             protected function customTearDown(): void
             {
+                // Intentionally empty: invoked dynamically via $tearDownMethods.
             }
 
             public function triggerTearDown(): void
