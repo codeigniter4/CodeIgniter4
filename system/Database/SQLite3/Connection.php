@@ -190,7 +190,10 @@ class Connection extends BaseConnection
             $this->initialize();
         }
 
-        return $this->connID->escapeString($str);
+        // SQLite3::escapeString() cannot handle NUL bytes: it silently
+        // truncated the string before PHP 8.6 and throws a ValueError since
+        // PHP 8.6. Escape the quotes ourselves so binary data is preserved.
+        return str_replace("'", "''", $str);
     }
 
     protected function _listTables(bool $prefixLimit = false, ?string $tableName = null): string
