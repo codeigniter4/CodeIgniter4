@@ -341,6 +341,9 @@ echo mailto('me@my-site.com', 'Contact Me', $attributes);
 
 Identical to the `mailto()` function except it writes an obfuscated version of the *mailto* tag using ordinal numbers written with JavaScript to help prevent the e-mail address from being harvested by spam bots.
 
+!!! note "Note"
+    Attribute values from an array are encoded, and array keys that are not valid HTML attribute names are skipped. Attributes passed as a string are inserted as given, so do not put user input in them.
+
 #### auto_link($str[, $type = 'both'[, $popup = false]])
 
 - **Parameters**  
