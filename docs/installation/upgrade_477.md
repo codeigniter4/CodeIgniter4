@@ -18,6 +18,17 @@ With the default configuration most applications are unaffected, because `/`, `\
 
 ## Breaking Enhancements
 
+## Behavior Changes
+
+### HTML Helper Escaping in `img()` and `script_tag()`
+
+`img()` and `script_tag()` now escape `src` and attribute values using `esc()`:
+
+- `img()` escapes `src` (including relative URIs) and attribute values from the `$src` array, matching `stringify_attributes()` used for `$attributes`.
+- `script_tag()` escapes `src` and non-`null` attribute values from `$src`.
+
+Previously, `img()` did not escape relative `src` strings or values in the `$src` array, and `script_tag()` did not escape `src` or any attribute values. Applications that passed already HTML-escaped values (for example, pre-escaped with `esc()` or `htmlspecialchars()`) will now see them double-escaped (such as `&amp;` becoming `&amp;amp;`). Pass raw, unescaped values instead so the helpers escape them once.
+
 ## Project Files
 
 Some files in the **project space** (root, app, public, writable) received updates. Due to these files being outside of the **system** scope they will not be changed without your intervention.
