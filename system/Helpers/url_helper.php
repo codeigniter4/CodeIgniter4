@@ -273,6 +273,10 @@ if (! function_exists('safe_mailto')) {
         if ($attributes !== '') {
             if (is_array($attributes)) {
                 foreach ($attributes as $key => $val) {
+                    if (preg_match('/\A[a-zA-Z_:][-a-zA-Z0-9_:.]*\z/', (string) $key) !== 1) {
+                        continue;
+                    }
+
                     $x[] = ' ' . $key . '="';
 
                     for ($i = 0, $l = strlen($val); $i < $l; $i++) {
