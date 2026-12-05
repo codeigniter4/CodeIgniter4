@@ -488,7 +488,6 @@ class FileRulesTest extends CIUnitTestCase
 
     public function testIsntImage(): void
     {
-
         service('superglobals')->setFilesArray([
             'stuff' => [
                 'tmp_name' => TESTPATH . '_support/Validation/uploads/abc77tz',
