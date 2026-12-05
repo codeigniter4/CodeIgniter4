@@ -35,6 +35,7 @@ use Throwable;
  *
  * @no-final
  */
+#[BackupGlobals(true)]
 #[Group('Others')]
 class ValidationTest extends CIUnitTestCase
 {
@@ -84,6 +85,7 @@ class ValidationTest extends CIUnitTestCase
 
     protected function setUp(): void
     {
+        $this->resetServices();
         parent::setUp();
 
         Services::injectMock('superglobals', new Superglobals());
