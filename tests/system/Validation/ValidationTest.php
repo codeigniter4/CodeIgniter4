@@ -23,6 +23,7 @@ use CodeIgniter\Superglobals;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Validation\Exceptions\ValidationException;
 use Config\App;
+use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -34,6 +35,7 @@ use Throwable;
  *
  * @no-final
  */
+#[BackupGlobals(true)]
 #[Group('Others')]
 class ValidationTest extends CIUnitTestCase
 {
@@ -83,6 +85,7 @@ class ValidationTest extends CIUnitTestCase
 
     protected function setUp(): void
     {
+        $this->resetServices();
         parent::setUp();
 
         Services::injectMock('superglobals', new Superglobals());
