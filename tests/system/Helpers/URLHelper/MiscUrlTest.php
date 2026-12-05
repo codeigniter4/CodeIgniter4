@@ -532,6 +532,32 @@ final class MiscUrlTest extends CIUnitTestCase
         ];
     }
 
+    public function testSafeMailtoSkipsInvalidAttributeNames(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $payload = 'data-x" onmouseover="alert(1)" data-y=';
+
+        $this->assertSame(
+            safe_mailto('a@example.com', 'Click', ['title' => 'Mail me']),
+            safe_mailto('a@example.com', 'Click', ['title' => 'Mail me', $payload => 'value', '' => 'empty']),
+        );
+        $this->assertSame(
+            safe_mailto('a@example.com', 'Click'),
+            safe_mailto('a@example.com', 'Click', [$payload => 'value']),
+        );
+    }
+
+    public function testSafeMailtoKeepsValidAttributeNames(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $html = safe_mailto('a@example.com', 'Click', ['data-id' => '1', 'xlink:href' => '2']);
+
+        $this->assertStringContainsString(' data-id="', $html);
+        $this->assertStringContainsString(' xlink:href="', $html);
+    }
+
     public function testSafeMailtoWithCsp(): void
     {
         $this->config->CSPEnabled = true;
