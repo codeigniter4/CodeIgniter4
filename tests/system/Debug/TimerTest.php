@@ -16,6 +16,7 @@ namespace CodeIgniter\Debug;
 use ArgumentCountError;
 use CodeIgniter\Exceptions\RuntimeException;
 use CodeIgniter\Test\CIUnitTestCase;
+use Nexus\PHPUnit\Tachycardia\Attribute\TimeLimit;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -28,9 +29,8 @@ final class TimerTest extends CIUnitTestCase
      * We do most of our tests in this one method. While I usually frown
      * on this, it's handy here so that we don't stall the tests any
      * longer then needed.
-     *
-     * @timeLimit 1.5
      */
+    #[TimeLimit(1.5)]
     public function testStoresTimers(): void
     {
         $timer = new Timer();
@@ -52,9 +52,7 @@ final class TimerTest extends CIUnitTestCase
         $this->assertGreaterThanOrEqual(1.0, $timers['test1']['duration']);
     }
 
-    /**
-     * @timeLimit 1.5
-     */
+    #[TimeLimit(1.5)]
     public function testAutoCalcsTimerEnd(): void
     {
         $timer = new Timer();
@@ -68,9 +66,7 @@ final class TimerTest extends CIUnitTestCase
         $this->assertGreaterThanOrEqual(1.0, $timers['test1']['duration']);
     }
 
-    /**
-     * @timeLimit 1.5
-     */
+    #[TimeLimit(1.5)]
     public function testElapsedTimeGivesSameResultAsTimersArray(): void
     {
         $timer = new Timer();
@@ -123,9 +119,7 @@ final class TimerTest extends CIUnitTestCase
         $this->assertCloseEnough(11 * 60, $timer->getElapsedTime('longjohn'));
     }
 
-    /**
-     * @timeLimit 1.5
-     */
+    #[TimeLimit(1.5)]
     public function testCommonStartStop(): void
     {
         timer('test1');

@@ -22,7 +22,7 @@
         "fakerphp/faker": "^1.24",
         "kint-php/kint": "^6.1.1",
         "mikey179/vfsstream": "^1.6.12",
-        "nexusphp/tachycardia": "^2.0",
+        "nexusphp/tachycardia": "^2.5",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.3.4",
         "phpstan/phpstan-strict-rules": "^2.0",
