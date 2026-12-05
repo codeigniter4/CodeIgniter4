@@ -157,18 +157,17 @@ if (! function_exists('anchor')) {
         $config = $altConfig ?? config(App::class);
 
         $siteUrl = is_array($uri) ? site_url($uri, null, $config) : (preg_match('#^(\w+:)?//#i', $uri) ? $uri : site_url($uri, null, $config));
-        // eliminate trailing slash
         $siteUrl = rtrim($siteUrl, '/');
 
         if ($title === '') {
-            $title = $siteUrl;
+            $title = esc($siteUrl);
         }
 
         if ($attributes !== '') {
             $attributes = stringify_attributes($attributes);
         }
 
-        return '<a href="' . $siteUrl . '"' . $attributes . '>' . $title . '</a>';
+        return sprintf('<a href="%s"%s>%s</a>', esc($siteUrl), $attributes, $title);
     }
 }
 
@@ -186,23 +185,26 @@ if (! function_exists('anchor_popup')) {
      */
     function anchor_popup($uri = '', string $title = '', $attributes = false, ?App $altConfig = null): string
     {
-        // use alternate config if provided, else default one
         $config = $altConfig ?? config(App::class);
 
         $siteUrl = preg_match('#^(\w+:)?//#i', $uri) ? $uri : site_url($uri, null, $config);
         $siteUrl = rtrim($siteUrl, '/');
 
         if ($title === '') {
-            $title = $siteUrl;
+            $title = esc($siteUrl);
         }
 
         if ($attributes === false) {
-            return '<a href="' . $siteUrl . '" onclick="window.open(\'' . $siteUrl . "', '_blank'); return false;\">" . $title . '</a>';
+            return sprintf(
+                '<a href="%s" onclick="window.open(\'%s\', \'_blank\'); return false;">%s</a>',
+                esc($siteUrl),
+                esc($siteUrl, 'js'),
+                $title,
+            );
         }
 
         if (! is_array($attributes)) {
             $attributes = [$attributes];
-
             // Ref: http://www.w3schools.com/jsref/met_win_open.asp
             $windowName = '_blank';
         } elseif (($attributes['window_name'] ?? '') !== '') {
@@ -221,9 +223,15 @@ if (! function_exists('anchor_popup')) {
 
         $attributes = stringify_attributes($attributes);
 
-        return '<a href="' . $siteUrl
-                . '" onclick="window.open(\'' . $siteUrl . "', '" . $windowName . "', '" . stringify_attributes($atts, true) . "'); return false;\""
-                . $attributes . '>' . $title . '</a>';
+        return sprintf(
+            '<a href="%s" onclick="window.open(\'%s\', \'%s\', \'%s\'); return false;"%s>%s</a>',
+            esc($siteUrl),
+            esc($siteUrl, 'js'),
+            esc($windowName, 'js'),
+            stringify_attributes($atts, true),
+            $attributes,
+            $title,
+        );
     }
 }
 
@@ -238,10 +246,10 @@ if (! function_exists('mailto')) {
     function mailto(string $email, string $title = '', $attributes = ''): string
     {
         if (trim($title) === '') {
-            $title = $email;
+            $title = esc($email);
         }
 
-        return '<a href="mailto:' . $email . '"' . stringify_attributes($attributes) . '>' . $title . '</a>';
+        return sprintf('<a href="mailto:%s"%s>%s</a>', esc($email), stringify_attributes($attributes), $title);
     }
 }
 

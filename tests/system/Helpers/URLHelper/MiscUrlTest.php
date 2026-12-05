@@ -109,8 +109,6 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($uri1, previous_url());
     }
 
-    // Test index_page
-
     public function testIndexPage(): void
     {
         $uri = 'http://example.com/';
@@ -130,13 +128,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchor')]
-    public function testAnchor($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchor(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -144,10 +139,8 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, anchor($uri, $title, $attributes, $this->config));
     }
 
-    // Test anchor
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchor(): iterable
     {
@@ -193,13 +186,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchorNoindex')]
-    public function testAnchorNoindex($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchorNoindex(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $this->config->indexPage = '';
 
@@ -210,7 +200,7 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchorNoindex(): iterable
     {
@@ -262,13 +252,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchorTargetted')]
-    public function testAnchorTargetted($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchorTargetted(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $this->config->indexPage = '';
 
@@ -279,7 +266,7 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchorTargetted(): iterable
     {
@@ -321,13 +308,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchorExamples')]
-    public function testAnchorExamples($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchorExamples(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -336,7 +320,7 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchorExamples(): iterable
     {
@@ -367,13 +351,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, int|string>|false|string $attributes
      */
     #[DataProvider('provideAnchorPopup')]
-    public function testAnchorPopup($expected = '', $uri = '', $title = '', $attributes = false): void
+    public function testAnchorPopup(string $expected, string $uri, string $title = '', array|false|string $attributes = false): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -381,29 +362,27 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, anchor_popup($uri, $title, $attributes, $this->config));
     }
 
-    // Test anchor_popup
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, int|string>|string}>
      */
     public static function provideAnchorPopup(): iterable
     {
         return [
             'normal01' => [
-                '<a href="http://example.com/index.php" onclick="window.open(\'http://example.com/index.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
+                '<a href="http://example.com/index.php" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
                 '',
             ],
             'normal02' => [
-                '<a href="http://example.com/index.php" onclick="window.open(\'http://example.com/index.php\', \'_blank\'); return false;">Bananas</a>',
+                '<a href="http://example.com/index.php" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\', \'_blank\'); return false;">Bananas</a>',
                 '/',
                 'Bananas',
             ],
             'normal07' => [
-                '<a href="http://example.com/index.php" onclick="window.open(\'http://example.com/index.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
+                '<a href="http://example.com/index.php" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
                 '/',
             ],
             'normal08' => [
-                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http://example.com/index.php/news/local/123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
+                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\\x2Fnews\\x2Flocal\\x2F123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
                 'news/local/123',
                 'Click Me!',
                 [
@@ -418,7 +397,7 @@ final class MiscUrlTest extends CIUnitTestCase
                 ],
             ],
             'normal09' => [
-                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http://example.com/index.php/news/local/123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
+                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\\x2Fnews\\x2Flocal\\x2F123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
                 'news/local/123',
                 'Click Me!',
                 [],
@@ -427,13 +406,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $email
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideMailto')]
-    public function testMailto($expected = '', $email = '', $title = '', $attributes = ''): void
+    public function testMailto(string $expected, string $email, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -441,10 +417,8 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, mailto($email, $title, $attributes));
     }
 
-    // Test mailto
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideMailto(): iterable
     {
@@ -467,14 +441,66 @@ final class MiscUrlTest extends CIUnitTestCase
         ];
     }
 
+    public function testAnchorEscapesAbsoluteUrl(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $this->assertSame(
+            '<a href="https://example.com/&quot; onclick=&quot;alert(1)&quot; data-x=&quot;">Click</a>',
+            anchor('https://example.com/" onclick="alert(1)" data-x="', 'Click', '', $this->config),
+        );
+    }
+
+    public function testAnchorEscapesUrlUsedAsTitle(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $this->assertSame(
+            '<a href="https://example.com/?a=1&amp;b=&lt;i&gt;">https://example.com/?a=1&amp;b=&lt;i&gt;</a>',
+            anchor('https://example.com/?a=1&b=<i>', '', '', $this->config),
+        );
+    }
+
+    public function testAnchorPopupEscapesUrlInHrefAndScript(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $this->assertSame(
+            '<a href="https://example.com/&#039;+alert(1)+&#039;" onclick="window.open(\'https\\x3A\\x2F\\x2Fexample.com\\x2F\\x27\\x2Balert\\x281\\x29\\x2B\\x27\', \'_blank\'); return false;">Click</a>',
+            anchor_popup("https://example.com/'+alert(1)+'", 'Click', false, $this->config),
+        );
+    }
+
+    public function testAnchorPopupEscapesUrlAndWindowNameWithAttributes(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $html = anchor_popup(
+            "https://example.com/\" onmouseover=\"x'\\",
+            'Click',
+            ['window_name' => "w'\"", 'width' => '300'],
+            $this->config,
+        );
+
+        $this->assertSame(
+            '<a href="https://example.com/&quot; onmouseover=&quot;x&#039;\\" onclick="window.open(\'https\\x3A\\x2F\\x2Fexample.com\\x2F\\x22\\x20onmouseover\\x3D\\x22x\\x27\\x5C\', \'w\\x27\\x22\', \'width=300,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click</a>',
+            $html,
+        );
+    }
+
+    public function testMailtoEscapesEmailAndTitle(): void
+    {
+        $this->assertSame(
+            '<a href="mailto:a@example.com&quot; onclick=&quot;alert(1)&quot; data-x=&quot;">a@example.com&quot; onclick=&quot;alert(1)&quot; data-x=&quot;</a>',
+            mailto('a@example.com" onclick="alert(1)" data-x="'),
+        );
+    }
+
     /**
-     * @param mixed $expected
-     * @param mixed $email
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideSafeMailto')]
-    public function testSafeMailto($expected = '', $email = '', $title = '', $attributes = ''): void
+    public function testSafeMailto(string $expected, string $email, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -482,10 +508,8 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, safe_mailto($email, $title, $attributes));
     }
 
-    // Test safe_mailto
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideSafeMailto(): iterable
     {
@@ -527,8 +551,6 @@ final class MiscUrlTest extends CIUnitTestCase
     {
         $this->assertSame($out, auto_link($in, 'url'));
     }
-
-    // Test auto_link
 
     /**
      * @return iterable<string, array{string, string}>
@@ -738,8 +760,6 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, prep_url($input, $secure));
     }
 
-    // Test prep_url
-
     /**
      * @return iterable<array{string, string, bool}>
      */
@@ -820,8 +840,6 @@ final class MiscUrlTest extends CIUnitTestCase
         ];
     }
 
-    // Test url_title
-
     public function testUrlTitle(): void
     {
         $words = [
@@ -847,8 +865,6 @@ final class MiscUrlTest extends CIUnitTestCase
             $this->assertSame($out, url_title($in, '_'));
         }
     }
-
-    // Test mb_url_title
 
     public function testMbUrlTitle(): void
     {
