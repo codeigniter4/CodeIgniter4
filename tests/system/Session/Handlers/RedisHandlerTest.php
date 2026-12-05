@@ -100,9 +100,10 @@ final class RedisHandlerTest extends CIUnitTestCase
 
         $this->assertTrue($handler->destroy($sessionId));
 
-        $reader = $this->getInstance();
-        $reader->open($this->sessionSavePath, $this->sessionName);
-        $this->assertSame('', $reader->read($sessionId));
-        $this->assertTrue($reader->close());
+        // Check the store directly: the record must be gone, not just unreadable.
+        $redis = new Redis();
+        $redis->connect('127.0.0.1', 6379);
+
+        $this->assertFalse($redis->get('ci_session:' . $this->sessionName . ':' . $sessionId));
     }
 }
