@@ -88,6 +88,9 @@ The above example would create a form that points to your site URL plus the curr
 <form action="http://example.com/index.php/en/email/send" method="post" accept-charset="utf-8">
 ```
 
+!!! note "Note"
+    Since v4.7.7, `form_open()` automatically escapes the `$action` attribute value using `esc()`. Pass a raw, unescaped URL or URI string; do not pass values that are already HTML-escaped, as they will be escaped again.
+
 **Adding Attributes**
 
 Attributes can be added by passing an associative array to the second parameter, like this:
