@@ -169,10 +169,12 @@ final class MemcachedHandlerTest extends CIUnitTestCase
 
         $this->assertTrue($handler->destroy($sessionId));
 
-        $reader = $this->getInstance();
-        $reader->open($this->sessionSavePath, $this->sessionName);
-        $this->assertSame('', $reader->read($sessionId));
-        $this->assertTrue($reader->close());
+        // Check the store directly: the record must be gone, not just unreadable.
+        $memcached = new Memcached();
+        $memcached->setOption(Memcached::OPT_BINARY_PROTOCOL, true);
+        $memcached->addServer('127.0.0.1', 11211);
+
+        $this->assertFalse($memcached->get('ci_session:' . $this->sessionName . ':' . $sessionId));
     }
 
     public function testGC(): void
