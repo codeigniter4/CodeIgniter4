@@ -488,13 +488,16 @@ class FileRulesTest extends CIUnitTestCase
 
     public function testIsntImage(): void
     {
-        $_FILES['stuff'] = [
-            'tmp_name' => TESTPATH . '_support/Validation/uploads/abc77tz',
-            'name'     => 'address.book',
-            'size'     => 12345,
-            'type'     => 'application/address',
-            'error'    => UPLOAD_ERR_OK,
-        ];
+
+        service('superglobals')->setFilesArray([
+            'stuff' => [
+                'tmp_name' => TESTPATH . '_support/Validation/uploads/abc77tz',
+                'name'     => 'address.book',
+                'size'     => 12345,
+                'type'     => 'application/address',
+                'error'    => UPLOAD_ERR_OK,
+            ],
+        ]);
 
         $this->validation->setRules(['avatar' => 'is_image[stuff]']);
         $this->assertFalse($this->validation->run([]));
