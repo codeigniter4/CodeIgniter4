@@ -245,7 +245,7 @@ class MemcachedHandler extends BaseHandler
      */
     public function destroy($id): bool
     {
-        if (isset($this->memcached, $this->lockKey)) {
+        if (isset($this->memcached)) {
             $this->memcached->delete($this->keyPrefix . $id);
 
             return $this->destroyCookie();

@@ -179,6 +179,29 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler->close();
     }
 
+    public function testDestroyRemovesRecordWithoutLock(): void
+    {
+        $writer = $this->getInstance();
+        $writer->open($this->sessionSavePath, $this->sessionName);
+
+        $sessionId = $this->generateSessionId('777777');
+
+        $this->assertSame('', $writer->read($sessionId));
+        $this->assertTrue($writer->write($sessionId, '__ci_last_regenerate|i:1664607454;'));
+        $this->assertTrue($writer->close());
+
+        // A handler that never acquired the session lock must still remove the record.
+        $handler = $this->getInstance();
+        $handler->open($this->sessionSavePath, $this->sessionName);
+
+        $this->assertTrue($handler->destroy($sessionId));
+
+        $reader = $this->getInstance();
+        $reader->open($this->sessionSavePath, $this->sessionName);
+        $this->assertSame('', $reader->read($sessionId));
+        $this->assertTrue($reader->close());
+    }
+
     public function testGC(): void
     {
         $handler = $this->getInstance();

@@ -325,7 +325,7 @@ class RedisHandler extends BaseHandler
      */
     public function destroy($id): bool
     {
-        if (isset($this->redis, $this->lockKey)) {
+        if (isset($this->redis)) {
             if (($result = $this->redis->del($this->keyPrefix . $id)) !== 1) {
                 $this->logger->debug(
                     'Session: Redis::del() expected to return 1, got ' . var_export($result, true) . ' instead.',
