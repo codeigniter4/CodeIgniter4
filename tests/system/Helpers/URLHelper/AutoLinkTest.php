@@ -23,6 +23,13 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('Others')]
 final class AutoLinkTest extends CIUnitTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->resetServices();
+    }
+
     #[DataProvider('provideAutoLinkUrl')]
     public function testAutoLinkUrl(string $in, string $out): void
     {
