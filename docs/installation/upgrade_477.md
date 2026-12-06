@@ -16,6 +16,14 @@ For security reasons, `FileHandler::validateKey()` now rejects `/`, `\` and null
 
 With the default configuration most applications are unaffected, because `/`, `\` and `:` are already reserved characters. Applications that emptied `$reservedCharacters` to share one key namespace between handlers and used directory separators in File cache keys now get an `InvalidArgumentException`. Build keys from identifiers with a controlled format, or hash the input, instead of relaxing `$reservedCharacters`. See [Caching](../libraries/caching.md).
 
+### Environment Route Callbacks
+
+When both `Config\Routing::$autoRoute` and `Config\Feature::$autoRoutesImproved` are `true`, callbacks passed to `$routes->environment()` for other environments are now executed, only to find the controllers they use, when the controllers used in defined routes are collected, for example when an automatically routed request is checked against the defined routes or when `php spark routes` is run. A callback that completes is not executed again; a callback that throws remains pending and is retried the next time the controllers are collected. Their routes, names and filters are not registered, and route settings they change, like `set404Override()`, `setAutoRoute()` or `addPlaceholder()`, are restored afterwards. This prevents, for example, development-only controllers from being reached through Auto Routing (Improved) in production.
+
+You do not need to change the route declarations. If a callback does more than declare routes, move that work outside the callback and guard it with an environment check, like `ENVIRONMENT === 'development'`. Other side effects of the callback, outside the route collection, are not rolled back, and exceptions it throws are not caught.
+
+Callbacks for other environments are not executed when auto-routing is disabled or Auto Routing (Legacy) is used.
+
 ## Breaking Enhancements
 
 ## Behavior Changes

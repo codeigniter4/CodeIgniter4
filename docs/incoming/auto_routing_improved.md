@@ -13,6 +13,8 @@ If you enable Auto Routing (Improved), when no defined route is found that match
 !!! important "Important"
     For security reasons, if a controller is used in the defined routes, Auto Routing (Improved) does not route to the controller.
 
+    This includes routes limited to another `hostname` or `subdomain`, routes overwritten by another route definition, and routes in `environment()` callbacks for other environments. Loaded class aliases of the controller and named controller methods passed as closures, like `$controller->index(...)`, are also recognized. Anonymous closures are not, even if they call a controller.
+
 !!! note "Note"
     Auto Routing (Improved) is disabled by default. To use it, see [Enable Auto Routing (Improved)](#enable-auto-routing-improved).
 

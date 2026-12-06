@@ -172,8 +172,11 @@ class Router implements RouterInterface
             if ($autoRoutesImproved) {
                 assert($this->collection instanceof RouteCollection);
 
+                // Resolved on demand to include routes registered after this point,
+                // such as discovered module routes.
+                $collection       = $this->collection;
                 $this->autoRouter = new AutoRouterImproved(
-                    $this->collection->getRegisteredControllers('*'),
+                    static fn (): array => $collection->getRegisteredControllers('*'),
                     $this->collection->getDefaultNamespace(),
                     $this->collection->getDefaultController(),
                     $this->collection->getDefaultMethod(),

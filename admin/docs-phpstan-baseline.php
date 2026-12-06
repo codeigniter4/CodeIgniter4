@@ -208,7 +208,7 @@ return [
             [
                 'identifier' => 'variable.implicitArray',
                 'paths'      => [
-                    'docs/incoming/routing.md:625',
+                    'docs/incoming/routing.md:628',
                     'docs/installation/upgrade_localization.md:45',
                 ],
             ],
