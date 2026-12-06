@@ -16,6 +16,7 @@ nav:
       - installation/deployment.md
       - "Change Logs":
           - changelogs/index.md
+          - changelogs/v4.7.8.md
           - changelogs/v4.7.7.md
           - changelogs/v4.7.6.md
           - changelogs/v4.7.5.md
@@ -100,6 +101,7 @@ nav:
       - "Upgrading From a Previous Version":
           - installation/upgrading.md
           - installation/backward_compatibility_notes.md
+          - installation/upgrade_478.md
           - installation/upgrade_477.md
           - installation/upgrade_476.md
           - installation/upgrade_475.md
