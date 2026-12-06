@@ -289,6 +289,11 @@ class RedisHandler extends BaseHandler
         return false;
     }
 
+    public function validateId(string $id): bool
+    {
+        return isset($this->redis) && $this->redis->exists($this->keyPrefix . $id) > 0;
+    }
+
     /**
      * Closes the current session.
      */

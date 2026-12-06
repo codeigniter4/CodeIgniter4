@@ -564,6 +564,11 @@ As already mentioned, the Session library comes with five handlers, or storage e
 - CodeIgniter\Session\Handlers\RedisHandler
 - CodeIgniter\Session\Handlers\ArrayHandler
 
+!!! note "Since v4.7.7"
+    The built-in handlers now enforce PHP's strict session mode by rejecting client-supplied session IDs that are not present in their storage. Custom handlers must implement `SessionUpdateTimestampHandlerInterface` and validate IDs against their storage to provide the same protection. Handlers extending `BaseHandler` already implement the interface, but must override its `validateId()` method, which accepts every ID by default for backward compatibility.
+
+    When PHP uses lazy session writing and the session data is unchanged, `BaseHandler::updateTimestamp()` delegates the timestamp refresh to `write()`, preserving the handler's existing behavior.
+
 By default, the `FileHandler` will be used when a session is initialized, because it is the safest choice and is expected to work everywhere (virtually every environment has a file system).
 
 However, any other driver may be selected via the `$driver` setting in your **app/Config/Session.php** file, if you choose to do so. Keep in mind, though, that every driver has different caveats, so be sure to familiarize yourself with them (below) before you make that choice.

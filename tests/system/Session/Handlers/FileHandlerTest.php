@@ -21,6 +21,7 @@ use Config\Logger as LoggerConfig;
 use Config\Session as SessionConfig;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use SessionUpdateTimestampHandlerInterface;
 
 /**
  * @internal
@@ -372,6 +373,91 @@ final class FileHandlerTest extends CIUnitTestCase
         $this->assertSame('', $handler->read($id1));
         $this->assertTrue($handler->write($id2, 'data'));
         $handler->close();
+    }
+
+    public function testWriteTruncatesWhenFileGrewAfterNewFlagWasSampled(): void
+    {
+        $handler = $this->getInstance();
+        $handler->open($this->tempPath, $this->sessionName);
+
+        $id   = self::sessionId('f');
+        $path = $this->tempPath . '/' . $this->sessionName . $id;
+
+        $this->assertSame('', $handler->read($id));
+
+        $longData = str_repeat('A', 400);
+        file_put_contents($path, $longData);
+
+        $shortData = str_repeat('B', 50);
+        $this->assertTrue($handler->write($id, $shortData));
+        $handler->close();
+
+        $this->assertSame($shortData, file_get_contents($path));
+    }
+
+    public function testValidateIdRejectsUnknownId(): void
+    {
+        $handler = $this->getInstance();
+        $handler->open($this->tempPath, $this->sessionName);
+
+        $this->assertInstanceOf(SessionUpdateTimestampHandlerInterface::class, $handler);
+        $this->assertFalse($handler->validateId(self::sessionId('a')));
+    }
+
+    public function testValidateIdAcceptsExistingId(): void
+    {
+        $handler = $this->getInstance();
+        $handler->open($this->tempPath, $this->sessionName);
+
+        $id = self::sessionId('b');
+        $handler->read($id);
+        $handler->write($id, 'data');
+        $handler->close();
+
+        $this->assertTrue($handler->validateId($id));
+    }
+
+    public function testValidateIdRejectsMalformedIdEvenWhenMatchingFileExists(): void
+    {
+        $handler = $this->getInstance();
+        $handler->open($this->tempPath, $this->sessionName);
+
+        $id = str_repeat('g', 32);
+        file_put_contents($this->tempPath . '/' . $this->sessionName . $id, 'data');
+
+        $this->assertFalse($handler->validateId($id));
+    }
+
+    public function testValidateIdIsFalseBeforeOpen(): void
+    {
+        $handler = $this->getInstance();
+
+        $this->assertFalse($handler->validateId(self::sessionId('c')));
+    }
+
+    public function testUpdateTimestampTouchesExistingSession(): void
+    {
+        $handler = $this->getInstance();
+        $handler->open($this->tempPath, $this->sessionName);
+
+        $id   = self::sessionId('d');
+        $data = 'foo|s:3:"bar";';
+        $handler->read($id);
+        $handler->write($id, $data);
+        $handler->close();
+
+        $path = $this->tempPath . '/' . $this->sessionName . $id;
+        touch($path, time() - 1000);
+        $before = filemtime($path);
+
+        $handler->open($this->tempPath, $this->sessionName);
+        $this->assertSame($data, $handler->read($id));
+        $this->assertTrue($handler->updateTimestamp($id, $data));
+        $handler->close();
+
+        clearstatcache();
+        $this->assertGreaterThan($before, filemtime($path));
+        $this->assertSame($data, file_get_contents($path));
     }
 
     // --------------------------------------------------------------------

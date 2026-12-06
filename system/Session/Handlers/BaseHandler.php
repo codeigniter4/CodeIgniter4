@@ -18,11 +18,12 @@ use Config\Cookie as CookieConfig;
 use Config\Session as SessionConfig;
 use Psr\Log\LoggerAwareTrait;
 use SessionHandlerInterface;
+use SessionUpdateTimestampHandlerInterface;
 
 /**
  * Base class for session handling.
  */
-abstract class BaseHandler implements SessionHandlerInterface
+abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTimestampHandlerInterface
 {
     use LoggerAwareTrait;
 
@@ -130,6 +131,17 @@ abstract class BaseHandler implements SessionHandlerInterface
         $this->cookieSameSite = $cookie->samesite;
 
         $this->ipAddress = $ipAddress;
+    }
+
+    // Preserve the previous behavior for custom handlers.
+    public function validateId(string $id): bool
+    {
+        return true;
+    }
+
+    public function updateTimestamp(string $id, string $data): bool
+    {
+        return $this->write($id, $data);
     }
 
     /**

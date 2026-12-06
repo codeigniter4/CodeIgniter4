@@ -138,9 +138,6 @@ class FileHandler extends BaseHandler
 
             if ($this->fileNew) {
                 chmod($this->filePath . $id, 0600);
-                $this->fingerprint = md5('');
-
-                return '';
             }
         } else {
             rewind($this->fileHandle);
@@ -184,10 +181,8 @@ class FileHandler extends BaseHandler
             return ($this->fileNew) ? true : touch($this->filePath . $id);
         }
 
-        if (! $this->fileNew) {
-            ftruncate($this->fileHandle, 0);
-            rewind($this->fileHandle);
-        }
+        ftruncate($this->fileHandle, 0);
+        rewind($this->fileHandle);
 
         if (($length = strlen($data)) > 0) {
             $result = null;
@@ -211,6 +206,13 @@ class FileHandler extends BaseHandler
         $this->fingerprint = md5($data);
 
         return true;
+    }
+
+    public function validateId(string $id): bool
+    {
+        return $this->filePath !== null
+            && preg_match('#\A' . $this->sessionIDRegex . '\z#', $id) === 1
+            && is_file($this->filePath . $id);
     }
 
     /**

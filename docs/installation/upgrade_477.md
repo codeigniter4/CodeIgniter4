@@ -65,6 +65,16 @@ Review applications that use the returned address for access control, throttling
 
 Only trust proxy addresses or networks whose handling of the selected header you can rely on. Do not include client networks in the trusted proxy list. A trusted proxy must append the observed connection peer to the chain or replace untrusted header contents with an independently verified address; forwarding a client-supplied header unchanged is not sufficient.
 
+### Session IDs Are Now Validated
+
+The built-in session handlers now validate client-supplied IDs, so the `session.use_strict_mode` setting already enabled by CodeIgniter is effective. If a request supplies an ID that does not exist in the session store, PHP generates a new ID instead of accepting it. Existing server-issued sessions that are still present in the store continue to work.
+
+Validation is performed for each client-supplied session ID. The database, Redis and Memcached handlers therefore make an additional existence check before reading an existing session.
+
+Applications that deliberately set an unissued session ID must let the server create a session instead.
+
+Custom handlers extending `BaseHandler` that do not define `validateId()` or `updateTimestamp()` need no changes. The default `validateId()` still accepts any ID. Override it to enforce strict mode for a custom store. `BaseHandler` now implements `SessionUpdateTimestampHandlerInterface`. If a subclass already defines either method, its signature must be compatible with `validateId(string $id): bool` or `updateTimestamp(string $id, string $data): bool`. An incompatible signature, including a missing `bool` return type, causes a fatal error when PHP loads the class. Update such methods before upgrading.
+
 ## Breaking Enhancements
 
 ## Behavior Changes
