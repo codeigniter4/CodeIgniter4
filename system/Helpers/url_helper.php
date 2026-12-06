@@ -365,33 +365,56 @@ if (! function_exists('auto_link')) {
      */
     function auto_link(string $str, string $type = 'both', bool $popup = false): string
     {
-        if ($type !== 'email') {
-            $target = $popup ? ' target="_blank"' : '';
+        // Keep complete HTML entities together so escaped input is not split or escaped twice.
+        $entity = '&(?:\#[0-9]+|\#x[0-9a-f]+|[a-z][a-z0-9]*);';
+        // Escaped quotes and angle brackets around a URL are not part of it, as with unescaped input.
+        $end    = '(?:\w|(?!&(?:quot|apos|lt|gt|\#0*(?:34|39|60|62)|\#x0*(?:22|27|3c|3e));)' . $entity . ')';
+        $scheme = '[a-z][a-z0-9+\-.]*://|www\.';
+        // Repeat runs of plain characters rather than single characters, so long input does not exhaust the PCRE stack.
+        $chars = '[^\s()<>;&]*';
+        $path  = $chars . '(?:(?>' . $entity . '|&)' . $chars . ')*' . $end;
+        $rest  = '[a-z0-9]+(?:-+[a-z0-9]+)*(?:\.[a-z0-9]+(?:-+[a-z0-9]+)*)+(?:/(?:' . $path . ')?/?)?';
+        $email = '[\w\.\-\+]+@[a-z0-9\-]+\.[a-z0-9\-\.]+[^[:punct:]\s]';
 
-            $str = preg_replace_callback(
-                '#([a-z][a-z0-9+\-.]*://|www\.)[a-z0-9]+(-+[a-z0-9]+)*(\.[a-z0-9]+(-+[a-z0-9]+)*)+(/([^\s()<>;]+\w)?/?)?#i',
-                static fn (array $match): string => sprintf(
-                    '<a href="%s%s"%s>%s</a>',
-                    str_contains($match[1], '/') ? '' : 'http://',
-                    $match[0],
-                    $target,
-                    $match[0],
-                ),
-                $str,
-            ) ?? $str;
+        // A link or e-mail address wrapped as <...> is linked: the generated tag
+        // turns the "<" into text, and there are no attributes to inject into.
+        $wrapped = [];
+
+        if ($type !== 'email') {
+            $wrapped[] = '(?!(?:javascript|vbscript|data)://)(?:' . $scheme . ')' . $rest . '>';
         }
 
         if ($type !== 'url') {
-            $str = preg_replace_callback(
-                '#([\w\.\-\+]+@[a-z0-9\-]+\.[a-z0-9\-\.]+[^[:punct:]\s])#i',
-                static fn (array $match): string => filter_var($match[0], FILTER_VALIDATE_EMAIL) !== false
-                    ? safe_mailto($match[0])
-                    : $match[0],
-                $str,
-            ) ?? $str;
+            $wrapped[] = $email . '>';
         }
 
-        return $str;
+        // Never insert links inside HTML tags or comments, including unfinished ones.
+        $pattern = '#<(?!' . implode('|', $wrapped) . ')(?:!--[\s\S]*?(?:-->|$)|[a-z/!?](?:"[^"]*+(?:"|$)|\'[^\']*+(?:\'|$)|[^\'">]++)*+(?:>|$))(*SKIP)(*F)';
+
+        if ($type !== 'email') {
+            $pattern .= '|(?<url>(?<prefix>' . $scheme . ')' . $rest . ')';
+        }
+
+        if ($type !== 'url') {
+            $pattern .= '|(?<email>' . $email . ')';
+        }
+
+        // Use one pass so email replacement cannot introduce HTML into a generated link.
+        return preg_replace_callback($pattern . '#i', static function (array $match) use ($popup): string {
+            if (($match['url'] ?? '') !== '') {
+                if (in_array(strtolower($match['prefix']), ['javascript://', 'vbscript://', 'data://'], true)) {
+                    return $match[0];
+                }
+
+                $url    = htmlspecialchars($match['url'], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', false);
+                $prefix = strcasecmp($match['prefix'], 'www.') === 0 ? 'http://' : '';
+                $target = $popup ? ' target="_blank"' : '';
+
+                return '<a href="' . $prefix . $url . '"' . $target . '>' . $url . '</a>';
+            }
+
+            return filter_var($match['email'], FILTER_VALIDATE_EMAIL) !== false ? safe_mailto($match['email']) : $match[0];
+        }, $str) ?? $str;
     }
 }
 

@@ -390,7 +390,27 @@ $string = auto_link($string, 'both', true);
 ```
 
 !!! note "Note"
-    The only URLs recognized are those that start with `www.` or with `://`.
+    URLs must start with `www.` or a URI scheme followed by `://`
+    (for example, `https://` or `ftp://`). A bare `://` is not recognized.
+    For security reasons, the `javascript`, `vbscript`, and `data` schemes
+    are not converted into links, regardless of letter case.
+
+Matched URLs are HTML-escaped in both the link destination and the displayed
+text. Existing HTML entities are preserved, but escaped quotes and angle
+brackets at the end of a URL are not included in the link. URLs and e-mail
+addresses inside HTML tags or comments are left unchanged, except when they are
+wrapped in angle brackets, as in `<https://example.com>`. This also applies to
+unclosed tags and comments: a `<` followed by a letter, `/`, `!`, or `?` with no
+closing `>` leaves the rest of the text unchanged. Generated links are not
+processed again for e-mail addresses.
+
+!!! warning "Warning"
+    This function does not sanitize HTML. Escape untrusted text with
+    [esc()](../general/common_functions.md) **before** passing it to `auto_link()`:
+
+    ```php
+    echo auto_link(esc($userText));
+    ```
 
 #### url_title($str[, $separator = '-'[, $lowercase = false]])
 

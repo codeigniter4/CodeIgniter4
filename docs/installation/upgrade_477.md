@@ -49,6 +49,25 @@ Previously, `img()` did not escape relative `src` strings or values in the `$src
 
 Previously these values were inserted as raw HTML. Applications that passed an already HTML-escaped URL (for example `a?x=1&amp;y=2`) will now see it double-escaped. Pass the raw URL instead. The `$title` argument is still inserted as raw HTML.
 
+### URL Helper `auto_link()`
+
+For security reasons, `auto_link()` no longer creates links for URLs using the
+`javascript`, `vbscript`, or `data` schemes. Other URI schemes followed by
+`://` and URLs starting with `www.` remain supported.
+
+Matched URLs are now HTML-escaped in both the `href` attribute and link text,
+without double-escaping existing HTML entities. The resulting HTML source may
+differ for URLs containing quotes or ampersands. URLs and e-mail addresses inside
+HTML tags or comments, including unclosed ones, are no longer converted, and an
+e-mail address inside a generated URL link is no longer processed separately.
+
+`auto_link()` still preserves existing HTML and is not an HTML sanitizer. For
+untrusted text, apply [esc()](../general/common_functions.md) before linkifying it:
+
+```php
+echo auto_link(esc($userText));
+```
+
 ## Project Files
 
 Some files in the **project space** (root, app, public, writable) received updates. Due to these files being outside of the **system** scope they will not be changed without your intervention.
