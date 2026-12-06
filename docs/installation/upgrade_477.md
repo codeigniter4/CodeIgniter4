@@ -24,6 +24,47 @@ You do not need to change the route declarations. If a callback does more than d
 
 Callbacks for other environments are not executed when auto-routing is disabled or Auto Routing (Legacy) is used.
 
+### Client IP Resolution Behind Proxies
+
+`getIPAddress()` no longer selects the leftmost address unconditionally from a comma-separated client IP header. This prevents a client from spoofing its address by supplying a header that a trusted reverse proxy preserves and appends to.
+
+The immediate connection peer must still match `Config\App::$proxyIPs` before any client IP header is used. The selected header is now read from right to left, skipping only proxy addresses configured for that same header name, compared case-insensitively. The first address that does not match such a proxy is returned. If every address matches, the leftmost address is returned as before.
+
+To recover the original client address behind multiple proxies, register every trusted intermediate proxy that maintains the selected header. For example:
+
+```
+public array $proxyIPs = [
+    '10.0.1.200'     => 'X-Forwarded-For',
+    '192.168.5.0/24' => 'X-Forwarded-For',
+];
+```
+
+With this configuration and `REMOTE_ADDR` set to `10.0.1.200`, a header containing `127.0.0.1, 203.0.113.195, 192.168.5.21` returns `203.0.113.195`. If the intermediate proxy `192.168.5.21` is not registered for `X-Forwarded-For`, its address is returned instead. An entry configured for a different header, such as `X-Real-IP`, does not authorize traversal through that proxy in the `X-Forwarded-For` chain.
+
+For a trusted CDN in front of a load balancer, register the CDN's address ranges for the same header. Otherwise, clients behind the same CDN node share the reported IP, affecting throttling keyed by `getIPAddress()`.
+
+Alternatively, configure the proxy that receives connections directly from clients to set a single-address header that overwrites any client-supplied value, and use that header instead. For example, with nginx:
+
+```nginx
+proxy_set_header X-Real-IP $remote_addr;
+```
+
+```
+public array $proxyIPs = [
+    '10.0.1.200' => 'X-Real-IP',
+];
+```
+
+Any downstream proxies must preserve this verified value and prevent requests that bypass the proxy setting it.
+
+For CDN-specific headers such as Cloudflare's `CF-Connecting-IP`, see [Reverse Proxies](../incoming/request.md#reverse-proxies) for the required trust configuration.
+
+Each address examined must be a bare IPv4 or IPv6 address. An invalid or empty entry encountered during traversal causes that header to be ignored; entries are never skipped to search farther left. Addresses containing ports, such as `203.0.113.195:4567` or `[2001:db8::5]:4567`, are not supported. Configure the proxy to supply addresses without ports or use a separate authoritative client IP header. If no usable configured header is found, `getIPAddress()` falls back to the connection peer's address, or `0.0.0.0` if that address is invalid.
+
+Review applications that use the returned address for access control, throttling, session IP matching, or logging, since a different address may now be returned for existing proxy chains. Single-address headers such as `X-Real-IP` continue to work. The default empty `$proxyIPs` configuration is unchanged.
+
+Only trust proxy addresses or networks whose handling of the selected header you can rely on. Do not include client networks in the trusted proxy list. A trusted proxy must append the observed connection peer to the chain or replace untrusted header contents with an independently verified address; forwarding a client-supplied header unchanged is not sufficient.
+
 ## Breaking Enhancements
 
 ## Behavior Changes
