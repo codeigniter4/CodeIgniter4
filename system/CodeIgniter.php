@@ -53,7 +53,7 @@ class CodeIgniter
     /**
      * The current version of CodeIgniter Framework
      */
-    public const CI_VERSION = '4.7.7-dev';
+    public const CI_VERSION = '4.7.7';
 
     /**
      * App startup time.
