@@ -98,6 +98,13 @@ class Connection extends BaseConnection
     protected bool $strictOn = false;
 
     /**
+     * Error of the last connect attempt of this connection.
+     *
+     * @var array{code: int|string|null, message: string|null}
+     */
+    private array $connectError = ['code' => 0, 'message' => ''];
+
+    /**
      * InnoDB errno 1213 ended this transaction.
      */
     private bool $transServerRolledBack = false;
@@ -182,8 +189,9 @@ class Connection extends BaseConnection
             $socket   = '';
         }
 
-        $clientFlags  = ($this->compress === true) ? MYSQLI_CLIENT_COMPRESS : 0;
-        $this->mysqli = mysqli_init();
+        $clientFlags        = $this->compress === true ? MYSQLI_CLIENT_COMPRESS : 0;
+        $this->mysqli       = mysqli_init();
+        $this->connectError = ['code' => 0, 'message' => ''];
 
         mysqli_report(MYSQLI_REPORT_ALL & ~MYSQLI_REPORT_INDEX);
 
@@ -285,6 +293,8 @@ class Connection extends BaseConnection
                 if (! $this->mysqli->set_charset($this->charset)) {
                     log_message('error', "Database: Unable to set the configured connection charset ('{$this->charset}').");
 
+                    $this->connectError = ['code' => $this->mysqli->errno, 'message' => $this->mysqli->error];
+
                     $this->mysqli->close();
 
                     if ($this->DBDebug) {
@@ -296,14 +306,19 @@ class Connection extends BaseConnection
 
                 return $this->mysqli;
             }
+
+            $this->connectError = ['code' => $this->mysqli->connect_errno, 'message' => $this->mysqli->connect_error];
         } catch (Throwable $e) {
             // Clean sensitive information from errors.
             $msg = $e->getMessage();
-
             $msg = str_replace($this->username, '****', $msg);
             $msg = str_replace($this->password, '****', $msg);
 
-            throw new DatabaseException($msg, $e->getCode(), $e);
+            $code = $e->getCode();
+
+            $this->connectError = ['code' => $code, 'message' => $msg];
+
+            throw new DatabaseException($msg, $code, $e);
         }
 
         return false;
@@ -661,11 +676,8 @@ class Connection extends BaseConnection
     #[Override]
     public function error(): array
     {
-        if ($this->mysqli instanceof mysqli && $this->mysqli->connect_errno !== 0) {
-            return [
-                'code'    => $this->mysqli->connect_errno,
-                'message' => $this->mysqli->connect_error,
-            ];
+        if ($this->connID === false) {
+            return $this->connectError;
         }
 
         return [

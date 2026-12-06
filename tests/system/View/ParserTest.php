@@ -1383,7 +1383,7 @@ final class ParserTest extends CIUnitTestCase
 
     public function testBuiltInPluginUnderCustomAliasDoesNotInterpretSyntax(): void
     {
-        $this->config->plugins['errors'] = '\\CodeIgniter\\View\\Plugins::validationErrors';
+        $this->config->plugins['errors'] = Plugins::class . '::validationErrors';
         $this->parser                    = new Parser($this->config, $this->viewsDir, $this->loader);
         service('validation')->setError('email', 'Bad value: {!bio!}');
         $this->parser->setData(['bio' => '<script>unexpected</script>']);

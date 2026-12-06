@@ -70,6 +70,9 @@ img($imageProperties);
 // <img src="http://site.com/index.php/images/picture.jpg" alt="Me, demonstrating how to eat 4 slices of pizza at one time" class="post_images" width="200" height="200" title="That was quite a night" rel="lightbox">
 ```
 
+!!! note "Note"
+    Since v4.7.7, `img()` automatically escapes `src` and attribute values from the `$src` array using `esc()` (in addition to array/object `$attributes`). Do not pass values that are already HTML-escaped, as they will be escaped again. String `$attributes` are still inserted as raw HTML.
+
 #### img_data($path[, $mime = null])
 
 - **Parameters**  
@@ -188,6 +191,9 @@ $script = ['src' => 'js/printer.js', 'defer' => null];
 echo script_tag($script);
 // <script src="http://site.com/js/printer.js" defer></script>
 ```
+
+!!! note "Note"
+    Since v4.7.7, `script_tag()` automatically escapes `src` and non-`null` attribute values using `esc()`. Do not pass values that are already HTML-escaped, as they will be escaped again.
 
 #### ul($list[, $attributes = ''])
 

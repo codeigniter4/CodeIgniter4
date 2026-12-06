@@ -113,7 +113,7 @@ final class ControlledCellTest extends CIUnitTestCase
 
     public function testCellWithCustomMethod(): void
     {
-        $result = view_cell('Tests\Support\View\Cells\GreetingCell::sayHello', 'greeting=Hi, name=CodeIgniter');
+        $result = view_cell(GreetingCell::class . '::sayHello', 'greeting=Hi, name=CodeIgniter');
 
         $this->assertStringContainsString('Well, Hi CodeIgniter', $result);
     }
@@ -126,7 +126,7 @@ final class ControlledCellTest extends CIUnitTestCase
             'method' => 'sayGoodbye',
         ]));
 
-        view_cell('Tests\Support\View\Cells\GreetingCell::sayGoodbye', 'greeting=Hi, name=CodeIgniter');
+        view_cell(GreetingCell::class . '::sayGoodbye', 'greeting=Hi, name=CodeIgniter');
     }
 
     public function testCellWithComputedProperties(): void

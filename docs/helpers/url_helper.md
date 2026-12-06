@@ -242,7 +242,7 @@ echo anchor('', 'Click here');
 As above, you may specify an alternate configuration. You may find the alternate configuration useful if generating links for a different site than yours, which contains different configuration preferences. We use this for unit testing the framework itself.
 
 !!! note "Note"
-    Attributes passed into the anchor function are automatically escaped to protect against XSS attacks.
+    Attributes passed into the anchor function are automatically escaped to protect against XSS attacks. Since v4.7.7, the URL is escaped too, so do not pass an already HTML-escaped URL. The title is not escaped.
 
 #### anchor_popup([$uri = ''[, $title = ''[, $attributes = false[, $altConfig = null]]]])
 
@@ -326,7 +326,7 @@ echo mailto('me@my-site.com', 'Contact Me', $attributes);
 ```
 
 !!! note "Note"
-    Attributes passed into the mailto function are automatically escaped to protect against XSS attacks.
+    Attributes passed into the mailto function are automatically escaped to protect against XSS attacks. Since v4.7.7, the email address is escaped too. The title is not escaped.
 
 #### safe_mailto($email[, $title = ''[, $attributes = '']])
 
@@ -340,6 +340,9 @@ echo mailto('me@my-site.com', 'Contact Me', $attributes);
 - **Return type**: `string`
 
 Identical to the `mailto()` function except it writes an obfuscated version of the *mailto* tag using ordinal numbers written with JavaScript to help prevent the e-mail address from being harvested by spam bots.
+
+!!! note "Note"
+    Attribute values from an array are encoded, and array keys that are not valid HTML attribute names are skipped. Attributes passed as a string are inserted as given, so do not put user input in them.
 
 #### auto_link($str[, $type = 'both'[, $popup = false]])
 

@@ -157,18 +157,17 @@ if (! function_exists('anchor')) {
         $config = $altConfig ?? config(App::class);
 
         $siteUrl = is_array($uri) ? site_url($uri, null, $config) : (preg_match('#^(\w+:)?//#i', $uri) ? $uri : site_url($uri, null, $config));
-        // eliminate trailing slash
         $siteUrl = rtrim($siteUrl, '/');
 
         if ($title === '') {
-            $title = $siteUrl;
+            $title = esc($siteUrl);
         }
 
         if ($attributes !== '') {
             $attributes = stringify_attributes($attributes);
         }
 
-        return '<a href="' . $siteUrl . '"' . $attributes . '>' . $title . '</a>';
+        return sprintf('<a href="%s"%s>%s</a>', esc($siteUrl), $attributes, $title);
     }
 }
 
@@ -186,23 +185,26 @@ if (! function_exists('anchor_popup')) {
      */
     function anchor_popup($uri = '', string $title = '', $attributes = false, ?App $altConfig = null): string
     {
-        // use alternate config if provided, else default one
         $config = $altConfig ?? config(App::class);
 
         $siteUrl = preg_match('#^(\w+:)?//#i', $uri) ? $uri : site_url($uri, null, $config);
         $siteUrl = rtrim($siteUrl, '/');
 
         if ($title === '') {
-            $title = $siteUrl;
+            $title = esc($siteUrl);
         }
 
         if ($attributes === false) {
-            return '<a href="' . $siteUrl . '" onclick="window.open(\'' . $siteUrl . "', '_blank'); return false;\">" . $title . '</a>';
+            return sprintf(
+                '<a href="%s" onclick="window.open(\'%s\', \'_blank\'); return false;">%s</a>',
+                esc($siteUrl),
+                esc($siteUrl, 'js'),
+                $title,
+            );
         }
 
         if (! is_array($attributes)) {
             $attributes = [$attributes];
-
             // Ref: http://www.w3schools.com/jsref/met_win_open.asp
             $windowName = '_blank';
         } elseif (($attributes['window_name'] ?? '') !== '') {
@@ -221,9 +223,15 @@ if (! function_exists('anchor_popup')) {
 
         $attributes = stringify_attributes($attributes);
 
-        return '<a href="' . $siteUrl
-                . '" onclick="window.open(\'' . $siteUrl . "', '" . $windowName . "', '" . stringify_attributes($atts, true) . "'); return false;\""
-                . $attributes . '>' . $title . '</a>';
+        return sprintf(
+            '<a href="%s" onclick="window.open(\'%s\', \'%s\', \'%s\'); return false;"%s>%s</a>',
+            esc($siteUrl),
+            esc($siteUrl, 'js'),
+            esc($windowName, 'js'),
+            stringify_attributes($atts, true),
+            $attributes,
+            $title,
+        );
     }
 }
 
@@ -238,10 +246,10 @@ if (! function_exists('mailto')) {
     function mailto(string $email, string $title = '', $attributes = ''): string
     {
         if (trim($title) === '') {
-            $title = $email;
+            $title = esc($email);
         }
 
-        return '<a href="mailto:' . $email . '"' . stringify_attributes($attributes) . '>' . $title . '</a>';
+        return sprintf('<a href="mailto:%s"%s>%s</a>', esc($email), stringify_attributes($attributes), $title);
     }
 }
 
@@ -273,6 +281,10 @@ if (! function_exists('safe_mailto')) {
         if ($attributes !== '') {
             if (is_array($attributes)) {
                 foreach ($attributes as $key => $val) {
+                    if (preg_match('/\A[a-zA-Z_:][-a-zA-Z0-9_:.]*\z/', (string) $key) !== 1) {
+                        continue;
+                    }
+
                     $x[] = ' ' . $key . '="';
 
                     for ($i = 0, $l = strlen($val); $i < $l; $i++) {
@@ -353,48 +365,30 @@ if (! function_exists('auto_link')) {
      */
     function auto_link(string $str, string $type = 'both', bool $popup = false): string
     {
-        // Find and replace any URLs.
-        if (
-            $type !== 'email'
-            && preg_match_all(
-                '#([a-z][a-z0-9+\-.]*://|www\.)[a-z0-9]+(-+[a-z0-9]+)*(\.[a-z0-9]+(-+[a-z0-9]+)*)+(/([^\s()<>;]+\w)?/?)?#i',
-                $str,
-                $matches,
-                PREG_OFFSET_CAPTURE | PREG_SET_ORDER,
-            ) >= 1
-        ) {
-            // Set our target HTML if using popup links.
-            $target = ($popup) ? ' target="_blank"' : '';
+        if ($type !== 'email') {
+            $target = $popup ? ' target="_blank"' : '';
 
-            // We process the links in reverse order (last -> first) so that
-            // the returned string offsets from preg_match_all() are not
-            // moved as we add more HTML.
-            foreach (array_reverse($matches) as $match) {
-                // $match[0] is the matched string/link
-                // $match[1] is either a protocol prefix or 'www.'
-                //
-                // With PREG_OFFSET_CAPTURE, both of the above is an array,
-                // where the actual value is held in [0] and its offset at the [1] index.
-                $a   = '<a href="' . (strpos($match[1][0], '/') ? '' : 'http://') . $match[0][0] . '"' . $target . '>' . $match[0][0] . '</a>';
-                $str = substr_replace($str, $a, $match[0][1], strlen($match[0][0]));
-            }
+            $str = preg_replace_callback(
+                '#([a-z][a-z0-9+\-.]*://|www\.)[a-z0-9]+(-+[a-z0-9]+)*(\.[a-z0-9]+(-+[a-z0-9]+)*)+(/([^\s()<>;]+\w)?/?)?#i',
+                static fn (array $match): string => sprintf(
+                    '<a href="%s%s"%s>%s</a>',
+                    str_contains($match[1], '/') ? '' : 'http://',
+                    $match[0],
+                    $target,
+                    $match[0],
+                ),
+                $str,
+            ) ?? $str;
         }
 
-        // Find and replace any emails.
-        if (
-            $type !== 'url'
-            && preg_match_all(
+        if ($type !== 'url') {
+            $str = preg_replace_callback(
                 '#([\w\.\-\+]+@[a-z0-9\-]+\.[a-z0-9\-\.]+[^[:punct:]\s])#i',
+                static fn (array $match): string => filter_var($match[0], FILTER_VALIDATE_EMAIL) !== false
+                    ? safe_mailto($match[0])
+                    : $match[0],
                 $str,
-                $matches,
-                PREG_OFFSET_CAPTURE,
-            ) >= 1
-        ) {
-            foreach (array_reverse($matches[0]) as $match) {
-                if (filter_var($match[0], FILTER_VALIDATE_EMAIL) !== false) {
-                    $str = substr_replace($str, safe_mailto($match[0]), $match[1], strlen($match[0]));
-                }
-            }
+            ) ?? $str;
         }
 
         return $str;

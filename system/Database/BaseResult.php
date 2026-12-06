@@ -113,15 +113,17 @@ abstract class BaseResult implements ResultInterface
         }
 
         if ($_data !== null) {
+            $objects = [];
+
             for ($i = 0; $i < $c; $i++) {
-                $this->customResultObject[$className][$i] = new $className();
+                $objects[$i] = new $className();
 
                 foreach ($this->{$_data}[$i] as $key => $value) {
-                    $this->customResultObject[$className][$i]->{$key} = $value;
+                    $objects[$i]->{$key} = $value;
                 }
             }
 
-            return $this->customResultObject[$className];
+            return $this->customResultObject[$className] = $objects;
         }
 
         if ($this->rowData !== null) {

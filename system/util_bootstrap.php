@@ -28,8 +28,12 @@ ini_set('display_startup_errors', '1');
  */
 
 $_SERVER['CI_ENVIRONMENT'] ??= 'development';
-defined('ENVIRONMENT') || define('ENVIRONMENT', $_SERVER['CI_ENVIRONMENT']);
-defined('CI_DEBUG')    || define('CI_DEBUG', true);
+if (! defined('ENVIRONMENT')) {
+    define('ENVIRONMENT', $_SERVER['CI_ENVIRONMENT']);
+}
+if (! defined('CI_DEBUG')) {
+    define('CI_DEBUG', true);
+}
 
 /*
  * ---------------------------------------------------------------
@@ -41,7 +45,9 @@ defined('CI_DEBUG')    || define('CI_DEBUG', true);
  * so they are available in the config files that are loaded.
  */
 
-defined('HOMEPATH') || define('HOMEPATH', realpath(rtrim(getcwd(), '\\/ ')) . DIRECTORY_SEPARATOR);
+if (! defined('HOMEPATH')) {
+    define('HOMEPATH', realpath(rtrim(getcwd(), '\\/ ')) . DIRECTORY_SEPARATOR);
+}
 
 $source = match (true) {
     is_dir(HOMEPATH . 'app/')                   => HOMEPATH,
@@ -50,20 +56,26 @@ $source = match (true) {
     default                                     => throw new RuntimeException('Unable to determine the source directory.'),
 };
 
-defined('CONFIGPATH') || define('CONFIGPATH', realpath($source . 'app/Config') . DIRECTORY_SEPARATOR);
-defined('PUBLICPATH') || define('PUBLICPATH', realpath($source . 'public') . DIRECTORY_SEPARATOR);
+if (! defined('CONFIGPATH')) {
+    define('CONFIGPATH', realpath($source . 'app/Config') . DIRECTORY_SEPARATOR);
+}
+if (! defined('PUBLICPATH')) {
+    define('PUBLICPATH', realpath($source . 'public') . DIRECTORY_SEPARATOR);
+}
 unset($source);
 
 require CONFIGPATH . 'Paths.php';
 $paths = new Paths();
 
-defined('CIPATH') || define('CIPATH', realpath($paths->systemDirectory . '/../') . DIRECTORY_SEPARATOR);
-defined('FCPATH') || define('FCPATH', PUBLICPATH);
-
+if (! defined('CIPATH')) {
+    define('CIPATH', realpath($paths->systemDirectory . '/../') . DIRECTORY_SEPARATOR);
+}
+if (! defined('FCPATH')) {
+    define('FCPATH', PUBLICPATH);
+}
 if (is_dir($paths->testsDirectory . '/_support/') && ! defined('SUPPORTPATH')) {
     define('SUPPORTPATH', realpath($paths->testsDirectory . '/_support/') . DIRECTORY_SEPARATOR);
 }
-
 if (is_dir(HOMEPATH . 'vendor/')) {
     define('VENDORPATH', realpath(HOMEPATH . 'vendor/') . DIRECTORY_SEPARATOR);
     define('COMPOSER_PATH', (string) realpath(HOMEPATH . 'vendor/autoload.php'));

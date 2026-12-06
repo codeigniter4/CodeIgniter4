@@ -441,7 +441,7 @@ In the same way, the method can also handle an array of objects. In the example 
 
 - **Returns**: The flattened array
 
-This function flattens a multidimensional array to a single key-value array by using dots as separators for the keys. The source may be any `iterable`. Only nested arrays are flattened, and object values are kept as-is, as leaf values.
+This function flattens a multidimensional array to a single key-value array by using dots as separators for the keys. The source may be any `iterable`. Only nested arrays are flattened, and object values are kept as-is, as leaf values. Numeric keys at the outer level are preserved without renumbering.
 
 ```php
 $arrayToFlatten = [

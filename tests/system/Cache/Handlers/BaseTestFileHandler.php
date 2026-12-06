@@ -48,7 +48,6 @@ final class BaseTestFileHandler extends FileHandler
     public function getFileInfoTest(): ?array
     {
         $tmpHandle = tmpfile();
-        stream_get_meta_data($tmpHandle);
 
         return get_file_info(stream_get_meta_data($tmpHandle)['uri'], [
             'name',

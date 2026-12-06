@@ -25,7 +25,9 @@ ini_set('display_errors', '1');
  | backtraces along with the other error information. If you would
  | prefer to not see this, set this value to false.
  */
-defined('SHOW_DEBUG_BACKTRACE') || define('SHOW_DEBUG_BACKTRACE', true);
+if (! defined('SHOW_DEBUG_BACKTRACE')) {
+    define('SHOW_DEBUG_BACKTRACE', true);
+}
 
 /*
  |--------------------------------------------------------------------------
@@ -35,4 +37,6 @@ defined('SHOW_DEBUG_BACKTRACE') || define('SHOW_DEBUG_BACKTRACE', true);
  | the system. It's not widely used currently, and may not survive
  | release of the framework.
  */
-defined('CI_DEBUG') || define('CI_DEBUG', true);
+if (! defined('CI_DEBUG')) {
+    define('CI_DEBUG', true);
+}

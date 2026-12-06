@@ -1,15 +1,13 @@
 version: 2
-
 updates:
   - package-ecosystem: 'composer'
     directory: '/'
     schedule:
-      interval: 'daily'
+      interval: 'weekly'
+      day: 'monday'
+      time: '00:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 10
-    groups:
-      composer-dependencies:
-        patterns:
-          - '*'
 
   - package-ecosystem: 'github-actions'
     directories:
@@ -18,18 +16,17 @@ updates:
       - '/admin/starter'
       - '/admin/userguide'
     schedule:
-      interval: 'daily'
-    groups:
-      github-actions:
-        patterns:
-          - '*'
-        group-by: dependency-name
+      interval: 'weekly'
+      day: 'monday'
+      time: '00:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 10
 
   - package-ecosystem: 'pip'
     directory: '/docs'
     schedule:
       interval: 'weekly'
-    groups:
-      user-guide-dependencies:
-        patterns:
-          - '*'
+      day: 'monday'
+      time: '00:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 10

@@ -235,12 +235,12 @@ class ShowTableInfo extends AbstractCommand
         $tbody = [];
 
         foreach ($rows as $row) {
-            $tbody[] = array_map(
+            $tbody[] = array_values(array_map(
                 static fn ($item): string => mb_strlen((string) $item) > $limitFieldValue
                     ? mb_substr((string) $item, 0, $limitFieldValue) . '...'
                     : (string) $item,
                 $row,
-            );
+            ));
         }
 
         if ($sortField === '' && $this->sortOrder === 'DESC') {

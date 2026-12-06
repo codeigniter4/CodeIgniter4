@@ -19,6 +19,8 @@ use CodeIgniter\Test\Mock\MockCache;
 use CodeIgniter\View\Exceptions\ViewException;
 use Override;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\Support\View\SampleClass;
+use Tests\Support\View\SampleClassWithInitController;
 
 /**
  * @internal
@@ -113,16 +115,16 @@ final class CellTest extends CIUnitTestCase
     {
         $expected = 'Hello';
 
-        $this->assertSame($expected, $this->cell->render('\Tests\Support\View\SampleClass::hello'));
+        $this->assertSame($expected, $this->cell->render(SampleClass::class . '::hello'));
     }
 
     public function testDisplayRendersTwoCellsWithSameShortName(): void
     {
-        $output = $this->cell->render('\Tests\Support\View\SampleClass::hello');
+        $output = $this->cell->render(SampleClass::class . '::hello');
 
         $this->assertSame('Hello', $output);
 
-        $output = $this->cell->render('\Tests\Support\View\OtherCells\SampleClass::hello');
+        $output = $this->cell->render(\Tests\Support\View\OtherCells\SampleClass::class . '::hello');
 
         $this->assertSame('Good-bye!', $output);
     }
@@ -135,7 +137,7 @@ final class CellTest extends CIUnitTestCase
             'three' => 'four',
         ];
 
-        $this->assertSame(implode(',', $expected), $this->cell->render('\Tests\Support\View\SampleClass::echobox', $params));
+        $this->assertSame(implode(',', $expected), $this->cell->render(SampleClass::class . '::echobox', $params));
     }
 
     public function testDisplayRendersWithStaticMethods(): void
@@ -146,7 +148,7 @@ final class CellTest extends CIUnitTestCase
             'three' => 'four',
         ];
 
-        $this->assertSame(implode(',', $expected), $this->cell->render('\Tests\Support\View\SampleClass::staticEcho', $params));
+        $this->assertSame(implode(',', $expected), $this->cell->render(SampleClass::class . '::staticEcho', $params));
     }
 
     public function testOptionsEmptyArray(): void
@@ -154,14 +156,14 @@ final class CellTest extends CIUnitTestCase
         $params   = [];
         $expected = [];
 
-        $this->assertSame(implode(',', $expected), $this->cell->render('\Tests\Support\View\SampleClass::staticEcho', $params));
+        $this->assertSame(implode(',', $expected), $this->cell->render(SampleClass::class . '::staticEcho', $params));
     }
 
     public function testOptionsNoParams(): void
     {
         $expected = [];
 
-        $this->assertSame(implode(',', $expected), $this->cell->render('\Tests\Support\View\SampleClass::staticEcho'));
+        $this->assertSame(implode(',', $expected), $this->cell->render(SampleClass::class . '::staticEcho'));
     }
 
     public function testCellEmptyParams(): void
@@ -169,7 +171,7 @@ final class CellTest extends CIUnitTestCase
         $params   = ',';
         $expected = 'Hello World';
 
-        $this->assertSame($expected, $this->cell->render('\Tests\Support\View\SampleClass::index', $params));
+        $this->assertSame($expected, $this->cell->render(SampleClass::class . '::index', $params));
     }
 
     public function testCellClassMissing(): void
@@ -211,7 +213,7 @@ final class CellTest extends CIUnitTestCase
         $params   = 'one=two,three=four';
         $expected = 'Hello World';
 
-        $this->assertSame($expected, $this->cell->render('\Tests\Support\View\SampleClass::notThere', $params));
+        $this->assertSame($expected, $this->cell->render(SampleClass::class . '::notThere', $params));
     }
 
     public function testRenderCached(): void
@@ -222,9 +224,9 @@ final class CellTest extends CIUnitTestCase
             'three' => 'four',
         ];
 
-        $this->assertSame(implode(',', $expected), $this->cell->render('\Tests\Support\View\SampleClass::echobox', $params, 60, 'rememberme'));
+        $this->assertSame(implode(',', $expected), $this->cell->render(SampleClass::class . '::echobox', $params, 60, 'rememberme'));
         $params = 'one=six,three=five';
-        $this->assertSame(implode(',', $expected), $this->cell->render('\Tests\Support\View\SampleClass::echobox', $params, 1, 'rememberme'));
+        $this->assertSame(implode(',', $expected), $this->cell->render(SampleClass::class . '::echobox', $params, 1, 'rememberme'));
     }
 
     public function testRenderCachedAutoName(): void
@@ -235,11 +237,11 @@ final class CellTest extends CIUnitTestCase
             'three' => 'four',
         ];
 
-        $this->assertSame(implode(',', $expected), $this->cell->render('\Tests\Support\View\SampleClass::echobox', $params, 60));
+        $this->assertSame(implode(',', $expected), $this->cell->render(SampleClass::class . '::echobox', $params, 60));
         $params = 'one=six,three=five';
         // When auto-generating it takes the params as part of cachename, so it wouldn't have actually cached this, but
         // we want to make sure it doesn't throw us a curveball here.
-        $this->assertSame('six,five', $this->cell->render('\Tests\Support\View\SampleClass::echobox', $params, 1));
+        $this->assertSame('six,five', $this->cell->render(SampleClass::class . '::echobox', $params, 1));
     }
 
     public function testParametersMatch(): void
@@ -251,7 +253,7 @@ final class CellTest extends CIUnitTestCase
         ];
         $expected = 'Right on';
 
-        $this->assertSame($expected, $this->cell->render('\Tests\Support\View\SampleClass::work', $params));
+        $this->assertSame($expected, $this->cell->render(SampleClass::class . '::work', $params));
     }
 
     public function testParametersDontMatch(): void
@@ -260,14 +262,14 @@ final class CellTest extends CIUnitTestCase
         $params   = 'p1=one,p2=two,p3=three';
         $expected = 'Right on';
 
-        $this->assertSame($expected, $this->cell->render('\Tests\Support\View\SampleClass::work', $params));
+        $this->assertSame($expected, $this->cell->render(SampleClass::class . '::work', $params));
     }
 
     public function testCallInitControllerIfMethodExists(): void
     {
         $this->assertSame(
             Response::class,
-            $this->cell->render('\Tests\Support\View\SampleClassWithInitController::index'),
+            $this->cell->render(SampleClassWithInitController::class . '::index'),
         );
     }
 

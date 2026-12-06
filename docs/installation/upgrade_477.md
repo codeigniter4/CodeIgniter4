@@ -18,6 +18,29 @@ With the default configuration most applications are unaffected, because `/`, `\
 
 ## Breaking Enhancements
 
+## Behavior Changes
+
+### Form Helper Escaping in `form_open()`
+
+`form_open()` now escapes the `$action` attribute value using `esc()`.
+
+Previously, `form_open()` concatenated `$action` directly into `<form action="...">` without escaping. `form_open()` now expects an unescaped URL or URI string. Applications that previously HTML-escaped `$action` (for example, pre-escaped with `esc()` or `htmlspecialchars()`) should remove that escaping, otherwise values such as `&amp;` will be double-escaped (becoming `&amp;amp;`).
+
+### HTML Helper Escaping in `img()` and `script_tag()`
+
+`img()` and `script_tag()` now escape `src` and attribute values using `esc()`:
+
+- `img()` escapes `src` (including relative URIs) and attribute values from the `$src` array, matching `stringify_attributes()` used for `$attributes`.
+- `script_tag()` escapes `src` and non-`null` attribute values from `$src`.
+
+Previously, `img()` did not escape relative `src` strings or values in the `$src` array, and `script_tag()` did not escape `src` or any attribute values. Applications that passed already HTML-escaped values (for example, pre-escaped with `esc()` or `htmlspecialchars()`) will now see them double-escaped (such as `&amp;` becoming `&amp;amp;`). Pass raw, unescaped values instead so the helpers escape them once.
+
+### URL Helper Escaping in Link Functions
+
+`anchor()`, `anchor_popup()` and `mailto()` now escape the URL or email address with `esc()` in the `href` attribute, and `anchor_popup()` also escapes it for the JavaScript string in `onclick`. When no title is given, the URL or email address used as the title is escaped too.
+
+Previously these values were inserted as raw HTML. Applications that passed an already HTML-escaped URL (for example `a?x=1&amp;y=2`) will now see it double-escaped. Pass the raw URL instead. The `$title` argument is still inserted as raw HTML.
+
 ## Project Files
 
 Some files in the **project space** (root, app, public, writable) received updates. Due to these files being outside of the **system** scope they will not be changed without your intervention.
@@ -31,7 +54,8 @@ The following files received significant changes (including deprecations or visu
 
 #### Config
 
-- @TODO
+- **app/Config/WorkerMode.php**
+    - The default `$persistentServices` no longer contains `routes`. Existing installations keep their own copy of this file. If you use the `hostname` or `subdomain` route options in Worker Mode, remove `routes` from `$persistentServices` so routes are reloaded for each request. See [Persistent Services](worker_mode.md#persistent-services).
 
 ### All Changes
 
