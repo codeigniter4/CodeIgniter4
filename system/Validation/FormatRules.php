@@ -21,6 +21,13 @@ use DateTime;
 class FormatRules
 {
     /**
+     * Possessive quantifiers prevent backtracking over long invalid digit strings.
+     *
+     * @see https://regex101.com/r/seEthe/2
+     */
+    private const NUMERIC_DECIMAL_PATTERN = '/\A[-+]?(?:\d*+\.)?+\d++\z/';
+
+    /**
      * Alpha
      *
      * @param string|null $str
@@ -154,8 +161,7 @@ class FormatRules
             $str = (string) $str;
         }
 
-        // @see https://regex101.com/r/HULifl/2/
-        return (bool) preg_match('/\A[-+]?\d{0,}\.?\d+\z/', $str);
+        return (bool) preg_match(self::NUMERIC_DECIMAL_PATTERN, $str);
     }
 
     /**
@@ -225,8 +231,7 @@ class FormatRules
             $str = (string) $str;
         }
 
-        // @see https://regex101.com/r/bb9wtr/2
-        return (bool) preg_match('/\A[\-+]?\d*\.?\d+\z/', $str);
+        return (bool) preg_match(self::NUMERIC_DECIMAL_PATTERN, $str);
     }
 
     /**

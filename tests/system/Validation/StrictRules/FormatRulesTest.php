@@ -23,6 +23,8 @@ use Tests\Support\Validation\TestRules;
 #[Group('Others')]
 final class FormatRulesTest extends TraditionalFormatRulesTest
 {
+    protected const FORMAT_RULES_CLASS = FormatRules::class;
+
     /**
      * @var array<string, array<array-key, array<string, string>|string>>
      */

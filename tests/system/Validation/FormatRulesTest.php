@@ -27,8 +27,9 @@ use Tests\Support\Validation\TestRules;
 #[Group('Others')]
 class FormatRulesTest extends CIUnitTestCase
 {
-    public const ALPHABET     = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ';
-    public const ALPHANUMERIC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ0123456789';
+    protected const FORMAT_RULES_CLASS = FormatRules::class;
+    public const ALPHABET              = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ';
+    public const ALPHANUMERIC          = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ0123456789';
 
     protected Validation $validation;
 
@@ -978,6 +979,33 @@ class FormatRulesTest extends CIUnitTestCase
                 false,
             ],
         ];
+    }
+
+    #[DataProvider('provideNumericAndDecimalDoNotExhaustPcreBacktrackLimit')]
+    public function testNumericAndDecimalDoNotExhaustPcreBacktrackLimit(string $rule): void
+    {
+        $rulesClass = static::FORMAT_RULES_CLASS;
+        $rules      = new $rulesClass();
+
+        $previousBacktrackLimit = ini_get('pcre.backtrack_limit');
+        ini_set('pcre.backtrack_limit', '1000');
+
+        try {
+            $this->assertFalse($rules->{$rule}(str_repeat('7', 2_000) . 'x'));
+            $this->assertSame(PREG_NO_ERROR, preg_last_error());
+        } finally {
+            ini_set('pcre.backtrack_limit', (string) $previousBacktrackLimit);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideNumericAndDecimalDoNotExhaustPcreBacktrackLimit(): iterable
+    {
+        yield 'numeric' => ['numeric'];
+
+        yield 'decimal' => ['decimal'];
     }
 
     #[DataProvider('provideDecimal')]
