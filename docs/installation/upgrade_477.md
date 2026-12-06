@@ -6,8 +6,6 @@ Please refer to the upgrade instructions corresponding to your installation meth
 - [Composer Installation Adding CodeIgniter4 to an Existing Project Upgrading](installing_composer.md#upgrading_1)
 - [Manual Installation Upgrading](installing_manual.md#upgrading)
 
-## Mandatory File Changes
-
 ## Breaking Changes
 
 ### Wildcard Validation
@@ -99,8 +97,6 @@ Applications that deliberately set an unissued session ID must let the server cr
 
 Custom handlers extending `BaseHandler` that do not define `validateId()` or `updateTimestamp()` need no changes. The default `validateId()` still accepts any ID. Override it to enforce strict mode for a custom store. `BaseHandler` now implements `SessionUpdateTimestampHandlerInterface`. If a subclass already defines either method, its signature must be compatible with `validateId(string $id): bool` or `updateTimestamp(string $id, string $data): bool`. An incompatible signature, including a missing `bool` return type, causes a fatal error when PHP loads the class. Update such methods before upgrading.
 
-## Breaking Enhancements
-
 ## Behavior Changes
 
 ### Form Helper Escaping in `form_open()`
@@ -164,11 +160,25 @@ The following files received significant changes (including deprecations or visu
 
 #### Config
 
-- **app/Config/WorkerMode.php**
+- app/Config/App.php
+- app/Config/Boot/development.php
+- app/Config/Boot/production.php
+- app/Config/Boot/testing.php
+- app/Config/Constants.php
+- app/Config/Events.php
+- app/Config/Modules.php
+- app/Config/WorkerMode.php
     - The default `$persistentServices` no longer contains `routes`. Existing installations keep their own copy of this file. If you use the `hostname` or `subdomain` route options in Worker Mode, remove `routes` from `$persistentServices` so routes are reloaded for each request. See [Persistent Services](worker_mode.md#persistent-services).
 
 ### All Changes
 
 This is a list of all files in the **project space** that received changes; many will be simple comments or formatting that have no effect on the runtime:
 
-- @TODO
+- app/Config/App.php
+- app/Config/Boot/development.php
+- app/Config/Boot/production.php
+- app/Config/Boot/testing.php
+- app/Config/Constants.php
+- app/Config/Events.php
+- app/Config/Modules.php
+- app/Config/WorkerMode.php
