@@ -20,6 +20,12 @@ With the default configuration most applications are unaffected, because `/`, `\
 
 ## Behavior Changes
 
+### Form Helper Escaping in `form_open()`
+
+`form_open()` now escapes the `$action` attribute value using `esc()`.
+
+Previously, `form_open()` concatenated `$action` directly into `<form action="...">` without escaping. `form_open()` now expects an unescaped URL or URI string. Applications that previously HTML-escaped `$action` (for example, pre-escaped with `esc()` or `htmlspecialchars()`) should remove that escaping, otherwise values such as `&amp;` will be double-escaped (becoming `&amp;amp;`).
+
 ### HTML Helper Escaping in `img()` and `script_tag()`
 
 `img()` and `script_tag()` now escape `src` and attribute values using `esc()`:
