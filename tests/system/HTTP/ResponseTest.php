@@ -306,9 +306,12 @@ final class ResponseTest extends CIUnitTestCase
     {
         yield from [
             ['Apache/2.4.17', 'HTTP/1.1', 'GET', null, 302],
+            ['Apache/2.4.17', 'HTTP/1.1', 'get', null, 302],
             ['Apache/2.4.17', 'HTTP/1.1', 'GET', 307, 307],
             ['Apache/2.4.17', 'HTTP/1.1', 'GET', 302, 302],
             ['Apache/2.4.17', 'HTTP/1.1', 'POST', null, 303],
+            ['Apache/2.4.17', 'HTTP/1.1', 'post', null, 303],
+            ['Apache/2.4.17', 'HTTP/1.1', 'pOsT', null, 303],
             ['Apache/2.4.17', 'HTTP/1.1', 'POST', 307, 307],
             ['Apache/2.4.17', 'HTTP/1.1', 'POST', 302, 302],
             ['Apache/2.4.17', 'HTTP/1.1', 'HEAD', null, 307],

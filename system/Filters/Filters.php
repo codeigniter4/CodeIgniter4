@@ -723,7 +723,7 @@ class Filters
      */
     protected function processMethods()
     {
-        $method = $this->request->getMethod();
+        $method = strtoupper($this->request->getMethod());
 
         $found = false;
 

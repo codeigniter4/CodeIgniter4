@@ -464,6 +464,8 @@ trait ResponseTrait
                 && $requestMethod !== null
                 && $this->getProtocolVersion() >= 1.1
             ) {
+                $requestMethod = strtoupper($requestMethod);
+
                 if ($requestMethod === Method::GET) {
                     $code = 302;
                 } elseif (in_array($requestMethod, [Method::POST, Method::PUT, Method::DELETE], true)) {

@@ -118,6 +118,48 @@ final class SecurityTest extends CIUnitTestCase
         $security->verify($request);
     }
 
+    #[DataProvider('provideCsrfVerifyNonUppercaseMethodRejectsMissingToken')]
+    public function testCsrfVerifyNonUppercaseMethodRejectsMissingToken(string $method): void
+    {
+        service('superglobals')->setServer('REQUEST_METHOD', $method);
+
+        $security = $this->createMockSecurity();
+        $request  = $this->createIncomingRequest();
+
+        $this->assertSame($method, $request->getMethod());
+        $this->expectException(SecurityException::class);
+        $security->verify($request);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function provideCsrfVerifyNonUppercaseMethodRejectsMissingToken(): iterable
+    {
+        yield ['post'];
+
+        yield ['pOsT'];
+
+        yield ['put'];
+
+        yield ['patch'];
+
+        yield ['delete'];
+    }
+
+    public function testCsrfVerifyNonUppercaseMethodAcceptsValidToken(): void
+    {
+        service('superglobals')
+            ->setServer('REQUEST_METHOD', 'pOsT')
+            ->setCookie('csrf_cookie_name', self::CORRECT_CSRF_HASH);
+
+        $security = $this->createMockSecurity();
+        $request  = $this->createIncomingRequest();
+        $request->setHeader('X-CSRF-TOKEN', self::CORRECT_CSRF_HASH);
+
+        $this->assertSame($security, $security->verify($request));
+    }
+
     public function testCsrfVerifyPostReturnsSelfOnMatch(): void
     {
         service('superglobals')

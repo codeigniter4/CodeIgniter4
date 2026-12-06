@@ -67,9 +67,7 @@ class OutgoingRequest extends Message implements OutgoingRequestInterface
     }
 
     /**
-     * Retrieves the HTTP method of the request.
-     *
-     * @return string Returns the request method (always uppercase)
+     * Retrieves the HTTP method of the request without changing its case.
      */
     public function getMethod(): string
     {

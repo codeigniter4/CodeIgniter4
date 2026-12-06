@@ -343,6 +343,8 @@ class Filters extends BaseConfig
 !!! note "Note"
     Unlike the `$globals` or the `$filters` properties, these will only run as before filters.
 
+Incoming method tokens are matched case-insensitively to the uppercase keys, so `post` and `POST` both select the `POST` filters.
+
 In addition to the standard HTTP methods, this also supports one special case: `CLI`. The `CLI` method would apply to all requests that were run from the command line.
 
 !!! note "Note"

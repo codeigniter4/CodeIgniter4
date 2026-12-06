@@ -119,6 +119,14 @@ untrusted text, apply [esc()](../general/common_functions.md) before linkifying 
 echo auto_link(esc($userText));
 ```
 
+### Non-uppercase HTTP Methods Now Run Method Filters and CSRF Protection
+
+On servers that pass non-uppercase HTTP methods through to PHP, requests such as `post` were routed to `POST` handlers but skipped filters configured in `Config\Filters::$methods['POST']` and CSRF verification. These requests now run the same method-specific filters and CSRF checks as uppercase requests. `IncomingRequest::is()` and automatic redirect status selection also treat them consistently. `getMethod()` still returns the method as received.
+
+For non-JSON, non-multipart `PUT`, `PATCH`, and `DELETE` requests, `Validation::withRequest()` now reads the raw body when the method is non-uppercase, rather than `$_REQUEST`.
+
+Applications with clients that send non-uppercase methods should send standard uppercase methods and supply a valid CSRF token where required. A request previously accepted without that token may now receive a 403 response. Global and route-specific filters remain unaffected.
+
 ## Project Files
 
 Some files in the **project space** (root, app, public, writable) received updates. Due to these files being outside of the **system** scope they will not be changed without your intervention.

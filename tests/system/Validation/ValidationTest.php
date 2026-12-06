@@ -23,6 +23,7 @@ use CodeIgniter\Superglobals;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Validation\Exceptions\ValidationException;
 use Config\App;
+use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -889,6 +890,36 @@ class ValidationTest extends CIUnitTestCase
         $this->assertTrue($result);
         $this->assertSame([], $this->validation->getErrors());
         $this->assertSame(['role' => 'administrator'], $this->validation->getValidated());
+    }
+
+    #[BackupGlobals(true)]
+    #[DataProvider('provideRawInputIsValidatedForNonUppercaseMethod')]
+    public function testRawInputIsValidatedForNonUppercaseMethod(string $method): void
+    {
+        service('superglobals')->setRequest('role', 'reader');
+
+        $config          = new App();
+        $config->baseURL = 'http://example.com/';
+        $request         = new IncomingRequest($config, new SiteURI($config), 'role=administrator', new UserAgent());
+
+        $result = $this->validation
+            ->withRequest($request->withMethod($method))
+            ->setRules(['role' => 'in_list[reader]'])
+            ->run();
+
+        $this->assertFalse($result);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function provideRawInputIsValidatedForNonUppercaseMethod(): iterable
+    {
+        yield ['put'];
+
+        yield ['pAtCh'];
+
+        yield ['delete'];
     }
 
     public function testJsonInput(): void
