@@ -43,7 +43,7 @@ final class MiscUrlTest extends CIUnitTestCase
     {
         parent::setUp();
 
-        Services::reset(true);
+        $this->resetServices();
         Services::injectMock('superglobals', new Superglobals());
         service('routes')->loadRoutes();
 
@@ -58,6 +58,8 @@ final class MiscUrlTest extends CIUnitTestCase
         parent::tearDown();
 
         service('superglobals')->setServerArray([]);
+
+        $this->resetServices();
     }
 
     #[Group('SeparateProcess')]
