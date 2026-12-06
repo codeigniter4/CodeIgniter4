@@ -85,9 +85,9 @@ class ValidationTest extends CIUnitTestCase
 
     protected function setUp(): void
     {
-        $this->resetServices();
         parent::setUp();
 
+        $this->resetServices();
         Services::injectMock('superglobals', new Superglobals());
 
         $this->validation = new Validation((object) static::$config, service('renderer'));
