@@ -448,6 +448,7 @@ final class FileHandlerTest extends CIUnitTestCase
 
         $path = $this->tempPath . '/' . $this->sessionName . $id;
         touch($path, time() - 1000);
+        clearstatcache();
         $before = filemtime($path);
 
         $handler->open($this->tempPath, $this->sessionName);
