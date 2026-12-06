@@ -41,6 +41,106 @@ final class EmailTest extends CIUnitTestCase
         $this->assertStringContainsString('Invalid email address: "invalid"', $email->printDebugger());
     }
 
+    #[DataProvider('provideSmtpRejectsRecipientLineBreaks')]
+    public function testSmtpRejectsRecipientLineBreaks(string $recipientType, bool $validate, bool $dsn, string $lineBreak): void
+    {
+        $email = $this->getMockBuilder(Email::class)
+            ->onlyMethods(['SMTPConnect'])
+            ->getMock();
+        $email->expects($this->never())->method('SMTPConnect');
+
+        $email->setProtocol('smtp');
+        $email->SMTPHost = 'smtp.example.com';
+        $email->validate = $validate;
+        $email->DSN      = $dsn;
+        $email->setFrom('sender@example.com');
+
+        if ($recipientType !== 'To') {
+            $email->setTo('first@example.com');
+        }
+
+        $address = 'first@example.com>' . $lineBreak . 'RCPT TO:<second@example.com';
+        $email->{'set' . $recipientType}($address);
+
+        $this->assertFalse($email->send(false));
+        $this->assertStringContainsString(
+            'Invalid email address: "' . addcslashes($address, "\r\n") . '"',
+            $email->printDebugger([]),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, bool, bool, string}>
+     */
+    public static function provideSmtpRejectsRecipientLineBreaks(): iterable
+    {
+        foreach (['To', 'CC', 'BCC'] as $recipientType) {
+            foreach ([false, true] as $validate) {
+                foreach ([false, true] as $dsn) {
+                    foreach (['CRLF' => "\r\n", 'CR' => "\r", 'LF' => "\n"] as $name => $lineBreak) {
+                        yield $recipientType . ' validate=' . (int) $validate . ' DSN=' . (int) $dsn . ' ' . $name => [$recipientType, $validate, $dsn, $lineBreak];
+                    }
+                }
+            }
+        }
+    }
+
+    public function testSmtpBatchBccRejectsLineBreaksBeforeSending(): void
+    {
+        $email = $this->getMockBuilder(Email::class)
+            ->onlyMethods(['SMTPConnect', 'SMTPAuthenticate'])
+            ->getMock();
+        $email->expects($this->never())->method('SMTPConnect');
+        $email->expects($this->never())->method('SMTPAuthenticate');
+
+        $email->setProtocol('smtp');
+        $email->SMTPHost = 'smtp.example.com';
+        $email->validate = false;
+        $email->setFrom('sender@example.com');
+        $email->setBCC(['first@example.com', "second@example.com>\r\nRCPT TO:<third@example.com"], '1');
+
+        $this->assertFalse($email->send(false));
+    }
+
+    public function testSmtpCommandRejectsLineBreaksBeforeWriting(): void
+    {
+        $email = new class () extends Email {
+            public function sendCommandForTest(string $command, string $address): bool
+            {
+                return $this->sendCommand($command, $address);
+            }
+
+            protected function getSMTPData(): string
+            {
+                return "250 OK\r\n";
+            }
+        };
+        $email->DSN = true;
+
+        $stream = fopen('php://memory', 'w+b');
+        $this->setPrivateProperty($email, 'SMTPConnect', $stream);
+
+        $this->assertTrue($email->sendCommandForTest('to', 'valid@example.com'));
+        rewind($stream);
+        $this->assertSame(
+            'RCPT TO:<valid@example.com> NOTIFY=SUCCESS,DELAY,FAILURE ORCPT=rfc822;valid@example.com' . $email->newline,
+            stream_get_contents($stream),
+        );
+
+        ftruncate($stream, 0);
+        rewind($stream);
+
+        foreach (['from', 'to'] as $command) {
+            $this->assertFalse($email->sendCommandForTest($command, "first@example.com>\r\nRCPT TO:<second@example.com"));
+        }
+
+        rewind($stream);
+        $this->assertSame('', stream_get_contents($stream));
+
+        $this->setPrivateProperty($email, 'SMTPConnect', null);
+        fclose($stream);
+    }
+
     /**
      * @param bool $autoClear
      */
