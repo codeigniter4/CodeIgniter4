@@ -309,6 +309,30 @@ class FormatRulesTest extends CIUnitTestCase
                 false,
             ],
         ];
+
+        yield 'IDN longer than 254 bytes' => [
+            'a@' . implode('.', [
+                str_repeat("\u{00E4}", 50),
+                str_repeat("\u{00E4}", 50),
+                str_repeat("\u{00E4}", 50),
+            ]) . '.com',
+            true,
+        ];
+
+        // UTS46 removes soft hyphens, leaving a valid ASCII address.
+        yield '254 Unicode characters' => ['a@' . str_repeat("\u{00AD}", 241) . 'example.com', true];
+
+        yield '255 Unicode characters' => ['a@' . str_repeat("\u{00AD}", 242) . 'example.com', false];
+    }
+
+    public function testValidEmailRejectsInputOver1016Bytes(): void
+    {
+        $email = 'a@' . str_repeat("\u{00AD}", 502) . 'example.com';
+        $this->assertSame(1_017, strlen($email));
+
+        $this->validation->setRules(['foo' => 'valid_email']);
+
+        $this->assertFalse($this->validation->run(['foo' => $email]));
     }
 
     #[DataProvider('provideValidEmails')]
@@ -355,6 +379,11 @@ class FormatRulesTest extends CIUnitTestCase
                 ',',
                 false,
             ],
+        ];
+
+        yield 'oversized email in list' => [
+            'first@example.com, a@' . str_repeat("\u{00AD}", 242) . 'example.com',
+            false,
         ];
     }
 

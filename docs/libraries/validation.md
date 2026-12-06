@@ -1319,8 +1319,8 @@ The following is a list of all the native rules that are available to use:
 | valid_base64 | No | Fails if field contains anything other than valid Base64 characters. |  |
 | valid_cc_number | Yes | Verifies that the credit card number matches the format used by the specified provider. Currently supported providers are: American Express (`amex`), China Unionpay (`unionpay`), Diners Club Carte Blanche (`carteblanche`), Diners Club (`dinersclub`), Discover Card (`discover`), Interpayment (`interpayment`), JCB (`jcb`), Maestro (`maestro`), Dankort (`dankort`), NSPK MIR (`mir`), Troy (`troy`), MasterCard (`mastercard`), Visa (`visa`), UATP (`uatp`), Verve (`verve`), CIBC Convenience Card (`cibc`), Royal Bank of Canada Client Card (`rbc`), TD Canada Trust Access Card (`tdtrust`), Scotiabank Scotia Card (`scotia`), BMO ABM Card (`bmoabm`), HSBC Canada Card (`hsbc`) | `valid_cc_number[amex]` |
 | valid_date | Yes | Fails if field does not contain a valid date. Any string that [strtotime()](https://www.php.net/manual/en/function.strtotime.php) accepts is valid if you don't specify an optional parameter that matches a date format. **So it is usually necessary to specify the parameter.** | `valid_date[d/m/Y]` |
-| valid_email | No | Fails if field does not contain a valid email address. |  |
-| valid_emails | No | Fails if any value provided in a comma-separated list is not a valid email. |  |
+| valid_email | No | Fails if field does not contain a valid email address or exceeds 254 Unicode characters. |  |
+| valid_emails | No | Fails if any address in a comma-separated list is invalid or exceeds 254 Unicode characters. |  |
 | valid_ip | Yes | Fails if the supplied IP is not valid. Accepts an optional parameter of `ipv4` or `ipv6` to specify an IP format. | `valid_ip[ipv6]` |
 | valid_json | No | Fails if field does not contain a valid JSON string. |  |
 | valid_url | No | Fails if field does not contain (loosely) a URL. Includes simple strings that could be hostnames, like "codeigniter". **Normally,** `valid_url_strict` **should be used.** |  |

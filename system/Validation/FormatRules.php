@@ -323,6 +323,15 @@ class FormatRules
             $str = (string) $str;
         }
 
+        // Bound IDN conversion before processing oversized Unicode input.
+        // Count characters so multibyte addresses over 254 bytes can remain valid.
+        // UTF-8 uses at most four bytes per character: 254 * 4 = 1,016.
+        $length = strlen($str);
+
+        if ($length > 254 && ($length > 1_016 || mb_strlen($str, 'UTF-8') > 254)) {
+            return false;
+        }
+
         // @see https://regex101.com/r/wlJG1t/1/
         if (function_exists('idn_to_ascii') && defined('INTL_IDNA_VARIANT_UTS46') && preg_match('#\A([^@]+)@(.+)\z#', $str, $matches)) {
             $str = $matches[1] . '@' . idn_to_ascii($matches[2], 0, INTL_IDNA_VARIANT_UTS46);

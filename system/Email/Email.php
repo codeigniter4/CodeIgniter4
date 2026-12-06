@@ -966,6 +966,15 @@ class Email
      */
     public function isValidEmail($email)
     {
+        // Bound IDN conversion before processing oversized Unicode input.
+        // Count characters so multibyte addresses over 254 bytes can remain valid.
+        // UTF-8 uses at most four bytes per character: 254 * 4 = 1,016.
+        $length = strlen($email);
+
+        if ($length > 254 && ($length > 1_016 || mb_strlen($email, 'UTF-8') > 254)) {
+            return false;
+        }
+
         if (function_exists('idn_to_ascii') && defined('INTL_IDNA_VARIANT_UTS46') && $atpos = strpos($email, '@')) {
             $email = static::substr($email, 0, ++$atpos)
                 . idn_to_ascii(static::substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);
@@ -1686,6 +1695,15 @@ class Email
      */
     protected function validateEmailForShell(&$email)
     {
+        // Same limit as isValidEmail(), checked before the address is altered so
+        // that a rejected address is returned unchanged.
+        // UTF-8 uses at most four bytes per character: 254 * 4 = 1,016.
+        $length = strlen($email);
+
+        if ($length > 254 && ($length > 1_016 || mb_strlen($email, 'UTF-8') > 254)) {
+            return false;
+        }
+
         if (function_exists('idn_to_ascii') && $atpos = strpos($email, '@')) {
             $email = static::substr($email, 0, ++$atpos)
                 . idn_to_ascii(static::substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);

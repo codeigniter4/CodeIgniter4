@@ -645,9 +645,20 @@ final class EmailTest extends CIUnitTestCase
         $this->assertFalse($email->isValidEmail('invalid-email'));
         $this->assertFalse($email->isValidEmail('test@example'));
 
+        $overByteLimit = 'a@' . str_repeat("\u{00AD}", 502) . 'example.com';
+        $this->assertSame(1_017, strlen($overByteLimit));
+        $this->assertFalse($email->isValidEmail($overByteLimit));
+
         // IDN domain (internationalized)
         if (function_exists('idn_to_ascii') && defined('INTL_IDNA_VARIANT_UTS46')) {
             $this->assertTrue($email->isValidEmail('user@müller.de'));
+
+            $longIdn = 'a@' . implode('.', array_fill(0, 3, str_repeat("\u{00E4}", 50))) . '.com';
+            $this->assertGreaterThan(254, strlen($longIdn));
+            $this->assertTrue($email->isValidEmail($longIdn));
+
+            $this->assertTrue($email->isValidEmail('a@' . str_repeat("\u{00AD}", 241) . 'example.com'));
+            $this->assertFalse($email->isValidEmail('a@' . str_repeat("\u{00AD}", 242) . 'example.com'));
         }
     }
 
@@ -805,6 +816,21 @@ final class EmailTest extends CIUnitTestCase
 
         $shellInjection = 'test@example.com; rm -rf /';
         $this->assertFalse($validateForShell($shellInjection));
+
+        $overByteLimit = 'a@' . str_repeat("\u{00AD}", 502) . 'example.com';
+        $this->assertSame(1_017, strlen($overByteLimit));
+        $this->assertFalse($validateForShell($overByteLimit));
+        $this->assertSame('a@' . str_repeat("\u{00AD}", 502) . 'example.com', $overByteLimit);
+
+        $longIdn = 'a@' . implode('.', array_fill(0, 3, str_repeat("\u{00E4}", 50))) . '.com';
+        $this->assertTrue($validateForShell($longIdn));
+
+        $atLimit = 'a@' . str_repeat("\u{00AD}", 241) . 'example.com';
+        $this->assertTrue($validateForShell($atLimit));
+
+        $oversized = 'a@' . str_repeat("\u{00AD}", 242) . 'example.com';
+        $this->assertFalse($validateForShell($oversized));
+        $this->assertSame('a@' . str_repeat("\u{00AD}", 242) . 'example.com', $oversized);
     }
 
     public function testSetPriorityFallback(): void
