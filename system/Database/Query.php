@@ -309,6 +309,32 @@ class Query implements QueryInterface, Stringable
         }
 
         $maxLength = max(array_map(strlen(...), array_keys($replacers)));
+        $matches   = $this->findUnquotedPlaceholders(
+            $sql,
+            ':',
+            fn (string $query, int $position): ?string => $this->findPlaceholderAt($query, $position, $replacers, $maxLength),
+        );
+
+        $result = '';
+        $offset = 0;
+
+        foreach ($matches as [$position, $placeholder]) {
+            $result .= substr($sql, $offset, $position - $offset) . $replacers[$placeholder];
+            $offset = $position + strlen($placeholder);
+        }
+
+        return $result . substr($sql, $offset);
+    }
+
+    /**
+     * Finds placeholders outside quoted strings, identifiers and comments.
+     *
+     * @param callable(string, int): ?string $findPlaceholder
+     *
+     * @return list<array{int, string}>
+     */
+    private function findUnquotedPlaceholders(string $sql, string $start, callable $findPlaceholder): array
+    {
         $isMySQL   = $this->db instanceof MySQLiConnection;
         $isSQLSRV  = $this->db instanceof SQLSRVConnection;
         $isPostgre = $this->db instanceof PostgreConnection;
@@ -325,15 +351,14 @@ class Query implements QueryInterface, Stringable
             ? $this->getMultibyteCharPattern($isMySQL, $isPostgre)
             : null;
 
-        $stop         = ':\'"`-/#[$' . ($multibyte === null ? '' : implode('', array_map(chr(...), range(0x80, 0xFF))));
+        $stop         = $start . strtolower($start) . strtoupper($start) . '\'"`-/#[$' . ($multibyte === null ? '' : implode('', array_map(chr(...), range(0x80, 0xFF))));
         $multibyteEnd = -1;
         $length       = strlen($sql);
-        $result       = '';
+        $matches      = [];
         $offset       = 0;
 
         while ($offset < $length) {
             $position = $offset + strcspn($sql, $stop, $offset);
-            $result .= substr($sql, $offset, $position - $offset);
 
             if ($position >= $length) {
                 break;
@@ -346,15 +371,14 @@ class Query implements QueryInterface, Stringable
             if ($multibyte !== null && ord($char) >= 0x80) {
                 $end          = $position + $this->getCharLength($sql, $position, $multibyte);
                 $multibyteEnd = $end;
-            } elseif ($char === ':') {
-                $placeholder = $this->findPlaceholderAt($sql, $position, $replacers, $maxLength);
+            } elseif (
+                strcasecmp($char, $start) === 0
+                && ($placeholder = $findPlaceholder($sql, $position)) !== null
+            ) {
+                $matches[] = [$position, $placeholder];
+                $offset    = $position + strlen($placeholder);
 
-                if ($placeholder !== null) {
-                    $result .= $replacers[$placeholder];
-                    $offset = $position + strlen($placeholder);
-
-                    continue;
-                }
+                continue;
             } elseif (
                 $char === '\'' && $isOCI8
                 && preg_match('/(?<![\w$#])[nN]?[qQ]\z/', substr($sql, max(0, $position - 3), min(3, $position))) === 1
@@ -401,11 +425,10 @@ class Query implements QueryInterface, Stringable
                 $end = $this->findCommentEnd($sql, $position, $isPostgre || $isSQLSRV);
             }
 
-            $result .= substr($sql, $position, $end - $position);
             $offset = $end;
         }
 
-        return $result;
+        return $matches;
     }
 
     /**
@@ -553,27 +576,29 @@ class Query implements QueryInterface, Stringable
      */
     protected function matchSimpleBinds(string $sql, array $binds, int $bindCount, int $ml): string
     {
-        if ($c = preg_match_all("/'[^']*'/", $sql, $matches) >= 1) {
-            $c = preg_match_all('/' . preg_quote($this->bindMarker, '/') . '/i', str_replace($matches[0], str_replace($this->bindMarker, str_repeat(' ', $ml), $matches[0]), $sql, $c), $matches, PREG_OFFSET_CAPTURE);
+        $marker  = $this->bindMarker;
+        $matches = $this->findUnquotedPlaceholders(
+            $sql,
+            $marker[0] ?? '',
+            static fn (string $query, int $position): ?string => strncasecmp(substr($query, $position, $ml), $marker, $ml) === 0
+                ? substr($query, $position, $ml)
+                : null,
+        );
 
-            // Bind values' count must match the count of markers in the query
-            if ($bindCount !== $c) {
-                return $sql;
-            }
-        } elseif (($c = preg_match_all('/' . preg_quote($this->bindMarker, '/') . '/i', $sql, $matches, PREG_OFFSET_CAPTURE)) !== $bindCount) {
+        // Bind values' count must match the count of markers in the query.
+        if (count($matches) !== $bindCount) {
             return $sql;
         }
 
-        do {
-            $c--;
+        for ($c = $bindCount - 1; $c >= 0; $c--) {
             $escapedValue = $binds[$c][1] ? $this->db->escape($binds[$c][0]) : $binds[$c][0];
 
             if (is_array($escapedValue)) {
                 $escapedValue = '(' . implode(',', $escapedValue) . ')';
             }
 
-            $sql = substr_replace($sql, (string) $escapedValue, $matches[0][$c][1], $ml);
-        } while ($c !== 0);
+            $sql = substr_replace($sql, (string) $escapedValue, $matches[$c][0], $ml);
+        }
 
         return $sql;
     }

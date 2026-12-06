@@ -26,6 +26,14 @@ When `Config\App::$uriProtocol` is set to `PATH_INFO`, percent signs in the alre
 
 Applications that deliberately use double-encoded path characters in route URLs should update those URLs to use single encoding. If an application needs literal percent-encoded text as a route parameter, handle and validate that parameter explicitly instead of relying on the router to decode it again. Continue to validate file paths independently before opening files.
 
+### Positional Binds Are No Longer Replaced Inside Quoted Values
+
+For security reasons, positional bind markers (`?`) are now replaced only outside quoted strings, quoted identifiers, and SQL comments. This corrects the overly broad statement in the 4.7.6 upgrade guide that question mark binds had always ignored markers inside quoted strings: some SQL quoting forms and escaped quotes were not handled correctly. See the [Security advisory GHSA-fwrw-3m6c-cwjh](https://github.com/codeigniter4/CodeIgniter4/security/advisories/GHSA-fwrw-3m6c-cwjh) for details.
+
+Queries that relied on replacing markers in these locations need to be updated. For example, PostgreSQL `DO $$ BEGIN PERFORM ?; END $$; SELECT ?` with two binds now has one eligible marker. Because the bind count does not match, the query remains unchanged. A marker inside a quoted identifier, such as ``SELECT * FROM `?` `` with escaping disabled, is also left untouched. The same applies when an unescaped bind or `RawSql` value was used inside a quoted string.
+
+Move value markers outside quotes and bind complete values instead. For dynamic identifiers or SQL bodies, construct the SQL explicitly from trusted or validated inputs using the appropriate identifier escaping. A bind marker inside a quoted identifier or body is not a parameter.
+
 ### File Cache Rejects Directory Separators
 
 For security reasons, `FileHandler::validateKey()` now rejects `/`, `\` and null bytes in the cache item file name, independently of the `Config\Cache::$reservedCharacters` setting. A cache key can no longer point outside the cache directory when that setting is relaxed.
