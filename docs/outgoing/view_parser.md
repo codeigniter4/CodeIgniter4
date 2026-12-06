@@ -445,6 +445,10 @@ Variable substitutions without filters are escaped by default to help prevent XS
 <a href="{ user_link | esc(attr) }">{ title }</a>
 ```
 
+An escaping context supplied to `setData()` applies to the values in that call. Replacing a value through `setData()` or `setVar()` without a context restores default HTML escaping for substitutions without filters; it does not inherit a previous `raw` or other context for the same variable name. A `raw` context assigned to a top-level value does not disable escaping for values with the same name inside loop rows.
+
+When data is retained with `$saveData = true`, its escaping contexts are retained as well. Temporary contexts used with `$saveData = false` are normally discarded, so previously saved data keeps its own contexts. Calling `resetData()` clears saved data and all stored escaping contexts. Pending data is preserved and uses default HTML escaping for substitutions without filters.
+
 When a substitution uses one or more filters, the Parser does not add an `esc` filter automatically. This also applies when a context is specified with `setData()` or `setVar()`. Add `esc` explicitly when filtering untrusted data. Filters run from left to right, so its position matters:
 
 ```

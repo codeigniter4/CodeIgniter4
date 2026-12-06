@@ -155,7 +155,7 @@ return [
             [
                 'identifier' => 'property.defaultValue',
                 'paths'      => [
-                    'docs/outgoing/view_parser.md:520',
+                    'docs/outgoing/view_parser.md:524',
                     'docs/testing/database.md:73',
                 ],
             ],
