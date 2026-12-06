@@ -154,6 +154,33 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler->close();
     }
 
+    public function testValidateIdAcceptsExistingItem(): void
+    {
+        $handler = $this->getInstance();
+        $handler->open($this->sessionSavePath, $this->sessionName);
+
+        $sessionId = '555556b43phsnnf8if6bo33b635e4448';
+        $handler->read($sessionId);
+
+        $data = <<<'DATA'
+            __ci_last_regenerate|i:1664607454;_ci_previous_url|s:32:"http://localhost:8080/index.php/";key|s:5:"value";
+            DATA;
+        $handler->write($sessionId, $data);
+        $handler->close();
+
+        $this->assertTrue($handler->validateId($sessionId));
+    }
+
+    public function testValidateIdRejectsUnknownId(): void
+    {
+        $handler = $this->getInstance();
+        $handler->open($this->sessionSavePath, $this->sessionName);
+
+        $this->assertFalse($handler->validateId('123456b43phsnnf8if6bo33b635e4321'));
+
+        $handler->close();
+    }
+
     public function testGC(): void
     {
         $handler = $this->getInstance();

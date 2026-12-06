@@ -76,6 +76,20 @@ abstract class AbstractHandlerTestCase extends CIUnitTestCase
         $this->assertSame('d41d8cd98f00b204e9800998ecf8427e', $this->getPrivateProperty($handler, 'fingerprint'));
     }
 
+    public function testValidateIdAcceptsExistingRow(): void
+    {
+        $handler = $this->getInstance();
+
+        $this->assertTrue($handler->validateId('1f5o06b43phsnnf8if6bo33b635e4p2o'));
+    }
+
+    public function testValidateIdRejectsUnknownId(): void
+    {
+        $handler = $this->getInstance();
+
+        $this->assertFalse($handler->validateId('123456b43phsnnf8if6bo33b635e4321'));
+    }
+
     public function testWriteInsert(): void
     {
         $handler = $this->getInstance();

@@ -66,6 +66,23 @@ final class SiteURIFactoryTest extends CIUnitTestCase
         $this->assertSame('woot', $uri->getRoutePath());
     }
 
+    public function testCreateFromGlobalsWithPathInfoDoesNotDecodeTwice(): void
+    {
+        service('superglobals')
+            ->setServer('REQUEST_URI', '/index.php/%2569nternal/stats')
+            ->setServer('SCRIPT_NAME', '/index.php')
+            ->setServer('HTTP_HOST', 'localhost:8080')
+            ->setServer('PATH_INFO', '/%69nternal/stats');
+
+        $config              = new App();
+        $config->uriProtocol = 'PATH_INFO';
+
+        $uri = $this->createSiteURIFactory($config)->createFromGlobals();
+
+        $this->assertSame('%2569nternal/stats', $uri->getRoutePath());
+        $this->assertSame('%69nternal/stats', rawurldecode($uri->getRoutePath()));
+    }
+
     public function testCreateFromGlobalsAllowedHost(): void
     {
         // http://users.example.jp/index.php/woot?code=good#pos

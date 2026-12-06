@@ -28,8 +28,9 @@ use Tests\Support\Validation\TestRules;
 #[Group('Others')]
 class FormatRulesTest extends CIUnitTestCase
 {
-    public const ALPHABET     = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ';
-    public const ALPHANUMERIC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ0123456789';
+    protected const FORMAT_RULES_CLASS = FormatRules::class;
+    public const ALPHABET              = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ';
+    public const ALPHANUMERIC          = 'abcdefghijklmnopqrstuvwxyzABCDEFGHLIJKLMNOPQRSTUVWXYZ0123456789';
 
     protected Validation $validation;
 
@@ -310,6 +311,30 @@ class FormatRulesTest extends CIUnitTestCase
                 false,
             ],
         ];
+
+        yield 'IDN longer than 254 bytes' => [
+            'a@' . implode('.', [
+                str_repeat("\u{00E4}", 50),
+                str_repeat("\u{00E4}", 50),
+                str_repeat("\u{00E4}", 50),
+            ]) . '.com',
+            true,
+        ];
+
+        // UTS46 removes soft hyphens, leaving a valid ASCII address.
+        yield '254 Unicode characters' => ['a@' . str_repeat("\u{00AD}", 241) . 'example.com', true];
+
+        yield '255 Unicode characters' => ['a@' . str_repeat("\u{00AD}", 242) . 'example.com', false];
+    }
+
+    public function testValidEmailRejectsInputOver1016Bytes(): void
+    {
+        $email = 'a@' . str_repeat("\u{00AD}", 502) . 'example.com';
+        $this->assertSame(1_017, strlen($email));
+
+        $this->validation->setRules(['foo' => 'valid_email']);
+
+        $this->assertFalse($this->validation->run(['foo' => $email]));
     }
 
     #[DataProvider('provideValidEmails')]
@@ -356,6 +381,11 @@ class FormatRulesTest extends CIUnitTestCase
                 ',',
                 false,
             ],
+        ];
+
+        yield 'oversized email in list' => [
+            'first@example.com, a@' . str_repeat("\u{00AD}", 242) . 'example.com',
+            false,
         ];
     }
 
@@ -980,6 +1010,33 @@ class FormatRulesTest extends CIUnitTestCase
                 false,
             ],
         ];
+    }
+
+    #[DataProvider('provideNumericAndDecimalDoNotExhaustPcreBacktrackLimit')]
+    public function testNumericAndDecimalDoNotExhaustPcreBacktrackLimit(string $rule): void
+    {
+        $rulesClass = static::FORMAT_RULES_CLASS;
+        $rules      = new $rulesClass();
+
+        $previousBacktrackLimit = ini_get('pcre.backtrack_limit');
+        ini_set('pcre.backtrack_limit', '1000');
+
+        try {
+            $this->assertFalse($rules->{$rule}(str_repeat('7', 2_000) . 'x'));
+            $this->assertSame(PREG_NO_ERROR, preg_last_error());
+        } finally {
+            ini_set('pcre.backtrack_limit', (string) $previousBacktrackLimit);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideNumericAndDecimalDoNotExhaustPcreBacktrackLimit(): iterable
+    {
+        yield 'numeric' => ['numeric'];
+
+        yield 'decimal' => ['decimal'];
     }
 
     #[DataProvider('provideDecimal')]

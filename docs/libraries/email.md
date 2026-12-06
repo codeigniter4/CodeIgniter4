@@ -114,6 +114,8 @@ The following is a list of all the preferences that can be set when sending emai
 
 The defaults above reflect **app/Config/Email.php**, which is used by the Email service. If you instantiate `CodeIgniter\Email\Email` directly without a configuration object, its `$validate` property defaults to `true`.
 
+When address validation is enabled, or when `isValidEmail()` is called directly, addresses longer than 254 Unicode characters are rejected. The same limit applies to shell-safe sender validation with the `mail` and `sendmail` protocols.
+
 ### Overriding Word Wrapping
 
 If you have word wrapping enabled (recommended to comply with RFC 822) and you have a very long link in your email, it can get wrapped too, causing it to become unclickable by the person receiving it. CodeIgniter lets you manually override word wrapping within part of your message like this:

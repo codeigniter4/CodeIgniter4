@@ -30,6 +30,37 @@ echo $request->getIPAddress();
 !!! important "Important"
     This method takes into account the `Config\App::$proxyIPs` setting and will return the client IP address reported by the HTTP header for the allowed IP address.
 
+##### Reverse Proxies
+
+By default, `getIPAddress()` uses the connection peer's address (`REMOTE_ADDR`). To obtain the client address behind a reverse proxy, configure `Config\App::$proxyIPs` with the proxy addresses or CIDR ranges and the client IP header each proxy maintains:
+
+```
+public array $proxyIPs = [
+    '10.0.1.200'     => 'X-Forwarded-For',
+    '192.168.5.0/24' => 'X-Forwarded-For',
+];
+```
+
+The connection peer must match a configured proxy before its associated header is used.
+
+!!! note "Changed in version 4.7.7"
+    Comma-separated address lists are read from right to left. Proxy addresses configured for the same header name, compared case-insensitively, are skipped. The first address that does not match such a proxy is returned. If every address matches, the leftmost address is returned.
+
+For example, when the connection peer is `10.0.1.200` and the header is:
+
+```http
+X-Forwarded-For: 127.0.0.1, 203.0.113.195, 192.168.5.21
+```
+
+the configuration above makes `getIPAddress()` return `203.0.113.195`. The earlier value `127.0.0.1` could have been supplied by the client and is not used. If `192.168.5.21` is not registered for `X-Forwarded-For`, its address is returned instead. Registering it for a different header, such as `X-Real-IP`, does not authorize traversal through it in this chain.
+
+Only bare IPv4 and IPv6 addresses are supported. An invalid or empty entry encountered during traversal causes that header to be ignored; the method does not skip it and continue to earlier entries. Addresses with ports, such as `203.0.113.195:4567` or `[2001:db8::5]:4567`, are not supported. If no usable configured header is found, the connection peer's address is used, or `0.0.0.0` if that address is invalid.
+
+Single-address headers such as `X-Real-IP` or Cloudflare's `CF-Connecting-IP` can also be configured in `$proxyIPs`. For direct connections from a CDN, trust only the CDN's addresses for that header. If a trusted load balancer sits between the CDN and the application, it must accept this header only from verified CDN traffic and remove or replace it on other paths.
+
+!!! warning "Trusted Proxy Configuration"
+    Trust only proxies that append the observed connection peer to the selected header or replace untrusted header contents with an independently verified client address. Simply passing through a client-supplied header does not make it trustworthy. Register all trusted intermediate proxies that maintain the selected header, and avoid ranges that also include untrusted clients.
+
 #### getMethod()
 
 - **Returns**: HTTP request method

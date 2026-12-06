@@ -21,6 +21,13 @@ use DateTime;
 class FormatRules
 {
     /**
+     * Possessive quantifiers prevent backtracking over long invalid digit strings.
+     *
+     * @see https://regex101.com/r/seEthe/2
+     */
+    private const NUMERIC_DECIMAL_PATTERN = '/\A[-+]?(?:\d*+\.)?+\d++\z/';
+
+    /**
      * Alpha
      *
      * @param string|null $str
@@ -154,8 +161,7 @@ class FormatRules
             $str = (string) $str;
         }
 
-        // @see https://regex101.com/r/HULifl/2/
-        return (bool) preg_match('/\A[-+]?\d{0,}\.?\d+\z/', $str);
+        return (bool) preg_match(self::NUMERIC_DECIMAL_PATTERN, $str);
     }
 
     /**
@@ -225,8 +231,7 @@ class FormatRules
             $str = (string) $str;
         }
 
-        // @see https://regex101.com/r/bb9wtr/2
-        return (bool) preg_match('/\A[\-+]?\d*\.?\d+\z/', $str);
+        return (bool) preg_match(self::NUMERIC_DECIMAL_PATTERN, $str);
     }
 
     /**
@@ -316,6 +321,15 @@ class FormatRules
     {
         if (! is_string($str)) {
             $str = (string) $str;
+        }
+
+        // Bound IDN conversion before processing oversized Unicode input.
+        // Count characters so multibyte addresses over 254 bytes can remain valid.
+        // UTF-8 uses at most four bytes per character: 254 * 4 = 1,016.
+        $length = strlen($str);
+
+        if ($length > 254 && ($length > 1_016 || mb_strlen($str, 'UTF-8') > 254)) {
+            return false;
         }
 
         // @see https://regex101.com/r/wlJG1t/1/

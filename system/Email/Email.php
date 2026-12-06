@@ -604,8 +604,8 @@ class Email
     }
 
     /**
-     * @param string $bcc
-     * @param string $limit
+     * @param list<string>|string $bcc
+     * @param string              $limit
      *
      * @return $this
      */
@@ -966,6 +966,15 @@ class Email
      */
     public function isValidEmail($email)
     {
+        // Bound IDN conversion before processing oversized Unicode input.
+        // Count characters so multibyte addresses over 254 bytes can remain valid.
+        // UTF-8 uses at most four bytes per character: 254 * 4 = 1,016.
+        $length = strlen($email);
+
+        if ($length > 254 && ($length > 1_016 || mb_strlen($email, 'UTF-8') > 254)) {
+            return false;
+        }
+
         if (function_exists('idn_to_ascii') && defined('INTL_IDNA_VARIANT_UTS46') && $atpos = strpos($email, '@')) {
             $email = static::substr($email, 0, ++$atpos)
                 . idn_to_ascii(static::substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);
@@ -1512,6 +1521,20 @@ class Email
             return false;
         }
 
+        // Only SMTP writes raw addresses into protocol commands. Other protocols
+        // pass them through setHeader() or mail(), which neutralize line breaks.
+        if ($this->getProtocol() === 'smtp') {
+            foreach ([$this->recipients, $this->CCArray, $this->BCCArray] as $addresses) {
+                foreach ($addresses as $address) {
+                    if (strpbrk($address, "\r\n") !== false) {
+                        $this->setErrorMessage(lang('Email.invalidAddress', [addcslashes($address, "\r\n")]));
+
+                        return false;
+                    }
+                }
+            }
+        }
+
         $this->buildHeaders();
 
         if ($this->BCCBatchMode && count($this->BCCArray) > $this->BCCBatchSize) {
@@ -1672,6 +1695,15 @@ class Email
      */
     protected function validateEmailForShell(&$email)
     {
+        // Same limit as isValidEmail(), checked before the address is altered so
+        // that a rejected address is returned unchanged.
+        // UTF-8 uses at most four bytes per character: 254 * 4 = 1,016.
+        $length = strlen($email);
+
+        if ($length > 254 && ($length > 1_016 || mb_strlen($email, 'UTF-8') > 254)) {
+            return false;
+        }
+
         if (function_exists('idn_to_ascii') && $atpos = strpos($email, '@')) {
             $email = static::substr($email, 0, ++$atpos)
                 . idn_to_ascii(static::substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);
@@ -1880,6 +1912,12 @@ class Email
      */
     protected function sendCommand($cmd, $data = '')
     {
+        if (($cmd === 'from' || $cmd === 'to') && strpbrk($data, "\r\n") !== false) {
+            $this->setErrorMessage(lang('Email.invalidAddress', [addcslashes($data, "\r\n")]));
+
+            return false;
+        }
+
         switch ($cmd) {
             case 'hello':
                 if ($this->SMTPAuth || $this->getEncoding() === '8bit') {

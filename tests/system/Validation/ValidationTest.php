@@ -25,6 +25,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Validation\Exceptions\ValidationException;
 use Config\App;
 use Override;
+use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -1021,6 +1022,36 @@ class ValidationTest extends CIUnitTestCase
         yield 'PATCH' => ['PATCH'];
 
         yield 'QUERY' => ['QUERY'];
+    }
+
+    #[BackupGlobals(true)]
+    #[DataProvider('provideRawInputIsValidatedForNonUppercaseMethod')]
+    public function testRawInputIsValidatedForNonUppercaseMethod(string $method): void
+    {
+        service('superglobals')->setRequest('role', 'reader');
+
+        $config          = new App();
+        $config->baseURL = 'http://example.com/';
+        $request         = new IncomingRequest($config, new SiteURI($config), 'role=administrator', new UserAgent());
+
+        $result = $this->validation
+            ->withRequest($request->withMethod($method))
+            ->setRules(['role' => 'in_list[reader]'])
+            ->run();
+
+        $this->assertFalse($result);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function provideRawInputIsValidatedForNonUppercaseMethod(): iterable
+    {
+        yield ['put'];
+
+        yield ['pAtCh'];
+
+        yield ['delete'];
     }
 
     public function testJsonInput(): void
@@ -2133,6 +2164,167 @@ class ValidationTest extends CIUnitTestCase
             ['contacts.friends.1.name' => 'The contacts.friends.*.name field is required.'],
             $this->validation->getErrors(),
         );
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     * @param array<string, string>   $rules
+     */
+    #[DataProvider('provideWildcardValidatesKeysReturnedByGetValidated')]
+    public function testWildcardValidatesKeysReturnedByGetValidated(
+        array $data,
+        array $rules,
+        string $ruleField,
+        string $errorField,
+    ): void {
+        $this->validation->setRules($rules);
+
+        $this->assertFalse($this->validation->run($data));
+        $this->assertArrayHasKey($errorField, $this->validation->getErrors());
+        $this->assertTrue($this->validation->hasError($ruleField));
+        $this->assertSame([], $this->validation->getValidated());
+    }
+
+    /**
+     * @return iterable<string, array{array<array-key, mixed>, array<string, string>, string, string}>
+     */
+    public static function provideWildcardValidatesKeysReturnedByGetValidated(): iterable
+    {
+        yield 'empty key' => [
+            ['members' => [0 => ['role' => 'user'], '' => ['role' => 'admin']]],
+            ['members.*.role' => 'in_list[user,editor]'],
+            'members.*.role',
+            'members..role',
+        ];
+
+        yield 'dotted key' => [
+            ['members' => [0 => ['role' => 'user'], 'x.y' => ['role' => 'admin']]],
+            ['members.*.role' => 'in_list[user,editor]'],
+            'members.*.role',
+            'members.x\\.y.role',
+        ];
+
+        yield 'backslash key' => [
+            ['members' => [0 => ['role' => 'user'], 'x\\y' => ['role' => 'admin']]],
+            ['members.*.role' => 'in_list[user,editor]'],
+            'members.*.role',
+            'members.x\\\\y.role',
+        ];
+
+        yield 'nested wildcard' => [
+            ['members' => [0 => ['inner' => ['role' => 'user']], 'x.y' => ['inner' => ['role' => 'admin']]]],
+            ['members.*.*.role' => 'in_list[user,editor]'],
+            'members.*.*.role',
+            'members.x\\.y.inner.role',
+        ];
+
+        yield 'if_exist' => [
+            ['members' => [0 => ['role' => 'user'], 'x.y' => ['role' => 'admin']]],
+            ['members.*.role' => 'if_exist|in_list[user,editor]'],
+            'members.*.role',
+            'members.x\\.y.role',
+        ];
+
+        yield 'only empty key' => [
+            ['members' => ['' => ['role' => 'admin']]],
+            ['members.*.role' => 'in_list[user,editor]'],
+            'members.*.role',
+            'members..role',
+        ];
+    }
+
+    public function testWildcardKeepsValidValuesUnderUnusualKeys(): void
+    {
+        $data = ['members' => [0 => ['role' => 'user'], '' => ['role' => 'editor'], 'x.y' => ['role' => 'user']]];
+
+        $this->validation->setRules(['members.*.role' => 'in_list[user,editor]']);
+
+        $this->assertTrue($this->validation->run($data));
+        $this->assertSame($data, $this->validation->getValidated());
+    }
+
+    public function testWildcardValidatesArrayValuedLeaf(): void
+    {
+        $data = ['members' => [['role' => 'user'], ['role' => ['admin', 'x']]]];
+
+        $this->validation->setRules(['members.*.role' => 'required|string|in_list[user,editor]']);
+
+        $this->assertFalse($this->validation->run($data));
+        $this->assertArrayHasKey('members.1.role', $this->validation->getErrors());
+        $this->assertSame([], $this->validation->getValidated());
+    }
+
+    public function testWildcardAtTopLevelDoesNotIncludeInternalDBGroup(): void
+    {
+        $data = ['name' => 'Alice'];
+
+        $this->validation->setRules(['*' => 'required|in_list[Alice]']);
+
+        $this->assertTrue($this->validation->run($data, null, 'default'));
+        $this->assertSame($data, $this->validation->getValidated());
+
+        $this->validation->reset();
+        $this->validation->setRules(['*' => 'in_list[Alice]']);
+
+        $this->assertFalse($this->validation->run(['DBGroup' => 'admin'], null, 'default'));
+        $this->assertArrayHasKey('DBGroup', $this->validation->getErrors());
+        $this->assertTrue($this->validation->hasError('*'));
+        $this->assertNotSame('', $this->validation->getError('*'));
+    }
+
+    #[DataProvider('provideTopLevelWildcardValidatesEveryField')]
+    public function testTopLevelWildcardValidatesEveryField(string $rule): void
+    {
+        $this->validation->setRules(['*' => $rule]);
+
+        $this->assertFalse($this->validation->run(['name' => 'Bob', 'role' => 'admin']));
+        $this->assertArrayHasKey('name', $this->validation->getErrors());
+        $this->assertArrayHasKey('role', $this->validation->getErrors());
+        $this->assertSame([], $this->validation->getValidated());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideTopLevelWildcardValidatesEveryField(): iterable
+    {
+        yield 'permit_empty' => ['permit_empty|in_list[Alice]'];
+
+        yield 'if_exist' => ['if_exist|in_list[Alice]'];
+    }
+
+    public function testWildcardParsesEscapedDotInRule(): void
+    {
+        $this->validation->setRules(['data\\.x.*.role' => 'if_exist|in_list[user]']);
+
+        $this->assertFalse($this->validation->run(['data.x' => [['role' => 'admin']]]));
+        $this->assertArrayHasKey('data\\.x.0.role', $this->validation->getErrors());
+        $this->assertTrue($this->validation->hasError('data\\.x.*.role'));
+    }
+
+    public function testWildcardErrorLookupDoesNotConsumePathSeparatorAfterBackslash(): void
+    {
+        $data = ['members' => ['a\\' => ['x' => ['role' => 'admin']]]];
+
+        $this->validation->setRules(['members.*.*.role' => 'in_list[user]']);
+
+        $this->assertFalse($this->validation->run($data));
+        $this->assertArrayHasKey('members.a\\\\.x.role', $this->validation->getErrors());
+        $this->assertFalse($this->validation->hasError('members.*.role'));
+        $this->assertSame('', $this->validation->getError('members.*.role'));
+        $this->assertTrue($this->validation->hasError('members.*.*.role'));
+    }
+
+    public function testWildcardErrorLookupHandlesLongBackslashKey(): void
+    {
+        $key  = str_repeat('\\', 20_000) . 'x';
+        $data = ['members' => [$key => ['role' => 'admin']]];
+
+        $this->validation->setRules(['members.*.role' => 'in_list[user]']);
+
+        $this->assertFalse($this->validation->run($data));
+        $this->assertTrue($this->validation->hasError('members.*.role'));
+        $this->assertNotSame('', $this->validation->getError('members.*.role'));
     }
 
     public function testRequiredWildcardFailsForEachMissingElement(): void

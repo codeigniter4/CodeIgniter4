@@ -28,10 +28,7 @@ final class DotArrayFilter
         $result = [];
 
         foreach ($indexes as $index) {
-            $segments = preg_split('/(?<!\\\\)\./', $index, -1, PREG_SPLIT_NO_EMPTY);
-            $segments = array_map(static fn ($key): string => str_replace('\.', '.', $key), $segments);
-
-            $filteredArray = self::filter($segments, $array);
+            $filteredArray = self::filter(self::parseIndex($index), $array);
 
             if ($filteredArray !== []) {
                 $result = array_replace_recursive($result, $filteredArray);
@@ -39,6 +36,18 @@ final class DotArrayFilter
         }
 
         return $result;
+    }
+
+    /**
+     * @internal
+     *
+     * @return list<string>
+     */
+    public static function parseIndex(string $index): array
+    {
+        $segments = preg_split('/(?<!\\\\)\./', $index, -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_map(static fn ($key): string => str_replace('\.', '.', $key), $segments);
     }
 
     /**

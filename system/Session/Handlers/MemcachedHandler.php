@@ -219,6 +219,18 @@ class MemcachedHandler extends BaseHandler
         return false;
     }
 
+    #[Override]
+    public function validateId(string $id): bool
+    {
+        if (! isset($this->memcached)) {
+            return false;
+        }
+
+        $this->memcached->get($this->keyPrefix . $id);
+
+        return $this->memcached->getResultCode() === Memcached::RES_SUCCESS;
+    }
+
     /**
      * Closes the current session.
      */

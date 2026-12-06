@@ -19,6 +19,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockEmail;
 use CodeIgniter\Test\ReflectionHelper;
 use ErrorException;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use ReflectionException;
@@ -39,6 +40,107 @@ final class EmailTest extends CIUnitTestCase
         $email            = new Email($config);
         $email->setTo('invalid');
         $this->assertStringContainsString('Invalid email address: "invalid"', $email->printDebugger());
+    }
+
+    #[DataProvider('provideSmtpRejectsRecipientLineBreaks')]
+    public function testSmtpRejectsRecipientLineBreaks(string $recipientType, bool $validate, bool $dsn, string $lineBreak): void
+    {
+        $email = $this->getMockBuilder(Email::class)
+            ->onlyMethods(['SMTPConnect'])
+            ->getMock();
+        $email->expects($this->never())->method('SMTPConnect');
+
+        $email->setProtocol('smtp');
+        $email->SMTPHost = 'smtp.example.com';
+        $email->validate = $validate;
+        $email->DSN      = $dsn;
+        $email->setFrom('sender@example.com');
+
+        if ($recipientType !== 'To') {
+            $email->setTo('first@example.com');
+        }
+
+        $address = 'first@example.com>' . $lineBreak . 'RCPT TO:<second@example.com';
+        $email->{'set' . $recipientType}($address);
+
+        $this->assertFalse($email->send(false));
+        $this->assertStringContainsString(
+            'Invalid email address: "' . addcslashes($address, "\r\n") . '"',
+            $email->printDebugger([]),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, bool, bool, string}>
+     */
+    public static function provideSmtpRejectsRecipientLineBreaks(): iterable
+    {
+        foreach (['To', 'CC', 'BCC'] as $recipientType) {
+            foreach ([false, true] as $validate) {
+                foreach ([false, true] as $dsn) {
+                    foreach (['CRLF' => "\r\n", 'CR' => "\r", 'LF' => "\n"] as $name => $lineBreak) {
+                        yield $recipientType . ' validate=' . (int) $validate . ' DSN=' . (int) $dsn . ' ' . $name => [$recipientType, $validate, $dsn, $lineBreak];
+                    }
+                }
+            }
+        }
+    }
+
+    public function testSmtpBatchBccRejectsLineBreaksBeforeSending(): void
+    {
+        $email = $this->getMockBuilder(Email::class)
+            ->onlyMethods(['SMTPConnect', 'SMTPAuthenticate'])
+            ->getMock();
+        $email->expects($this->never())->method('SMTPConnect');
+        $email->expects($this->never())->method('SMTPAuthenticate');
+
+        $email->setProtocol('smtp');
+        $email->SMTPHost = 'smtp.example.com';
+        $email->validate = false;
+        $email->setFrom('sender@example.com');
+        $email->setBCC(['first@example.com', "second@example.com>\r\nRCPT TO:<third@example.com"], '1');
+
+        $this->assertFalse($email->send(false));
+    }
+
+    public function testSmtpCommandRejectsLineBreaksBeforeWriting(): void
+    {
+        $email = new class () extends Email {
+            public function sendCommandForTest(string $command, string $address): bool
+            {
+                return $this->sendCommand($command, $address);
+            }
+
+            #[Override]
+            protected function getSMTPData(): string
+            {
+                return "250 OK\r\n";
+            }
+        };
+        $email->DSN = true;
+
+        $stream = fopen('php://memory', 'w+b');
+        $this->setPrivateProperty($email, 'SMTPConnect', $stream);
+
+        $this->assertTrue($email->sendCommandForTest('to', 'valid@example.com'));
+        rewind($stream);
+        $this->assertSame(
+            'RCPT TO:<valid@example.com> NOTIFY=SUCCESS,DELAY,FAILURE ORCPT=rfc822;valid@example.com' . $email->newline,
+            stream_get_contents($stream),
+        );
+
+        ftruncate($stream, 0);
+        rewind($stream);
+
+        foreach (['from', 'to'] as $command) {
+            $this->assertFalse($email->sendCommandForTest($command, "first@example.com>\r\nRCPT TO:<second@example.com"));
+        }
+
+        rewind($stream);
+        $this->assertSame('', stream_get_contents($stream));
+
+        $this->setPrivateProperty($email, 'SMTPConnect', null);
+        fclose($stream);
     }
 
     /**
@@ -545,9 +647,20 @@ final class EmailTest extends CIUnitTestCase
         $this->assertFalse($email->isValidEmail('invalid-email'));
         $this->assertFalse($email->isValidEmail('test@example'));
 
+        $overByteLimit = 'a@' . str_repeat("\u{00AD}", 502) . 'example.com';
+        $this->assertSame(1_017, strlen($overByteLimit));
+        $this->assertFalse($email->isValidEmail($overByteLimit));
+
         // IDN domain (internationalized)
         if (function_exists('idn_to_ascii') && defined('INTL_IDNA_VARIANT_UTS46')) {
             $this->assertTrue($email->isValidEmail('user@müller.de'));
+
+            $longIdn = 'a@' . implode('.', array_fill(0, 3, str_repeat("\u{00E4}", 50))) . '.com';
+            $this->assertGreaterThan(254, strlen($longIdn));
+            $this->assertTrue($email->isValidEmail($longIdn));
+
+            $this->assertTrue($email->isValidEmail('a@' . str_repeat("\u{00AD}", 241) . 'example.com'));
+            $this->assertFalse($email->isValidEmail('a@' . str_repeat("\u{00AD}", 242) . 'example.com'));
         }
     }
 
@@ -705,6 +818,21 @@ final class EmailTest extends CIUnitTestCase
 
         $shellInjection = 'test@example.com; rm -rf /';
         $this->assertFalse($validateForShell($shellInjection));
+
+        $overByteLimit = 'a@' . str_repeat("\u{00AD}", 502) . 'example.com';
+        $this->assertSame(1_017, strlen($overByteLimit));
+        $this->assertFalse($validateForShell($overByteLimit));
+        $this->assertSame('a@' . str_repeat("\u{00AD}", 502) . 'example.com', $overByteLimit);
+
+        $longIdn = 'a@' . implode('.', array_fill(0, 3, str_repeat("\u{00E4}", 50))) . '.com';
+        $this->assertTrue($validateForShell($longIdn));
+
+        $atLimit = 'a@' . str_repeat("\u{00AD}", 241) . 'example.com';
+        $this->assertTrue($validateForShell($atLimit));
+
+        $oversized = 'a@' . str_repeat("\u{00AD}", 242) . 'example.com';
+        $this->assertFalse($validateForShell($oversized));
+        $this->assertSame('a@' . str_repeat("\u{00AD}", 242) . 'example.com', $oversized);
     }
 
     public function testSetPriorityFallback(): void

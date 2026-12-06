@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Database\Builder;
 
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\OCI8\Builder as OCI8Builder;
 use CodeIgniter\Database\Postgre\Builder as PostgreBuilder;
 use CodeIgniter\Database\RawSql;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -187,6 +188,41 @@ final class DeleteTest extends CIUnitTestCase
         $this->assertStringNotContainsString("'xSELECT 1", $query->getQuery());
     }
 
+    public function testDeleteBatchDoesNotReplaceTablePlaceholderInsideEscapedWhere(): void
+    {
+        $db = new MockConnection([]);
+
+        $sql = (new BaseBuilder('jobs', $db))->testMode()
+            ->setData([
+                ['id' => 1, 'name' => ' OR 1=1 OR '],
+                ['id' => 2, 'name' => 'safe'],
+            ], null, 'data')
+            ->onConstraint(['id' => 'id'])
+            ->where('jobs.status = ' . $db->escape('x{:_table_:}y'))
+            ->deleteBatch(null, null, 1);
+
+        $this->assertCount(2, $sql);
+        $this->assertStringContainsString('"jobs"."status" = \'x{:_table_:}y\'', $sql[0]);
+        $this->assertStringContainsString('"jobs"."status" = \'x{:_table_:}y\'', $sql[1]);
+        $this->assertStringNotContainsString("'xSELECT 1", $sql[0]);
+        $this->assertStringNotContainsString("'xSELECT 2", $sql[1]);
+        $this->assertStringContainsString("SELECT 1 \"id\", ' OR 1=1 OR ' \"name\"", $sql[0]);
+        $this->assertStringContainsString("SELECT 2 \"id\", 'safe' \"name\"", $sql[1]);
+    }
+
+    public function testDeleteBatchReplacesOnlyItsOwnTablePlaceholder(): void
+    {
+        $db = new MockConnection([]);
+
+        $sql = (new BaseBuilder('jobs{:_table_:}', $db))->testMode()
+            ->setData([['id' => 1]], null, 'data')
+            ->onConstraint(['id' => 'id'])
+            ->deleteBatch();
+
+        $this->assertStringContainsString('DELETE "jobs{:_table_:}" FROM "jobs{:_table_:}"', $sql[0]);
+        $this->assertStringContainsString("INNER JOIN (\nSELECT 1 \"id\"", $sql[0]);
+    }
+
     public function testDeleteBatchDoesNotReplaceNamedBindsInsideBatchData(): void
     {
         $db      = new MockConnection([]);
@@ -227,6 +263,54 @@ final class DeleteTest extends CIUnitTestCase
         $this->assertStringContainsString("SELECT 1 \"id\", CAST(' OR 1=1 -- ' AS TEXT) \"name\"", $sql[0]);
         $this->assertStringContainsString('AND "jobs"."status" = \'x{:_table_:}y\'', $sql[0]);
         $this->assertStringNotContainsString("'xSELECT 1", $sql[0]);
+    }
+
+    public function testDeleteBatchPostgreDoesNotReplaceTablePlaceholderInsideEscapedWhere(): void
+    {
+        $db = new class (['DBDriver' => 'Postgre']) extends MockConnection {
+            #[Override]
+            protected function _fieldData(string $table): array
+            {
+                return [
+                    (object) ['name' => 'id', 'type' => 'integer', 'max_length' => 32],
+                    (object) ['name' => 'name', 'type' => 'text', 'max_length' => null],
+                ];
+            }
+        };
+
+        $sql = (new PostgreBuilder('jobs', $db))->testMode()
+            ->setData([['id' => 1, 'name' => ' OR 1=1 OR ']], null, 'data')
+            ->onConstraint(['id' => 'id'])
+            ->where('jobs.status = ' . $db->escape('x{:_table_:}y'))
+            ->deleteBatch();
+
+        $this->assertStringContainsString("CAST(' OR 1=1 OR ' AS TEXT)", $sql[0]);
+        $this->assertStringContainsString('AND "jobs"."status" = \'x{:_table_:}y\'', $sql[0]);
+        $this->assertStringNotContainsString("'xSELECT 1", $sql[0]);
+    }
+
+    public function testDeleteBatchOCI8DoesNotReplaceTablePlaceholderInsideEscapedWhere(): void
+    {
+        $db = new class (['DBDriver' => 'OCI8']) extends MockConnection {
+            #[Override]
+            protected function _fieldData(string $table): array
+            {
+                return [
+                    (object) ['name' => 'id', 'type' => 'NUMBER', 'max_length' => 32],
+                    (object) ['name' => 'name', 'type' => 'VARCHAR2', 'max_length' => 100],
+                ];
+            }
+        };
+
+        $sql = (new OCI8Builder('jobs', $db))->testMode()
+            ->setData([['id' => 1, 'name' => ' OR 1=1 OR ']], null, 'data')
+            ->onConstraint(['id' => 'id'])
+            ->where('jobs.status = ' . $db->escape('x{:_table_:}y'))
+            ->deleteBatch();
+
+        $this->assertStringContainsString("TO_CHAR(' OR 1=1 OR ')", $sql[0]);
+        $this->assertStringContainsString('AND "jobs"."status" = \'x{:_table_:}y\'', $sql[0]);
+        $this->assertStringNotContainsString("'xSELECT CAST", $sql[0]);
     }
 
     public function testDeleteBatchEscapesMultipleWhereBinds(): void

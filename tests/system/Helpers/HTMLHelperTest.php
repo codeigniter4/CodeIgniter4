@@ -57,6 +57,14 @@ final class HTMLHelperTest extends CIUnitTestCase
         ];
     }
 
+    #[Override]
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        $this->resetServices();
+    }
+
     public function testBasicUL(): void
     {
         $expected = <<<'EOH'

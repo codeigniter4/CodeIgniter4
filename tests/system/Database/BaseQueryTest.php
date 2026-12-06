@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Database;
 
 use CodeIgniter\Database\MySQLi\Connection as MySQLiConnection;
+use CodeIgniter\Database\OCI8\Connection as OCI8Connection;
 use CodeIgniter\Database\Postgre\Connection as PostgreConnection;
 use CodeIgniter\Database\SQLite3\Connection as SQLite3Connection;
 use CodeIgniter\Database\SQLSRV\Connection as SQLSRVConnection;
@@ -258,6 +259,175 @@ final class BaseQueryTest extends CIUnitTestCase
         $expected = "SELECT * FROM users WHERE status = 'active' AND role = 2";
 
         $this->assertSame($expected, $query->getQuery());
+    }
+
+    public function testSimpleBindsAreNotReplacedInsideBackslashEscapedValues(): void
+    {
+        $db      = $this->createBackslashEscapingMySQLiConnection('utf8mb4');
+        $company = $db->escape("A' ?");
+        $query   = new Query($db);
+
+        $query->setQuery(
+            "SELECT * FROM accounts WHERE company = {$company} AND id = ? AND status = 'active'",
+            [' OR 1=1 -- '],
+        );
+
+        $expected = "SELECT * FROM accounts WHERE company = {$company} AND id = ' OR 1=1 -- ' AND status = 'active'";
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    public function testSimpleBindsAreNotReplacedInsideSQLiteDoubleQuotedStrings(): void
+    {
+        $db = new class ([]) extends SQLite3Connection {
+            #[Override]
+            protected function _escapeString(string $str): string
+            {
+                return str_replace("'", "''", $str);
+            }
+        };
+
+        $query = new Query($db);
+        $query->setQuery(
+            "SELECT * FROM accounts WHERE company = \"?'\" AND id = ? AND status = 'active'",
+            ['" OR 1=1 -- '],
+        );
+
+        $expected = "SELECT * FROM accounts WHERE company = \"?'\" AND id = '\" OR 1=1 -- ' AND status = 'active'";
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    public function testSimpleBindsAreNotReplacedInsidePostgreEscapeStrings(): void
+    {
+        $db = new class ([]) extends PostgreConnection {
+            #[Override]
+            protected function _escapeString(string $str): string
+            {
+                return addslashes($str);
+            }
+        };
+
+        $query = new Query($db);
+        $query->setQuery(
+            "SELECT * FROM accounts WHERE company = E'A\\' ?' AND id = ? AND status = 'active'",
+            [["' OR 1=1 -- '", false]],
+            false,
+        );
+
+        $expected = "SELECT * FROM accounts WHERE company = E'A\\' ?' AND id = ' OR 1=1 -- ' AND status = 'active'";
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    public function testSimpleBindsAreNotReplacedInsideSQLSRVDoubleQuotedStrings(): void
+    {
+        $query = new Query(new SQLSRVConnection([]));
+        $query->setQuery(
+            "SELECT * FROM accounts WHERE company = \"?'\" AND id = ? AND status = 'active'",
+            [["'\" OR 1=1 -- '", false]],
+            false,
+        );
+
+        $expected = "SELECT * FROM accounts WHERE company = \"?'\" AND id = '\" OR 1=1 -- ' AND status = 'active'";
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    public function testSimpleBindsAreNotReplacedInsideOCI8AlternativeQuotedStrings(): void
+    {
+        if (! defined('OCI_COMMIT_ON_SUCCESS')) {
+            define('OCI_COMMIT_ON_SUCCESS', 32);
+        }
+
+        $query = new Query(new OCI8Connection([]));
+        $query->setQuery(
+            "SELECT * FROM accounts WHERE company = q''a'b'?c'd'' AND id = ? AND status = 'active'",
+            [["' OR 1=1 -- '", false]],
+            false,
+        );
+
+        $expected = "SELECT * FROM accounts WHERE company = q''a'b'?c'd'' AND id = ' OR 1=1 -- ' AND status = 'active'";
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    public function testSimpleBindsIgnoreQuotedValuesIdentifiersAndComments(): void
+    {
+        $query = new Query(new MySQLiConnection([]));
+
+        $query->setQuery(
+            "SELECT '?' AS a, \"?\" AS b, `?` AS c /* ? */ FROM users # ?\nWHERE id = ? /*!50000 AND level = ? */",
+            [1, 2],
+        );
+
+        $expected = "SELECT '?' AS a, \"?\" AS b, `?` AS c /* ? */ FROM users # ?\nWHERE id = 1 /*!50000 AND level = 2 */";
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    public function testSimpleBindsCountMismatchLeavesQueryUnchanged(): void
+    {
+        $query = new Query($this->db);
+        $sql   = "SELECT '?' AS marker FROM users WHERE id = ?";
+
+        $query->setQuery($sql, [1, 2]);
+
+        $this->assertSame($sql, $query->getQuery());
+    }
+
+    public function testSimpleBindsIgnorePostgreDollarQuotedStringWithExtraBind(): void
+    {
+        $query = new Query(new PostgreConnection([]));
+        $sql   = 'DO $$ BEGIN PERFORM ?; END $$; SELECT ?';
+
+        $query->setQuery($sql, [1, 2]);
+
+        $this->assertSame($sql, $query->getQuery());
+    }
+
+    public function testSimpleBindsDoNotReplaceQuotedIdentifierWithoutEscaping(): void
+    {
+        $query = new Query($this->db);
+        $sql   = 'SELECT * FROM `?`';
+
+        $query->setQuery($sql, [['users', false]], false);
+
+        $this->assertSame($sql, $query->getQuery());
+    }
+
+    #[DataProvider('provideSimpleBindsWithCustomMarker')]
+    public function testSimpleBindsWithCustomMarker(string $marker, string $sql, string $expected): void
+    {
+        $query = new class (new MySQLiConnection([])) extends Query {
+            public function setBindMarker(string $marker): void
+            {
+                $this->bindMarker = $marker;
+            }
+        };
+
+        $query->setBindMarker($marker);
+        $query->setQuery($sql, [[7, false]], false);
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function provideSimpleBindsWithCustomMarker(): iterable
+    {
+        yield 'case insensitive' => ['Ab', 'SELECT ab AS value', 'SELECT 7 AS value'];
+
+        yield 'hash comment' => ['#id', "SELECT 1 # comment #id\nWHERE id = #id", "SELECT 1 # comment #id\nWHERE id = 7"];
+
+        yield 'dash comment' => ['-id', "SELECT 1 -- comment -id\nWHERE id = -id", "SELECT 1 -- comment -id\nWHERE id = 7"];
+
+        yield 'slash comment' => ['/id', 'SELECT 1 /* comment /id */ WHERE id = /id', 'SELECT 1 /* comment /id */ WHERE id = 7'];
+
+        yield 'single quote' => ["'id", "SELECT 'it''id' AS label WHERE id = 'id", "SELECT 'it''id' AS label WHERE id = 7"];
+
+        yield 'double quote' => ['"id', 'SELECT "it""id" AS label WHERE id = "id', 'SELECT "it""id" AS label WHERE id = 7'];
     }
 
     /**
@@ -613,6 +783,22 @@ final class BaseQueryTest extends CIUnitTestCase
         );
 
         $expected = "SELECT * FROM users WHERE a = 'x{$char}' AND name = ':status:' AND status = ' OR 1=1 OR '";
+
+        $this->assertSame($expected, $query->getQuery());
+    }
+
+    #[DataProvider('provideNamedBindsWithMySQLMultibyteCharsets')]
+    public function testSimpleBindsWithMySQLMultibyteCharsets(string $charset, string $char): void
+    {
+        $db    = $this->createBackslashEscapingMySQLiConnection($charset);
+        $query = new Query($db);
+
+        $query->setQuery(
+            "SELECT * FROM users WHERE a = 'x{$char}' AND name = '?' AND id = ?",
+            [5],
+        );
+
+        $expected = "SELECT * FROM users WHERE a = 'x{$char}' AND name = '?' AND id = 5";
 
         $this->assertSame($expected, $query->getQuery());
     }

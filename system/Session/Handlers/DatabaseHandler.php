@@ -148,6 +148,18 @@ class DatabaseHandler extends BaseHandler
         return $result;
     }
 
+    #[Override]
+    public function validateId(string $id): bool
+    {
+        $builder = $this->db->table($this->table)->where('id', $this->idPrefix . $id);
+
+        if ($this->matchIP) {
+            $builder = $builder->where('ip_address', $this->ipAddress);
+        }
+
+        return $builder->countAllResults() > 0;
+    }
+
     /**
      * Sets SELECT clause.
      *

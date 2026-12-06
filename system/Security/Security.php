@@ -113,7 +113,7 @@ class Security implements SecurityInterface
     #[Override]
     public function verify(RequestInterface $request): static
     {
-        $method = $request->getMethod();
+        $method = strtoupper($request->getMethod());
 
         // Protect POST, PUT, DELETE, PATCH requests only
         if (! in_array($method, [Method::POST, Method::PUT, Method::DELETE, Method::PATCH], true)) {

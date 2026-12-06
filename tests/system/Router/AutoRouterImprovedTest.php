@@ -57,6 +57,55 @@ final class AutoRouterImprovedTest extends CIUnitTestCase
         );
     }
 
+    public function testConstructorControllerListStillProtectsDefinedControllers(): void
+    {
+        $router = new AutoRouterImproved(
+            ['\\' . Mycontroller::class],
+            'CodeIgniter\Router\Controllers',
+            'Home',
+            'index',
+            true,
+        );
+        $this->expectException(PageNotFoundException::class);
+        $this->expectExceptionMessage('Cannot access the controller in Defined Routes. Controller: \\' . Mycontroller::class);
+
+        $router->getRoute('mycontroller', Method::GET);
+    }
+
+    public function testControllerListClosureIsResolvedOnlyWhenControllerIsFound(): void
+    {
+        $calls  = 0;
+        $router = new AutoRouterImproved(
+            static function () use (&$calls): array {
+                $calls++;
+
+                return ['\\' . Mycontroller::class];
+            },
+            'CodeIgniter\Router\Controllers',
+            'Missing',
+            'index',
+            true,
+        );
+
+        try {
+            $router->getRoute('unknown-controller', Method::GET);
+            $this->fail('The controller must not be found.');
+        } catch (PageNotFoundException) {
+            $this->assertSame(0, $calls);
+        }
+
+        try {
+            $router->getRoute('mycontroller', Method::GET);
+            $this->fail('The controller in defined routes must be protected.');
+        } catch (PageNotFoundException $e) {
+            $this->assertSame(1, $calls);
+            $this->assertSame(
+                'Cannot access the controller in Defined Routes. Controller: \\' . Mycontroller::class,
+                $e->getMessage(),
+            );
+        }
+    }
+
     public function testAutoRouteFindsDefaultControllerAndMethodGet(): void
     {
         $this->collection->setDefaultController('Index');

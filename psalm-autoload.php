@@ -15,6 +15,7 @@ $excludeDirs = [
 ];
 $excludeFiles = [
     'tests/_support/Config/Routes.php',
+    'tests/_support/Router/Config/Routes.php',
 ];
 
 foreach ($directories as $directory) {

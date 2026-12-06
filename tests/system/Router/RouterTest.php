@@ -14,12 +14,14 @@ declare(strict_types=1);
 namespace CodeIgniter\Router;
 
 use Closure;
+use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Exceptions\BadRequestException;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\Method;
+use CodeIgniter\HTTP\SiteURI;
 use CodeIgniter\Router\Attributes\Filter;
 use CodeIgniter\Router\Exceptions\RouterException;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -30,7 +32,10 @@ use Config\Routing;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\Support\Controllers\Hello;
+use Tests\Support\Controllers\Newautorouting;
 use Tests\Support\Filters\Customfilter;
+use Tests\Support\Router\Controllers\CallableController;
 use Tests\Support\Router\Controllers\InvalidAttributeController;
 
 /**
@@ -110,6 +115,293 @@ final class RouterTest extends CIUnitTestCase
         $this->expectException(PageNotFoundException::class);
 
         $router->handle('0');
+    }
+
+    #[DataProvider('provideAutoRoutesImprovedProtectsDefinedControllers')]
+    public function testAutoRoutesImprovedProtectsDefinedControllers(string $registrationMethod): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+
+        $handler = '\\' . Newautorouting::class . '::getIndex';
+        $options = ['filter' => 'auth'];
+
+        if ($registrationMethod === 'map') {
+            $this->collection->map(['backoffice' => $handler], $options);
+        } else {
+            $this->collection->{$registrationMethod}('backoffice', $handler, $options);
+        }
+
+        $router = new Router($this->collection, $this->request);
+
+        $this->assertSame('\\' . Newautorouting::class, $router->handle('backoffice'));
+        $this->assertSame('getIndex', $router->methodName());
+        $this->assertSame(['auth'], $router->getFilters());
+
+        $this->expectException(PageNotFoundException::class);
+        $this->expectExceptionMessage(
+            'Cannot access the controller in Defined Routes. Controller: \\' . Newautorouting::class,
+        );
+
+        $router->handle('newautorouting');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAutoRoutesImprovedProtectsDefinedControllers(): iterable
+    {
+        yield 'get' => ['get'];
+
+        yield 'add' => ['add'];
+
+        yield 'map' => ['map'];
+    }
+
+    /**
+     * @param Closure(): mixed $handler
+     * @param class-string     $controller
+     */
+    #[DataProvider('provideAutoRoutesImprovedProtectsNamedClosures')]
+    public function testAutoRoutesImprovedProtectsNamedClosures(Closure $handler, string $controller, string $uri): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace(substr($controller, 0, strrpos($controller, '\\')));
+        $this->collection->get('backoffice', $handler, ['filter' => 'auth']);
+
+        $router = new Router($this->collection, $this->request);
+        $this->assertSame($handler, $router->handle('backoffice'));
+        $this->assertSame(['auth'], $router->getFilters());
+        $this->expectException(PageNotFoundException::class);
+        $this->expectExceptionMessage('Cannot access the controller in Defined Routes.');
+
+        $router->handle($uri);
+    }
+
+    /**
+     * @return iterable<string, array{Closure(): mixed, class-string, string}>
+     */
+    public static function provideAutoRoutesImprovedProtectsNamedClosures(): iterable
+    {
+        yield 'first class method' => [(new Newautorouting())->getIndex(...), Newautorouting::class, 'newautorouting'];
+
+        yield 'from callable' => [Closure::fromCallable([new Newautorouting(), 'getIndex']), Newautorouting::class, 'newautorouting'];
+
+        yield 'static method' => [CallableController::getIndex(...), CallableController::class, 'callable-controller'];
+    }
+
+    public function testAutoRoutesImprovedProtectsDeclaredClassAlias(): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        class_alias(Newautorouting::class, 'Tests\Support\Controllers\DeclaredRoutingAlias');
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+        $this->collection->get('backoffice', '\Tests\Support\Controllers\DeclaredRoutingAlias::getIndex', ['filter' => 'auth']);
+
+        $router = new Router($this->collection, $this->request);
+        $this->assertSame(['auth'], $this->collection->getFiltersForRoute('backoffice'));
+        $this->expectException(PageNotFoundException::class);
+        $this->expectExceptionMessage('Cannot access the controller in Defined Routes.');
+
+        $router->handle('newautorouting');
+    }
+
+    public function testAutoRoutesImprovedProtectsAliasLoadedAfterRouterConstruction(): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+        $this->collection->get('backoffice', '\Tests\Support\Controllers\LateRoutingAlias::getIndex', ['filter' => 'auth']);
+        $router = new Router($this->collection, $this->request);
+        class_alias(Newautorouting::class, 'Tests\Support\Controllers\LateRoutingAlias');
+        $this->expectException(PageNotFoundException::class);
+
+        $router->handle('newautorouting');
+    }
+
+    public function testAutoRoutesImprovedProtectsAutoRoutedClassAlias(): void
+    {
+        config(Feature::class)->autoRoutesImproved      = true;
+        config(Routing::class)->translateUriToCamelCase = false;
+        class_alias(Newautorouting::class, 'Tests\Support\Controllers\AutoRoutingAlias');
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+        $this->collection->get('backoffice', '\\' . Newautorouting::class . '::getIndex', ['filter' => 'auth']);
+        $router = new Router($this->collection, $this->request);
+        $this->expectException(PageNotFoundException::class);
+
+        $router->handle('autoRoutingAlias');
+    }
+
+    public function testAutoRoutesImprovedProtectsControllersAddedAfterRouting(): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+        $router = new Router($this->collection, $this->request);
+        $this->assertSame('\\' . Newautorouting::class, $router->handle('newautorouting'));
+
+        $this->collection->get('backoffice', '\\' . Newautorouting::class . '::getIndex', ['filter' => 'auth']);
+        $this->expectException(PageNotFoundException::class);
+
+        $router->handle('newautorouting');
+    }
+
+    public function testAutoRoutesImprovedUsesRoutesAfterReset(): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+        $this->collection->get('backoffice', '\\' . Newautorouting::class . '::getIndex', ['filter' => 'auth']);
+        $router = new Router($this->collection, $this->request);
+
+        $this->collection->resetRoutes();
+
+        $this->assertSame('\\' . Newautorouting::class, $router->handle('newautorouting'));
+        $this->assertSame([], $router->getFilters());
+    }
+
+    public function testAutoRoutesImprovedProtectsDiscoveredModuleControllers(): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        $locator                                   = $this->createMock(FileLocatorInterface::class);
+        $locator->expects($this->once())->method('search')->with('Config/Routes.php')
+            ->willReturn([SUPPORTPATH . 'Router/Config/Routes.php']);
+        $modules                   = new Modules();
+        $modules->enabled          = true;
+        $modules->aliases          = ['routes'];
+        $routing                   = new Routing();
+        $routing->autoRoute        = true;
+        $routing->defaultNamespace = 'Tests\Support\Controllers';
+        $collection                = new RouteCollection($locator, $modules, $routing);
+        $router                    = new Router($collection, $this->request);
+
+        $this->assertSame('\\' . Newautorouting::class, $router->handle('private-module'));
+        $this->assertSame(['auth'], $router->getFilters());
+        $this->expectException(PageNotFoundException::class);
+        $this->expectExceptionMessage('Cannot access the controller in Defined Routes.');
+
+        $router->handle('newautorouting');
+    }
+
+    public function testAutoRoutesImprovedPreservesCustomControllerProtection(): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        $modules                                   = new Modules();
+        $modules->enabled                          = false;
+        $routing                                   = new Routing();
+        $routing->autoRoute                        = true;
+        $routing->defaultNamespace                 = 'Tests\Support\Controllers';
+        $collection                                = new class (service('locator'), $modules, $routing) extends RouteCollection {
+            public int $calls = 0;
+
+            #[Override]
+            public function getRegisteredControllers(?string $verb = '*'): array
+            {
+                $this->calls++;
+
+                return [...parent::getRegisteredControllers($verb), '\\' . Newautorouting::class];
+            }
+        };
+
+        $router = new Router($collection, $this->request);
+        $this->assertSame(0, $collection->calls);
+        $this->expectException(PageNotFoundException::class);
+        $this->expectExceptionMessage('Cannot access the controller in Defined Routes.');
+
+        try {
+            $router->handle('newautorouting');
+        } finally {
+            $this->assertSame(1, $collection->calls);
+        }
+    }
+
+    /**
+     * @param array{hostname?: string, subdomain?: string} $options
+     */
+    #[DataProvider('provideAutoRoutesImprovedProtectsHostRestrictedControllers')]
+    public function testAutoRoutesImprovedProtectsHostRestrictedControllers(string $registrationMethod, array $options, bool $hostMatches): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+        $server                                    = service('superglobals')->getServerArray();
+        $this->request->setGlobal('server', array_replace($server, ['HTTP_HOST' => 'www.example.com']));
+
+        try {
+            $this->createRouteCollection();
+            $this->collection->resetRoutes();
+            $this->collection->setAutoRoute(true);
+            $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+
+            $handler           = 'Newautorouting::getIndex';
+            $options['filter'] = 'auth';
+
+            if ($registrationMethod === 'map') {
+                $this->collection->map(['newautorouting' => $handler], $options);
+            } else {
+                $this->collection->{$registrationMethod}('newautorouting', $handler, $options);
+            }
+
+            $router = new Router($this->collection, $this->request);
+
+            if ($hostMatches) {
+                $this->assertSame('\\' . Newautorouting::class, $router->handle('newautorouting'));
+                $this->assertSame('getIndex', $router->methodName());
+                $this->assertSame(['auth'], $router->getFilters());
+            } else {
+                $this->assertSame([], $this->collection->getRoutes(Method::GET));
+            }
+
+            $this->expectException(PageNotFoundException::class);
+            $this->expectExceptionMessage(
+                'Cannot access the controller in Defined Routes. Controller: \\' . Newautorouting::class,
+            );
+
+            $router->handle($hostMatches ? 'newautorouting/extra' : 'newautorouting');
+        } finally {
+            $this->request->setGlobal('server', $server);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, array{hostname?: string, subdomain?: string}, bool}>
+     */
+    public static function provideAutoRoutesImprovedProtectsHostRestrictedControllers(): iterable
+    {
+        foreach (['get', 'add', 'map'] as $method) {
+            yield $method . ' matching hostname' => [$method, ['hostname' => 'www.example.com'], true];
+
+            yield $method . ' other hostname' => [$method, ['hostname' => 'admin.example.com'], false];
+
+            yield $method . ' matching subdomain' => [$method, ['subdomain' => 'www'], true];
+
+            yield $method . ' other subdomain' => [$method, ['subdomain' => 'admin'], false];
+        }
+    }
+
+    public function testAutoRoutesImprovedAllowsControllersOutsideDefinedRoutes(): void
+    {
+        config(Feature::class)->autoRoutesImproved = true;
+
+        $this->collection->resetRoutes();
+        $this->collection->setAutoRoute(true);
+        $this->collection->setDefaultNamespace('Tests\Support\Controllers');
+        $this->collection->add('backoffice', '\\' . Hello::class . '::index', ['filter' => 'auth']);
+
+        $router = new Router($this->collection, $this->request);
+
+        $this->assertSame('\\' . Newautorouting::class, $router->handle('newautorouting'));
+        $this->assertSame('getIndex', $router->methodName());
+        $this->assertSame([], $router->getFilters());
     }
 
     public function testNotPermittedChars(): void
@@ -227,6 +519,44 @@ final class RouterTest extends CIUnitTestCase
 
         $this->assertIsCallable($router->controllerName());
         $this->assertSame('123-alpha', $actual);
+    }
+
+    public function testDoubleEncodedDotSegmentsRemainEncodedInRouteParameter(): void
+    {
+        $this->collection->get('download/(:any)', static fn (): string => 'download');
+
+        $uri = new SiteURI(new App(), 'download/%252e%252e%252fprivate%252fmarker.txt');
+
+        $router = new Router($this->collection, $this->request);
+        $router->handle($uri->getRoutePath());
+
+        $this->assertSame(['%2e%2e%2fprivate%2fmarker.txt'], $router->params());
+    }
+
+    public function testDoubleEncodedRouteNameDoesNotMatchProtectedRoute(): void
+    {
+        $this->collection->get('internal/stats', static fn (): string => 'private');
+        $this->collection->setAutoRoute(false);
+
+        $uri = new SiteURI(new App(), '%2569nternal/stats');
+
+        $router = new Router($this->collection, $this->request);
+
+        $this->expectException(PageNotFoundException::class);
+
+        $router->handle($uri->getRoutePath());
+    }
+
+    public function testLiteralPercentSignBeforeHexDigitsRemainsInRouteParameter(): void
+    {
+        $this->collection->get('files/(:any)', static fn (): string => 'files');
+
+        $uri = new SiteURI(new App(), 'files/a%25ab');
+
+        $router = new Router($this->collection, $this->request);
+        $router->handle($uri->getRoutePath());
+
+        $this->assertSame(['a%ab'], $router->params());
     }
 
     public function testClosuresWithTranslateURIDashes(): void

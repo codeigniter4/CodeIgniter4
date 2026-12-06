@@ -156,7 +156,7 @@ return [
             [
                 'identifier' => 'property.defaultValue',
                 'paths'      => [
-                    'docs/outgoing/view_parser.md:520',
+                    'docs/outgoing/view_parser.md:524',
                     'docs/testing/database.md:76',
                 ],
             ],
@@ -209,7 +209,7 @@ return [
             [
                 'identifier' => 'variable.implicitArray',
                 'paths'      => [
-                    'docs/incoming/routing.md:662',
+                    'docs/incoming/routing.md:665',
                     'docs/installation/upgrade_localization.md:45',
                 ],
             ],

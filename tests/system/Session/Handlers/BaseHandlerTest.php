@@ -131,6 +131,13 @@ final class BaseHandlerTest extends CIUnitTestCase
         };
     }
 
+    public function testCustomHandlerKeepsPermissiveIdValidation(): void
+    {
+        $handler = $this->createHandler();
+
+        $this->assertTrue($handler->validateId('unissued-id'));
+    }
+
     public function testConstructorInitializesCookieSameSiteFromConfig(): void
     {
         $cookieConfig           = new CookieConfig();

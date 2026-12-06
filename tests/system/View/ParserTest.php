@@ -537,12 +537,394 @@ final class ParserTest extends CIUnitTestCase
         $this->assertSame('<script>', $this->parser->renderString($template));
     }
 
+    public function testParsePairDoesNotInheritTopLevelRawContext(): void
+    {
+        $this->parser->setData(['title' => '<b>Trusted</b>'], 'raw');
+        $this->parser->setData(['rows' => [
+            ['title' => '<script>alert(1)</script>'],
+            ['title' => '<b>Untrusted</b>'],
+        ]]);
+
+        $this->assertSame(
+            '<b>Trusted</b>|&lt;script&gt;alert(1)&lt;/script&gt;;&lt;b&gt;Untrusted&lt;/b&gt;;|<b>Trusted</b>',
+            $this->parser->renderString('{title}|{rows}{title};{/rows}|{title}'),
+        );
+    }
+
+    public function testParseNestedPairDoesNotInheritTopLevelRawContext(): void
+    {
+        $this->parser->setData(['title' => '<b>Trusted</b>'], 'raw');
+        $this->parser->setData(['rows' => [[
+            'children' => [['title' => '<script>alert(1)</script>']],
+        ]]]);
+
+        $this->assertSame(
+            '<b>Trusted</b>|&lt;script&gt;alert(1)&lt;/script&gt;|<b>Trusted</b>',
+            $this->parser->renderString('{title}|{rows}{children}{title}{/children}{/rows}|{title}'),
+        );
+    }
+
+    #[DataProvider('provideParsePairKeepsTopLevelNonRawContext')]
+    public function testParsePairKeepsTopLevelNonRawContext(string $context): void
+    {
+        $value = '</script>"\'&\\ x';
+
+        $this->parser->setData(['title' => $value], $context);
+        $this->parser->setData(['rows' => [['title' => $value]]]);
+
+        $expected = esc($value, $context);
+
+        $this->assertSame(
+            $expected . '|' . $expected . ';|' . $expected,
+            $this->parser->renderString('{title}|{rows}{title};{/rows}|{title}'),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideParsePairKeepsTopLevelNonRawContext(): iterable
+    {
+        yield 'html' => ['html'];
+
+        yield 'js' => ['js'];
+
+        yield 'css' => ['css'];
+
+        yield 'url' => ['url'];
+
+        yield 'attr' => ['attr'];
+    }
+
     public function testEscapingSetDataWithOtherContext(): void
     {
         $template = '{ foo }';
 
         $this->parser->setData(['foo' => 'http://foo.com'], 'url');
         $this->assertSame('http%3A%2F%2Ffoo.com', $this->parser->renderString($template));
+    }
+
+    #[DataProvider('provideSetDataReplacesPreviousEscapingContext')]
+    public function testSetDataReplacesPreviousEscapingContext(?string $context): void
+    {
+        $this->parser->setData(['foo' => '<b>trusted</b>', 'bar' => '<b>retained</b>'], 'raw');
+        $this->parser->setData(['foo' => '<script>alert(1)</script>'], $context);
+
+        $this->assertSame(
+            '&lt;script&gt;alert(1)&lt;/script&gt;|<b>retained</b>',
+            $this->parser->renderString('{foo}|{bar}'),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string|null}>
+     */
+    public static function provideSetDataReplacesPreviousEscapingContext(): iterable
+    {
+        yield 'null' => [null];
+
+        yield 'empty string' => [''];
+    }
+
+    public function testSetVarReplacesPreviousEscapingContext(): void
+    {
+        $this->parser->setData(['foo' => '<b>trusted</b>'], 'raw');
+        $this->parser->setVar('foo', '<script>alert(1)</script>');
+
+        $this->assertSame('&lt;script&gt;alert(1)&lt;/script&gt;', $this->parser->renderString('{foo}'));
+    }
+
+    public function testSetVarWithContextKeepsExistingContextForEscapedValue(): void
+    {
+        $this->parser->setData(['foo' => '<b>trusted</b>'], 'raw');
+        $this->parser->setVar('foo', '<script>alert(1)</script>', 'html');
+
+        $this->assertSame(['foo' => '&lt;script&gt;alert(1)&lt;/script&gt;'], $this->parser->getData());
+        $this->assertSame('&lt;script&gt;alert(1)&lt;/script&gt;', $this->parser->renderString('{foo}'));
+    }
+
+    /**
+     * Returns a Parser overriding renderString() with the legacy implementation,
+     * which saves data without synchronizing the saved escaping contexts.
+     */
+    private function createLegacyRenderStringParser(): Parser
+    {
+        return new class ($this->config, $this->viewsDir, $this->loader) extends Parser {
+            #[Override]
+            public function renderString(string $template, ?array $options = null, ?bool $saveData = null): string
+            {
+                $this->tempData ??= $this->data;
+                $output = $this->parse($template, $this->tempData, $options);
+
+                if ($saveData ?? $this->config->saveData) {
+                    $this->data = $this->tempData;
+                }
+
+                $this->tempData = null;
+
+                return $output;
+            }
+        };
+    }
+
+    public function testSavedEscapingContextDoesNotApplyToValueSavedOutsideParser(): void
+    {
+        $parser = $this->createLegacyRenderStringParser();
+
+        $parser->setData(['teststring' => '<b>trusted</b>'], 'raw');
+        $parser->render('template1', saveData: true);
+        $parser->setData(['teststring' => '<script>alert(1)</script>'], 'html');
+        $parser->renderString('{teststring}', saveData: true);
+
+        $first  = $parser->render('template1', saveData: false);
+        $second = $parser->render('template1', saveData: false);
+
+        $expected = "<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>\n";
+
+        $this->assertSame($expected, $first);
+        $this->assertSame($expected, $second);
+        $this->assertSame('html', $parser->shouldAddEscaping('{teststring}'));
+    }
+
+    public function testSavedRawContextDoesNotReplacePendingContextOfValueSavedDirectly(): void
+    {
+        $parser = new class ($this->config, $this->viewsDir, $this->loader) extends Parser {
+            public function savePendingData(): void
+            {
+                $this->data = $this->tempData;
+            }
+        };
+
+        $parser->setData(['teststring' => '<script>alert(1)</script>'], 'raw');
+        $parser->render('template1', saveData: true);
+        $parser->setData(['teststring' => '<script>alert(1)</script>'], 'html');
+        $parser->savePendingData();
+
+        $first  = $parser->render('template1', saveData: false);
+        $second = $parser->render('template1', saveData: false);
+
+        $expected = "<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>\n";
+
+        $this->assertSame($expected, $first);
+        $this->assertSame($expected, $second);
+    }
+
+    #[DataProvider('provideEscapingContextSavedOutsideParserIsRetained')]
+    public function testEscapingContextSavedOutsideParserIsRetained(
+        string $value,
+        string $context,
+        bool $setOtherData,
+        string $template,
+        string $expected,
+    ): void {
+        $parser = $this->createLegacyRenderStringParser();
+
+        $parser->setData(['teststring' => '<b>same</b>'], 'raw');
+        $parser->render('template1', saveData: true);
+        $parser->setData(['teststring' => $value], $context);
+        $parser->renderString('{teststring}', saveData: true);
+
+        if ($setOtherData) {
+            $parser->setData(['other' => 'value']);
+        }
+
+        $parser->render('template1', saveData: false);
+
+        $this->assertSame($expected, $parser->renderString($template, saveData: false));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, bool, string, string}>
+     */
+    public static function provideEscapingContextSavedOutsideParserIsRetained(): iterable
+    {
+        $url = ['javascript:alert(1)', 'url', false, '<a href="{teststring}">click</a>', '<a href="javascript%3Aalert%281%29">click</a>'];
+
+        yield 'url context' => $url;
+
+        yield 'url context with pending data' => [$url[0], $url[1], true, $url[3], $url[4]];
+
+        yield 'same value with html context' => ['<b>same</b>', 'html', false, '{teststring}', '&lt;b&gt;same&lt;/b&gt;'];
+    }
+
+    public function testResetDataPreservesPendingDataAndClearsEscapingContexts(): void
+    {
+        $this->parser->setData(['foo' => '<b>trusted</b>'], 'raw');
+
+        $this->assertSame($this->parser, $this->parser->resetData());
+        $this->assertSame(['foo' => '<b>trusted</b>'], $this->parser->getData());
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{foo}'));
+        $this->assertSame('&lt;b&gt;trusted&lt;/b&gt;', $this->parser->renderString('{foo}', saveData: false));
+    }
+
+    public function testResetDataClearsSavedDataAndEscapingContexts(): void
+    {
+        $this->parser->setData(['foo' => '<b>saved</b>'], 'raw');
+        $this->parser->renderString('{foo}', saveData: true);
+        $this->parser->resetData();
+
+        $this->assertSame([], $this->parser->getData());
+        $this->assertSame('{foo}', $this->parser->renderString('{foo}', saveData: false));
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{foo}'));
+    }
+
+    public function testResetDataDoesNotRestoreSavedDataOrContextsAfterPendingRender(): void
+    {
+        $this->parser->setData(['foo' => '<b>saved</b>'], 'raw');
+        $this->parser->renderString('{foo}', saveData: true);
+        $this->parser->setData(['bar' => '<b>pending</b>'], 'raw');
+        $this->parser->resetData();
+
+        $this->assertSame(['foo' => '<b>saved</b>', 'bar' => '<b>pending</b>'], $this->parser->getData());
+        $this->assertSame(
+            '&lt;b&gt;saved&lt;/b&gt;|&lt;b&gt;pending&lt;/b&gt;',
+            $this->parser->renderString('{foo}|{bar}', saveData: false),
+        );
+        $this->assertSame([], $this->parser->getData());
+        $this->assertSame('{foo}|{bar}', $this->parser->renderString('{foo}|{bar}', saveData: false));
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{foo}'));
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{bar}'));
+    }
+
+    #[DataProvider('provideEscapingContextRenderMethods')]
+    public function testRenderRetainsSavedEscapingContexts(string $method, string $template): void
+    {
+        $this->parser->setData(['teststring' => '<b>saved</b>'], 'raw');
+
+        $this->assertSame("<h1><b>saved</b></h1>\n", $this->parser->{$method}($template, saveData: true));
+        $this->assertSame("<h1><b>saved</b></h1>\n", $this->parser->{$method}($template, saveData: false));
+    }
+
+    #[DataProvider('provideEscapingContextRenderMethods')]
+    public function testRenderDiscardsTemporaryEscapingContexts(string $method, string $template): void
+    {
+        $this->parser->setData(['teststring' => '<b>temporary</b>'], 'raw');
+
+        $this->assertSame("<h1><b>temporary</b></h1>\n", $this->parser->{$method}($template, saveData: false));
+        $this->assertSame([], $this->parser->getData());
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{teststring}'));
+
+        $this->parser->setData(['teststring' => '<script>alert(1)</script>']);
+
+        $this->assertSame(
+            "<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>\n",
+            $this->parser->{$method}($template, saveData: false),
+        );
+    }
+
+    #[DataProvider('provideEscapingContextRenderMethods')]
+    public function testRenderRestoresSavedDefaultEscapingContext(string $method, string $template): void
+    {
+        $this->parser->setData(['teststring' => '<script>alert(1)</script>']);
+        $this->parser->{$method}($template, saveData: true);
+        $this->parser->setData(['teststring' => '<b>temporary</b>'], 'raw');
+
+        $this->assertSame("<h1><b>temporary</b></h1>\n", $this->parser->{$method}($template, saveData: false));
+        $this->assertSame(
+            "<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>\n",
+            $this->parser->{$method}($template, saveData: false),
+        );
+    }
+
+    #[DataProvider('provideEscapingContextRenderMethods')]
+    public function testRenderRestoresSavedExplicitEscapingContext(string $method, string $template): void
+    {
+        $this->parser->setData(['teststring' => '<b>saved</b>'], 'raw');
+        $this->parser->{$method}($template, saveData: true);
+        $this->parser->setData(['teststring' => '<b>temporary</b>'], 'html');
+
+        $this->assertSame(
+            "<h1>&lt;b&gt;temporary&lt;/b&gt;</h1>\n",
+            $this->parser->{$method}($template, saveData: false),
+        );
+        $this->assertSame("<h1><b>saved</b></h1>\n", $this->parser->{$method}($template, saveData: false));
+    }
+
+    #[DataProvider('provideEscapingContextRenderMethods')]
+    public function testRenderRetainsTemporaryContextForIdenticalSavedRawValue(string $method, string $template): void
+    {
+        $this->parser->setData(['teststring' => '<b>same</b>'], 'raw');
+        $this->parser->{$method}($template, saveData: true);
+        $this->parser->setData(['teststring' => '<b>same</b>'], 'html');
+
+        $temporary = $this->parser->{$method}($template, saveData: false);
+        $later     = $this->parser->{$method}($template, saveData: false);
+
+        $expected = "<h1>&lt;b&gt;same&lt;/b&gt;</h1>\n";
+
+        $this->assertSame($expected, $temporary);
+        $this->assertSame($expected, $later);
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{teststring}'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideEscapingContextRenderMethods(): iterable
+    {
+        yield 'file' => ['render', 'template1'];
+
+        yield 'string' => ['renderString', "<h1>{teststring}</h1>\n"];
+    }
+
+    public function testEscapingContextIsReplacedBetweenStringAndFileRenders(): void
+    {
+        $this->parser->setData(['teststring' => '<b>trusted</b>'], 'raw');
+        $this->parser->renderString('{teststring}');
+        $this->parser->setData(['teststring' => '<script>alert(1)</script>']);
+
+        $this->assertSame(
+            "<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>\n",
+            $this->parser->render('template1'),
+        );
+    }
+
+    public function testNestedRenderPreservesOuterEscapingContexts(): void
+    {
+        $this->config->filters['nested'] = fn (mixed $value): string => $this->parser->renderString((string) $value, saveData: false);
+        $this->parser->setData(['foo' => '<b>trusted</b>'], 'raw');
+        $this->parser->setData(['nested' => '{foo}']);
+
+        $this->assertSame(
+            '<b>trusted</b>|<b>trusted</b>',
+            $this->parser->renderString('{nested|nested}|{foo}', saveData: false),
+        );
+        $this->assertSame([], $this->parser->getData());
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{foo}'));
+    }
+
+    public function testDataSetDuringRenderingDoesNotChangeCurrentEscapingContexts(): void
+    {
+        $this->config->filters['update'] = function (string $value): string {
+            $this->parser->setData(['foo' => '<b>trusted</b>'], 'raw');
+
+            return $value;
+        };
+        $this->parser->setData(['first' => 'before', 'foo' => '<script>alert(1)</script>']);
+
+        $this->assertSame(
+            'before|&lt;script&gt;alert(1)&lt;/script&gt;',
+            $this->parser->renderString('{first|update}|{foo}', saveData: true),
+        );
+        $this->assertSame('<b>trusted</b>', $this->parser->renderString('{foo}', saveData: false));
+    }
+
+    public function testEscapingContextsRemainConsistentAfterFilterException(): void
+    {
+        $this->config->filters['fail'] = static fn (mixed $value): never => throw new RuntimeException('Filter failed.');
+        $this->parser->setData(['foo' => '<b>trusted</b>'], 'raw');
+
+        try {
+            $this->parser->renderString('{foo|fail}', saveData: false);
+            $this->fail('The filter exception was not propagated.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Filter failed.', $exception->getMessage());
+        }
+
+        $this->assertSame(['foo' => '<b>trusted</b>'], $this->parser->getData());
+        $this->assertSame('<b>trusted</b>', $this->parser->renderString('{foo}', saveData: false));
+        $this->assertSame([], $this->parser->getData());
+        $this->assertSame('html', $this->parser->shouldAddEscaping('{foo}'));
     }
 
     public function testNoEscapingSetData(): void

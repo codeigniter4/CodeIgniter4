@@ -160,6 +160,9 @@ $db->query($sql, [3, 'live', 'Rick']);
 
 The question marks in the query are automatically replaced with the values in the array in the second parameter of the query function.
 
+!!! note "Note"
+    Placeholders (`?` and `:name:`) are only recognized where the SQL parser would see them as part of the query. A placeholder inside a quoted string, a quoted identifier, or a SQL comment is left untouched. To bind a string value, such as a `LIKE` pattern, put the whole value in the bind array (for example, `['%Rick%']` or `['name' => '%Rick%']`) and leave the placeholder unquoted.
+
 Bindings also work with arrays, which will be transformed to IN sets:
 
 ```php
@@ -208,9 +211,6 @@ $db->query($sql, [
 
 !!! note "Note"
     Each name in the query MUST be surrounded by colons.
-
-!!! note "Note"
-    Placeholders are only recognized where the SQL parser would see them as part of the query. A placeholder inside a quoted string, a quoted identifier, or a SQL comment is left untouched. If you need a value inside a quoted string, for example in a `LIKE` pattern, put the whole string into the bound value (`'name' => '%Rick%'`) and use the placeholder without quotes.
 
 ## Handling Errors
 

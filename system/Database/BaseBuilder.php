@@ -196,6 +196,7 @@ class BaseBuilder
      *   constraints?: array<array-key, RawSql|string>,
      *   setQueryAsData?: string,
      *   sql?: string,
+     *   deleteBatchDataOffset?: int,
      *   alias?: string,
      *   fieldTypes?: array<string, array<string, string>>
      * }
@@ -3565,7 +3566,9 @@ class BaseBuilder
 
             $sql = 'DELETE ' . $table . ' FROM ' . $table . "\n";
 
-            $sql .= "INNER JOIN (\n{:_table_:}";
+            $sql .= "INNER JOIN (\n";
+            $this->QBOptions['deleteBatchDataOffset'] = strlen($sql);
+            $sql .= '{:_table_:}';
 
             $sql .= ') ' . $alias . "\n";
 
@@ -3588,7 +3591,8 @@ class BaseBuilder
 
             $sql .= ' ' . $this->compileWhereHaving('QBWhere');
 
-            $this->QBOptions['sql'] = trim($sql);
+            // Preserve the prefix length used for the batch data offset.
+            $this->QBOptions['sql'] = rtrim($sql);
         }
 
         if (isset($this->QBOptions['setQueryAsData'])) {
@@ -3607,7 +3611,14 @@ class BaseBuilder
             ) . "\n";
         }
 
-        return $this->compileBatchBinds(str_replace('{:_table_:}', $data, $sql));
+        // Replace only the placeholder added above, not matching text in escaped WHERE values.
+        $offset = $this->QBOptions['deleteBatchDataOffset'] ?? strpos($sql, '{:_table_:}');
+
+        if ($offset !== false) {
+            $sql = substr_replace($sql, $data, $offset, strlen('{:_table_:}'));
+        }
+
+        return $this->compileBatchBinds($sql);
     }
 
     /**

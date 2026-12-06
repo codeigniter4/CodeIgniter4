@@ -637,7 +637,7 @@ class Filters
      */
     protected function processMethods()
     {
-        $method = $this->request->getMethod();
+        $method = strtoupper($this->request->getMethod());
 
         if (array_key_exists($method, $this->config->methods)) {
             $oldFilterOrder = config(Feature::class)->oldFilterOrder ?? false; // @phpstan-ignore nullCoalesce.property

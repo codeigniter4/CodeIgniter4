@@ -571,18 +571,22 @@ final class RequestTest extends CIUnitTestCase
     }
 
     /**
-     * @param array<string, string> $proxyIPs
+     * @param array<string, string>    $proxyIPs
+     * @param list<string>|string|null $forwardedFor
      */
     #[DataProvider('provideGetIPAddressThruProxy')]
     public function testGetIPAddressThruProxy(
         string $expected,
         string $remoteAddr,
         array $proxyIPs,
-        string $forwardedFor,
+        array|string|null $forwardedFor,
+        string $header = 'X-Forwarded-For',
     ): void {
-        service('superglobals')
-            ->setServer('REMOTE_ADDR', $remoteAddr)
-            ->setServer('HTTP_X_FORWARDED_FOR', $forwardedFor);
+        service('superglobals')->setServer('REMOTE_ADDR', $remoteAddr);
+
+        if ($forwardedFor !== null) {
+            service('superglobals')->setServer('HTTP_' . strtoupper(str_replace('-', '_', $header)), $forwardedFor);
+        }
 
         $config           = new App();
         $config->proxyIPs = $proxyIPs;
@@ -594,11 +598,127 @@ final class RequestTest extends CIUnitTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, array<string, string>, string}>
+     * @return iterable<string, array{0: string, 1: string, 2: array<string, string>, 3: list<string>|string|null, 4?: string}>
      */
     public static function provideGetIPAddressThruProxy(): iterable
     {
         yield from [
+            'attacker supplied prefix' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                '127.0.0.1, 203.0.113.195',
+            ],
+            'multiple trusted proxies' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Forwarded-For'],
+                '127.0.0.1, 203.0.113.195, 192.168.5.21',
+            ],
+            'mixed IPv4 and IPv6 proxies' => [
+                '2001:db8:1::123',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '2001:db8:2::/48' => 'X-Forwarded-For'],
+                '127.0.0.1, 2001:db8:1::123, 2001:db8:2::5',
+            ],
+            'IPv6 connection peer with IPv4 proxy' => [
+                '203.0.113.195',
+                '2001:db8:2::5',
+                ['2001:db8:2::/48' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Forwarded-For'],
+                '127.0.0.1, 203.0.113.195, 192.168.5.21',
+            ],
+            'untrusted intermediate proxy' => [
+                '192.168.5.21',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                '127.0.0.1, 203.0.113.195, 192.168.5.21',
+            ],
+            'untrusted connection peer with valid header' => [
+                '203.0.113.195',
+                '203.0.113.195',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                '127.0.0.1, 192.168.5.21',
+            ],
+            'no trusted proxies' => [
+                '203.0.113.195',
+                '203.0.113.195',
+                [],
+                '127.0.0.1, 192.168.5.21',
+            ],
+            'whitespace around chain entries' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Forwarded-For'],
+                "127.0.0.1,\t203.0.113.195 \t, 192.168.5.21\t",
+            ],
+            'invalid attacker supplied prefix' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                'unknown, 203.0.113.195',
+            ],
+            'empty attacker supplied prefix' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                ', 203.0.113.195',
+            ],
+            'all addresses trusted' => [
+                '192.168.5.21',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Forwarded-For'],
+                '192.168.5.21, 192.168.5.22',
+            ],
+            'single address also matches trusted proxy' => [
+                '192.168.5.21',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Real-IP'],
+                '192.168.5.21',
+            ],
+            'proxy trusted for a different header' => [
+                '192.168.5.21',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Real-IP'],
+                '127.0.0.1, 192.168.5.21',
+            ],
+            'case insensitive configured header names' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'x-forwarded-for', '192.168.5.0/24' => 'X-FORWARDED-FOR'],
+                '127.0.0.1, 203.0.113.195, 192.168.5.21',
+            ],
+            'custom client IP header' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'Client-IP'],
+                '203.0.113.195',
+                'Client-IP',
+            ],
+            'custom header chain' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'Client-IP', '192.168.5.0/24' => 'Client-IP'],
+                '127.0.0.1, 203.0.113.195, 192.168.5.21',
+                'Client-IP',
+            ],
+            'missing header' => [
+                '10.0.1.200',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                null,
+            ],
+            'header represented as an array' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Forwarded-For'],
+                ['127.0.0.1, 203.0.113.195', '192.168.5.21'],
+            ],
+            'single element header array' => [
+                '203.0.113.195',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                ['203.0.113.195'],
+            ],
             'trusted proxy IP' => [
                 '123.123.123.123',
                 '10.0.1.200',
@@ -690,6 +810,129 @@ final class RequestTest extends CIUnitTestCase
                 '123.123.123.123',
             ],
         ];
+
+        foreach (['', 'unknown', '203.0.113.195:4567', '[2001:db8::5]:4567', '123.456.23.123'] as $invalidIP) {
+            yield 'invalid rightmost entry: ' . $invalidIP => [
+                '10.0.1.200',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                '127.0.0.1, ' . $invalidIP,
+            ];
+
+            yield 'invalid intermediate entry: ' . $invalidIP => [
+                '10.0.1.200',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For', '192.168.5.0/24' => 'X-Forwarded-For'],
+                '127.0.0.1, ' . $invalidIP . ', 192.168.5.21',
+            ];
+        }
+
+        foreach (['', " \t", []] as $index => $emptyHeader) {
+            yield 'empty header: ' . $index => [
+                '10.0.1.200',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                $emptyHeader,
+            ];
+        }
+
+        foreach (['X-Real-IP', 'CF-Connecting-IP'] as $header) {
+            foreach (['203.0.113.195', '2001:db8:1::123'] as $clientIP) {
+                yield $header . ' from a trusted proxy: ' . $clientIP => [
+                    $clientIP,
+                    '10.0.1.200',
+                    ['10.0.1.200' => $header],
+                    $clientIP,
+                    $header,
+                ];
+            }
+
+            yield $header . ' from an untrusted peer' => [
+                '203.0.113.195',
+                '203.0.113.195',
+                ['10.0.1.200' => $header],
+                '127.0.0.1',
+                $header,
+            ];
+
+            yield $header . ' not configured for the proxy' => [
+                '10.0.1.200',
+                '10.0.1.200',
+                ['10.0.1.200' => 'X-Forwarded-For'],
+                '127.0.0.1',
+                $header,
+            ];
+
+            yield $header . ' with an invalid address' => [
+                '10.0.1.200',
+                '10.0.1.200',
+                ['10.0.1.200' => $header],
+                '203.0.113.195:4567',
+                $header,
+            ];
+        }
+    }
+
+    #[DataProvider('provideGetIPAddressUsesConfiguredSingleAddressHeader')]
+    public function testGetIPAddressUsesConfiguredSingleAddressHeader(string $header): void
+    {
+        service('superglobals')
+            ->setServer('REMOTE_ADDR', '10.0.1.200')
+            ->setServer('HTTP_X_FORWARDED_FOR', '127.0.0.1');
+
+        $config           = new App();
+        $config->proxyIPs = ['10.0.1.200' => $header];
+        $request          = new Request($config);
+        $request->populateHeaders();
+        $request->setHeader($header, '203.0.113.195');
+
+        $this->assertSame('203.0.113.195', $request->getIPAddress());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideGetIPAddressUsesConfiguredSingleAddressHeader(): iterable
+    {
+        yield 'nginx' => ['X-Real-IP'];
+
+        yield 'Cloudflare' => ['CF-Connecting-IP'];
+    }
+
+    public function testGetIPAddressRejectsMultipleHeaderObjects(): void
+    {
+        service('superglobals')->setServer('REMOTE_ADDR', '10.0.1.200');
+
+        $config           = new App();
+        $config->proxyIPs = ['10.0.1.200' => 'X-Forwarded-For'];
+        $request          = new Request($config);
+        $request->addHeader('X-Forwarded-For', '127.0.0.1');
+        $request->addHeader('X-Forwarded-For', '203.0.113.195');
+
+        $this->assertSame('10.0.1.200', $request->getIPAddress());
+    }
+
+    public function testGetIPAddressCacheIsSpecificToEachRequest(): void
+    {
+        $config           = new App();
+        $config->proxyIPs = ['10.0.1.200' => 'X-Forwarded-For'];
+
+        service('superglobals')
+            ->setServer('REMOTE_ADDR', '10.0.1.200')
+            ->setServer('HTTP_X_FORWARDED_FOR', '127.0.0.1, 203.0.113.195');
+
+        $firstRequest = new Request($config);
+        $firstRequest->populateHeaders();
+
+        $this->assertSame('203.0.113.195', $firstRequest->getIPAddress());
+
+        service('superglobals')->setServer('HTTP_X_FORWARDED_FOR', '127.0.0.1, 203.0.113.196');
+
+        $nextRequest = new Request($config);
+        $nextRequest->populateHeaders();
+
+        $this->assertSame('203.0.113.196', $nextRequest->getIPAddress());
+        $this->assertSame('203.0.113.195', $firstRequest->getIPAddress());
     }
 
     // FIXME getIPAddress should have more testing, to 100% code coverage

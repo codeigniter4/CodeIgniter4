@@ -436,6 +436,9 @@ $routes->environment('development', static function ($routes) {
 });
 ```
 
+!!! note "Note"
+    When [Auto Routing (Improved)](auto_routing_improved.md) is enabled, callbacks for other environments are executed to protect their controllers from auto-routing, but their routes are not registered. Keep these callbacks limited to route declarations. See [Environment Route Callbacks](../installation/upgrade_477.md#environment-route-callbacks).
+
 ### Routes with any HTTP verbs
 
 !!! important "Important"
