@@ -15,6 +15,7 @@ namespace CodeIgniter\Router;
 
 use App\Controllers\Home;
 use App\Controllers\Product;
+use Closure;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Controller;
 use CodeIgniter\Exceptions\PageNotFoundException;
@@ -27,6 +28,7 @@ use Config\Routing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Controllers\Hello;
+use Tests\Support\Router\Controllers\CallableController;
 use Tests\Support\Router\RouteCollectionSubclass;
 
 /**
@@ -2006,6 +2008,9 @@ final class RouteCollectionTest extends CIUnitTestCase
         $collection->get('test', '\App\Controllers\HelloGet::get');
         $collection->post('test', '\App\Controllers\HelloPost::post');
         $collection->post('hello', '\App\Controllers\TestPost::hello');
+        $collection->add('test', '\App\Controllers\HelloAny::getIndex');
+        $collection->map(['mapped' => '\App\Controllers\HelloMap::getIndex']);
+        $collection->add('duplicate', '\App\Controllers\HelloGet::get');
 
         $routes = $collection->getRegisteredControllers('*');
 
@@ -2013,6 +2018,8 @@ final class RouteCollectionTest extends CIUnitTestCase
             '\App\Controllers\HelloGet',
             '\App\Controllers\HelloPost',
             '\App\Controllers\TestPost',
+            '\App\Controllers\HelloAny',
+            '\App\Controllers\HelloMap',
         ];
         $this->assertSame($expects, $routes);
     }
@@ -2032,16 +2039,122 @@ final class RouteCollectionTest extends CIUnitTestCase
         $this->assertSame($expects, $routes);
     }
 
+    public function testGetRegisteredControllersIncludesControllersForOtherHosts(): void
+    {
+        service('superglobals')->setServer('HTTP_HOST', 'example.com');
+
+        $collection = $this->getCollector();
+        $collection->setDefaultNamespace('App\Controllers');
+        $collection->get('admin', 'Admin::getIndex', ['hostname' => 'admin.example.com']);
+        $collection->post('callable', [Hello::class, 'index'], ['hostname' => 'admin.example.com']);
+        $collection->group('admin', ['namespace' => 'Admin\Controllers', 'subdomain' => 'admin'], static function (RouteCollection $routes): void {
+            $routes->map(['dashboard' => 'Dashboard::getIndex']);
+        });
+
+        $this->assertSame([
+            '\App\Controllers\Admin',
+            '\\' . Hello::class,
+            '\Admin\Controllers\Dashboard',
+        ], $collection->getRegisteredControllers('*'));
+        $this->assertSame([], $collection->getRegisteredControllers(Method::GET));
+        $this->assertSame([], $collection->getRoutes(Method::GET));
+        $this->assertSame([], $collection->getRoutes(Method::POST));
+    }
+
+    public function testGetRegisteredControllersIncludesOverwrittenControllers(): void
+    {
+        service('superglobals')->setServer('HTTP_HOST', 'example.com');
+
+        $collection = $this->getCollector();
+        $collection->get('admin', '\App\Controllers\General::getIndex');
+        $collection->get('admin', '\App\Controllers\Admin::getIndex', ['hostname' => 'example.com']);
+
+        $this->assertSame([
+            '\App\Controllers\General',
+            '\App\Controllers\Admin',
+        ], $collection->getRegisteredControllers('*'));
+        $this->assertSame(['\App\Controllers\Admin'], $collection->getRegisteredControllers(Method::GET));
+    }
+
+    public function testGetRegisteredControllersResetsWithRoutes(): void
+    {
+        service('superglobals')->setServer('HTTP_HOST', 'example.com');
+
+        $collection = $this->getCollector();
+        $collection->get('first', '\App\Controllers\First::getIndex');
+        $collection->add('duplicate', '\App\Controllers\First::getOther');
+        $collection->get('admin', '\App\Controllers\Admin::getIndex', ['hostname' => 'admin.example.com']);
+
+        $this->assertSame([
+            '\App\Controllers\First',
+            '\App\Controllers\Admin',
+        ], $collection->getRegisteredControllers('*'));
+
+        $collection->resetRoutes();
+
+        $this->assertSame([], $collection->getRegisteredControllers('*'));
+        $this->assertSame([], $collection->getRegisteredControllers(Method::GET));
+
+        $collection->add('next', '\App\Controllers\Next::getIndex');
+
+        $this->assertSame(['\App\Controllers\Next'], $collection->getRegisteredControllers('*'));
+    }
+
     public function testGetRegisteredControllersDoesNotReturnClosures(): void
     {
         $collection = $this->getCollector();
         $collection->get('feed', static function (): void {
         });
+        $collection->add('any-feed', static function (): void {
+        });
+        $collection->map(['mapped-feed' => static function (): void {
+        }]);
+        $collection->get('host-feed', static function (): void {
+        }, ['hostname' => 'admin.example.com']);
+        $collection->addRedirect('old-feed', 'feed');
 
         $routes = $collection->getRegisteredControllers('*');
 
         $expects = [];
         $this->assertSame($expects, $routes);
+    }
+
+    /**
+     * @param Closure(): mixed $handler
+     * @param list<string>     $expected
+     */
+    #[DataProvider('provideGetRegisteredControllersRecognizesNamedClosures')]
+    public function testGetRegisteredControllersRecognizesNamedClosures(Closure $handler, array $expected): void
+    {
+        $collection = $this->getCollector();
+        $collection->get('feed/(:segment)', $handler);
+
+        $this->assertSame($expected, $collection->getRegisteredControllers('*'));
+        $this->assertSame($expected, $collection->getRegisteredControllers(Method::GET));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(): mixed, list<string>}>
+     */
+    public static function provideGetRegisteredControllersRecognizesNamedClosures(): iterable
+    {
+        yield 'instance method' => [(new Hello())->index(...), ['\\' . Hello::class]];
+
+        yield 'from callable' => [Closure::fromCallable([new Hello(), 'index']), ['\\' . Hello::class]];
+
+        yield 'static method' => [CallableController::getIndex(...), ['\\' . CallableController::class]];
+
+        yield 'function' => [phpversion(...), []];
+    }
+
+    public function testAnonymousClosureDoesNotProtectItsBoundScope(): void
+    {
+        $handler = Closure::bind(static fn (): string => 'anonymous', null, CallableController::class);
+        $this->assertInstanceOf(Closure::class, $handler);
+        $collection = $this->getCollector();
+        $collection->get('feed', $handler);
+
+        $this->assertSame([], $collection->getRegisteredControllers('*'));
     }
 
     public function testUseSupportedLocalesOnly(): void

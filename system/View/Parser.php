@@ -72,6 +72,35 @@ class Parser extends View
     protected $dataContexts = [];
 
     /**
+     * The values the escaping contexts in $dataContexts were assigned for.
+     * A `raw` context applies only while the rendered value is still that value.
+     *
+     * @var array<string, mixed>
+     */
+    private array $dataContextValues = [];
+
+    /**
+     * Escaping contexts belonging to the saved view data.
+     *
+     * @var array<string, mixed>
+     */
+    private array $savedDataContexts = [];
+
+    /**
+     * The values the escaping contexts in $savedDataContexts were assigned for.
+     *
+     * @var array<string, mixed>
+     */
+    private array $savedDataContextValues = [];
+
+    /**
+     * Escaping contexts for the data snapshot currently being parsed.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $renderDataContexts = null;
+
+    /**
      * Substitution values are temporarily replaced with opaque tokens so they
      * cannot be interpreted as Parser syntax by a later substitution pass.
      *
@@ -122,6 +151,8 @@ class Parser extends View
      */
     public function render(string $view, ?array $options = null, ?bool $saveData = null): string
     {
+        $this->synchronizeSavedDataContexts();
+
         $start = microtime(true);
         $saveData ??= $this->config->saveData;
 
@@ -160,7 +191,9 @@ class Parser extends View
         $this->logPerformance($start, microtime(true), $view);
 
         if ($saveData) {
-            $this->data = $this->tempData;
+            $this->data                   = $this->tempData;
+            $this->savedDataContexts      = $this->dataContexts;
+            $this->savedDataContextValues = $this->dataContextValues;
         }
 
         $output = $this->decorateOutput($output);
@@ -170,6 +203,7 @@ class Parser extends View
             cache()->save($cacheName, $output, (int) $options['cache']);
         }
         $this->tempData = null;
+        $this->restoreSavedDataContexts();
 
         return $output;
     }
@@ -186,6 +220,8 @@ class Parser extends View
      */
     public function renderString(string $template, ?array $options = null, ?bool $saveData = null): string
     {
+        $this->synchronizeSavedDataContexts();
+
         $start = microtime(true);
         $saveData ??= $this->config->saveData;
 
@@ -196,10 +232,13 @@ class Parser extends View
         $this->logPerformance($start, microtime(true), $this->excerpt($template));
 
         if ($saveData) {
-            $this->data = $this->tempData;
+            $this->data                   = $this->tempData;
+            $this->savedDataContexts      = $this->dataContexts;
+            $this->savedDataContextValues = $this->dataContextValues;
         }
 
         $this->tempData = null;
+        $this->restoreSavedDataContexts();
 
         return $output;
     }
@@ -216,6 +255,8 @@ class Parser extends View
      */
     public function setData(array $data = [], ?string $context = null): RendererInterface
     {
+        $this->synchronizeSavedDataContexts();
+
         if ($context !== null && $context !== '') {
             foreach ($data as $key => &$value) {
                 if (is_array($value)) {
@@ -226,12 +267,46 @@ class Parser extends View
                     $value = $this->objectToArray($value);
                 }
 
-                $this->dataContexts[$key] = $context;
+                $this->dataContexts[$key]      = $context;
+                $this->dataContextValues[$key] = $value;
+            }
+        } else {
+            foreach (array_keys($data) as $key) {
+                unset($this->dataContexts[$key], $this->dataContextValues[$key]);
             }
         }
 
         $this->tempData ??= $this->data;
         $this->tempData = array_merge($this->tempData, $data);
+
+        return $this;
+    }
+
+    public function setVar(string $name, $value = null, ?string $context = null): RendererInterface
+    {
+        $this->synchronizeSavedDataContexts();
+
+        parent::setVar($name, $value, $context);
+
+        if ($context === null) {
+            // An unescaped value must not inherit a context assigned to a previous value.
+            unset($this->dataContexts[$name], $this->dataContextValues[$name]);
+        } elseif (array_key_exists($name, $this->dataContexts)) {
+            // The parent has escaped the value; keep applying the existing context to it.
+            $this->dataContextValues[$name] = $this->tempData[$name];
+        }
+
+        return $this;
+    }
+
+    public function resetData(): RendererInterface
+    {
+        parent::resetData();
+
+        $this->dataContexts           = [];
+        $this->dataContextValues      = [];
+        $this->savedDataContexts      = [];
+        $this->savedDataContextValues = [];
 
         return $this;
     }
@@ -251,13 +326,15 @@ class Parser extends View
             return '';
         }
 
-        $replacementState = [
+        $parseState = [
             $this->replacementTokens,
             $this->replacementTokenPrefix,
+            $this->renderDataContexts,
         ];
 
         $this->replacementTokens      = [];
         $this->replacementTokenPrefix = bin2hex(random_bytes(16));
+        $this->renderDataContexts     = $this->applicableDataContexts($data);
 
         try {
             return $this->parseTemplate($template, $data, $options);
@@ -265,8 +342,82 @@ class Parser extends View
             [
                 $this->replacementTokens,
                 $this->replacementTokenPrefix,
-            ] = $replacementState;
+                $this->renderDataContexts,
+            ] = $parseState;
         }
+    }
+
+    /**
+     * Adopts the current escaping contexts as the saved ones when a render
+     * finished without updating them, e.g. a subclass overriding render()
+     * or renderString(). Such a render may have saved the data, so restoring
+     * the older contexts could apply them to the newer values.
+     */
+    private function synchronizeSavedDataContexts(): void
+    {
+        if ($this->tempData !== null) {
+            return;
+        }
+
+        if ($this->dataContexts !== $this->savedDataContexts || $this->dataContextValues !== $this->savedDataContextValues) {
+            $this->savedDataContexts      = $this->dataContexts;
+            $this->savedDataContextValues = $this->dataContextValues;
+        }
+    }
+
+    /**
+     * Replaces the escaping contexts with the saved ones after rendering.
+     *
+     * A saved `raw` context does not replace a pending non-raw context when
+     * the saved data already holds the pending value, e.g. because a subclass
+     * saved it directly. That value was last assigned with escaping, so the
+     * saved `raw` context may belong to an earlier, identical value.
+     */
+    private function restoreSavedDataContexts(): void
+    {
+        $contexts = $this->savedDataContexts;
+        $values   = $this->savedDataContextValues;
+
+        foreach ($this->dataContexts as $key => $context) {
+            if ($context === 'raw' || ($contexts[$key] ?? null) !== 'raw') {
+                continue;
+            }
+
+            if (! array_key_exists($key, $this->dataContextValues)) {
+                $contexts[$key] = $context;
+                unset($values[$key]);
+            } elseif (array_key_exists($key, $this->data) && $this->data[$key] === $this->dataContextValues[$key]) {
+                $contexts[$key] = $context;
+                $values[$key]   = $this->dataContextValues[$key];
+            }
+        }
+
+        $this->dataContexts      = $contexts;
+        $this->dataContextValues = $values;
+    }
+
+    /**
+     * Returns the escaping contexts applicable to the given data.
+     *
+     * A `raw` context is dropped when the value it was assigned for has been
+     * replaced, so it cannot disable escaping for a different, possibly
+     * untrusted, value. Other contexts still escape any value.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function applicableDataContexts(array $data): array
+    {
+        $contexts = $this->dataContexts;
+
+        foreach ($this->dataContextValues as $key => $value) {
+            if (($contexts[$key] ?? null) === 'raw' && (! array_key_exists($key, $data) || $data[$key] !== $value)) {
+                unset($contexts[$key]);
+            }
+        }
+
+        return $contexts;
     }
 
     /**
@@ -431,9 +582,20 @@ class Parser extends View
                     $temp['#' . $this->leftDelimiter . '!?\s*' . preg_quote($key, '#') . '(?(?=\s*\|\s*)(\s*\|*\s*([|\w<>=\(\),:.\-\s\+\\\\/]+)*\s*))(\s*)!?' . $this->rightDelimiter . '#us'] = $val;
                 }
 
-                // Now replace our placeholders with the new content.
-                foreach ($temp as $pattern => $content) {
-                    $out = $this->replaceSingle($pattern, $content, $out, ! isset($pairs[$pattern]));
+                // A `raw` context assigned to a top-level value must not disable
+                // escaping for a row value with the same name.
+                $renderDataContexts       = $this->renderDataContexts;
+                $this->renderDataContexts = array_filter(
+                    $renderDataContexts ?? $this->applicableDataContexts($this->getData()),
+                    static fn ($context): bool => $context !== 'raw',
+                );
+
+                try {
+                    foreach ($temp as $pattern => $content) {
+                        $out = $this->replaceSingle($pattern, $content, $out, ! isset($pairs[$pattern]));
+                    }
+                } finally {
+                    $this->renderDataContexts = $renderDataContexts;
                 }
 
                 $str .= $out;
@@ -743,11 +905,13 @@ class Parser extends View
 
         $key = trim(str_replace(['{', '}'], '', $key));
 
+        $dataContexts = $this->renderDataContexts ?? $this->applicableDataContexts($this->getData());
+
         // If the key has a context stored (from setData)
         // we need to respect that.
-        if (array_key_exists($key, $this->dataContexts)) {
-            if ($this->dataContexts[$key] !== 'raw') {
-                return $this->dataContexts[$key];
+        if (array_key_exists($key, $dataContexts)) {
+            if ($dataContexts[$key] !== 'raw') {
+                return $dataContexts[$key];
             }
         }
         // No pipes, then we know we need to escape

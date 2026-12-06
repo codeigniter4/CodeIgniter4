@@ -58,7 +58,7 @@ if (! function_exists('form_open')) {
             $attributes .= ' accept-charset="' . strtolower($config->charset) . '"';
         }
 
-        $form = '<form action="' . $action . '"' . $attributes . ">\n";
+        $form = '<form action="' . esc($action) . '"' . $attributes . ">\n";
 
         // Add CSRF field if enabled, but leave it out for GET requests and requests to external websites
         $before = service('filters')->getFilters()['before'];
@@ -293,16 +293,14 @@ if (! function_exists('form_dropdown')) {
 
         // If no selected state was submitted we will attempt to set it automatically
         if ($selected === []) {
-            $superglobals = service('superglobals');
-            if (is_array($data)) {
-                $postValue = $superglobals->post($data['name'] ?? '');
-                if (isset($data['name']) && $postValue !== null) {
-                    $selected = [$postValue];
-                }
-            } else {
-                $postValue = $superglobals->post($data);
+            $name = is_array($data) ? ($data['name'] ?? '') : $data;
+            $name = str_ends_with($name, '[]') ? substr($name, 0, -2) : $name;
+
+            if ($name !== '') {
+                $postValue = service('superglobals')->post($name);
+
                 if ($postValue !== null) {
-                    $selected = [$postValue];
+                    $selected = is_array($postValue) ? $postValue : [$postValue];
                 }
             }
         }
@@ -325,7 +323,7 @@ if (! function_exists('form_dropdown')) {
                     continue;
                 }
 
-                $form .= '<optgroup label="' . $key . "\">\n";
+                $form .= '<optgroup label="' . esc($key) . "\">\n";
 
                 foreach ($val as $optgroupKey => $optgroupVal) {
                     // Keys should always be strings for strict comparison
@@ -462,11 +460,11 @@ if (! function_exists('form_label')) {
         $label = '<label';
 
         if ($id !== '') {
-            $label .= ' for="' . $id . '"';
+            $label .= ' for="' . esc($id) . '"';
         }
 
         foreach ($attributes as $key => $val) {
-            $label .= ' ' . $key . '="' . $val . '"';
+            $label .= ' ' . $key . '="' . esc($val) . '"';
         }
 
         return $label . '>' . $labelText . '</label>';
@@ -494,10 +492,10 @@ if (! function_exists('form_datalist')) {
 
         $out = form_input($data) . "\n";
 
-        $out .= "<datalist id='" . $name . "_list'>";
+        $out .= "<datalist id='" . esc($name . '_list') . "'>";
 
         foreach ($options as $option) {
-            $out .= "<option value='{$option}'>\n";
+            $out .= "<option value='" . esc($option) . "'>\n";
         }
 
         return $out . ("</datalist>\n");
@@ -788,12 +786,11 @@ if (! function_exists('parse_form_attributes')) {
 
         foreach ($default as $key => $val) {
             if (! is_bool($val)) {
-                if ($key === 'value') {
-                    $val = esc($val);
-                } elseif ($key === 'name' && $default['name'] === '') {
+                if ($key === 'name' && $default['name'] === '') {
                     continue;
                 }
-                $att .= $key . '="' . $val . '"' . ($key === array_key_last($default) ? '' : ' ');
+
+                $att .= $key . '="' . esc($val) . '"' . ($key === array_key_last($default) ? '' : ' ');
             } else {
                 $att .= $key . ' ';
             }

@@ -227,7 +227,7 @@ class IncomingRequest extends Request
         $httpMethods = Method::all();
 
         if (in_array($valueUpper, $httpMethods, true)) {
-            return $this->getMethod() === $valueUpper;
+            return strtoupper($this->getMethod()) === $valueUpper;
         }
 
         if ($valueUpper === 'JSON') {

@@ -755,6 +755,15 @@ final class IncomingRequestTest extends CIUnitTestCase
         $this->assertTrue($request->is($value));
     }
 
+    public function testIsHTTPMethodWhenRequestMethodIsNotUppercase(): void
+    {
+        $request = $this->request->withMethod('post');
+
+        $this->assertSame('post', $request->getMethod());
+        $this->assertTrue($request->is('POST'));
+        $this->assertFalse($request->is('GET'));
+    }
+
     public function testIsInvalidValue(): void
     {
         $this->expectException(InvalidArgumentException::class);

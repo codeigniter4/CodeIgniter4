@@ -52,6 +52,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\WithoutErrorHandler;
 use stdClass;
 use Tests\Support\Models\JobModel;
+use Tests\Support\View\SampleClass;
 
 /**
  * @internal
@@ -271,7 +272,7 @@ final class CommonFunctionsTest extends CIUnitTestCase
     public function testViewCell(): void
     {
         $expected = 'Hello';
-        $this->assertSame($expected, view_cell('\Tests\Support\View\SampleClass::hello'));
+        $this->assertSame($expected, view_cell(SampleClass::class . '::hello'));
     }
 
     public function testEscapeWithDifferentEncodings(): void
@@ -457,7 +458,7 @@ final class CommonFunctionsTest extends CIUnitTestCase
 
     public function testModelNotExists(): void
     {
-        $this->assertNull(model(UnexsistenceClass::class)); // @phpstan-ignore class.notFound
+        $this->assertNull(model('UnexsistenceClass')); // @phpstan-ignore codeigniter.modelArgumentType
     }
 
     public function testModelExistsBasename(): void

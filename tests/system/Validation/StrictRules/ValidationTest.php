@@ -64,4 +64,12 @@ final class ValidationTest extends TraditionalValidationTest
             'single' => 'CodeIgniter\Validation\Views\single',
         ],
     ];
+
+    public function testWildcardAtLeafRejectsNestedArrayWithAlpha(): void
+    {
+        $this->validation->setRules(['tags.*' => 'alpha']);
+
+        $this->assertFalse($this->validation->run(['tags' => ['ok', ['admin']]]));
+        $this->assertArrayHasKey('tags.1', $this->validation->getErrors());
+    }
 }

@@ -20,14 +20,37 @@ use CodeIgniter\HTTP\Method;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Router\Exceptions\RouterException;
 use Config\App;
+use Config\Feature;
 use Config\Modules;
 use Config\Routing;
+use ReflectionClass;
+use ReflectionFunction;
+use Throwable;
 
 /**
  * @todo Implement nested resource routing (See CakePHP)
  */
 class RouteCollection implements RouteCollectionInterface
 {
+    /**
+     * Settings restored after collecting a callback for another environment.
+     */
+    private const ENVIRONMENT_SETTINGS = [
+        'group',
+        'currentOptions',
+        'defaultNamespace',
+        'defaultController',
+        'defaultMethod',
+        'defaultPlaceholder',
+        'translateURIDashes',
+        'autoRoute',
+        'override404',
+        'placeholders',
+        'prioritize',
+        'useSupportedLocalesOnly',
+        'HTTPVerb',
+    ];
+
     /**
      * The namespace to be added to any Controllers.
      * Defaults to the global namespaces (\).
@@ -153,6 +176,37 @@ class RouteCollection implements RouteCollectionInterface
         Method::CONNECT => [],
         'CLI'           => [],
     ];
+
+    /**
+     * Handlers of all defined routes, including routes discarded by hostname
+     * or subdomain restrictions and routes that were not added because the
+     * route already existed. Used to protect their controllers from
+     * Auto Routing (Improved).
+     *
+     * @var list<(Closure(mixed...): (ResponseInterface|string|void))|string>
+     */
+    private array $definedHandlers = [];
+
+    /**
+     * Controllers resolved from $definedHandlers.
+     *
+     * @var list<string>|null
+     */
+    private ?array $definedControllers = null;
+
+    /**
+     * Callbacks for other environments, with their declaration context
+     * (group, current options, default namespace).
+     *
+     * @var list<array{Closure(RouteCollection): void, string|null, array<string, mixed>|null, string}>
+     */
+    private array $environmentCallbacks = [];
+
+    /**
+     * Whether a callback for another environment is being collected.
+     * Its routes are tracked for protection, but not registered.
+     */
+    private bool $collectingEnvironment = false;
 
     /**
      * Array of routes names
@@ -1065,12 +1119,17 @@ class RouteCollection implements RouteCollectionInterface
     /**
      * Limits the routes to a specified ENVIRONMENT or they won't run.
      *
+     * Callbacks for other environments are kept, so that Auto Routing (Improved)
+     * can protect their controllers. Their routes are never registered.
+     *
      * @param Closure(RouteCollection): void $callback
      */
     public function environment(string $env, Closure $callback): RouteCollectionInterface
     {
         if ($env === ENVIRONMENT) {
             $callback($this);
+        } else {
+            $this->environmentCallbacks[] = [$callback, $this->group, $this->currentOptions, $this->defaultNamespace];
         }
 
         return $this;
@@ -1335,6 +1394,29 @@ class RouteCollection implements RouteCollectionInterface
 
         $options = array_merge($this->currentOptions ?? [], $options ?? []);
 
+        // If is redirect, No processing
+        if (! isset($options['redirect']) && is_string($to)) {
+            // If no namespace found, add the default namespace
+            if (! str_contains($to, '\\') || strpos($to, '\\') > 0) {
+                $namespace = $options['namespace'] ?? $this->defaultNamespace;
+                $to        = trim($namespace, '\\') . '\\' . $to;
+            }
+            // Always ensure that we escape our namespace so we're not pointing to
+            // \CodeIgniter\Routes\Controller::method.
+            $to = '\\' . ltrim($to, '\\');
+        }
+
+        // Track the handler before hostname, subdomain, environment or
+        // overwrite checks can discard the route.
+        if (! isset($options['redirect'])) {
+            $this->definedHandlers[]  = $to;
+            $this->definedControllers = null;
+        }
+
+        if ($this->collectingEnvironment) {
+            return;
+        }
+
         // Route priority detect
         if (isset($options['priority'])) {
             $options['priority'] = abs((int) $options['priority']);
@@ -1387,18 +1469,6 @@ class RouteCollection implements RouteCollectionInterface
         // so that the Router doesn't need to know about any of this.
         foreach ($this->placeholders as $tag => $pattern) {
             $routeKey = str_ireplace(':' . $tag, $pattern, $routeKey);
-        }
-
-        // If is redirect, No processing
-        if (! isset($options['redirect']) && is_string($to)) {
-            // If no namespace found, add the default namespace
-            if (! str_contains($to, '\\') || strpos($to, '\\') > 0) {
-                $namespace = $options['namespace'] ?? $this->defaultNamespace;
-                $to        = trim($namespace, '\\') . '\\' . $to;
-            }
-            // Always ensure that we escape our namespace so we're not pointing to
-            // \CodeIgniter\Routes\Controller::method.
-            $to = '\\' . ltrim($to, '\\');
         }
 
         $name = $options['as'] ?? $routeKey;
@@ -1541,7 +1611,10 @@ class RouteCollection implements RouteCollectionInterface
             $this->routesNames[$verb] = [];
         }
 
-        $this->routesOptions = [];
+        $this->routesOptions        = [];
+        $this->definedHandlers      = [];
+        $this->definedControllers   = null;
+        $this->environmentCallbacks = [];
 
         $this->prioritizeDetected = false;
         $this->didDiscover        = false;
@@ -1597,7 +1670,9 @@ class RouteCollection implements RouteCollectionInterface
      * Get all controllers in Route Handlers
      *
      * @param string|null $verb HTTP verb like `GET`,`POST` or `*` or `CLI`.
-     *                          `'*'` returns all controllers in any verb.
+     *                          `'*'` returns all controllers in defined routes,
+     *                          including routes for other hostnames, subdomains
+     *                          and environments.
      *
      * @return list<string> controller name list
      *
@@ -1619,29 +1694,101 @@ class RouteCollection implements RouteCollectionInterface
          */
         $verb = strtoupper($verb);
 
+        if ($verb === '*') {
+            return $this->getDefinedControllers();
+        }
+
         $controllers = [];
 
-        if ($verb === '*') {
-            foreach ($this->defaultHTTPMethods as $tmpVerb) {
-                foreach ($this->routes[$tmpVerb] as $route) {
-                    $controller = $this->getControllerName($route['handler']);
-                    if ($controller !== null) {
-                        $controllers[] = $controller;
-                    }
-                }
-            }
-        } else {
-            $routes = $this->getRoutes($verb);
-
-            foreach ($routes as $handler) {
-                $controller = $this->getControllerName($handler);
-                if ($controller !== null) {
-                    $controllers[] = $controller;
-                }
+        foreach ($this->getRoutes($verb) as $handler) {
+            $controller = $this->getControllerName($handler);
+            if ($controller !== null) {
+                $controllers[] = $controller;
             }
         }
 
         return array_unique($controllers);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function getDefinedControllers(): array
+    {
+        $this->discoverRoutes();
+        $this->collectEnvironmentCallbacks();
+
+        if ($this->definedControllers !== null) {
+            return $this->definedControllers;
+        }
+
+        $controllers = [];
+
+        foreach ($this->definedHandlers as $handler) {
+            $controller = $this->getControllerName($handler);
+            if ($controller !== null) {
+                $controllers[$controller] = true;
+            }
+        }
+
+        return $this->definedControllers = array_keys($controllers);
+    }
+
+    /**
+     * Runs the callbacks for other environments to track their handlers.
+     * They are needed only by Auto Routing (Improved), so they stay pending otherwise.
+     * A callback that throws remains pending, so an incomplete list is never used.
+     */
+    private function collectEnvironmentCallbacks(): void
+    {
+        if (
+            $this->collectingEnvironment
+            || $this->environmentCallbacks === []
+            || ! $this->shouldAutoRoute()
+            || ! config(Feature::class)->autoRoutesImproved
+        ) {
+            return;
+        }
+
+        while (($key = array_key_first($this->environmentCallbacks)) !== null) {
+            $pending       = $this->environmentCallbacks;
+            $handlersCount = count($this->definedHandlers);
+
+            [$callback, $group, $options, $namespace] = $pending[$key];
+
+            // The callback belongs to another environment, so any setting it
+            // changes, like the 404 override, must not affect this collection.
+            $settings = [];
+
+            foreach (self::ENVIRONMENT_SETTINGS as $property) {
+                $settings[$property] = $this->{$property};
+            }
+
+            $this->collectingEnvironment = true;
+            $this->group                 = $group;
+            $this->currentOptions        = $options;
+            $this->defaultNamespace      = $namespace;
+
+            try {
+                $callback($this);
+            } catch (Throwable $e) {
+                // Drop the callbacks and handlers declared by the failed attempt,
+                // so retries do not accumulate them.
+                $this->environmentCallbacks = $pending;
+                $this->definedHandlers      = array_slice($this->definedHandlers, 0, $handlersCount);
+                $this->definedControllers   = null;
+
+                throw $e;
+            } finally {
+                $this->collectingEnvironment = false;
+
+                foreach ($settings as $property => $value) {
+                    $this->{$property} = $value;
+                }
+            }
+
+            unset($this->environmentCallbacks[$key]);
+        }
     }
 
     /**
@@ -1651,6 +1798,18 @@ class RouteCollection implements RouteCollectionInterface
      */
     private function getControllerName($handler)
     {
+        // A named method passed as a closure, like `$controller->index(...)`.
+        if ($handler instanceof Closure) {
+            $reflection = new ReflectionFunction($handler);
+            if ($reflection->isAnonymous()) {
+                return null;
+            }
+
+            $class = $reflection->getClosureCalledClass();
+
+            return $class instanceof ReflectionClass ? '\\' . $class->getName() : null;
+        }
+
         if (! is_string($handler)) {
             return null;
         }

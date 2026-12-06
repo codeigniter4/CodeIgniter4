@@ -93,6 +93,7 @@ final readonly class SiteURIFactory
         $routePath = match ($protocol) {
             'REQUEST_URI'  => $this->parseRequestURI(),
             'QUERY_STRING' => $this->parseQueryString(),
+            'PATH_INFO'    => $this->parsePathInfo() ?? $this->parseRequestURI(),
             default        => $this->superglobals->server($protocol) ?? $this->parseRequestURI(),
         };
 
@@ -160,7 +161,7 @@ final readonly class SiteURIFactory
         if (trim($path, '/') === '' && str_starts_with($query, '/')) {
             $parts    = explode('?', $query, 2);
             $path     = $parts[0];
-            $newQuery = $query[1] ?? '';
+            $newQuery = $parts[1] ?? '';
 
             $this->superglobals->setServer('QUERY_STRING', $newQuery);
         } else {
@@ -174,6 +175,19 @@ final readonly class SiteURIFactory
         $this->refreshRequestAfterGetChange($previousRequestData);
 
         return URI::removeDotSegments($path);
+    }
+
+    /**
+     * PATH_INFO is already URL-decoded by the web server. Preserve any literal
+     * percent signs so URI normalization does not decode them again.
+     *
+     * @return string|null The route path (before normalization).
+     */
+    private function parsePathInfo(): ?string
+    {
+        $path = $this->superglobals->server('PATH_INFO');
+
+        return $path === null ? null : str_replace('%', '%25', $path);
     }
 
     /**

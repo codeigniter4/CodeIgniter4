@@ -206,7 +206,8 @@ class Security implements SecurityInterface
         }
 
         $this->request      = service('request');
-        $this->hashInCookie = $this->request->getCookie($this->cookieName);
+        $hashInCookie       = $this->request->getCookie($this->cookieName);
+        $this->hashInCookie = is_string($hashInCookie) ? $hashInCookie : null;
 
         $this->restoreHash();
         if ($this->hash === null) {
@@ -233,7 +234,7 @@ class Security implements SecurityInterface
 
     public function verify(RequestInterface $request)
     {
-        $method = $request->getMethod();
+        $method = strtoupper($request->getMethod());
 
         // Protect POST, PUT, DELETE, PATCH requests only
         if (! in_array($method, [Method::POST, Method::PUT, Method::DELETE, Method::PATCH], true)) {

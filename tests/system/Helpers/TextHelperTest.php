@@ -17,6 +17,7 @@ use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Test\CIUnitTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use TypeError;
 
 /**
  * @internal
@@ -358,6 +359,33 @@ final class TextHelperTest extends CIUnitTestCase
         }
     }
 
+    #[DataProvider('provideEllipsizePositionEdgeCases')]
+    public function testEllipsizePositionEdgeCases(float|int $position, string $expected): void
+    {
+        $this->assertSame($expected, ellipsize('this is my string', 10, $position));
+    }
+
+    /**
+     * @return iterable<string, array{float|int, string}>
+     */
+    public static function provideEllipsizePositionEdgeCases(): iterable
+    {
+        yield 'float one' => [1.0, 'this is my&hellip;'];
+
+        yield 'greater than one (int)' => [2, 'this is my&hellip;'];
+
+        yield 'greater than one (float)' => [1.5, 'this is my&hellip;'];
+
+        yield 'negative float' => [-0.5, '&hellip; my string'];
+    }
+
+    public function testEllipsizeInvalidPositionThrowsTypeError(): void
+    {
+        $this->expectException(TypeError::class);
+
+        $this->assertSame('', ellipsize('this is my string', 10, 'invalid')); // @phpstan-ignore argument.type
+    }
+
     /**
      * A character limit below 2 used to make word_wrap() loop forever.
      */
@@ -448,6 +476,30 @@ final class TextHelperTest extends CIUnitTestCase
         $multibyteResult = '... Это печально . И вот ...';
 
         $this->assertSame($multibyteResult, excerpt($this->mbLongString, 'печально', 10));
+    }
+
+    public function testExcerptPhraseNotFound(): void
+    {
+        $this->assertSame(
+            ' Once upon a time, a framework had no tests. It sad  So some nice people began to write tests. The more time that went on, the happier it became. ...',
+            excerpt($this->longString, 'nonexistent'),
+        );
+        $this->assertSame(
+            ' Давным-давно во фреймворке не было тестов. Это печ льно. И вот несколько хороших людей начали писать тесты. Чем больше времени проходило, тем ...',
+            excerpt($this->mbLongString, 'несуществующее'),
+        );
+    }
+
+    public function testExcerptOddRadius(): void
+    {
+        $this->assertSame(
+            ' Once upon a time, a framework had no tests. It sad  So some nice people began to write tests. The more time that went on, the happier it became. ...',
+            excerpt($this->longString, null, 101),
+        );
+        $this->assertSame(
+            ' Давным-давно во фреймворке не было тестов. Это печ льно. И вот несколько хороших людей начали писать тесты. Чем больше времени проходило, тем ...',
+            excerpt($this->mbLongString, null, 101),
+        );
     }
 
     public function testAlternator(): void

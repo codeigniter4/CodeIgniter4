@@ -56,6 +56,12 @@ class ArrayHandler extends BaseHandler
         return true;
     }
 
+    public function validateId(string $id): bool
+    {
+        // No session ID persists beyond the current request.
+        return false;
+    }
+
     /**
      * Closes the current session.
      */

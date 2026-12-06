@@ -132,6 +132,41 @@ final class FiltersTest extends CIUnitTestCase
         $this->assertSame($expected, $filters->initialize()->getFilters());
     }
 
+    #[DataProvider('provideProcessMethodDetectsNonUppercaseRequests')]
+    public function testProcessMethodDetectsNonUppercaseRequests(string $requestMethod, string $configMethod): void
+    {
+        service('superglobals')->setServer('REQUEST_METHOD', $requestMethod);
+
+        $config = [
+            'aliases' => ['foo' => ''],
+            'globals' => [],
+            'methods' => [$configMethod => ['foo']],
+        ];
+        $filtersConfig = $this->createConfigFromArray(FiltersConfig::class, $config);
+        $filters       = $this->createFilters($filtersConfig);
+
+        $this->assertSame(
+            ['before' => ['foo'], 'after' => []],
+            $filters->initialize()->getFilters(),
+        );
+    }
+
+    /**
+     * @return iterable<array{string, string}>
+     */
+    public static function provideProcessMethodDetectsNonUppercaseRequests(): iterable
+    {
+        yield ['post', 'POST'];
+
+        yield ['pOsT', 'POST'];
+
+        yield ['put', 'PUT'];
+
+        yield ['patch', 'PATCH'];
+
+        yield ['delete', 'DELETE'];
+    }
+
     public function testProcessMethodRespectsMethod(): void
     {
         service('superglobals')->setServer('REQUEST_METHOD', 'GET');

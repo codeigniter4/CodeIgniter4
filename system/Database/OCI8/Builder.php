@@ -438,7 +438,9 @@ class Builder extends BaseBuilder
 
             $sql = 'DELETE ' . $table . "\n";
 
-            $sql .= "WHERE EXISTS (SELECT * FROM (\n{:_table_:}";
+            $sql .= "WHERE EXISTS (SELECT * FROM (\n";
+            $this->QBOptions['deleteBatchDataOffset'] = strlen($sql);
+            $sql .= '{:_table_:}';
 
             $sql .= ') ' . $alias . "\n";
 
@@ -491,7 +493,14 @@ class Builder extends BaseBuilder
             ) . " FROM DUAL\n";
         }
 
-        return $this->compileBatchBinds(str_replace('{:_table_:}', $data, $sql));
+        // Replace only the placeholder added above, not matching text in escaped WHERE values.
+        $offset = $this->QBOptions['deleteBatchDataOffset'] ?? strpos($sql, '{:_table_:}');
+
+        if ($offset !== false) {
+            $sql = substr_replace($sql, $data, $offset, strlen('{:_table_:}'));
+        }
+
+        return $this->compileBatchBinds($sql);
     }
 
     /**

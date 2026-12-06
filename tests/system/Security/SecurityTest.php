@@ -118,6 +118,48 @@ final class SecurityTest extends CIUnitTestCase
         $security->verify($request);
     }
 
+    #[DataProvider('provideCsrfVerifyNonUppercaseMethodRejectsMissingToken')]
+    public function testCsrfVerifyNonUppercaseMethodRejectsMissingToken(string $method): void
+    {
+        service('superglobals')->setServer('REQUEST_METHOD', $method);
+
+        $security = $this->createMockSecurity();
+        $request  = $this->createIncomingRequest();
+
+        $this->assertSame($method, $request->getMethod());
+        $this->expectException(SecurityException::class);
+        $security->verify($request);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function provideCsrfVerifyNonUppercaseMethodRejectsMissingToken(): iterable
+    {
+        yield ['post'];
+
+        yield ['pOsT'];
+
+        yield ['put'];
+
+        yield ['patch'];
+
+        yield ['delete'];
+    }
+
+    public function testCsrfVerifyNonUppercaseMethodAcceptsValidToken(): void
+    {
+        service('superglobals')
+            ->setServer('REQUEST_METHOD', 'pOsT')
+            ->setCookie('csrf_cookie_name', self::CORRECT_CSRF_HASH);
+
+        $security = $this->createMockSecurity();
+        $request  = $this->createIncomingRequest();
+        $request->setHeader('X-CSRF-TOKEN', self::CORRECT_CSRF_HASH);
+
+        $this->assertSame($security, $security->verify($request));
+    }
+
     public function testCsrfVerifyPostReturnsSelfOnMatch(): void
     {
         service('superglobals')
@@ -317,6 +359,14 @@ final class SecurityTest extends CIUnitTestCase
         $this->assertSame('foo', $security->sanitizeFilename($filename));
     }
 
+    public function testSanitizeFilenameRemovesLeadingSlashes(): void
+    {
+        $security = $this->createMockSecurity();
+
+        $this->assertSame('etc/passwd', $security->sanitizeFilename('..//..//etc/passwd', true));
+        $this->assertSame('etc/passwd', $security->sanitizeFilename('/etc/passwd', true));
+    }
+
     public function testSanitizeFilenameBackslashTraversal(): void
     {
         $security  = $this->createMockSecurity();
@@ -463,5 +513,18 @@ final class SecurityTest extends CIUnitTestCase
         yield 'missing_token_in_body' => [self::createIncomingRequest()->setBody('other=value&another=test')];
 
         yield 'invalid_form_data' => [self::createIncomingRequest()->setBody('csrf_test_name[]=invalid')];
+    }
+
+    public function testConstructorHandlesArrayCookieWithoutTypeError(): void
+    {
+        service('superglobals')
+            ->setServer('REQUEST_METHOD', 'GET')
+            ->setCookie('csrf_cookie_name', ['malicious' => 'array']);
+
+        $config   = new SecurityConfig();
+        $security = new Security($config);
+
+        $this->assertIsString($security->getHash());
+        $this->assertSame(32, strlen($security->getHash()));
     }
 }

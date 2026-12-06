@@ -156,20 +156,16 @@ class Validation implements ValidationInterface
             $rules = $setup['rules'];
 
             if (str_contains($field, '*')) {
-                $flattenedArray = array_flatten_with_dots($data);
-
-                $values = array_filter(
-                    $flattenedArray,
-                    static fn ($key): bool => preg_match(self::getRegex($field), $key) === 1,
-                    ARRAY_FILTER_USE_KEY,
-                );
+                $segments       = DotArrayFilter::parseIndex($field);
+                $existingValues = $this->collectExistingPaths($segments, $this->data);
+                $values         = $existingValues;
 
                 // Emit null for every leaf path that is structurally reachable
                 // but whose key is absent from the data. This mirrors the
                 // non-wildcard behaviour where a missing key is treated as null,
                 // so that all rules behave consistently regardless of whether
                 // the field uses a wildcard or not.
-                foreach ($this->walkForAllPossiblePaths(explode('.', $field), $data, '') as $path) {
+                foreach ($this->walkForAllPossiblePaths($segments, $this->data, '') as $path) {
                     $values[$path] = null;
                 }
 
@@ -189,7 +185,13 @@ class Validation implements ValidationInterface
             if (str_contains($field, '*')) {
                 // Process multiple fields
                 foreach ($values as $dotField => $value) {
-                    $this->processRules($dotField, $setup['label'] ?? $field, $value, $rules, $data, $field);
+                    // A concrete path collected from the data exists even if its
+                    // key contains dots or is empty. Do not let if_exist skip it.
+                    $fieldRules = in_array('if_exist', $rules, true) && array_key_exists($dotField, $existingValues)
+                        ? array_filter($rules, static fn ($rule): bool => $rule !== 'if_exist')
+                        : $rules;
+
+                    $this->processRules($dotField, $setup['label'] ?? $field, $value, $fieldRules, $data, $field);
                 }
             } else {
                 // Process single field
@@ -215,10 +217,17 @@ class Validation implements ValidationInterface
      */
     private static function getRegex(string $field): string
     {
+        // Concrete wildcard keys escape dots and backslashes in error paths.
+        $segment = '(?:\\\\[.\\\\]|[^.\\\\]++)*+';
+
+        if ($field === '*') {
+            return '/\A' . $segment . '\z/';
+        }
+
         return '/\A'
             . str_replace(
                 ['\.\*', '\*\.'],
-                ['\.[^.]+', '[^.]+\.'],
+                ['\.' . $segment, $segment . '\.'],
                 preg_quote($field, '/'),
             )
             . '\z/';
@@ -502,7 +511,7 @@ class Validation implements ValidationInterface
             return $this;
         }
 
-        if (in_array($request->getMethod(), [Method::PUT, Method::PATCH, Method::DELETE], true)
+        if (in_array(strtoupper($request->getMethod()), [Method::PUT, Method::PATCH, Method::DELETE], true)
             && ! str_contains($request->getHeaderLine('Content-Type'), 'multipart/form-data')
         ) {
             $this->data = $request->getRawInput();
@@ -934,6 +943,62 @@ class Validation implements ValidationInterface
     }
 
     /**
+     * @param list<string> $segments
+     *
+     * @return array<string, mixed>
+     */
+    private function collectExistingPaths(array $segments, mixed $current): array
+    {
+        $result = [];
+        $this->collectExistingPathValues($segments, 0, $current, '', $result);
+
+        return $result;
+    }
+
+    /**
+     * @param list<string>         $segments
+     * @param array<string, mixed> $result
+     */
+    private function collectExistingPathValues(
+        array $segments,
+        int $index,
+        mixed $current,
+        string $prefix,
+        array &$result,
+    ): void {
+        if ($index === count($segments)) {
+            $result[$prefix] = $current;
+
+            return;
+        }
+
+        if (! is_array($current)) {
+            return;
+        }
+
+        $segment = $segments[$index];
+
+        if ($segment === '*') {
+            foreach ($current as $key => $value) {
+                $path = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($key);
+                $this->collectExistingPathValues($segments, $index + 1, $value, $path, $result);
+            }
+
+            return;
+        }
+
+        if (array_key_exists($segment, $current)) {
+            $path = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($segment);
+            $this->collectExistingPathValues($segments, $index + 1, $current[$segment], $path, $result);
+        }
+    }
+
+    private static function escapePathSegment(int|string $segment): string
+    {
+        return str_replace(['\\', '.'], ['\\\\', '\\.'], (string) $segment);
+    }
+
+    /**
      * Entry point: allocates a single accumulator and delegates to the
      * recursive collector, so no intermediate arrays are built or unpacked.
      *
@@ -981,10 +1046,10 @@ class Validation implements ValidationInterface
             }
 
             foreach ($current as $key => $value) {
-                $keyPrefix = $prefix !== '' ? $prefix . '.' . $key : (string) $key;
+                $keyPrefix = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($key);
 
                 // Non-array elements with remaining segments are a structural
-                // mismatch (e.g. the DBGroup sentinel, scalar siblings) - skip.
+                // mismatch (e.g. scalar siblings) - skip.
                 if (! is_array($value) && $nextIndex < $segmentCount) {
                     continue;
                 }
@@ -995,7 +1060,7 @@ class Validation implements ValidationInterface
             return;
         }
 
-        $newPrefix = $prefix !== '' ? $prefix . '.' . $segment : $segment;
+        $newPrefix = ($index > 0 ? $prefix . '.' : '') . self::escapePathSegment($segment);
 
         if (! is_array($current) || ! array_key_exists($segment, $current)) {
             // Only record a missing path for the leaf key. When an intermediate

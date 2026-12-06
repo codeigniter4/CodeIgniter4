@@ -157,18 +157,17 @@ if (! function_exists('anchor')) {
         $config = $altConfig ?? config(App::class);
 
         $siteUrl = is_array($uri) ? site_url($uri, null, $config) : (preg_match('#^(\w+:)?//#i', $uri) ? $uri : site_url($uri, null, $config));
-        // eliminate trailing slash
         $siteUrl = rtrim($siteUrl, '/');
 
         if ($title === '') {
-            $title = $siteUrl;
+            $title = esc($siteUrl);
         }
 
         if ($attributes !== '') {
             $attributes = stringify_attributes($attributes);
         }
 
-        return '<a href="' . $siteUrl . '"' . $attributes . '>' . $title . '</a>';
+        return sprintf('<a href="%s"%s>%s</a>', esc($siteUrl), $attributes, $title);
     }
 }
 
@@ -186,23 +185,26 @@ if (! function_exists('anchor_popup')) {
      */
     function anchor_popup($uri = '', string $title = '', $attributes = false, ?App $altConfig = null): string
     {
-        // use alternate config if provided, else default one
         $config = $altConfig ?? config(App::class);
 
         $siteUrl = preg_match('#^(\w+:)?//#i', $uri) ? $uri : site_url($uri, null, $config);
         $siteUrl = rtrim($siteUrl, '/');
 
         if ($title === '') {
-            $title = $siteUrl;
+            $title = esc($siteUrl);
         }
 
         if ($attributes === false) {
-            return '<a href="' . $siteUrl . '" onclick="window.open(\'' . $siteUrl . "', '_blank'); return false;\">" . $title . '</a>';
+            return sprintf(
+                '<a href="%s" onclick="window.open(\'%s\', \'_blank\'); return false;">%s</a>',
+                esc($siteUrl),
+                esc($siteUrl, 'js'),
+                $title,
+            );
         }
 
         if (! is_array($attributes)) {
             $attributes = [$attributes];
-
             // Ref: http://www.w3schools.com/jsref/met_win_open.asp
             $windowName = '_blank';
         } elseif (($attributes['window_name'] ?? '') !== '') {
@@ -221,9 +223,15 @@ if (! function_exists('anchor_popup')) {
 
         $attributes = stringify_attributes($attributes);
 
-        return '<a href="' . $siteUrl
-                . '" onclick="window.open(\'' . $siteUrl . "', '" . $windowName . "', '" . stringify_attributes($atts, true) . "'); return false;\""
-                . $attributes . '>' . $title . '</a>';
+        return sprintf(
+            '<a href="%s" onclick="window.open(\'%s\', \'%s\', \'%s\'); return false;"%s>%s</a>',
+            esc($siteUrl),
+            esc($siteUrl, 'js'),
+            esc($windowName, 'js'),
+            stringify_attributes($atts, true),
+            $attributes,
+            $title,
+        );
     }
 }
 
@@ -238,10 +246,10 @@ if (! function_exists('mailto')) {
     function mailto(string $email, string $title = '', $attributes = ''): string
     {
         if (trim($title) === '') {
-            $title = $email;
+            $title = esc($email);
         }
 
-        return '<a href="mailto:' . $email . '"' . stringify_attributes($attributes) . '>' . $title . '</a>';
+        return sprintf('<a href="mailto:%s"%s>%s</a>', esc($email), stringify_attributes($attributes), $title);
     }
 }
 
@@ -273,6 +281,10 @@ if (! function_exists('safe_mailto')) {
         if ($attributes !== '') {
             if (is_array($attributes)) {
                 foreach ($attributes as $key => $val) {
+                    if (preg_match('/\A[a-zA-Z_:][-a-zA-Z0-9_:.]*\z/', (string) $key) !== 1) {
+                        continue;
+                    }
+
                     $x[] = ' ' . $key . '="';
 
                     for ($i = 0, $l = strlen($val); $i < $l; $i++) {
@@ -353,51 +365,56 @@ if (! function_exists('auto_link')) {
      */
     function auto_link(string $str, string $type = 'both', bool $popup = false): string
     {
-        // Find and replace any URLs.
-        if (
-            $type !== 'email'
-            && preg_match_all(
-                '#([a-z][a-z0-9+\-.]*://|www\.)[a-z0-9]+(-+[a-z0-9]+)*(\.[a-z0-9]+(-+[a-z0-9]+)*)+(/([^\s()<>;]+\w)?/?)?#i',
-                $str,
-                $matches,
-                PREG_OFFSET_CAPTURE | PREG_SET_ORDER,
-            ) >= 1
-        ) {
-            // Set our target HTML if using popup links.
-            $target = ($popup) ? ' target="_blank"' : '';
+        // Keep complete HTML entities together so escaped input is not split or escaped twice.
+        $entity = '&(?:\#[0-9]+|\#x[0-9a-f]+|[a-z][a-z0-9]*);';
+        // Escaped quotes and angle brackets around a URL are not part of it, as with unescaped input.
+        $end    = '(?:\w|(?!&(?:quot|apos|lt|gt|\#0*(?:34|39|60|62)|\#x0*(?:22|27|3c|3e));)' . $entity . ')';
+        $scheme = '[a-z][a-z0-9+\-.]*://|www\.';
+        // Repeat runs of plain characters rather than single characters, so long input does not exhaust the PCRE stack.
+        $chars = '[^\s()<>;&]*';
+        $path  = $chars . '(?:(?>' . $entity . '|&)' . $chars . ')*' . $end;
+        $rest  = '[a-z0-9]+(?:-+[a-z0-9]+)*(?:\.[a-z0-9]+(?:-+[a-z0-9]+)*)+(?:/(?:' . $path . ')?/?)?';
+        $email = '[\w\.\-\+]+@[a-z0-9\-]+\.[a-z0-9\-\.]+[^[:punct:]\s]';
 
-            // We process the links in reverse order (last -> first) so that
-            // the returned string offsets from preg_match_all() are not
-            // moved as we add more HTML.
-            foreach (array_reverse($matches) as $match) {
-                // $match[0] is the matched string/link
-                // $match[1] is either a protocol prefix or 'www.'
-                //
-                // With PREG_OFFSET_CAPTURE, both of the above is an array,
-                // where the actual value is held in [0] and its offset at the [1] index.
-                $a   = '<a href="' . (strpos($match[1][0], '/') ? '' : 'http://') . $match[0][0] . '"' . $target . '>' . $match[0][0] . '</a>';
-                $str = substr_replace($str, $a, $match[0][1], strlen($match[0][0]));
-            }
+        // A link or e-mail address wrapped as <...> is linked: the generated tag
+        // turns the "<" into text, and there are no attributes to inject into.
+        $wrapped = [];
+
+        if ($type !== 'email') {
+            $wrapped[] = '(?!(?:javascript|vbscript|data)://)(?:' . $scheme . ')' . $rest . '>';
         }
 
-        // Find and replace any emails.
-        if (
-            $type !== 'url'
-            && preg_match_all(
-                '#([\w\.\-\+]+@[a-z0-9\-]+\.[a-z0-9\-\.]+[^[:punct:]\s])#i',
-                $str,
-                $matches,
-                PREG_OFFSET_CAPTURE,
-            ) >= 1
-        ) {
-            foreach (array_reverse($matches[0]) as $match) {
-                if (filter_var($match[0], FILTER_VALIDATE_EMAIL) !== false) {
-                    $str = substr_replace($str, safe_mailto($match[0]), $match[1], strlen($match[0]));
+        if ($type !== 'url') {
+            $wrapped[] = $email . '>';
+        }
+
+        // Never insert links inside HTML tags or comments, including unfinished ones.
+        $pattern = '#<(?!' . implode('|', $wrapped) . ')(?:!--[\s\S]*?(?:-->|$)|[a-z/!?](?:"[^"]*+(?:"|$)|\'[^\']*+(?:\'|$)|[^\'">]++)*+(?:>|$))(*SKIP)(*F)';
+
+        if ($type !== 'email') {
+            $pattern .= '|(?<url>(?<prefix>' . $scheme . ')' . $rest . ')';
+        }
+
+        if ($type !== 'url') {
+            $pattern .= '|(?<email>' . $email . ')';
+        }
+
+        // Use one pass so email replacement cannot introduce HTML into a generated link.
+        return preg_replace_callback($pattern . '#i', static function (array $match) use ($popup): string {
+            if (($match['url'] ?? '') !== '') {
+                if (in_array(strtolower($match['prefix']), ['javascript://', 'vbscript://', 'data://'], true)) {
+                    return $match[0];
                 }
-            }
-        }
 
-        return $str;
+                $url    = htmlspecialchars($match['url'], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8', false);
+                $prefix = strcasecmp($match['prefix'], 'www.') === 0 ? 'http://' : '';
+                $target = $popup ? ' target="_blank"' : '';
+
+                return '<a href="' . $prefix . $url . '"' . $target . '>' . $url . '</a>';
+            }
+
+            return filter_var($match['email'], FILTER_VALIDATE_EMAIL) !== false ? safe_mailto($match['email']) : $match[0];
+        }, $str) ?? $str;
     }
 }
 
@@ -547,6 +564,17 @@ if (! function_exists('parse_subdomain')) {
     function parse_subdomain(?string $host = null): string
     {
         $host ??= service('request')->getUri()->getHost();
+
+        // Handle IPv6 enclosed in brackets, with or without port: e.g. [::1] or [::1]:8080
+        if (str_starts_with($host, '[')) {
+            return '';
+        }
+
+        // If host has a port (e.g. host:8080 or 192.168.1.1:8080), strip the port.
+        // IPv6 addresses without brackets have multiple colons and are handled by FILTER_VALIDATE_IP.
+        if (substr_count($host, ':') === 1) {
+            $host = explode(':', $host, 2)[0];
+        }
 
         // Handle localhost and IP addresses - they don't have subdomains
         if ($host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP)) {

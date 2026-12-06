@@ -17,6 +17,7 @@ use CodeIgniter\Cache\CacheFactory;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\I18n\Time;
 use Config\Cache;
+use Nexus\PHPUnit\Tachycardia\Attribute\TimeLimit;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
@@ -55,9 +56,8 @@ final class ApcuHandlerTest extends AbstractHandlerTestCase
     /**
      * This test waits for 3 seconds before last assertion so this
      * is naturally a "slow" test on the perspective of the default limit.
-     *
-     * @timeLimit 3.5
      */
+    #[TimeLimit(3.5)]
     public function testGet(): void
     {
         $this->handler->save(self::$key1, 'value', 2);
@@ -72,9 +72,8 @@ final class ApcuHandlerTest extends AbstractHandlerTestCase
     /**
      * This test waits for 3 seconds before last assertion so this
      * is naturally a "slow" test on the perspective of the default limit.
-     *
-     * @timeLimit 3.5
      */
+    #[TimeLimit(3.5)]
     public function testRemember(): void
     {
         $this->handler->remember(self::$key1, 2, static fn (): string => 'value');

@@ -209,6 +209,14 @@ class HTTPException extends FrameworkException implements ExceptionInterface
 
     /**
      * For Uploaded file move
+     */
+    public static function forInvalidFileName(): static
+    {
+        return new static(lang('HTTP.invalidFileName'));
+    }
+
+    /**
+     * For Uploaded file move
      *
      * @return HTTPException
      */
@@ -228,7 +236,7 @@ class HTTPException extends FrameworkException implements ExceptionInterface
      */
     public static function forInvalidSameSiteSetting(string $samesite)
     {
-        return new static(lang('Security.invalidSameSiteSetting', [$samesite]));
+        return new static(lang('HTTP.invalidSameSiteSetting', [$samesite]));
     }
 
     /**

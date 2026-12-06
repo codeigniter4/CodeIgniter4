@@ -437,14 +437,10 @@ if (! function_exists('ellipsize')) {
             return $str;
         }
 
-        $beg      = mb_substr($str, 0, (int) floor($maxLength * $position));
-        $position = ($position > 1) ? 1 : $position;
-
-        if ($position === 1) {
-            $end = mb_substr($str, 0, -($maxLength - mb_strlen($beg)));
-        } else {
-            $end = mb_substr($str, -($maxLength - mb_strlen($beg)));
-        }
+        $position  = max(0.0, min(1.0, $position * 1.0));
+        $beg       = mb_substr($str, 0, (int) floor($maxLength * $position));
+        $remaining = $maxLength - mb_strlen($beg);
+        $end       = $remaining > 0 ? mb_substr($str, -$remaining) : '';
 
         return $beg . $ellipsis . $end;
     }
@@ -709,16 +705,20 @@ if (! function_exists('excerpt')) {
      * @param int    $radius   The amount of characters returned around the phrase.
      * @param string $ellipsis Ending that will be appended
      *
-     * If no $phrase is passed, will generate an excerpt of $radius characters
-     * from the beginning of $text.
+     * If no $phrase is passed or $phrase is not found, will generate an excerpt
+     * of $radius characters from the beginning of $text.
      */
     function excerpt(string $text, ?string $phrase = null, int $radius = 100, string $ellipsis = '...'): string
     {
         if (isset($phrase)) {
             $phrasePosition = mb_stripos($text, $phrase);
             $phraseLength   = mb_strlen($phrase);
+
+            if ($phrasePosition === false) {
+                return excerpt($text, null, $radius, $ellipsis);
+            }
         } else {
-            $phrasePosition = $radius / 2;
+            $phrasePosition = intdiv($radius, 2);
             $phraseLength   = 1;
         }
 

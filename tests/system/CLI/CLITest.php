@@ -21,6 +21,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockInputOutput;
 use CodeIgniter\Test\PhpStreamWrapper;
 use CodeIgniter\Test\StreamFilterTrait;
+use Nexus\PHPUnit\Tachycardia\Attribute\TimeLimit;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
@@ -75,9 +76,8 @@ final class CLITest extends CIUnitTestCase
     /**
      * This test waits for 2 seconds before last assertion so this
      * is naturally a "slow" test on the perspective of the default limit.
-     *
-     * @timeLimit 2.5
      */
+    #[TimeLimit(2.5)]
     public function testWait(): void
     {
         $time = time();

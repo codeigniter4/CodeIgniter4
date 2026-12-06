@@ -113,23 +113,37 @@ trait RequestTrait
             new FormatRules(),
             'valid_ip',
         ];
-        $spoof     = null;
         $headerObj = $this->header($header);
 
-        if ($headerObj !== null) {
-            $spoof = $headerObj->getValue();
-
-            // Some proxies typically list the whole chain of IP
-            // addresses through which the client has reached us.
-            // e.g. client_ip, proxy_ip1, proxy_ip2, etc.
-            sscanf($spoof, '%[^,]', $spoof);
-
-            if (! $ipValidator($spoof)) {
-                $spoof = null;
-            }
+        if (! $headerObj instanceof Header) {
+            return null;
         }
 
-        return $spoof;
+        $clientIP = null;
+
+        // Only the rightmost entries can be vouched for by the trusted proxy.
+        foreach (array_reverse(explode(',', $headerObj->getValueLine())) as $ip) {
+            $clientIP = trim($ip, " \t");
+
+            if (! $ipValidator($clientIP)) {
+                // Skipping an invalid entry could expose an attacker-supplied prefix.
+                return null;
+            }
+
+            foreach ($this->config->proxyIPs as $proxyIP => $proxyHeader) {
+                if (
+                    strcasecmp($proxyHeader, $header) === 0
+                    && $this->checkIPAgainstProxy($clientIP, (string) $proxyIP)
+                ) {
+                    continue 2;
+                }
+            }
+
+            return $clientIP;
+        }
+
+        // Preserve the earliest address when the whole chain consists of trusted proxies.
+        return $clientIP;
     }
 
     /**

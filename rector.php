@@ -24,6 +24,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
+use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
@@ -46,7 +47,7 @@ use Utils\Rector\UnderscoreToCamelCaseVariableNameRector;
 
 return RectorConfig::configure()
     ->withPhpSets(php82: true)
-    ->withPreparedSets(deadCode: true, codeQuality: true, instanceOf: true, phpunitCodeQuality: true)
+    ->withPreparedSets(deadCode: true, codeQuality: true, phpunitCodeQuality: true)
     ->withComposerBased(phpunit: true)
     ->withParallel(120, 8, 10)
     ->withCache(
@@ -54,7 +55,6 @@ return RectorConfig::configure()
         is_dir('/tmp') ? '/tmp/rector' : null,
         FileCacheStorage::class,
     )
-    // paths to refactor; solid alternative to CLI arguments
     ->withPaths([
         __DIR__ . '/app',
         __DIR__ . '/system',
@@ -62,7 +62,6 @@ return RectorConfig::configure()
         __DIR__ . '/utils/src',
     ])
     ->withRootFiles()
-    // do you need to include constants, class aliases or custom autoloader? files listed will be executed
     ->withBootstrapFiles([
         __DIR__ . '/phpstan-bootstrap.php',
     ])
@@ -72,7 +71,6 @@ return RectorConfig::configure()
         __DIR__ . '/vendor/shipmonk/phpstan-baseline-per-identifier/extension.neon',
         __DIR__ . '/phpstan.dist.neon',
     ])
-    // is there a file you need to skip?
     ->withSkip([
         __DIR__ . '/structarmed-baseline.php',
         __DIR__ . '/system/Debug/Toolbar/Views/toolbar.tpl.php',
@@ -107,6 +105,15 @@ return RectorConfig::configure()
             // session handlers have the gc() method with underscored parameter `$max_lifetime`
             __DIR__ . '/system/Session/Handlers',
             __DIR__ . '/tests/_support/Entity/CustomUser.php',
+        ],
+
+        // Handler strings with a leading backslash are absolute, `::class` drops the backslash.
+        StringClassNameToClassConstantRector::class => [
+            __DIR__ . '/tests/system/CodeIgniterTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes',
+            __DIR__ . '/tests/system/HomeTest.php',
+            __DIR__ . '/tests/system/Router',
+            __DIR__ . '/tests/system/Test/FeatureTestTraitTest.php',
         ],
 
         // use mt_rand instead of random_int on purpose on non-cryptographically random
@@ -159,7 +166,6 @@ return RectorConfig::configure()
         SafeDeclareStrictTypesRector::class,
         LocallyCalledStaticMethodToNonStaticRector::class,
     ])
-    // auto import fully qualified class names
     ->withImportNames()
     ->withRules([
         UnderscoreToCamelCaseVariableNameRector::class,

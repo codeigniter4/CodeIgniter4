@@ -55,6 +55,13 @@ final class HTMLHelperTest extends CIUnitTestCase
         ];
     }
 
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        $this->resetServices();
+    }
+
     public function testBasicUL(): void
     {
         $expected = <<<'EOH'
@@ -256,6 +263,26 @@ final class HTMLHelperTest extends CIUnitTestCase
         $this->enableHtml5();
     }
 
+    public function testImgEscapesAttributesAndSrc(): void
+    {
+        $payload = 'x" onmouseover="alert(1)" data-x="';
+
+        $expectedArray = '<img src="https://example.com/a.png" alt="x&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;">';
+        $this->assertSame($expectedArray, img(['src' => 'https://example.com/a.png', 'alt' => $payload]));
+
+        $expectedAbsolute = '<img src="https://example.com/a.pngx&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;" alt="">';
+        $this->assertSame($expectedAbsolute, img('https://example.com/a.png' . $payload));
+
+        $expectedAbsoluteArray = '<img src="https://example.com/a.png?a=1&amp;b=2" alt="x&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;">';
+        $this->assertSame($expectedAbsoluteArray, img(['src' => 'https://example.com/a.png?a=1&b=2', 'alt' => $payload]));
+
+        $expectedRelative = '<img src="http://example.com/a.pngx&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;" alt="">';
+        $this->assertSame($expectedRelative, img('a.png' . $payload));
+
+        $expectedIndexPage = '<img src="http://example.com/index.php/a.pngx%22%20onmouseover=%22alert%281%29%22%20data-x=%22" alt="">';
+        $this->assertSame($expectedIndexPage, img('a.png' . $payload, true));
+    }
+
     public function testImgData(): void
     {
         $expected = 'data:image/gif;base64,' . $this->imgData;
@@ -357,6 +384,26 @@ final class HTMLHelperTest extends CIUnitTestCase
     {
         $expected = '<script src="http://example.com/"></script>';
         $this->assertSame($expected, script_tag());
+    }
+
+    public function testScriptTagEscapesAttributesAndSrc(): void
+    {
+        $payload = 'x" onmouseover="alert(1)" data-x="';
+
+        $expectedArray = '<script src="https://example.com/a.js" data-x="x&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;" async></script>';
+        $this->assertSame($expectedArray, script_tag(['src' => 'https://example.com/a.js', 'data-x' => $payload, 'async' => null]));
+
+        $expectedAbsolute = '<script src="https://example.com/a.jsx&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;"></script>';
+        $this->assertSame($expectedAbsolute, script_tag('https://example.com/a.js' . $payload));
+
+        $expectedAbsoluteArray = '<script src="https://example.com/a.js?a=1&amp;b=2" data-x="x&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;"></script>';
+        $this->assertSame($expectedAbsoluteArray, script_tag(['src' => 'https://example.com/a.js?a=1&b=2', 'data-x' => $payload]));
+
+        $expectedRelative = '<script src="http://example.com/a.jsx&quot; onmouseover=&quot;alert(1)&quot; data-x=&quot;"></script>';
+        $this->assertSame($expectedRelative, script_tag('a.js' . $payload));
+
+        $expectedIndexPage = '<script src="http://example.com/index.php/a.jsx%22%20onmouseover=%22alert%281%29%22%20data-x=%22"></script>';
+        $this->assertSame($expectedIndexPage, script_tag('a.js' . $payload, true));
     }
 
     public function testLinkTag(): void
@@ -889,5 +936,137 @@ final class HTMLHelperTest extends CIUnitTestCase
         $object = object('movie.swf', $type, 'class="test"', [], true);
 
         $this->assertSame($expected, $object);
+    }
+
+    public function testVideoEscaping(): void
+    {
+        $src     = 'http://example.com/test.mp4" onerror="alert(1)';
+        $message = '<a href="movie.mp4">Download</a>';
+
+        $html = video($src, $message, 'controls');
+
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+        $this->assertStringContainsString('src="' . esc($src, 'html') . '"', $html);
+        $this->assertStringContainsString('<a href="movie.mp4">Download</a>', $html);
+
+        $relative = video('test.mp4" onerror="alert(1)');
+        $this->assertStringNotContainsString('onerror="alert(1)', $relative);
+
+        $withArray = video([source('test.mp4', 'video/mp4')], '<a href="movie.mp4">Download</a>');
+        $this->assertStringContainsString('<a href="movie.mp4">Download</a>', $withArray);
+    }
+
+    public function testAudioEscaping(): void
+    {
+        $src     = 'http://example.com/test.mp3" onerror="alert(1)';
+        $message = '<a href="movie.mp4">Download</a>';
+
+        $html = audio($src, $message, 'controls');
+
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+        $this->assertStringContainsString('src="' . esc($src, 'html') . '"', $html);
+        $this->assertStringContainsString('<a href="movie.mp4">Download</a>', $html);
+
+        $relative = audio('test.mp3" onerror="alert(1)');
+        $this->assertStringNotContainsString('onerror="alert(1)', $relative);
+    }
+
+    public function testMediaEscaping(): void
+    {
+        $sources = [
+            source('http://example.com/test.mp4" onerror="alert(1)', 'video/mp4" onload="alert(1)'),
+        ];
+        $message = '<a href="movie.mp4">Download</a>';
+
+        $html = _media('video', $sources, $message);
+
+        $this->assertStringContainsString('<a href="movie.mp4">Download</a>', $html);
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+    }
+
+    public function testSourceEscaping(): void
+    {
+        $src  = 'http://example.com/test.mp4" onerror="alert(1)';
+        $type = 'video/mp4" onload="alert(1)';
+
+        $html = source($src, $type);
+
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+        $this->assertStringNotContainsString('onload="alert(1)', $html);
+        $this->assertStringContainsString('src="' . esc($src, 'html') . '"', $html);
+        $this->assertStringContainsString('type="' . esc($type, 'html') . '"', $html);
+        $this->assertSame('<source src="http://example.com/test.mp4&quot; onerror=&quot;alert(1)" type="video/mp4&quot; onload=&quot;alert(1)">', $html);
+    }
+
+    public function testTrackEscaping(): void
+    {
+        $src         = 'subtitles.vtt" onerror="alert(1)';
+        $kind        = 'subtitles" onfocus="alert(1)';
+        $srcLanguage = 'en" onclick="alert(1)';
+        $label       = 'English" onmouseover="alert(1)';
+
+        $html = track($src, $kind, $srcLanguage, $label);
+
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+        $this->assertStringNotContainsString('onfocus="alert(1)', $html);
+        $this->assertStringNotContainsString('onclick="alert(1)', $html);
+        $this->assertStringNotContainsString('onmouseover="alert(1)', $html);
+        $this->assertStringContainsString('src="' . esc($src, 'html') . '"', $html);
+        $this->assertStringContainsString('kind="' . esc($kind, 'html') . '"', $html);
+        $this->assertStringContainsString('srclang="' . esc($srcLanguage, 'html') . '"', $html);
+        $this->assertStringContainsString('label="' . esc($label, 'html') . '"', $html);
+    }
+
+    public function testObjectEscaping(): void
+    {
+        $data = 'http://example.com/movie.swf" onerror="alert(1)';
+
+        $html = object($data);
+
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+        $this->assertStringContainsString('data="' . esc($data, 'html') . '"', $html);
+    }
+
+    public function testParamEscaping(): void
+    {
+        $name  = 'foo" onclick="alert(1)';
+        $value = 'bar" onerror="alert(1)';
+        $type  = 'ref" onfocus="alert(1)';
+
+        $html = param($name, $value, $type);
+
+        $this->assertStringNotContainsString('onclick="alert(1)', $html);
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+        $this->assertStringNotContainsString('onfocus="alert(1)', $html);
+        $this->assertStringContainsString('name="' . esc($name, 'html') . '"', $html);
+        $this->assertStringContainsString('value="' . esc($value, 'html') . '"', $html);
+        $this->assertStringContainsString('type="' . esc($type, 'html') . '"', $html);
+    }
+
+    public function testEmbedEscaping(): void
+    {
+        $src  = 'http://example.com/movie.mov" onerror="alert(1)';
+        $type = 'video/quicktime" onload="alert(1)';
+
+        $html = embed($src, $type);
+
+        $this->assertStringNotContainsString('onerror="alert(1)', $html);
+        $this->assertStringNotContainsString('onload="alert(1)', $html);
+        $this->assertStringContainsString('src="' . esc($src, 'html') . '"', $html);
+        $this->assertStringContainsString('type="' . esc($type, 'html') . '"', $html);
+    }
+
+    public function testMediaEscapingEncodesAmpersandOnce(): void
+    {
+        $src     = 'http://example.com/test.mp4?a=1&b=2';
+        $escaped = 'src="http://example.com/test.mp4?a=1&amp;b=2"';
+
+        $html = video($src);
+        $this->assertStringContainsString($escaped, $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+
+        $media = _media('video', [source($src, 'video/mp4')]);
+        $this->assertStringContainsString($escaped, $media);
+        $this->assertStringNotContainsString('&amp;amp;', $media);
     }
 }

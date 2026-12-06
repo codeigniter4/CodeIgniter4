@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Config;
 
+use CodeIgniter\View\Filters;
+use CodeIgniter\View\Plugins;
 use CodeIgniter\View\ViewDecoratorInterface;
 
 /**
@@ -67,25 +69,25 @@ class View extends BaseConfig
      */
     protected $coreFilters = [
         'abs'            => '\abs',
-        'capitalize'     => '\CodeIgniter\View\Filters::capitalize',
-        'date'           => '\CodeIgniter\View\Filters::date',
-        'date_modify'    => '\CodeIgniter\View\Filters::date_modify',
-        'default'        => '\CodeIgniter\View\Filters::default',
-        'esc'            => '\CodeIgniter\View\Filters::esc',
-        'excerpt'        => '\CodeIgniter\View\Filters::excerpt',
-        'highlight'      => '\CodeIgniter\View\Filters::highlight',
-        'highlight_code' => '\CodeIgniter\View\Filters::highlight_code',
-        'limit_words'    => '\CodeIgniter\View\Filters::limit_words',
-        'limit_chars'    => '\CodeIgniter\View\Filters::limit_chars',
-        'local_currency' => '\CodeIgniter\View\Filters::local_currency',
-        'local_number'   => '\CodeIgniter\View\Filters::local_number',
+        'capitalize'     => Filters::class . '::capitalize',
+        'date'           => Filters::class . '::date',
+        'date_modify'    => Filters::class . '::date_modify',
+        'default'        => Filters::class . '::default',
+        'esc'            => Filters::class . '::esc',
+        'excerpt'        => Filters::class . '::excerpt',
+        'highlight'      => Filters::class . '::highlight',
+        'highlight_code' => Filters::class . '::highlight_code',
+        'limit_words'    => Filters::class . '::limit_words',
+        'limit_chars'    => Filters::class . '::limit_chars',
+        'local_currency' => Filters::class . '::local_currency',
+        'local_number'   => Filters::class . '::local_number',
         'lower'          => '\strtolower',
-        'nl2br'          => '\CodeIgniter\View\Filters::nl2br',
+        'nl2br'          => Filters::class . '::nl2br',
         'number_format'  => '\number_format',
-        'prose'          => '\CodeIgniter\View\Filters::prose',
-        'round'          => '\CodeIgniter\View\Filters::round',
+        'prose'          => Filters::class . '::prose',
+        'round'          => Filters::class . '::round',
         'strip_tags'     => '\strip_tags',
-        'title'          => '\CodeIgniter\View\Filters::title',
+        'title'          => Filters::class . '::title',
         'upper'          => '\strtoupper',
     ];
 
@@ -95,16 +97,16 @@ class View extends BaseConfig
      * @var array<string, (callable(mixed...): mixed)|((callable(mixed...): mixed)&string)|list<(callable(mixed...): mixed)&string>>
      */
     protected $corePlugins = [
-        'csp_script_nonce'  => '\CodeIgniter\View\Plugins::cspScriptNonce',
-        'csp_style_nonce'   => '\CodeIgniter\View\Plugins::cspStyleNonce',
-        'current_url'       => '\CodeIgniter\View\Plugins::currentURL',
-        'previous_url'      => '\CodeIgniter\View\Plugins::previousURL',
-        'mailto'            => '\CodeIgniter\View\Plugins::mailto',
-        'safe_mailto'       => '\CodeIgniter\View\Plugins::safeMailto',
-        'lang'              => '\CodeIgniter\View\Plugins::lang',
-        'validation_errors' => '\CodeIgniter\View\Plugins::validationErrors',
-        'route'             => '\CodeIgniter\View\Plugins::route',
-        'siteURL'           => '\CodeIgniter\View\Plugins::siteURL',
+        'csp_script_nonce'  => Plugins::class . '::cspScriptNonce',
+        'csp_style_nonce'   => Plugins::class . '::cspStyleNonce',
+        'current_url'       => Plugins::class . '::currentURL',
+        'previous_url'      => Plugins::class . '::previousURL',
+        'mailto'            => Plugins::class . '::mailto',
+        'safe_mailto'       => Plugins::class . '::safeMailto',
+        'lang'              => Plugins::class . '::lang',
+        'validation_errors' => Plugins::class . '::validationErrors',
+        'route'             => Plugins::class . '::route',
+        'siteURL'           => Plugins::class . '::siteURL',
     ];
 
     /**

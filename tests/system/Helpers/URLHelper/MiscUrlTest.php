@@ -43,7 +43,7 @@ final class MiscUrlTest extends CIUnitTestCase
     {
         parent::setUp();
 
-        Services::reset(true);
+        $this->resetServices();
         Services::injectMock('superglobals', new Superglobals());
         service('routes')->loadRoutes();
 
@@ -58,6 +58,8 @@ final class MiscUrlTest extends CIUnitTestCase
         parent::tearDown();
 
         service('superglobals')->setServerArray([]);
+
+        $this->resetServices();
     }
 
     #[Group('SeparateProcess')]
@@ -109,8 +111,6 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($uri1, previous_url());
     }
 
-    // Test index_page
-
     public function testIndexPage(): void
     {
         $uri = 'http://example.com/';
@@ -130,13 +130,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchor')]
-    public function testAnchor($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchor(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -144,10 +141,8 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, anchor($uri, $title, $attributes, $this->config));
     }
 
-    // Test anchor
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchor(): iterable
     {
@@ -193,13 +188,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchorNoindex')]
-    public function testAnchorNoindex($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchorNoindex(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $this->config->indexPage = '';
 
@@ -210,7 +202,7 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchorNoindex(): iterable
     {
@@ -262,13 +254,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchorTargetted')]
-    public function testAnchorTargetted($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchorTargetted(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $this->config->indexPage = '';
 
@@ -279,7 +268,7 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchorTargetted(): iterable
     {
@@ -321,13 +310,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideAnchorExamples')]
-    public function testAnchorExamples($expected = '', $uri = '', $title = '', $attributes = ''): void
+    public function testAnchorExamples(string $expected, string $uri, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -336,7 +322,7 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideAnchorExamples(): iterable
     {
@@ -367,13 +353,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $uri
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, int|string>|false|string $attributes
      */
     #[DataProvider('provideAnchorPopup')]
-    public function testAnchorPopup($expected = '', $uri = '', $title = '', $attributes = false): void
+    public function testAnchorPopup(string $expected, string $uri, string $title = '', array|false|string $attributes = false): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -381,29 +364,27 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, anchor_popup($uri, $title, $attributes, $this->config));
     }
 
-    // Test anchor_popup
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, int|string>|string}>
      */
     public static function provideAnchorPopup(): iterable
     {
         return [
             'normal01' => [
-                '<a href="http://example.com/index.php" onclick="window.open(\'http://example.com/index.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
+                '<a href="http://example.com/index.php" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
                 '',
             ],
             'normal02' => [
-                '<a href="http://example.com/index.php" onclick="window.open(\'http://example.com/index.php\', \'_blank\'); return false;">Bananas</a>',
+                '<a href="http://example.com/index.php" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\', \'_blank\'); return false;">Bananas</a>',
                 '/',
                 'Bananas',
             ],
             'normal07' => [
-                '<a href="http://example.com/index.php" onclick="window.open(\'http://example.com/index.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
+                '<a href="http://example.com/index.php" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\', \'_blank\'); return false;">http://example.com/index.php</a>',
                 '/',
             ],
             'normal08' => [
-                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http://example.com/index.php/news/local/123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
+                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\\x2Fnews\\x2Flocal\\x2F123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
                 'news/local/123',
                 'Click Me!',
                 [
@@ -418,7 +399,7 @@ final class MiscUrlTest extends CIUnitTestCase
                 ],
             ],
             'normal09' => [
-                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http://example.com/index.php/news/local/123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
+                '<a href="http://example.com/index.php/news/local/123" onclick="window.open(\'http\\x3A\\x2F\\x2Fexample.com\\x2Findex.php\\x2Fnews\\x2Flocal\\x2F123\', \'_blank\', \'width=800,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click Me!</a>',
                 'news/local/123',
                 'Click Me!',
                 [],
@@ -427,13 +408,10 @@ final class MiscUrlTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $expected
-     * @param mixed $email
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideMailto')]
-    public function testMailto($expected = '', $email = '', $title = '', $attributes = ''): void
+    public function testMailto(string $expected, string $email, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -441,10 +419,8 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, mailto($email, $title, $attributes));
     }
 
-    // Test mailto
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideMailto(): iterable
     {
@@ -467,14 +443,66 @@ final class MiscUrlTest extends CIUnitTestCase
         ];
     }
 
+    public function testAnchorEscapesAbsoluteUrl(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $this->assertSame(
+            '<a href="https://example.com/&quot; onclick=&quot;alert(1)&quot; data-x=&quot;">Click</a>',
+            anchor('https://example.com/" onclick="alert(1)" data-x="', 'Click', '', $this->config),
+        );
+    }
+
+    public function testAnchorEscapesUrlUsedAsTitle(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $this->assertSame(
+            '<a href="https://example.com/?a=1&amp;b=&lt;i&gt;">https://example.com/?a=1&amp;b=&lt;i&gt;</a>',
+            anchor('https://example.com/?a=1&b=<i>', '', '', $this->config),
+        );
+    }
+
+    public function testAnchorPopupEscapesUrlInHrefAndScript(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $this->assertSame(
+            '<a href="https://example.com/&#039;+alert(1)+&#039;" onclick="window.open(\'https\\x3A\\x2F\\x2Fexample.com\\x2F\\x27\\x2Balert\\x281\\x29\\x2B\\x27\', \'_blank\'); return false;">Click</a>',
+            anchor_popup("https://example.com/'+alert(1)+'", 'Click', false, $this->config),
+        );
+    }
+
+    public function testAnchorPopupEscapesUrlAndWindowNameWithAttributes(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $html = anchor_popup(
+            "https://example.com/\" onmouseover=\"x'\\",
+            'Click',
+            ['window_name' => "w'\"", 'width' => '300'],
+            $this->config,
+        );
+
+        $this->assertSame(
+            '<a href="https://example.com/&quot; onmouseover=&quot;x&#039;\\" onclick="window.open(\'https\\x3A\\x2F\\x2Fexample.com\\x2F\\x22\\x20onmouseover\\x3D\\x22x\\x27\\x5C\', \'w\\x27\\x22\', \'width=300,height=600,scrollbars=yes,menubar=no,status=yes,resizable=yes,screenx=0,screeny=0\'); return false;">Click</a>',
+            $html,
+        );
+    }
+
+    public function testMailtoEscapesEmailAndTitle(): void
+    {
+        $this->assertSame(
+            '<a href="mailto:a@example.com&quot; onclick=&quot;alert(1)&quot; data-x=&quot;">a@example.com&quot; onclick=&quot;alert(1)&quot; data-x=&quot;</a>',
+            mailto('a@example.com" onclick="alert(1)" data-x="'),
+        );
+    }
+
     /**
-     * @param mixed $expected
-     * @param mixed $email
-     * @param mixed $title
-     * @param mixed $attributes
+     * @param array<string, string>|string $attributes
      */
     #[DataProvider('provideSafeMailto')]
-    public function testSafeMailto($expected = '', $email = '', $title = '', $attributes = ''): void
+    public function testSafeMailto(string $expected, string $email, string $title = '', array|string $attributes = ''): void
     {
         $uriString = 'http://example.com/';
         $this->createRequest($uriString);
@@ -482,10 +510,8 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertSame($expected, safe_mailto($email, $title, $attributes));
     }
 
-    // Test safe_mailto
-
     /**
-     * @return iterable<string, list<mixed>>
+     * @return iterable<string, array{0: string, 1: string, 2?: string, 3?: array<string, string>|string}>
      */
     public static function provideSafeMailto(): iterable
     {
@@ -508,6 +534,32 @@ final class MiscUrlTest extends CIUnitTestCase
         ];
     }
 
+    public function testSafeMailtoSkipsInvalidAttributeNames(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $payload = 'data-x" onmouseover="alert(1)" data-y=';
+
+        $this->assertSame(
+            safe_mailto('a@example.com', 'Click', ['title' => 'Mail me']),
+            safe_mailto('a@example.com', 'Click', ['title' => 'Mail me', $payload => 'value', '' => 'empty']),
+        );
+        $this->assertSame(
+            safe_mailto('a@example.com', 'Click'),
+            safe_mailto('a@example.com', 'Click', [$payload => 'value']),
+        );
+    }
+
+    public function testSafeMailtoKeepsValidAttributeNames(): void
+    {
+        $this->createRequest('http://example.com/');
+
+        $html = safe_mailto('a@example.com', 'Click', ['data-id' => '1', 'xlink:href' => '2']);
+
+        $this->assertStringContainsString(' data-id="', $html);
+        $this->assertStringContainsString(' xlink:href="', $html);
+    }
+
     public function testSafeMailtoWithCsp(): void
     {
         $this->config->CSPEnabled = true;
@@ -518,227 +570,11 @@ final class MiscUrlTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/<script .*?nonce="[a-zA-Z0-9+\/]+[=]{0,2}".*?>/u', $html);
     }
 
-    /**
-     * @param mixed $in
-     * @param mixed $out
-     */
-    #[DataProvider('provideAutoLinkUrl')]
-    public function testAutoLinkUrl($in, $out): void
-    {
-        $this->assertSame($out, auto_link($in, 'url'));
-    }
-
-    // Test auto_link
-
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function provideAutoLinkUrl(): iterable
-    {
-        return [
-            'test01' => [
-                'www.codeigniter.com test',
-                '<a href="http://www.codeigniter.com">www.codeigniter.com</a> test',
-            ],
-            'test02' => [
-                'This is my noreply@codeigniter.com test',
-                'This is my noreply@codeigniter.com test',
-            ],
-            'test03' => [
-                '<br>www.google.com',
-                '<br><a href="http://www.google.com">www.google.com</a>',
-            ],
-            'test04' => [
-                'Download CodeIgniter at www.codeigniter.com. Period test.',
-                'Download CodeIgniter at <a href="http://www.codeigniter.com">www.codeigniter.com</a>. Period test.',
-            ],
-            'test05' => [
-                'Download CodeIgniter at www.codeigniter.com, comma test',
-                'Download CodeIgniter at <a href="http://www.codeigniter.com">www.codeigniter.com</a>, comma test',
-            ],
-            'test06' => [
-                'This one: ://codeigniter.com must not break this one: http://codeigniter.com',
-                'This one: ://codeigniter.com must not break this one: <a href="http://codeigniter.com">http://codeigniter.com</a>',
-            ],
-            'test07' => [
-                'Visit example.com or email foo@bar.com',
-                'Visit example.com or email foo@bar.com',
-            ],
-            'test08' => [
-                'Visit www.example.com or email foo@bar.com',
-                'Visit <a href="http://www.example.com">www.example.com</a> or email foo@bar.com',
-            ],
-            'trailing slash' => [
-                'Trailing slash: https://codeigniter.com/ fubar',
-                'Trailing slash: <a href="https://codeigniter.com/">https://codeigniter.com/</a> fubar',
-            ],
-        ];
-    }
-
-    /**
-     * @param mixed $in
-     * @param mixed $out
-     */
-    #[DataProvider('provideAutoLinkEmail')]
-    public function testAutoLinkEmail($in, $out): void
-    {
-        $this->assertSame($out, auto_link($in, 'email'));
-    }
-
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function provideAutoLinkEmail(): iterable
-    {
-        return [
-            'test01' => [
-                'www.codeigniter.com test',
-                'www.codeigniter.com test',
-            ],
-            'test02' => [
-                'This is my noreply@codeigniter.com test',
-                "This is my <script>var l=new Array();l[0] = '>';l[1] = 'a';l[2] = '/';l[3] = '<';l[4] = '|109';l[5] = '|111';l[6] = '|99';l[7] = '|46';l[8] = '|114';l[9] = '|101';l[10] = '|116';l[11] = '|105';l[12] = '|110';l[13] = '|103';l[14] = '|105';l[15] = '|101';l[16] = '|100';l[17] = '|111';l[18] = '|99';l[19] = '|64';l[20] = '|121';l[21] = '|108';l[22] = '|112';l[23] = '|101';l[24] = '|114';l[25] = '|111';l[26] = '|110';l[27] = '>';l[28] = '\"';l[29] = '|109';l[30] = '|111';l[31] = '|99';l[32] = '|46';l[33] = '|114';l[34] = '|101';l[35] = '|116';l[36] = '|105';l[37] = '|110';l[38] = '|103';l[39] = '|105';l[40] = '|101';l[41] = '|100';l[42] = '|111';l[43] = '|99';l[44] = '|64';l[45] = '|121';l[46] = '|108';l[47] = '|112';l[48] = '|101';l[49] = '|114';l[50] = '|111';l[51] = '|110';l[52] = ':';l[53] = 'o';l[54] = 't';l[55] = 'l';l[56] = 'i';l[57] = 'a';l[58] = 'm';l[59] = '\"';l[60] = '=';l[61] = 'f';l[62] = 'e';l[63] = 'r';l[64] = 'h';l[65] = ' ';l[66] = 'a';l[67] = '<';for (var i = l.length-1; i >= 0; i=i-1) {if (l[i].substring(0, 1) === '|') document.write(\"&#\"+unescape(l[i].substring(1))+\";\");else document.write(unescape(l[i]));}</script> test",
-            ],
-            'test03' => [
-                '<br>www.google.com',
-                '<br>www.google.com',
-            ],
-            'test04' => [
-                'Download CodeIgniter at www.codeigniter.com. Period test.',
-                'Download CodeIgniter at www.codeigniter.com. Period test.',
-            ],
-            'test05' => [
-                'Download CodeIgniter at www.codeigniter.com, comma test',
-                'Download CodeIgniter at www.codeigniter.com, comma test',
-            ],
-            'test06' => [
-                'This one: ://codeigniter.com must not break this one: http://codeigniter.com',
-                'This one: ://codeigniter.com must not break this one: http://codeigniter.com',
-            ],
-            'test07' => [
-                'Visit example.com or email foo@bar.com',
-                "Visit example.com or email <script>var l=new Array();l[0] = '>';l[1] = 'a';l[2] = '/';l[3] = '<';l[4] = '|109';l[5] = '|111';l[6] = '|99';l[7] = '|46';l[8] = '|114';l[9] = '|97';l[10] = '|98';l[11] = '|64';l[12] = '|111';l[13] = '|111';l[14] = '|102';l[15] = '>';l[16] = '\"';l[17] = '|109';l[18] = '|111';l[19] = '|99';l[20] = '|46';l[21] = '|114';l[22] = '|97';l[23] = '|98';l[24] = '|64';l[25] = '|111';l[26] = '|111';l[27] = '|102';l[28] = ':';l[29] = 'o';l[30] = 't';l[31] = 'l';l[32] = 'i';l[33] = 'a';l[34] = 'm';l[35] = '\"';l[36] = '=';l[37] = 'f';l[38] = 'e';l[39] = 'r';l[40] = 'h';l[41] = ' ';l[42] = 'a';l[43] = '<';for (var i = l.length-1; i >= 0; i=i-1) {if (l[i].substring(0, 1) === '|') document.write(\"&#\"+unescape(l[i].substring(1))+\";\");else document.write(unescape(l[i]));}</script>",
-            ],
-            'test08' => [
-                'Visit www.example.com or email foo@bar.com',
-                "Visit www.example.com or email <script>var l=new Array();l[0] = '>';l[1] = 'a';l[2] = '/';l[3] = '<';l[4] = '|109';l[5] = '|111';l[6] = '|99';l[7] = '|46';l[8] = '|114';l[9] = '|97';l[10] = '|98';l[11] = '|64';l[12] = '|111';l[13] = '|111';l[14] = '|102';l[15] = '>';l[16] = '\"';l[17] = '|109';l[18] = '|111';l[19] = '|99';l[20] = '|46';l[21] = '|114';l[22] = '|97';l[23] = '|98';l[24] = '|64';l[25] = '|111';l[26] = '|111';l[27] = '|102';l[28] = ':';l[29] = 'o';l[30] = 't';l[31] = 'l';l[32] = 'i';l[33] = 'a';l[34] = 'm';l[35] = '\"';l[36] = '=';l[37] = 'f';l[38] = 'e';l[39] = 'r';l[40] = 'h';l[41] = ' ';l[42] = 'a';l[43] = '<';for (var i = l.length-1; i >= 0; i=i-1) {if (l[i].substring(0, 1) === '|') document.write(\"&#\"+unescape(l[i].substring(1))+\";\");else document.write(unescape(l[i]));}</script>",
-            ],
-        ];
-    }
-
-    /**
-     * @param mixed $in
-     * @param mixed $out
-     */
-    #[DataProvider('provideAutolinkBoth')]
-    public function testAutolinkBoth($in, $out): void
-    {
-        $this->assertSame($out, auto_link($in));
-    }
-
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function provideAutolinkBoth(): iterable
-    {
-        return [
-            'test01' => [
-                'www.codeigniter.com test',
-                '<a href="http://www.codeigniter.com">www.codeigniter.com</a> test',
-            ],
-            'test02' => [
-                'This is my noreply@codeigniter.com test',
-                "This is my <script>var l=new Array();l[0] = '>';l[1] = 'a';l[2] = '/';l[3] = '<';l[4] = '|109';l[5] = '|111';l[6] = '|99';l[7] = '|46';l[8] = '|114';l[9] = '|101';l[10] = '|116';l[11] = '|105';l[12] = '|110';l[13] = '|103';l[14] = '|105';l[15] = '|101';l[16] = '|100';l[17] = '|111';l[18] = '|99';l[19] = '|64';l[20] = '|121';l[21] = '|108';l[22] = '|112';l[23] = '|101';l[24] = '|114';l[25] = '|111';l[26] = '|110';l[27] = '>';l[28] = '\"';l[29] = '|109';l[30] = '|111';l[31] = '|99';l[32] = '|46';l[33] = '|114';l[34] = '|101';l[35] = '|116';l[36] = '|105';l[37] = '|110';l[38] = '|103';l[39] = '|105';l[40] = '|101';l[41] = '|100';l[42] = '|111';l[43] = '|99';l[44] = '|64';l[45] = '|121';l[46] = '|108';l[47] = '|112';l[48] = '|101';l[49] = '|114';l[50] = '|111';l[51] = '|110';l[52] = ':';l[53] = 'o';l[54] = 't';l[55] = 'l';l[56] = 'i';l[57] = 'a';l[58] = 'm';l[59] = '\"';l[60] = '=';l[61] = 'f';l[62] = 'e';l[63] = 'r';l[64] = 'h';l[65] = ' ';l[66] = 'a';l[67] = '<';for (var i = l.length-1; i >= 0; i=i-1) {if (l[i].substring(0, 1) === '|') document.write(\"&#\"+unescape(l[i].substring(1))+\";\");else document.write(unescape(l[i]));}</script> test",
-            ],
-            'test03' => [
-                '<br>www.google.com',
-                '<br><a href="http://www.google.com">www.google.com</a>',
-            ],
-            'test04' => [
-                'Download CodeIgniter at www.codeigniter.com. Period test.',
-                'Download CodeIgniter at <a href="http://www.codeigniter.com">www.codeigniter.com</a>. Period test.',
-            ],
-            'test05' => [
-                'Download CodeIgniter at www.codeigniter.com, comma test',
-                'Download CodeIgniter at <a href="http://www.codeigniter.com">www.codeigniter.com</a>, comma test',
-            ],
-            'test06' => [
-                'This one: ://codeigniter.com must not break this one: http://codeigniter.com',
-                'This one: ://codeigniter.com must not break this one: <a href="http://codeigniter.com">http://codeigniter.com</a>',
-            ],
-            'test07' => [
-                'Visit example.com or email foo@bar.com',
-                "Visit example.com or email <script>var l=new Array();l[0] = '>';l[1] = 'a';l[2] = '/';l[3] = '<';l[4] = '|109';l[5] = '|111';l[6] = '|99';l[7] = '|46';l[8] = '|114';l[9] = '|97';l[10] = '|98';l[11] = '|64';l[12] = '|111';l[13] = '|111';l[14] = '|102';l[15] = '>';l[16] = '\"';l[17] = '|109';l[18] = '|111';l[19] = '|99';l[20] = '|46';l[21] = '|114';l[22] = '|97';l[23] = '|98';l[24] = '|64';l[25] = '|111';l[26] = '|111';l[27] = '|102';l[28] = ':';l[29] = 'o';l[30] = 't';l[31] = 'l';l[32] = 'i';l[33] = 'a';l[34] = 'm';l[35] = '\"';l[36] = '=';l[37] = 'f';l[38] = 'e';l[39] = 'r';l[40] = 'h';l[41] = ' ';l[42] = 'a';l[43] = '<';for (var i = l.length-1; i >= 0; i=i-1) {if (l[i].substring(0, 1) === '|') document.write(\"&#\"+unescape(l[i].substring(1))+\";\");else document.write(unescape(l[i]));}</script>",
-            ],
-            'test08' => [
-                'Visit www.example.com or email foo@bar.com',
-                "Visit <a href=\"http://www.example.com\">www.example.com</a> or email <script>var l=new Array();l[0] = '>';l[1] = 'a';l[2] = '/';l[3] = '<';l[4] = '|109';l[5] = '|111';l[6] = '|99';l[7] = '|46';l[8] = '|114';l[9] = '|97';l[10] = '|98';l[11] = '|64';l[12] = '|111';l[13] = '|111';l[14] = '|102';l[15] = '>';l[16] = '\"';l[17] = '|109';l[18] = '|111';l[19] = '|99';l[20] = '|46';l[21] = '|114';l[22] = '|97';l[23] = '|98';l[24] = '|64';l[25] = '|111';l[26] = '|111';l[27] = '|102';l[28] = ':';l[29] = 'o';l[30] = 't';l[31] = 'l';l[32] = 'i';l[33] = 'a';l[34] = 'm';l[35] = '\"';l[36] = '=';l[37] = 'f';l[38] = 'e';l[39] = 'r';l[40] = 'h';l[41] = ' ';l[42] = 'a';l[43] = '<';for (var i = l.length-1; i >= 0; i=i-1) {if (l[i].substring(0, 1) === '|') document.write(\"&#\"+unescape(l[i].substring(1))+\";\");else document.write(unescape(l[i]));}</script>",
-            ],
-            'email starting with "www."' => [
-                'this is some text that includes www.email@domain.com which is causing an issue',
-                'this is some text that includes ' . safe_mailto('www.email@domain.com') . ' which is causing an issue',
-            ],
-        ];
-    }
-
-    /**
-     * @param mixed $in
-     * @param mixed $out
-     */
-    #[DataProvider('provideAutoLinkPopup')]
-    public function testAutoLinkPopup($in, $out): void
-    {
-        $this->assertSame($out, auto_link($in, 'url', true));
-    }
-
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function provideAutoLinkPopup(): iterable
-    {
-        return [
-            'test01' => [
-                'www.codeigniter.com test',
-                '<a href="http://www.codeigniter.com" target="_blank">www.codeigniter.com</a> test',
-            ],
-            'test02' => [
-                'This is my noreply@codeigniter.com test',
-                'This is my noreply@codeigniter.com test',
-            ],
-            'test03' => [
-                '<br>www.google.com',
-                '<br><a href="http://www.google.com" target="_blank">www.google.com</a>',
-            ],
-            'test04' => [
-                'Download CodeIgniter at www.codeigniter.com. Period test.',
-                'Download CodeIgniter at <a href="http://www.codeigniter.com" target="_blank">www.codeigniter.com</a>. Period test.',
-            ],
-            'test05' => [
-                'Download CodeIgniter at www.codeigniter.com, comma test',
-                'Download CodeIgniter at <a href="http://www.codeigniter.com" target="_blank">www.codeigniter.com</a>, comma test',
-            ],
-            'test06' => [
-                'This one: ://codeigniter.com must not break this one: http://codeigniter.com',
-                'This one: ://codeigniter.com must not break this one: <a href="http://codeigniter.com" target="_blank">http://codeigniter.com</a>',
-            ],
-            'test07' => [
-                'Visit example.com or email foo@bar.com',
-                'Visit example.com or email foo@bar.com',
-            ],
-            'test08' => [
-                'Visit www.example.com or email foo@bar.com',
-                'Visit <a href="http://www.example.com" target="_blank">www.example.com</a> or email foo@bar.com',
-            ],
-        ];
-    }
-
     #[DataProvider('providePrepUrl')]
     public function testPrepUrl(string $input, string $expected, bool $secure): void
     {
         $this->assertSame($expected, prep_url($input, $secure));
     }
-
-    // Test prep_url
 
     /**
      * @return iterable<array{string, string, bool}>
@@ -820,8 +656,6 @@ final class MiscUrlTest extends CIUnitTestCase
         ];
     }
 
-    // Test url_title
-
     public function testUrlTitle(): void
     {
         $words = [
@@ -847,8 +681,6 @@ final class MiscUrlTest extends CIUnitTestCase
             $this->assertSame($out, url_title($in, '_'));
         }
     }
-
-    // Test mb_url_title
 
     public function testMbUrlTitle(): void
     {
@@ -1031,15 +863,22 @@ final class MiscUrlTest extends CIUnitTestCase
     public static function provideParseSubdomain(): iterable
     {
         return [
-            'standard subdomain'          => ['api.example.com', 'api', false],
-            'multi-level subdomain'       => ['admin.api.example.com', 'admin.api', false],
-            'no subdomain (domain only)'  => ['example.com', '', false],
-            'localhost'                   => ['localhost', '', false],
-            'ipv4'                        => ['127.0.0.1', '', false],
-            'ipv6'                        => ['::1', '', false],
-            'two-part tld no subdomain'   => ['example.co.uk', '', false],
-            'two-part tld with subdomain' => ['api.example.co.uk', 'api', false],
-            'null uses request host'      => [null, 'sub', true],
+            'standard subdomain'                    => ['api.example.com', 'api', false],
+            'multi-level subdomain'                 => ['admin.api.example.com', 'admin.api', false],
+            'no subdomain (domain only)'            => ['example.com', '', false],
+            'localhost'                             => ['localhost', '', false],
+            'ipv4'                                  => ['127.0.0.1', '', false],
+            'ipv6'                                  => ['::1', '', false],
+            'two-part tld no subdomain'             => ['example.co.uk', '', false],
+            'two-part tld with subdomain'           => ['api.example.co.uk', 'api', false],
+            'standard subdomain with port'          => ['api.example.com:8080', 'api', false],
+            'no subdomain with port'                => ['example.com:8080', '', false],
+            'localhost with port'                   => ['localhost:8080', '', false],
+            'ipv4 with port'                        => ['192.168.1.1:8080', '', false],
+            'ipv6 with port'                        => ['[::1]:8080', '', false],
+            'two-part tld no subdomain with port'   => ['example.co.uk:8080', '', false],
+            'two-part tld with subdomain with port' => ['api.example.co.uk:8080', 'api', false],
+            'null uses request host'                => [null, 'sub', true],
         ];
     }
 }
