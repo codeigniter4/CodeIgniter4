@@ -444,6 +444,28 @@ final class SiteURIFactoryDetectRoutePathTest extends CIUnitTestCase
         $this->assertSame($expected, $factory->detectRoutePath('PATH_INFO'));
     }
 
+    public function testPathInfoEncodesLiteralPercentSigns(): void
+    {
+        // The web server has decoded /index.php/%2569nternal/stats once.
+        service('superglobals')
+            ->setServer('PATH_INFO', '/%69nternal/stats')
+            ->setServer('REQUEST_URI', '/index.php/%2569nternal/stats')
+            ->setServer('SCRIPT_NAME', '/index.php');
+
+        $factory = $this->createSiteURIFactory(service('superglobals')->getServerArray());
+
+        $this->assertSame('%2569nternal/stats', $factory->detectRoutePath('PATH_INFO'));
+    }
+
+    public function testCustomServerProtocolValueIsNotEscaped(): void
+    {
+        service('superglobals')->setServer('CUSTOM_PATH', '/%69nternal/stats');
+
+        $factory = $this->createSiteURIFactory(service('superglobals')->getServerArray());
+
+        $this->assertSame('%69nternal/stats', $factory->detectRoutePath('CUSTOM_PATH'));
+    }
+
     public function testPathInfoSubfolder(): void
     {
         $appConfig          = new App();

@@ -18,6 +18,14 @@ For wildcard errors, dots and backslashes inside array keys are now escaped in t
 
 Concrete `$field` values passed to custom rules and the keys returned by `getErrors()` identify matched fields, but they are not always valid `dot_array_search()` paths. Review custom rules that derive related-field paths from `$field`. See [Using Closure Rule](../libraries/validation.md#using-closure-rule) for the affected key shapes.
 
+### Double-Encoded URI Paths
+
+URI normalization now encodes any percent signs remaining after its first decoding pass. The router can no longer decode them into additional path characters. For example, a request for `/%2569nternal` no longer matches a route defined as `/internal`.
+
+When `Config\App::$uriProtocol` is set to `PATH_INFO`, percent signs in the already-decoded server value are treated as literal characters and are not decoded again.
+
+Applications that deliberately use double-encoded path characters in route URLs should update those URLs to use single encoding. If an application needs literal percent-encoded text as a route parameter, handle and validate that parameter explicitly instead of relying on the router to decode it again. Continue to validate file paths independently before opening files.
+
 ### File Cache Rejects Directory Separators
 
 For security reasons, `FileHandler::validateKey()` now rejects `/`, `\` and null bytes in the cache item file name, independently of the `Config\Cache::$reservedCharacters` setting. A cache key can no longer point outside the cache directory when that setting is relaxed.

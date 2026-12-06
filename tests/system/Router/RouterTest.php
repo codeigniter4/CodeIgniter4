@@ -21,6 +21,7 @@ use CodeIgniter\HTTP\Exceptions\BadRequestException;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\Method;
+use CodeIgniter\HTTP\SiteURI;
 use CodeIgniter\Router\Attributes\Filter;
 use CodeIgniter\Router\Exceptions\RouterException;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -515,6 +516,44 @@ final class RouterTest extends CIUnitTestCase
 
         $this->assertIsCallable($router->controllerName());
         $this->assertSame('123-alpha', $actual);
+    }
+
+    public function testDoubleEncodedDotSegmentsRemainEncodedInRouteParameter(): void
+    {
+        $this->collection->get('download/(:any)', static fn (): string => 'download');
+
+        $uri = new SiteURI(new App(), 'download/%252e%252e%252fprivate%252fmarker.txt');
+
+        $router = new Router($this->collection, $this->request);
+        $router->handle($uri->getRoutePath());
+
+        $this->assertSame(['%2e%2e%2fprivate%2fmarker.txt'], $router->params());
+    }
+
+    public function testDoubleEncodedRouteNameDoesNotMatchProtectedRoute(): void
+    {
+        $this->collection->get('internal/stats', static fn (): string => 'private');
+        $this->collection->setAutoRoute(false);
+
+        $uri = new SiteURI(new App(), '%2569nternal/stats');
+
+        $router = new Router($this->collection, $this->request);
+
+        $this->expectException(PageNotFoundException::class);
+
+        $router->handle($uri->getRoutePath());
+    }
+
+    public function testLiteralPercentSignBeforeHexDigitsRemainsInRouteParameter(): void
+    {
+        $this->collection->get('files/(:any)', static fn (): string => 'files');
+
+        $uri = new SiteURI(new App(), 'files/a%25ab');
+
+        $router = new Router($this->collection, $this->request);
+        $router->handle($uri->getRoutePath());
+
+        $this->assertSame(['a%ab'], $router->params());
     }
 
     public function testClosuresWithTranslateURIDashes(): void

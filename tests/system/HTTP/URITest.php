@@ -517,6 +517,14 @@ final class URITest extends CIUnitTestCase
                 '/a%2Fb',
                 '/a/b',
             ],
+            'do-not-expose-double-encoded-dot-segment' => [
+                '/download/%252e%252e%252fprivate%252fmarker.txt',
+                '/download/%252e%252e%252fprivate%252fmarker.txt',
+            ],
+            'do-not-expose-double-encoded-route-name' => [
+                '/%2569nternal/stats',
+                '/%2569nternal/stats',
+            ],
             'encode-unreserved-chars' => [
                 '/path^here',
                 '/path%5Ehere',

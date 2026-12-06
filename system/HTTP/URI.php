@@ -1026,9 +1026,10 @@ class URI implements Stringable
             $path = '/' . $path;
         }
 
-        // Encode characters
+        // Encode characters, including percent signs left after decoding once.
+        // Otherwise the router could decode a remaining %XX sequence again.
         $path = preg_replace_callback(
-            '/(?:[^' . static::CHAR_UNRESERVED . ':@&=\+\$,\/;%]+|%(?![A-Fa-f0-9]{2}))/',
+            '/[^' . static::CHAR_UNRESERVED . ':@&=\+\$,\/;]+/',
             static fn (array $matches): string => rawurlencode($matches[0]),
             $path,
         );
