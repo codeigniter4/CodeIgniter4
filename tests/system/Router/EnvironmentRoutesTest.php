@@ -245,14 +245,14 @@ final class EnvironmentRoutesTest extends CIUnitTestCase
     public function testInactiveCallbackDoesNotChangeSettings(): void
     {
         $this->collection->setHTTPVerb(Method::GET);
-        $this->collection->set404Override('Errors::show404');
+        $this->collection->set404Override('Tests\\Support\\Errors::show404');
         $this->collection->addPlaceholder('code', '[A-Z]{3}');
         $this->collection->environment('development', static function (RouteCollection $routes): void {
             $routes->setDefaultNamespace('Dev');
             $routes->setDefaultController('Dev');
             $routes->setDefaultMethod('dev');
             $routes->setTranslateURIDashes(true);
-            $routes->set404Override('Dev::show404');
+            $routes->set404Override('Tests\\Support\\Controllers\\Popcorn::pop');
             $routes->addPlaceholder('code', '[0-9]+');
             $routes->setDefaultConstraint('code');
             $routes->setPrioritize();
@@ -267,7 +267,7 @@ final class EnvironmentRoutesTest extends CIUnitTestCase
         $this->assertSame('Home', $this->collection->getDefaultController());
         $this->assertSame('index', $this->collection->getDefaultMethod());
         $this->assertFalse($this->collection->shouldTranslateURIDashes());
-        $this->assertSame('Errors::show404', $this->collection->get404Override());
+        $this->assertSame('Tests\\Support\\Errors::show404', $this->collection->get404Override());
         $this->assertSame('[A-Z]{3}', $this->collection->getPlaceholders()['code']);
         $this->assertTrue($this->collection->shouldAutoRoute());
         $this->assertFalse($this->collection->shouldUseSupportedLocalesOnly());
@@ -280,7 +280,7 @@ final class EnvironmentRoutesTest extends CIUnitTestCase
     public function testFailedInactiveCallbackDoesNotChangeSettings(): void
     {
         $this->collection->environment('development', static function (RouteCollection $routes): void {
-            $routes->set404Override('Dev::show404');
+            $routes->set404Override('Tests\\Support\\Controllers\\Popcorn::pop');
             $routes->setAutoRoute(false);
 
             throw new RuntimeException('callback failed');
