@@ -381,7 +381,7 @@ $validation->setRules([
 ]);
 ```
 
-You can use the `*` wildcard symbol to match any one level of the array:
+You can use the `*` wildcard symbol to match any one level of the array, including empty keys, keys containing dots, and keys whose value is an array:
 
 ```php
 // Fred Flintsone & Wilma
@@ -831,7 +831,7 @@ $errors = $validation->getErrors();
 
 If no errors exist, an empty array will be returned.
 
-When using a wildcard (`*`), the error will point to a specific field, replacing the asterisk with the appropriate key/keys:
+When using a wildcard (`*`), the error will point to a specific field, replacing the asterisk with the appropriate key/keys. Dots and backslashes in matched keys are escaped as `\.` and `\\` in the error key:
 
 ```
 // for data
@@ -1178,6 +1178,8 @@ $validation->setRules([
     ],
 ]);
 ```
+
+For a wildcard rule, `$field` passed to a custom rule identifies the matched field, but it is not always a valid `dot_array_search()` path. Empty array keys, keys containing backslashes, and keys ending in a space or `*` may be interpreted differently by that helper. If a custom rule compares related fields, inspect `$data` structurally or reject unsupported keys before using a related value for a security decision.
 
 ### Using Callable Rule
 

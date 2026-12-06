@@ -10,6 +10,14 @@ Please refer to the upgrade instructions corresponding to your installation meth
 
 ## Breaking Changes
 
+### Wildcard Validation
+
+Wildcard rules now check every matching value, including values under empty or dotted array keys and array-valued leaves. A top-level `*` rule now checks every input field. Input that previously passed because these values were skipped may now fail validation.
+
+For wildcard errors, dots and backslashes inside array keys are now escaped in the keys returned by `getErrors()`. If your application maps those error keys to form fields, account for the escaped characters. See [Setting Rules for Array Data](../libraries/validation.md#setting-rules-for-array-data).
+
+Concrete `$field` values passed to custom rules and the keys returned by `getErrors()` identify matched fields, but they are not always valid `dot_array_search()` paths. Review custom rules that derive related-field paths from `$field`. See [Using Closure Rule](../libraries/validation.md#using-closure-rule) for the affected key shapes.
+
 ### File Cache Rejects Directory Separators
 
 For security reasons, `FileHandler::validateKey()` now rejects `/`, `\` and null bytes in the cache item file name, independently of the `Config\Cache::$reservedCharacters` setting. A cache key can no longer point outside the cache directory when that setting is relaxed.
