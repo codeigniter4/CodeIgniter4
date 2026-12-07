@@ -150,6 +150,16 @@ final class BasePreparedQueryTest extends CIUnitTestCase
         $this->assertSame([null, null], $parameterize("SELECT '?', ? AS [ok?], ? /* /* ? */ ? */ -- ?", []));
     }
 
+    public function testSQLSRVParameterizeRecognizesLineCommentEndings(): void
+    {
+        $query        = new SQLSRVPreparedQuery(new SQLSRVConnection([]));
+        $parameterize = self::getPrivateMethodInvoker($query, 'parameterize');
+
+        foreach (['CR' => "\r", 'LF' => "\n", 'CRLF' => "\r\n"] as $name => $lineEnd) {
+            $this->assertSame([null, null], $parameterize("SELECT ? -- ?{$lineEnd}, ?", []), $name);
+        }
+    }
+
     private function createPreparedQuery(): MockPreparedQuery
     {
         return new MockPreparedQuery(new MockConnection([]));
