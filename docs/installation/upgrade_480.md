@@ -26,6 +26,20 @@ Test mode retains bindings needed by the placeholders in its returned raw SQL. I
 
 `BaseBuilder::join()` and `BaseBuilder::compileJoinTable()` now accept `RawSql|string` for the table argument. If a custom Query Builder subclass overrides either method, change its `$table` parameter type from `string` to `RawSql|string`. The method body must also handle `RawSql` without escaping or prefixing it.
 
+### Custom Session Handler ID Validation
+
+`CodeIgniter\Session\Handlers\BaseHandler::validateId()` is now abstract. Custom session handlers extending `BaseHandler` must provide an implementation with this signature, unless they inherit one from another handler:
+
+```php
+public function validateId(string $id): bool
+```
+
+Return `true` only when a session with the given ID exists in the handler's storage, and `false` otherwise. Check for the existence of the session record, not whether its data is nonempty: `read($id) !== ''` incorrectly rejects valid sessions containing an empty string. The built-in handlers already implement this method and require no changes.
+
+Previously, the default implementation accepted every ID for backward compatibility. With PHP's strict session mode enabled, this caused extra ID generation retries during `session_regenerate_id()`, while `session_create_id()` emitted a warning and returned `false` during an active session. Making the method abstract requires each handler to validate IDs against its own storage instead of inheriting this permissive behavior.
+
+A concrete handler that does not implement this method now causes a fatal error when PHP loads the class. Update custom handlers before upgrading.
+
 ### Custom Session Handler ID Generation
 
 For PHP 8.6 compatibility, `CodeIgniter\Session\Handlers\BaseHandler` now defines `create_sid()`. If your custom session handler extends `BaseHandler` and already defines this method, use the following signature.

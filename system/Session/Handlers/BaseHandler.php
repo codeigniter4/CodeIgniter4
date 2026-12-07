@@ -135,13 +135,10 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
     }
 
     /**
-     * Preserve the previous behavior for custom handlers.
+     * Checks whether a session ID exists in storage, even if its data is empty.
      */
     #[Override]
-    public function validateId(string $id): bool
-    {
-        return true;
-    }
+    abstract public function validateId(string $id): bool;
 
     #[Override]
     public function updateTimestamp(string $id, string $data): bool
