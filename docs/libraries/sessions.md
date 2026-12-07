@@ -565,7 +565,11 @@ As already mentioned, the Session library comes with five handlers, or storage e
 - CodeIgniter\Session\Handlers\ArrayHandler
 
 !!! note "Since v4.7.7"
-    The built-in handlers now enforce PHP's strict session mode by rejecting client-supplied session IDs that are not present in their storage. Custom handlers must implement `SessionUpdateTimestampHandlerInterface` and validate IDs against their storage to provide the same protection. Handlers extending `BaseHandler` already implement the interface, but must override its `validateId()` method, which accepts every ID by default for backward compatibility.
+    The built-in handlers now enforce PHP's strict session mode by rejecting client-supplied session IDs that are not present in their storage. Custom handlers must implement `SessionUpdateTimestampHandlerInterface` and validate IDs against their storage to provide the same protection. Handlers extending `BaseHandler` already implement the interface. The default `BaseHandler::validateId()` accepts every ID for backward compatibility.
+
+    With the default implementation, PHP treats every candidate ID as already in use. In strict mode, this causes `session_regenerate_id()` to retry ID generation. During an active session, `session_create_id()` emits a warning and returns `false`.
+
+    To avoid these issues, override `validateId(string $id): bool` and return `true` only when a session with that ID exists in storage. Check for the existence of the session record, since a valid session can contain an empty string.
 
     When PHP uses lazy session writing and the session data is unchanged, `BaseHandler::updateTimestamp()` delegates the timestamp refresh to `write()`, preserving the handler's existing behavior.
 
