@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Validation;
 
 use CodeIgniter\Config\Services;
+use CodeIgniter\Database\Config as DatabaseConfig;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
 use CodeIgniter\HTTP\IncomingRequest;
@@ -35,6 +36,7 @@ use Throwable;
  *
  * @no-final
  */
+#[BackupGlobals(true)]
 #[Group('Others')]
 class ValidationTest extends CIUnitTestCase
 {
@@ -86,10 +88,32 @@ class ValidationTest extends CIUnitTestCase
     {
         parent::setUp();
 
+        $this->resetServices();
+        // resetServices() does not clear Database::$instances; drop shared
+        // connections so later DatabaseLive tests cannot reuse a stale handle.
+        $this->closeSharedDatabaseConnections();
+        $this->app = $this->createApplication();
+
         Services::injectMock('superglobals', new Superglobals());
 
         $this->validation = new Validation((object) static::$config, service('renderer'));
         $this->validation->reset();
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        $this->closeSharedDatabaseConnections();
+    }
+
+    private function closeSharedDatabaseConnections(): void
+    {
+        foreach (DatabaseConfig::getConnections() as $connection) {
+            $connection->close();
+        }
+
+        $this->setPrivateProperty(DatabaseConfig::class, 'instances', []);
     }
 
     public function testSetRulesStoresRules(): void
