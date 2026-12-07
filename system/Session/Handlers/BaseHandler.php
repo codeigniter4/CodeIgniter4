@@ -134,12 +134,6 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
         $this->ipAddress = $ipAddress;
     }
 
-    /**
-     * Checks whether a session ID exists in storage, even if its data is empty.
-     */
-    #[Override]
-    abstract public function validateId(string $id): bool;
-
     #[Override]
     public function updateTimestamp(string $id, string $data): bool
     {

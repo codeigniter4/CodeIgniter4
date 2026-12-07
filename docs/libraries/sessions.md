@@ -567,7 +567,7 @@ As already mentioned, the Session library comes with five handlers, or storage e
 !!! note "Custom Session Handlers"
     The built-in handlers enforce PHP's strict session mode by rejecting client-supplied session IDs that are not present in their storage. Custom handlers must implement `SessionUpdateTimestampHandlerInterface` and validate IDs against their storage to provide the same protection. Handlers extending `BaseHandler` already implement the interface.
 
-    Since v4.8.0, `BaseHandler::validateId(string $id): bool` is abstract. Custom handlers extending `BaseHandler` must implement it and return `true` only when a session with that ID exists in storage, or `false` otherwise. Check for the existence of the session record rather than using `read($id) !== ''`, since an existing session can have no data. See [Custom Session Handler ID Validation](../installation/upgrade_480.md#custom-session-handler-id-validation) for upgrade instructions.
+    Since v4.8.0, `BaseHandler` no longer provides a default `validateId()` implementation. Custom handlers extending `BaseHandler` must implement `validateId(string $id): bool` as required by `SessionUpdateTimestampHandlerInterface`, unless they inherit an implementation from another handler. Return `true` only when a session with that ID exists in storage, or `false` otherwise. Check for the existence of the session record rather than using `read($id) !== ''`, since an existing session can have no data. See [Custom Session Handler ID Validation](../installation/upgrade_480.md#custom-session-handler-id-validation) for upgrade instructions.
 
     When PHP uses lazy session writing and the session data is unchanged, `BaseHandler::updateTimestamp()` delegates the timestamp refresh to `write()`.
 

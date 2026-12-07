@@ -138,7 +138,7 @@ final class BaseHandlerTest extends CIUnitTestCase
         };
     }
 
-    public function testCustomHandlerMustImplementIdValidation(): void
+    public function testBaseHandlerRequiresIdValidationImplementation(): void
     {
         $method = new ReflectionMethod(BaseHandler::class, 'validateId');
 
