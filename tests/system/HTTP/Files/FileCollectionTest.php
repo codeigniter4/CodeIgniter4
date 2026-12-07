@@ -15,18 +15,29 @@ namespace CodeIgniter\HTTP\Files;
 
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Mimes;
+use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
  * @internal
  */
+#[BackupGlobals(true)]
 #[Group('Others')]
 final class FileCollectionTest extends CIUnitTestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->resetServices();
         service('superglobals')->setFilesArray([]);
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+
+        $this->resetServices();
     }
 
     public function testAllReturnsArrayWithNoFiles(): void
