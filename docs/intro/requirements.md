@@ -16,6 +16,7 @@
     - The end of life date for PHP 8.3 will be December 31, 2027.
 
 !!! note "Note"
+    - PHP 8.6 requires CodeIgniter 4.8.0 or later.
     - PHP 8.5 requires CodeIgniter 4.7.0 or later.
     - PHP 8.4 requires CodeIgniter 4.6.0 or later.
     - PHP 8.3 requires CodeIgniter 4.4.4 or later.
