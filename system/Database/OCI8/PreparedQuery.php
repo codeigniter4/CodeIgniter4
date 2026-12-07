@@ -99,11 +99,14 @@ class PreparedQuery extends BasePreparedQuery
     public function parameterize(string $sql): string
     {
         $positions = (new SqlPlaceholderScanner($this->db))->findPositionalPlaceholders($sql);
+        $result    = '';
+        $offset    = 0;
 
-        foreach (array_reverse($positions, true) as $index => $position) {
-            $sql = substr_replace($sql, ':' . $index, $position, 1);
+        foreach ($positions as $index => $position) {
+            $result .= substr($sql, $offset, $position - $offset) . ':' . $index;
+            $offset = $position + 1;
         }
 
-        return $sql;
+        return $result . substr($sql, $offset);
     }
 }

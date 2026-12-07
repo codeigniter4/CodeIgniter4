@@ -115,6 +115,19 @@ final class BasePreparedQueryTest extends CIUnitTestCase
             SQL, $query->parameterize($sql));
     }
 
+    public function testPostgreParameterizeRecognizesLineCommentEndings(): void
+    {
+        $query = new PostgrePreparedQuery(new PostgreConnection([]));
+
+        foreach (['CR' => "\r", 'LF' => "\n", 'CRLF' => "\r\n"] as $name => $lineEnd) {
+            $this->assertSame(
+                "SELECT \$1 -- ?{$lineEnd}, \$2",
+                $query->parameterize("SELECT ? -- ?{$lineEnd}, ?"),
+                $name,
+            );
+        }
+    }
+
     public function testOCI8ParameterizeNumbersOnlyPlaceholders(): void
     {
         if (! defined('OCI_COMMIT_ON_SUCCESS')) {

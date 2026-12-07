@@ -86,9 +86,15 @@ abstract class BasePreparedQuery implements PreparedQueryInterface
                 ) === 1 ? $match[0] : null,
             );
 
-            foreach (array_reverse($matches) as [$position, $placeholder]) {
-                $sql = substr_replace($sql, '?', $position, strlen($placeholder));
+            $result = '';
+            $offset = 0;
+
+            foreach ($matches as [$position, $placeholder]) {
+                $result .= substr($sql, $offset, $position - $offset) . '?';
+                $offset = $position + strlen($placeholder);
             }
+
+            $sql = $result . substr($sql, $offset);
         }
 
         /** @var Query $query */

@@ -131,8 +131,8 @@ final readonly class SqlPlaceholderScanner
                 || ($char === '#' && $isMySQL)
             ) {
                 // MySQL requires whitespace after "--" and also supports "#" comments.
-                $newLine = strpos($sql, "\n", $position);
-                $end     = $newLine === false ? $length : $newLine;
+                // PostgreSQL also ends line comments at a carriage return.
+                $end = $position + strcspn($sql, $isPostgre ? "\r\n" : "\n", $position);
             } elseif ($char === '/' && $next === '*' && (! $isMySQL || ($sql[$position + 2] ?? '') !== '!')) {
                 // MySQL executes /*! ... */ comments, so they are not skipped.
                 // PostgreSQL and SQL Server allow nested block comments.
