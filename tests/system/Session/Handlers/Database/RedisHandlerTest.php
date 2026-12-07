@@ -212,13 +212,15 @@ final class RedisHandlerTest extends CIUnitTestCase
 
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertSame($data, $handler->read($sessionId));
+        $firstRead = $handler->read($sessionId);
+        $this->assertSame($data, $firstRead);
 
         $handler->close();
 
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertSame($data, $handler->read($sessionId));
+        $secondRead = $handler->read($sessionId);
+        $this->assertSame($firstRead, $secondRead);
 
         $handler->close();
     }

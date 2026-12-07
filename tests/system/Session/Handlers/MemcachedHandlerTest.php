@@ -88,9 +88,9 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         MemcachedHandler::resetPersistentConnections();
     }
 
-    private function generateSessionId(string $prefix): string
+    private function generateSessionId(): string
     {
-        $sessionId          = $prefix . bin2hex(random_bytes(13));
+        $sessionId          = bin2hex(random_bytes(16));
         $this->sessionIds[] = $sessionId;
 
         return $sessionId;
@@ -121,7 +121,7 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $sessionId = '555556b43phsnnf8if6bo33b635e4447';
+        $sessionId = $this->generateSessionId();
 
         // Initial read to acquire lock and set session ID
         $this->assertSame('', $handler->read($sessionId));
@@ -144,20 +144,21 @@ final class MemcachedHandlerTest extends CIUnitTestCase
 
     public function testReadEmptySession(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertSame('', $handler->read('123456b43phsnnf8if6bo33b635e4321'));
+        $this->assertSame('', $handler->read($sessionId));
 
         $handler->close();
     }
 
     public function testValidateIdAcceptsExistingItem(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $sessionId = '555556b43phsnnf8if6bo33b635e4448';
         $handler->read($sessionId);
 
         $data = <<<'DATA'
@@ -171,10 +172,11 @@ final class MemcachedHandlerTest extends CIUnitTestCase
 
     public function testValidateIdRejectsUnknownId(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertFalse($handler->validateId('123456b43phsnnf8if6bo33b635e4321'));
+        $this->assertFalse($handler->validateId($sessionId));
 
         $handler->close();
     }
@@ -190,7 +192,7 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $sessionId = $this->generateSessionId('666666');
+        $sessionId = $this->generateSessionId();
 
         $this->assertSame('', $handler->read($sessionId));
 
@@ -209,8 +211,8 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $oldSessionId = $this->generateSessionId('777777');
-        $newSessionId = $this->generateSessionId('888888');
+        $oldSessionId = $this->generateSessionId();
+        $newSessionId = $this->generateSessionId();
 
         $this->assertSame('', $handler->read($oldSessionId));
 
@@ -234,8 +236,8 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $oldSessionId = $this->generateSessionId('999999');
-        $newSessionId = $this->generateSessionId('aaaaaa');
+        $oldSessionId = $this->generateSessionId();
+        $newSessionId = $this->generateSessionId();
 
         $this->assertSame('', $handler->read($oldSessionId));
 
@@ -279,8 +281,8 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $firstSessionId  = $this->generateSessionId('bbbbbb');
-        $secondSessionId = $this->generateSessionId('cccccc');
+        $firstSessionId  = $this->generateSessionId();
+        $secondSessionId = $this->generateSessionId();
 
         $firstData = '__ci_last_regenerate|i:1664607454;user|s:5:"alice";';
         $this->assertSame('', $handler->read($firstSessionId));
