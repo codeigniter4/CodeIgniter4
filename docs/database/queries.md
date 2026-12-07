@@ -241,6 +241,8 @@ $pQuery = $db->prepare(static function ($db) {
 });
 ```
 
+Prepared queries recognize placeholders outside quoted strings, quoted identifiers, and SQL comments. The text inside them is preserved.
+
 If the database requires an array of options passed to it during the prepare statement phase, you can pass that array through in the second parameter:
 
 ```php

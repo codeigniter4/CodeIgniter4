@@ -13,6 +13,13 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Database;
 
+use CodeIgniter\Database\MySQLi\Connection as MySQLiConnection;
+use CodeIgniter\Database\OCI8\Connection as OCI8Connection;
+use CodeIgniter\Database\OCI8\PreparedQuery as OCI8PreparedQuery;
+use CodeIgniter\Database\Postgre\Connection as PostgreConnection;
+use CodeIgniter\Database\Postgre\PreparedQuery as PostgrePreparedQuery;
+use CodeIgniter\Database\SQLSRV\Connection as SQLSRVConnection;
+use CodeIgniter\Database\SQLSRV\PreparedQuery as SQLSRVPreparedQuery;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockConnection;
 use PHPUnit\Framework\Attributes\Group;
@@ -37,10 +44,10 @@ final class BasePreparedQueryTest extends CIUnitTestCase
     {
         $query = $this->createPreparedQuery();
 
-        $query->prepare('SELECT :name: AS name, created_at::timestamp AS created FROM users WHERE id = :id:');
+        $query->prepare('SELECT :name::text AS name, :time:::date AS updated, created_at::timestamp AS created FROM users WHERE id = :id:');
 
         $this->assertSame(
-            'SELECT ? AS name, created_at::timestamp AS created FROM users WHERE id = ?',
+            'SELECT ?::text AS name, ?::date AS updated, created_at::timestamp AS created FROM users WHERE id = ?',
             $query->preparedSql,
         );
     }
@@ -52,6 +59,82 @@ final class BasePreparedQueryTest extends CIUnitTestCase
         $query->prepare("SELECT '12:34' AS time_value, :id: AS id");
 
         $this->assertSame("SELECT '12:34' AS time_value, ? AS id", $query->preparedSql);
+    }
+
+    public function testPreparePreservesNamedPlaceholdersInQuotedTextAndComments(): void
+    {
+        $query = $this->createPreparedQuery();
+        $query->prepare(<<<'SQL'
+            SELECT 'it''s a:b and :name:' AS "a:name:", `b:name` /* :name: */
+            -- :name
+            FROM users WHERE id = :id: AND name = :name
+            SQL);
+
+        $this->assertSame(<<<'SQL'
+            SELECT 'it''s a:b and :name:' AS "a:name:", `b:name` /* :name: */
+            -- :name
+            FROM users WHERE id = ? AND name = ?
+            SQL, $query->preparedSql);
+    }
+
+    public function testPreparePreservesNamedPlaceholderInsideBackslashEscapedString(): void
+    {
+        $db = new class ([]) extends MySQLiConnection {
+            protected function _escapeString(string $str): string
+            {
+                return addslashes($str);
+            }
+        };
+        $query = new MockPreparedQuery($db);
+
+        $query->prepare("SELECT 'A\\' :name:' AS literal, :name: AS bound_value");
+
+        $this->assertSame("SELECT 'A\\' :name:' AS literal, ? AS bound_value", $query->preparedSql);
+    }
+
+    public function testPostgreParameterizeNumbersOnlyPlaceholders(): void
+    {
+        $db = new class ([]) extends PostgreConnection {
+            protected function _escapeString(string $str): string
+            {
+                return addslashes($str);
+            }
+        };
+        $query = new PostgrePreparedQuery($db);
+
+        $sql = <<<'SQL'
+            SELECT '?', E'it\'s ?', "ok?", $$a?$$, $tag$b?$tag$, ?::text /* /* ? */ ? */
+            -- ?
+            , ?
+            SQL;
+
+        $this->assertSame(<<<'SQL'
+            SELECT '?', E'it\'s ?', "ok?", $$a?$$, $tag$b?$tag$, $1::text /* /* ? */ ? */
+            -- ?
+            , $2
+            SQL, $query->parameterize($sql));
+    }
+
+    public function testOCI8ParameterizeNumbersOnlyPlaceholders(): void
+    {
+        if (! defined('OCI_COMMIT_ON_SUCCESS')) {
+            define('OCI_COMMIT_ON_SUCCESS', 32);
+        }
+
+        $query = new OCI8PreparedQuery(new OCI8Connection([]));
+
+        $this->assertSame(
+            "SELECT q'[it's ?]', :0 AS \"ok?\", :1 /* ? */ FROM dual",
+            $query->parameterize("SELECT q'[it's ?]', ? AS \"ok?\", ? /* ? */ FROM dual"),
+        );
+    }
+
+    public function testSQLSRVParameterizeCountsOnlyPlaceholders(): void
+    {
+        $query        = new SQLSRVPreparedQuery(new SQLSRVConnection([]));
+        $parameterize = self::getPrivateMethodInvoker($query, 'parameterize');
+
+        $this->assertSame([null, null], $parameterize("SELECT '?', ? AS [ok?], ? /* /* ? */ ? */ -- ?", []));
     }
 
     private function createPreparedQuery(): MockPreparedQuery
