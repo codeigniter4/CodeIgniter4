@@ -77,8 +77,12 @@ if (is_dir($paths->testsDirectory . '/_support/') && ! defined('SUPPORTPATH')) {
     define('SUPPORTPATH', realpath($paths->testsDirectory . '/_support/') . DIRECTORY_SEPARATOR);
 }
 if (is_dir(HOMEPATH . 'vendor/')) {
-    define('VENDORPATH', realpath(HOMEPATH . 'vendor/') . DIRECTORY_SEPARATOR);
-    define('COMPOSER_PATH', (string) realpath(HOMEPATH . 'vendor/autoload.php'));
+    if (! defined('VENDORPATH')) {
+        define('VENDORPATH', realpath(HOMEPATH . 'vendor/') . DIRECTORY_SEPARATOR);
+    }
+    if (! defined('COMPOSER_PATH')) {
+        define('COMPOSER_PATH', (string) realpath(HOMEPATH . 'vendor/autoload.php'));
+    }
 }
 
 /*
