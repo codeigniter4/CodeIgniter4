@@ -138,6 +138,18 @@ final class BaseHandlerTest extends CIUnitTestCase
         $this->assertTrue($handler->validateId('unissued-id'));
     }
 
+    public function testCreateSidReturnsUniqueThirtyTwoHexCharacters(): void
+    {
+        $handler = $this->createHandler();
+
+        $first  = $handler->create_sid();
+        $second = $handler->create_sid();
+
+        $this->assertMatchesRegularExpression('/\A[0-9a-f]{32}\z/', $first);
+        $this->assertMatchesRegularExpression('/\A[0-9a-f]{32}\z/', $second);
+        $this->assertNotSame($first, $second);
+    }
+
     public function testConstructorInitializesCookieSameSiteFromConfig(): void
     {
         $cookieConfig           = new CookieConfig();

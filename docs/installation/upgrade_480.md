@@ -26,6 +26,16 @@ Test mode retains bindings needed by the placeholders in its returned raw SQL. I
 
 `BaseBuilder::join()` and `BaseBuilder::compileJoinTable()` now accept `RawSql|string` for the table argument. If a custom Query Builder subclass overrides either method, change its `$table` parameter type from `string` to `RawSql|string`. The method body must also handle `RawSql` without escaping or prefixing it.
 
+### Custom Session Handler ID Generation
+
+For PHP 8.6 compatibility, `CodeIgniter\Session\Handlers\BaseHandler` now defines `create_sid()`. If your custom session handler extends `BaseHandler` and already defines this method, use the following signature.
+
+```php
+public function create_sid(): string
+```
+
+An incompatible signature, including a missing return type, causes a fatal error when PHP loads the class, even on PHP versions earlier than 8.6.
+
 ### Console Exit Codes
 
 Previously, returning a non-integer value from a command run through `spark` would be treated as a successful execution (exit code `0`). Starting with v4.8.0, this behavior is still supported but will trigger a deprecation notice. Commands should now return an integer exit code to ensure proper behavior across all platforms.
