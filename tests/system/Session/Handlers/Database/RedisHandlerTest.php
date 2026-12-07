@@ -36,6 +36,13 @@ final class RedisHandlerTest extends CIUnitTestCase
     private string $userIpAddress   = '127.0.0.1';
 
     /**
+     * Session IDs written during test; empty so random order cannot leak Redis state.
+     *
+     * @var list<string>
+     */
+    private array $sessionIds = [];
+
+    /**
      * @param array<string, bool|int|string|null> $options Replace values for `Config\Session`.
      */
     protected function getInstance($options = []): RedisHandler
@@ -66,7 +73,37 @@ final class RedisHandlerTest extends CIUnitTestCase
     {
         parent::tearDown();
 
+        if ($this->sessionIds !== []) {
+            $redis = new Redis();
+            $redis->connect('127.0.0.1', 6379);
+
+            $prefix = 'ci_session:' . $this->sessionName . ':';
+
+            foreach ($this->sessionIds as $sessionId) {
+                $redis->del($prefix . $sessionId);
+                $redis->del($prefix . $sessionId . ':lock');
+            }
+
+            $redis->close();
+            $this->sessionIds = [];
+        }
+
         RedisHandler::resetPersistentConnections();
+    }
+
+    private function generateSessionId(): string
+    {
+        $sessionId          = bin2hex(random_bytes(16));
+        $this->sessionIds[] = $sessionId;
+
+        return $sessionId;
+    }
+
+    private static function sampleSessionData(): string
+    {
+        return <<<'DATA'
+            __ci_last_regenerate|i:1664607454;_ci_previous_url|s:32:"http://localhost:8080/index.php/";key|s:5:"value";
+            DATA;
     }
 
     public function testOpen(): void
@@ -90,62 +127,65 @@ final class RedisHandlerTest extends CIUnitTestCase
 
     public function testWrite(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
-        $handler->read('555556b43phsnnf8if6bo33b635e4447');
+        $handler->read($sessionId);
 
-        $data = <<<'DATA'
-            __ci_last_regenerate|i:1664607454;_ci_previous_url|s:32:"http://localhost:8080/index.php/";key|s:5:"value";
-            DATA;
-        $this->assertTrue($handler->write('555556b43phsnnf8if6bo33b635e4447', $data));
+        $this->assertTrue($handler->write($sessionId, self::sampleSessionData()));
 
         $handler->close();
     }
 
     public function testReadSuccess(): void
     {
+        $sessionId = $this->generateSessionId();
+        $data      = self::sampleSessionData();
+
+        $handler = $this->getInstance();
+        $handler->open($this->sessionSavePath, $this->sessionName);
+        $handler->read($sessionId);
+        $handler->write($sessionId, $data);
+        $handler->close();
+
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $expected = <<<'DATA'
-            __ci_last_regenerate|i:1664607454;_ci_previous_url|s:32:"http://localhost:8080/index.php/";key|s:5:"value";
-            DATA;
-        $this->assertSame($expected, $handler->read('555556b43phsnnf8if6bo33b635e4447'));
+        $this->assertSame($data, $handler->read($sessionId));
 
         $handler->close();
     }
 
     public function testReadFailure(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertSame('', $handler->read('123456b43phsnnf8if6bo33b635e4321'));
+        $this->assertSame('', $handler->read($sessionId));
 
         $handler->close();
     }
 
     public function testValidateIdAcceptsExistingKey(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
-        $handler->read('555556b43phsnnf8if6bo33b635e4447');
-
-        $data = <<<'DATA'
-            __ci_last_regenerate|i:1664607454;_ci_previous_url|s:32:"http://localhost:8080/index.php/";key|s:5:"value";
-            DATA;
-        $handler->write('555556b43phsnnf8if6bo33b635e4447', $data);
+        $handler->read($sessionId);
+        $handler->write($sessionId, self::sampleSessionData());
         $handler->close();
 
-        $this->assertTrue($handler->validateId('555556b43phsnnf8if6bo33b635e4447'));
+        $this->assertTrue($handler->validateId($sessionId));
     }
 
     public function testValidateIdRejectsUnknownId(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertFalse($handler->validateId('123456b43phsnnf8if6bo33b635e4321'));
+        $this->assertFalse($handler->validateId($sessionId));
 
         $handler->close();
     }
@@ -161,20 +201,24 @@ final class RedisHandlerTest extends CIUnitTestCase
      */
     public function testSecondaryReadAfterClose(): void
     {
+        $sessionId = $this->generateSessionId();
+        $data      = self::sampleSessionData();
+
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
+        $handler->read($sessionId);
+        $handler->write($sessionId, $data);
+        $handler->close();
 
-        $expected = <<<'DATA'
-            __ci_last_regenerate|i:1664607454;_ci_previous_url|s:32:"http://localhost:8080/index.php/";key|s:5:"value";
-            DATA;
-        $data = $handler->read('555556b43phsnnf8if6bo33b635e4447');
-        $this->assertSame($expected, $data);
+        $handler->open($this->sessionSavePath, $this->sessionName);
+
+        $this->assertSame($data, $handler->read($sessionId));
 
         $handler->close();
 
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertSame($expected, $handler->read('555556b43phsnnf8if6bo33b635e4447'));
+        $this->assertSame($data, $handler->read($sessionId));
 
         $handler->close();
     }
@@ -398,16 +442,18 @@ final class RedisHandlerTest extends CIUnitTestCase
             'lockMaxRetries'    => 3,
         ];
 
+        $sessionId = $this->generateSessionId();
+
         $handler1 = $this->getInstance($options);
         $handler1->open($this->sessionSavePath, $this->sessionName);
-        $handler1->read('lock_test_session'); // Acquires lock
+        $handler1->read($sessionId); // Acquires lock
 
         $handler2 = $this->getInstance($options);
         $handler2->open($this->sessionSavePath, $this->sessionName);
 
         // Before the fix, this would incorrectly return true (since $attempt === 3 !== 300).
         // With the fix, it should return false after 3 attempts.
-        $this->assertFalse($handler2->read('lock_test_session'));
+        $this->assertFalse($handler2->read($sessionId));
 
         $handler1->close();
         $handler2->close();

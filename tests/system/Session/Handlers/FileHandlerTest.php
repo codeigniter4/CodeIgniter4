@@ -385,8 +385,13 @@ final class FileHandlerTest extends CIUnitTestCase
 
         $this->assertSame('', $handler->read($id));
 
+        // Grow the file through the open handle. file_put_contents() fails on
+        // Windows while FileHandler holds an exclusive flock (mandatory locking).
         $longData = str_repeat('A', 400);
-        file_put_contents($path, $longData);
+        $handle   = $this->getPrivateProperty($handler, 'fileHandle');
+        $this->assertIsResource($handle);
+        fwrite($handle, $longData);
+        fflush($handle);
 
         $shortData = str_repeat('B', 50);
         $this->assertTrue($handler->write($id, $shortData));
