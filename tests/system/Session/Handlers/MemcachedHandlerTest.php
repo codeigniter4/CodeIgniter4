@@ -39,11 +39,24 @@ final class MemcachedHandlerTest extends CIUnitTestCase
      */
     private array $sessionIds = [];
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        MemcachedHandler::resetPersistentConnections();
+
+        // Isolate space per process, random-test workers share one Memcached server
+        $this->sessionName = 'ci_session_' . getmypid();
+    }
+
     /**
      * @param array<string, bool|int|string|null> $options Replace values for `Config\Session`.
      */
     protected function getInstance($options = []): MemcachedHandler
     {
+        // Reset every client to avoid sharing one Memcached client
+        MemcachedHandler::resetPersistentConnections();
+
         $defaults = [
             'driver'            => $this->sessionDriver,
             'cookieName'        => $this->sessionName,
@@ -293,6 +306,15 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $this->assertTrue($handler->open($this->sessionSavePath, $this->sessionName));
         $this->assertSame($firstData, $handler->read($firstSessionId));
         $this->assertSame('', $handler->read($secondSessionId));
+
+        $memcached = $this->getPrivateProperty($handler, 'memcached');
+        $this->assertInstanceOf(Memcached::class, $memcached);
+
+        $prefix = 'ci_session:' . $this->sessionName . ':';
+        $this->assertFalse($memcached->get($prefix . $firstSessionId . ':lock'));
+        $this->assertSame(Memcached::RES_NOTFOUND, $memcached->getResultCode());
+        $memcached->get($prefix . $secondSessionId . ':lock');
+        $this->assertSame(Memcached::RES_SUCCESS, $memcached->getResultCode());
 
         // Another handler should be able to acquire the lock for the first session ID
         $handler2 = $this->getInstance();

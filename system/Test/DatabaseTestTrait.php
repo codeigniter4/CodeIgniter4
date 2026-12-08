@@ -59,7 +59,7 @@ trait DatabaseTestTrait
      *
      * @var resource|null
      */
-    private static $dbTestLock = null;
+    private static $dbTestLock;
 
     // --------------------------------------------------------------------
     // Staging
@@ -99,7 +99,7 @@ trait DatabaseTestTrait
         }
 
         $lockFile = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'codeigniter4-db-test.lock';
-        $handle   = fopen($lockFile, 'c+');
+        $handle   = fopen($lockFile, 'c+b');
 
         if ($handle === false) {
             return;
