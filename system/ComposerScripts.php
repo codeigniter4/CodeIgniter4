@@ -180,7 +180,7 @@ final class ComposerScripts
             passthru('composer update --ansi --working-dir=utils', $resultCode);
         }
 
-        if (!$resultCode) {
+        if ($resultCode !== 0) {
             exit(1);
         }
     }
