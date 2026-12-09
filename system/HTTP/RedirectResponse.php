@@ -139,8 +139,6 @@ class RedirectResponse extends Response
      * into this RedirectResponse. Useful when you've just
      * set a cookie but need ensure that's actually sent
      * with the response instead of lost.
-     *
-     * @return $this|static
      */
     public function withCookies(): static
     {
@@ -154,8 +152,6 @@ class RedirectResponse extends Response
      * into this RedirectResponse. Useful when you've just
      * set a header be need to ensure its actually sent
      * with the redirect response.
-     *
-     * @return $this|static
      */
     public function withHeaders(): static
     {

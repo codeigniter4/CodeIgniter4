@@ -44,7 +44,7 @@ class CookieStore implements Countable, IteratorAggregate
     public static function fromCookieHeaders(array $headers, bool $raw = false): static
     {
         /** @var list<Cookie> $cookies */
-        $cookies = array_filter(array_map(static function (string $header) use ($raw) {
+        $cookies = array_filter(array_map(static function (string $header) use ($raw): Cookie|false {
             try {
                 return Cookie::fromHeaderString($header, $raw);
             } catch (CookieException $e) {
