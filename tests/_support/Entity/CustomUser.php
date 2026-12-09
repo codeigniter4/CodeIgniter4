@@ -58,7 +58,7 @@ final class CustomUser
         $this->email[] = $email;
     }
 
-    public function __isset(string $name)
+    public function __isset(string $name): bool
     {
         if (! property_exists($this, $name)) {
             throw new LogicException('No such property: ' . $name);

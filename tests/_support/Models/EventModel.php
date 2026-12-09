@@ -153,7 +153,7 @@ class EventModel extends Model
         return $data;
     }
 
-    public function hasToken(string $token)
+    public function hasToken(string $token): bool
     {
         return in_array($token, $this->tokens, true);
     }
