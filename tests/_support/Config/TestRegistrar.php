@@ -20,7 +20,7 @@ namespace Tests\Support\Config;
  */
 class TestRegistrar
 {
-    public static function RegistrarConfig()
+    public static function RegistrarConfig(): array
     {
         return [
             'bar' => [

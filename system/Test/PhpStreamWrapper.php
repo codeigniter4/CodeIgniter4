@@ -82,7 +82,7 @@ final class PhpStreamWrapper
     /**
      * @return array{}
      */
-    public function stream_stat()
+    public function stream_stat(): array
     {
         return [];
     }
