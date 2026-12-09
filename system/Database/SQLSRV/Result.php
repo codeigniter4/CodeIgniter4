@@ -99,7 +99,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    public function freeResult()
+    public function freeResult(): void
     {
         if (is_resource($this->resultID)) {
             sqlsrv_free_stmt($this->resultID);

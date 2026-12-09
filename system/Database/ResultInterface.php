@@ -197,10 +197,8 @@ interface ResultInterface
 
     /**
      * Frees the current result.
-     *
-     * @return void
      */
-    public function freeResult();
+    public function freeResult(): void;
 
     /**
      * Moves the internal pointer to the desired offset. This is called
