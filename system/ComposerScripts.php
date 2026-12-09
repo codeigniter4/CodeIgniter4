@@ -175,9 +175,13 @@ final class ComposerScripts
     public static function postUtils(): void
     {
         if (PHP_VERSION_ID >= 80600) {
-            passthru('composer update --ansi --working-dir=utils --ignore-platform-req=php');
+            passthru('composer update --ansi --working-dir=utils --ignore-platform-req=php', $resultCode);
         } else {
-            passthru('composer update --ansi --working-dir=utils');
+            passthru('composer update --ansi --working-dir=utils', $resultCode);
+        }
+
+        if (!$resultCode) {
+            exit(1);
         }
     }
 }
