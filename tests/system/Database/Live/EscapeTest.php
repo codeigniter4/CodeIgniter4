@@ -129,4 +129,14 @@ final class EscapeTest extends CIUnitTestCase
 
         $this->assertSame('NULL', $escapedString[3]);
     }
+
+    public function testNullBytesAreKept(): void
+    {
+        if ($this->db->DBDriver !== 'SQLite3') {
+            $this->markTestSkipped('Only the SQLite3 driver is affected.');
+        }
+
+        $this->assertSame("a\0b", $this->db->escapeString("a\0b"));
+        $this->assertSame("a''b\0c", $this->db->escapeString("a'b\0c"));
+    }
 }
