@@ -104,7 +104,7 @@ class StreamResponse extends Response implements NonBufferedResponseInterface
      * @return $this
      */
     #[Override]
-    public function send()
+    public function send(): static
     {
         // Turn off output buffering completely, even if php.ini output_buffering is not off
         if (! service('environment')->isTesting()) {
@@ -157,7 +157,7 @@ class StreamResponse extends Response implements NonBufferedResponseInterface
      * @return $this
      */
     #[Override]
-    public function sendBody()
+    public function sendBody(): static
     {
         return $this;
     }

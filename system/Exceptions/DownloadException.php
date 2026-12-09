@@ -20,34 +20,22 @@ class DownloadException extends RuntimeException
 {
     use DebugTraceableTrait;
 
-    /**
-     * @return static
-     */
-    public static function forCannotSetFilePath(string $path)
+    public static function forCannotSetFilePath(string $path): static
     {
         return new static(lang('HTTP.cannotSetFilepath', [$path]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forCannotSetBinary()
+    public static function forCannotSetBinary(): static
     {
         return new static(lang('HTTP.cannotSetBinary'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forNotFoundDownloadSource()
+    public static function forNotFoundDownloadSource(): static
     {
         return new static(lang('HTTP.notFoundDownloadSource'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forCannotSetStatusCode(int $code, string $reason)
+    public static function forCannotSetStatusCode(int $code, string $reason): static
     {
         return new static(lang('HTTP.cannotSetStatusCode', [$code, $reason]));
     }

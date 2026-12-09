@@ -51,7 +51,7 @@ class Request extends OutgoingRequest implements RequestInterface
      * @codeCoverageIgnore
      */
     #[Override]
-    public function setMethod(string $method)
+    public function setMethod(string $method): static
     {
         $this->method = $method;
 

@@ -17,42 +17,27 @@ use CodeIgniter\Exceptions\FrameworkException;
 
 class SessionException extends FrameworkException
 {
-    /**
-     * @return static
-     */
-    public static function forMissingDatabaseTable()
+    public static function forMissingDatabaseTable(): static
     {
         return new static(lang('Session.missingDatabaseTable'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidSavePath(?string $path = null)
+    public static function forInvalidSavePath(?string $path = null): static
     {
         return new static(lang('Session.invalidSavePath', [$path]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forWriteProtectedSavePath(?string $path = null)
+    public static function forWriteProtectedSavePath(?string $path = null): static
     {
         return new static(lang('Session.writeProtectedSavePath', [$path]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forEmptySavepath()
+    public static function forEmptySavepath(): static
     {
         return new static(lang('Session.emptySavePath'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidSavePathFormat(string $path)
+    public static function forInvalidSavePathFormat(string $path): static
     {
         return new static(lang('Session.invalidSavePathFormat', [$path]));
     }

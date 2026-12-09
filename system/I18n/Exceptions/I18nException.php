@@ -23,10 +23,8 @@ class I18nException extends FrameworkException
     /**
      * Thrown when createFromFormat fails to receive a valid
      * DateTime back from DateTime::createFromFormat.
-     *
-     * @return static
      */
-    public static function forInvalidFormat(string $format)
+    public static function forInvalidFormat(string $format): static
     {
         return new static(lang('Time.invalidFormat', [$format]));
     }
@@ -34,10 +32,8 @@ class I18nException extends FrameworkException
     /**
      * Thrown when the numeric representation of the month falls
      * outside the range of allowed months.
-     *
-     * @return static
      */
-    public static function forInvalidMonth(string $month)
+    public static function forInvalidMonth(string $month): static
     {
         return new static(lang('Time.invalidMonth', [$month]));
     }
@@ -45,10 +41,8 @@ class I18nException extends FrameworkException
     /**
      * Thrown when the supplied day falls outside the range
      * of allowed days.
-     *
-     * @return static
      */
-    public static function forInvalidDay(string $day)
+    public static function forInvalidDay(string $day): static
     {
         return new static(lang('Time.invalidDay', [$day]));
     }
@@ -56,10 +50,8 @@ class I18nException extends FrameworkException
     /**
      * Thrown when the day provided falls outside the allowed
      * last day for the given month.
-     *
-     * @return static
      */
-    public static function forInvalidOverDay(string $lastDay, string $day)
+    public static function forInvalidOverDay(string $lastDay, string $day): static
     {
         return new static(lang('Time.invalidOverDay', [$lastDay, $day]));
     }
@@ -67,10 +59,8 @@ class I18nException extends FrameworkException
     /**
      * Thrown when the supplied hour falls outside the
      * range of allowed hours.
-     *
-     * @return static
      */
-    public static function forInvalidHour(string $hour)
+    public static function forInvalidHour(string $hour): static
     {
         return new static(lang('Time.invalidHours', [$hour]));
     }
@@ -78,10 +68,8 @@ class I18nException extends FrameworkException
     /**
      * Thrown when the supplied minutes falls outside the
      * range of allowed minutes.
-     *
-     * @return static
      */
-    public static function forInvalidMinutes(string $minutes)
+    public static function forInvalidMinutes(string $minutes): static
     {
         return new static(lang('Time.invalidMinutes', [$minutes]));
     }
@@ -89,10 +77,8 @@ class I18nException extends FrameworkException
     /**
      * Thrown when the supplied seconds falls outside the
      * range of allowed seconds.
-     *
-     * @return static
      */
-    public static function forInvalidSeconds(string $seconds)
+    public static function forInvalidSeconds(string $seconds): static
     {
         return new static(lang('Time.invalidSeconds', [$seconds]));
     }

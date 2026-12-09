@@ -258,10 +258,8 @@ class URI implements Stringable
      * attempt to continue gracefully.
      *
      * @deprecated 4.4.0 Method not in PSR-7
-     *
-     * @return URI
      */
-    public function setSilent(bool $silent = true)
+    public function setSilent(bool $silent = true): static
     {
         @trigger_error(sprintf('The %s method is deprecated and will be removed in CodeIgniter 5.0.', __METHOD__), E_USER_DEPRECATED);
 
@@ -275,10 +273,8 @@ class URI implements Stringable
      * instead of native parse_str() function.
      *
      * Note: Method not in PSR-7
-     *
-     * @return URI
      */
-    public function useRawQueryString(bool $raw = true)
+    public function useRawQueryString(bool $raw = true): static
     {
         $this->rawQueryString = $raw;
 
@@ -402,10 +398,8 @@ class URI implements Stringable
      * reset itself after the first call to authority().
      *
      * Note: Method not in PSR-7
-     *
-     * @return URI
      */
-    public function showPassword(bool $val = true)
+    public function showPassword(bool $val = true): static
     {
         $this->showPassword = $val;
 
@@ -674,7 +668,7 @@ class URI implements Stringable
      *
      * @return $this
      */
-    public function setAuthority(string $str)
+    public function setAuthority(string $str): static
     {
         $parts = parse_url($str);
 
@@ -728,7 +722,7 @@ class URI implements Stringable
      *
      * @TODO PSR-7: Should be `withUserInfo($user, $password = null)`.
      */
-    public function setUserInfo(string $user, #[SensitiveParameter] string $pass)
+    public function setUserInfo(string $user, #[SensitiveParameter] string $pass): static
     {
         $this->user     = trim($user);
         $this->password = trim($pass);
@@ -743,7 +737,7 @@ class URI implements Stringable
      *
      * @TODO PSR-7: Should be `withHost($host)`.
      */
-    public function setHost(string $str)
+    public function setHost(string $str): static
     {
         $this->host = trim($str);
 
@@ -757,7 +751,7 @@ class URI implements Stringable
      *
      * @TODO PSR-7: Should be `withPort($port)`.
      */
-    public function setPort(?int $port = null)
+    public function setPort(?int $port = null): static
     {
         if ($port === null) {
             return $this;
@@ -896,7 +890,7 @@ class URI implements Stringable
      *
      * @TODO Deprecated in the next major version. Use withQueryVar() or withQueryVars() instead for immutability.
      */
-    public function addQuery(string $key, $value = null)
+    public function addQuery(string $key, $value = null): static
     {
         $this->query[$key] = $value;
 
@@ -946,7 +940,7 @@ class URI implements Stringable
      *
      * @TODO Deprecated in the next major version. Use withoutQueryVars() instead for immutability.
      */
-    public function stripQuery(...$params)
+    public function stripQuery(...$params): static
     {
         foreach ($params as $param) {
             unset($this->query[$param]);
@@ -981,7 +975,7 @@ class URI implements Stringable
      *
      * @TODO Deprecated in the next major version. Use withOnlyQueryVars() instead for immutability.
      */
-    public function keepQuery(...$params)
+    public function keepQuery(...$params): static
     {
         $temp = [];
 
@@ -1021,7 +1015,7 @@ class URI implements Stringable
      *
      * @TODO PSR-7: Should be `withFragment($fragment)`.
      */
-    public function setFragment(string $string)
+    public function setFragment(string $string): static
     {
         $this->fragment = trim($string, '# ');
 

@@ -23,10 +23,8 @@ class CLIException extends RuntimeException
     /**
      * Thrown when `$color` specified for `$type` is not within the
      * allowed list of colors.
-     *
-     * @return CLIException
      */
-    public static function forInvalidColor(string $type, string $color)
+    public static function forInvalidColor(string $type, string $color): static
     {
         return new static(lang('CLI.invalidColor', [$type, $color]));
     }

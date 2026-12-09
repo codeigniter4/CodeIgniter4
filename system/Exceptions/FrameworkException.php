@@ -23,10 +23,7 @@ class FrameworkException extends RuntimeException
 {
     use DebugTraceableTrait;
 
-    /**
-     * @return static
-     */
-    public static function forEnabledZlibOutputCompression()
+    public static function forEnabledZlibOutputCompression(): static
     {
         return new static(lang('Core.enabledZlibOutputCompression'));
     }
@@ -39,34 +36,22 @@ class FrameworkException extends RuntimeException
         return new static(lang('Core.invalidFile', [$path]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidDirectory(string $path)
+    public static function forInvalidDirectory(string $path): static
     {
         return new static(lang('Core.invalidDirectory', [$path]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forCopyError(string $path)
+    public static function forCopyError(string $path): static
     {
         return new static(lang('Core.copyError', [$path]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forNoHandlers(string $class)
+    public static function forNoHandlers(string $class): static
     {
         return new static(lang('Core.noHandlers', [$class]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forFabricatorCreateFailed(string $table, string $reason)
+    public static function forFabricatorCreateFailed(string $table, string $reason): static
     {
         return new static(lang('Fabricator.createFailed', [$table, $reason]));
     }

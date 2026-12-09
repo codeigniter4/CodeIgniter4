@@ -528,10 +528,8 @@ class MigrationRunner
 
     /**
      * Allows other scripts to modify on the fly as needed.
-     *
-     * @return MigrationRunner
      */
-    public function setNamespace(?string $namespace)
+    public function setNamespace(?string $namespace): static
     {
         $this->namespace = $namespace;
 
@@ -540,20 +538,15 @@ class MigrationRunner
 
     /**
      * Allows other scripts to modify on the fly as needed.
-     *
-     * @return MigrationRunner
      */
-    public function setGroup(string $group)
+    public function setGroup(string $group): static
     {
         $this->group = $group;
 
         return $this;
     }
 
-    /**
-     * @return MigrationRunner
-     */
-    public function setName(string $name)
+    public function setName(string $name): static
     {
         $this->name = $name;
 
@@ -563,10 +556,8 @@ class MigrationRunner
     /**
      * If $silent == true, then will not throw exceptions and will
      * attempt to continue gracefully.
-     *
-     * @return MigrationRunner
      */
-    public function setSilent(bool $silent)
+    public function setSilent(bool $silent): static
     {
         $this->silent = $silent;
 
@@ -623,10 +614,8 @@ class MigrationRunner
 
     /**
      * Clears any CLI messages.
-     *
-     * @return MigrationRunner
      */
-    public function clearCliMessages()
+    public function clearCliMessages(): static
     {
         $this->cliMessages = [];
 

@@ -75,7 +75,7 @@ class Language
      *
      * @return $this
      */
-    public function setLocale(?string $locale = null)
+    public function setLocale(?string $locale = null): static
     {
         if ($locale !== null) {
             $this->locale = $locale;

@@ -148,7 +148,7 @@ abstract class BaseHandler implements ImageHandlerInterface
      *
      * @return $this
      */
-    public function withFile(string $path)
+    public function withFile(string $path): static
     {
         // Clear out the old resource so that
         // it doesn't try to use a previous image
@@ -234,7 +234,7 @@ abstract class BaseHandler implements ImageHandlerInterface
      *
      * @return $this
      */
-    public function withResource()
+    public function withResource(): static
     {
         $this->ensureResource();
 
@@ -306,7 +306,7 @@ abstract class BaseHandler implements ImageHandlerInterface
      * @return $this
      */
     #[Override]
-    public function convert(int $imageType)
+    public function convert(int $imageType): static
     {
         $this->ensureResource();
 
@@ -321,7 +321,7 @@ abstract class BaseHandler implements ImageHandlerInterface
      * @return $this
      */
     #[Override]
-    public function rotate(float $angle)
+    public function rotate(float $angle): static
     {
         $degs = [90.0, 180.0, 270.0];
 
@@ -400,7 +400,7 @@ abstract class BaseHandler implements ImageHandlerInterface
     abstract protected function _flip(string $direction);
 
     #[Override]
-    public function text(string $text, array $options = [])
+    public function text(string $text, array $options = []): static
     {
         $options                = array_merge($this->textDefaults, $options);
         $options['color']       = trim($options['color'], '# ');

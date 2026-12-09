@@ -44,7 +44,7 @@ class Iterator
      *
      * @return $this
      */
-    public function add(string $name, Closure $closure)
+    public function add(string $name, Closure $closure): static
     {
         $name = strtolower($name);
 

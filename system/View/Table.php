@@ -125,10 +125,8 @@ class Table
      * Set the table heading
      *
      * Can be passed as an array or discreet params
-     *
-     * @return Table
      */
-    public function setHeading()
+    public function setHeading(): static
     {
         $this->heading = $this->_prepArgs(func_get_args());
 
@@ -139,10 +137,8 @@ class Table
      * Set the table footing
      *
      * Can be passed as an array or discreet params
-     *
-     * @return Table
      */
-    public function setFooting()
+    public function setFooting(): static
     {
         $this->footing = $this->_prepArgs(func_get_args());
 
@@ -196,10 +192,8 @@ class Table
      * Set "empty" cells
      *
      * @param string $value
-     *
-     * @return Table
      */
-    public function setEmpty($value)
+    public function setEmpty($value): static
     {
         $this->emptyCells = $value;
 
@@ -210,10 +204,8 @@ class Table
      * Add a table row
      *
      * Can be passed as an array or discreet params
-     *
-     * @return Table
      */
-    public function addRow()
+    public function addRow(): static
     {
         $tmpRow = $this->_prepArgs(func_get_args());
 
@@ -246,7 +238,7 @@ class Table
      *
      * @return $this
      */
-    public function setSyncRowsWithHeading(bool $orderByKey)
+    public function setSyncRowsWithHeading(bool $orderByKey): static
     {
         $this->syncRowsWithHeading = $orderByKey;
 
@@ -284,10 +276,8 @@ class Table
      * Add a table caption
      *
      * @param string $caption
-     *
-     * @return Table
      */
-    public function setCaption($caption)
+    public function setCaption($caption): static
     {
         $this->caption = $caption;
 
@@ -436,10 +426,8 @@ class Table
 
     /**
      * Clears the table arrays.  Useful if multiple tables are being generated
-     *
-     * @return Table
      */
-    public function clear()
+    public function clear(): static
     {
         $this->rows        = [];
         $this->heading     = [];

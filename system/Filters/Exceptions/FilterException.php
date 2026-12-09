@@ -23,20 +23,16 @@ class FilterException extends ConfigException
     /**
      * Thrown when the provided alias is not within
      * the list of configured filter aliases.
-     *
-     * @return static
      */
-    public static function forNoAlias(string $alias)
+    public static function forNoAlias(string $alias): static
     {
         return new static(lang('Filters.noFilter', [$alias]));
     }
 
     /**
      * Thrown when the filter class does not implement FilterInterface.
-     *
-     * @return static
      */
-    public static function forIncorrectInterface(string $class)
+    public static function forIncorrectInterface(string $class): static
     {
         return new static(lang('Filters.incorrectInterface', [$class]));
     }

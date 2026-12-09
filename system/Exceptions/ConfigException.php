@@ -29,10 +29,7 @@ class ConfigException extends RuntimeException implements HasExitCodeInterface
         return EXIT_CONFIG;
     }
 
-    /**
-     * @return static
-     */
-    public static function forDisabledMigrations()
+    public static function forDisabledMigrations(): static
     {
         return new static(lang('Migrations.disabled'));
     }

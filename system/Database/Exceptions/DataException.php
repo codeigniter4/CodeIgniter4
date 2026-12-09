@@ -22,10 +22,8 @@ class DataException extends RuntimeException implements ExceptionInterface
 
     /**
      * Used by the Model's trigger() method when the callback cannot be found.
-     *
-     * @return DataException
      */
-    public static function forInvalidMethodTriggered(string $method)
+    public static function forInvalidMethodTriggered(string $method): static
     {
         return new static(lang('Database.invalidEvent', [$method]));
     }
@@ -33,10 +31,8 @@ class DataException extends RuntimeException implements ExceptionInterface
     /**
      * Used by Model's insert/update methods when there isn't
      * any data to actually work with.
-     *
-     * @return DataException
      */
-    public static function forEmptyDataset(string $mode)
+    public static function forEmptyDataset(string $mode): static
     {
         return new static(lang('Database.emptyDataset', [$mode]));
     }
@@ -45,10 +41,8 @@ class DataException extends RuntimeException implements ExceptionInterface
      * Used by Model's insert/update methods when there is no
      * primary key defined and Model has option `useAutoIncrement`
      * set to false.
-     *
-     * @return DataException
      */
-    public static function forEmptyPrimaryKey(string $mode)
+    public static function forEmptyPrimaryKey(string $mode): static
     {
         return new static(lang('Database.emptyPrimaryKey', [$mode]));
     }
@@ -57,62 +51,44 @@ class DataException extends RuntimeException implements ExceptionInterface
      * Thrown when an argument for one of the Model's methods
      * were empty or otherwise invalid, and they could not be
      * to work correctly for that method.
-     *
-     * @return DataException
      */
-    public static function forInvalidArgument(string $argument)
+    public static function forInvalidArgument(string $argument): static
     {
         return new static(lang('Database.invalidArgument', [$argument]));
     }
 
-    /**
-     * @return DataException
-     */
-    public static function forInvalidAllowedFields(string $model)
+    public static function forInvalidAllowedFields(string $model): static
     {
         return new static(lang('Database.invalidAllowedFields', [$model]));
     }
 
     /**
      * @param list<string> $fields
-     *
-     * @return DataException
      */
-    public static function forDisallowedFields(string $model, array $fields)
+    public static function forDisallowedFields(string $model, array $fields): static
     {
         return new static(lang('Database.disallowedFields', [$model, implode(', ', $fields)]));
     }
 
     /**
      * @param list<string> $fields
-     *
-     * @return DataException
      */
-    public static function forInsertOnlyFields(string $model, array $fields)
+    public static function forInsertOnlyFields(string $model, array $fields): static
     {
         return new static(lang('Database.insertOnlyFields', [$model, implode(', ', $fields)]));
     }
 
-    /**
-     * @return DataException
-     */
-    public static function forTableNotFound(string $table)
+    public static function forTableNotFound(string $table): static
     {
         return new static(lang('Database.tableNotFound', [$table]));
     }
 
-    /**
-     * @return DataException
-     */
-    public static function forEmptyInputGiven(string $argument)
+    public static function forEmptyInputGiven(string $argument): static
     {
         return new static(lang('Database.forEmptyInputGiven', [$argument]));
     }
 
-    /**
-     * @return DataException
-     */
-    public static function forFindColumnHaveMultipleColumns()
+    public static function forFindColumnHaveMultipleColumns(): static
     {
         return new static(lang('Database.forFindColumnHaveMultipleColumns'));
     }

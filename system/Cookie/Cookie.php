@@ -203,11 +203,9 @@ class Cookie implements ArrayAccess, CloneableCookieInterface
     /**
      * Create a new Cookie instance from a `Set-Cookie` header.
      *
-     * @return static
-     *
      * @throws CookieException
      */
-    public static function fromHeaderString(string $cookie, bool $raw = false)
+    public static function fromHeaderString(string $cookie, bool $raw = false): static
     {
         $data        = self::$defaults;
         $data['raw'] = $raw;

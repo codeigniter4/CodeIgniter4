@@ -51,7 +51,7 @@ class Negotiate
      *
      * @return $this
      */
-    public function setRequest(RequestInterface $request)
+    public function setRequest(RequestInterface $request): static
     {
         assert($request instanceof IncomingRequest);
 

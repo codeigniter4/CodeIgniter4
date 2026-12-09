@@ -87,10 +87,8 @@ class Table
      * Reads an existing database table and
      * collects all of the information needed to
      * recreate this table.
-     *
-     * @return Table
      */
-    public function fromTable(string $table)
+    public function fromTable(string $table): static
     {
         $this->prefixedTableName = $table;
 
@@ -157,10 +155,8 @@ class Table
      * Drops columns from the table.
      *
      * @param list<string>|string $columns Column names to drop.
-     *
-     * @return Table
      */
-    public function dropColumn($columns)
+    public function dropColumn($columns): static
     {
         if (is_string($columns)) {
             $columns = explode(',', $columns);
@@ -180,10 +176,8 @@ class Table
      * Modifies a field, including changing data type, renaming, etc.
      *
      * @param list<array<string, bool|int|string|null>> $fieldsToModify
-     *
-     * @return Table
      */
-    public function modifyColumn(array $fieldsToModify)
+    public function modifyColumn(array $fieldsToModify): static
     {
         foreach ($fieldsToModify as $field) {
             $oldName = $field['name'];
@@ -212,10 +206,8 @@ class Table
     /**
      * Drops a foreign key from this table so that
      * it won't be recreated in the future.
-     *
-     * @return Table
      */
-    public function dropForeignKey(string $foreignName)
+    public function dropForeignKey(string $foreignName): static
     {
         if ($this->foreignKeys === []) {
             return $this;
@@ -260,7 +252,7 @@ class Table
      *
      * @return $this
      */
-    public function addForeignKey(array $foreignKeys)
+    public function addForeignKey(array $foreignKeys): static
     {
         $fk = [];
 

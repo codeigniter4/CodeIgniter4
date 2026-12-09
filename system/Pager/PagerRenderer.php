@@ -128,10 +128,8 @@ class PagerRenderer
      * Sets the total number of links that should appear on either
      * side of the current page. Adjusts the first and last counts
      * to reflect it.
-     *
-     * @return PagerRenderer
      */
-    public function setSurroundCount(?int $count = null)
+    public function setSurroundCount(?int $count = null): static
     {
         $this->updatePages($count);
 

@@ -21,10 +21,8 @@ class SecurityException extends FrameworkException implements HTTPExceptionInter
     /**
      * Throws when some specific action is not allowed.
      * This is used for CSRF protection.
-     *
-     * @return static
      */
-    public static function forDisallowedAction()
+    public static function forDisallowedAction(): static
     {
         return new static(lang('Security.disallowedAction'), 403);
     }
@@ -43,10 +41,8 @@ class SecurityException extends FrameworkException implements HTTPExceptionInter
      *
      * @param string $source The source string
      * @param string $string The invalid string
-     *
-     * @return static
      */
-    public static function forInvalidUTF8Chars(string $source, string $string)
+    public static function forInvalidUTF8Chars(string $source, string $string): static
     {
         return new static(
             'Invalid UTF-8 characters in ' . $source . ': ' . $string,
@@ -59,10 +55,8 @@ class SecurityException extends FrameworkException implements HTTPExceptionInter
      *
      * @param string $source The source string
      * @param string $string The invalid string
-     *
-     * @return static
      */
-    public static function forInvalidControlChars(string $source, string $string)
+    public static function forInvalidControlChars(string $source, string $string): static
     {
         return new static(
             'Invalid Control characters in ' . $source . ': ' . $string,

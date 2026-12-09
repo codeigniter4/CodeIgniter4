@@ -125,11 +125,9 @@ class UploadedFile extends File implements UploadedFileInterface
      *                                different file or an NTFS stream are rejected in either case.
      * @param bool        $overwrite  State for indicating whether to overwrite the previously generated file with the same
      *                                name or not.
-     *
-     * @return static
      */
     #[Override]
-    public function move(string $targetPath, ?string $name = null, bool $overwrite = false)
+    public function move(string $targetPath, ?string $name = null, bool $overwrite = false): static
     {
         $targetPath = rtrim($targetPath, '/') . '/';
         $targetPath = $this->setPath($targetPath); // set the target path

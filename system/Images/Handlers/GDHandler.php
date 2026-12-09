@@ -70,7 +70,7 @@ class GDHandler extends BaseHandler
      * @return $this
      */
     #[Override]
-    protected function _flatten(int $red = 255, int $green = 255, int $blue = 255)
+    protected function _flatten(int $red = 255, int $green = 255, int $blue = 255): static
     {
         $srcImg = $this->createImage();
 
@@ -99,7 +99,7 @@ class GDHandler extends BaseHandler
      * @return $this
      */
     #[Override]
-    protected function _flip(string $direction)
+    protected function _flip(string $direction): static
     {
         $srcImg = $this->createImage();
 

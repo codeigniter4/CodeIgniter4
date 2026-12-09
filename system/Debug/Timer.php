@@ -38,10 +38,8 @@ class Timer
      *
      * @param string     $name The name of this timer.
      * @param float|null $time Allows user to provide time.
-     *
-     * @return Timer
      */
-    public function start(string $name, ?float $time = null)
+    public function start(string $name, ?float $time = null): static
     {
         $this->timers[strtolower($name)] = [
             'start' => $time ?? microtime(true),
@@ -58,10 +56,8 @@ class Timer
      * it will be automatically stopped at that point.
      *
      * @param string $name The name of this timer.
-     *
-     * @return Timer
      */
-    public function stop(string $name)
+    public function stop(string $name): static
     {
         $name = strtolower($name);
 

@@ -19,20 +19,16 @@ class PagerException extends FrameworkException
 {
     /**
      * Throws when the template is invalid.
-     *
-     * @return static
      */
-    public static function forInvalidTemplate(?string $template = null)
+    public static function forInvalidTemplate(?string $template = null): static
     {
         return new static(lang('Pager.invalidTemplate', [$template]));
     }
 
     /**
      * Throws when the group is invalid.
-     *
-     * @return static
      */
-    public static function forInvalidPaginationGroup(?string $group = null)
+    public static function forInvalidPaginationGroup(?string $group = null): static
     {
         return new static(lang('Pager.invalidPaginationGroup', [$group]));
     }

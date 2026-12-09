@@ -143,7 +143,7 @@ class Seeder
      *
      * @return $this
      */
-    public function setPath(string $path)
+    public function setPath(string $path): static
     {
         $this->seedPath = rtrim($path, '\\/') . '/';
 
@@ -155,7 +155,7 @@ class Seeder
      *
      * @return $this
      */
-    public function setSilent(bool $silent)
+    public function setSilent(bool $silent): static
     {
         $this->silent = $silent;
 

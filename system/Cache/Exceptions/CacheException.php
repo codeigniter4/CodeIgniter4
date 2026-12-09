@@ -22,50 +22,40 @@ class CacheException extends RuntimeException
 
     /**
      * Thrown when handler has no permission to write cache.
-     *
-     * @return static
      */
-    public static function forUnableToWrite(string $path)
+    public static function forUnableToWrite(string $path): static
     {
         return new static(lang('Cache.unableToWrite', [$path]));
     }
 
     /**
      * Thrown when an unrecognized handler is used.
-     *
-     * @return static
      */
-    public static function forInvalidHandlers()
+    public static function forInvalidHandlers(): static
     {
         return new static(lang('Cache.invalidHandlers'));
     }
 
     /**
      * Thrown when no backup handler is setup in config.
-     *
-     * @return static
      */
-    public static function forNoBackup()
+    public static function forNoBackup(): static
     {
         return new static(lang('Cache.noBackup'));
     }
 
     /**
      * Thrown when specified handler was not found.
-     *
-     * @return static
      */
-    public static function forHandlerNotFound()
+    public static function forHandlerNotFound(): static
     {
         return new static(lang('Cache.handlerNotFound'));
     }
 
     /**
      * Thrown when the handler cannot provide a lock store.
-     *
-     * @return static
      */
-    public static function forUnsupportedLockStore()
+    public static function forUnsupportedLockStore(): static
     {
         return new static(lang('Cache.unsupportedLockStore'));
     }
