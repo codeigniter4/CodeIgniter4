@@ -49,7 +49,7 @@ class EventModel extends Model
     // Holds stuff for testing events
     protected $tokens = [];
 
-    protected function beforeInsertMethod(array $data)
+    protected function beforeInsertMethod(array $data): array
     {
         $this->tokens[]  = 'beforeInsert';
         $this->eventData = $data;
@@ -57,7 +57,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function afterInsertMethod(array $data)
+    protected function afterInsertMethod(array $data): array
     {
         $this->tokens[]  = 'afterInsert';
         $this->eventData = $data;
@@ -65,7 +65,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function beforeInsertBatchMethod(array $data)
+    protected function beforeInsertBatchMethod(array $data): array
     {
         $this->tokens[]  = 'beforeInsertBatch';
         $this->eventData = $data;
@@ -73,7 +73,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function afterInsertBatchMethod(array $data)
+    protected function afterInsertBatchMethod(array $data): array
     {
         $this->tokens[]  = 'afterInsertBatch';
         $this->eventData = $data;
@@ -81,7 +81,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function beforeUpdateMethod(array $data)
+    protected function beforeUpdateMethod(array $data): array
     {
         $this->tokens[]  = 'beforeUpdate';
         $this->eventData = $data;
@@ -89,7 +89,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function afterUpdateMethod(array $data)
+    protected function afterUpdateMethod(array $data): array
     {
         $this->tokens[]  = 'afterUpdate';
         $this->eventData = $data;
@@ -97,7 +97,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function beforeUpdateBatchMethod(array $data)
+    protected function beforeUpdateBatchMethod(array $data): array
     {
         $this->tokens[]  = 'beforeUpdateBatch';
         $this->eventData = $data;
@@ -105,7 +105,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function afterUpdateBatchMethod(array $data)
+    protected function afterUpdateBatchMethod(array $data): array
     {
         $this->tokens[]  = 'afterUpdateBatch';
         $this->eventData = $data;
@@ -113,7 +113,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function beforeDeleteMethod(array $data)
+    protected function beforeDeleteMethod(array $data): array
     {
         $this->tokens[]  = 'beforeDelete';
         $this->eventData = $data;
@@ -121,7 +121,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function afterDeleteMethod(array $data)
+    protected function afterDeleteMethod(array $data): array
     {
         $this->tokens[]  = 'afterDelete';
         $this->eventData = $data;
@@ -132,7 +132,7 @@ class EventModel extends Model
     /**
      * @param array<string, mixed> $data
      */
-    protected function beforeFindMethod(array $data)
+    protected function beforeFindMethod(array $data): array
     {
         $this->tokens[]  = 'beforeFind';
         $this->eventData = $data;
@@ -145,7 +145,7 @@ class EventModel extends Model
         return $data;
     }
 
-    protected function afterFindMethod(array $data)
+    protected function afterFindMethod(array $data): array
     {
         $this->tokens[]  = 'afterFind';
         $this->eventData = $data;
