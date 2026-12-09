@@ -18,12 +18,12 @@ class TestForReflectionHelper
     private string $private               = 'secret';
     private static string $static_private = 'xyz';
 
-    public function getPrivate()
+    public function getPrivate(): string
     {
         return $this->private;
     }
 
-    public static function getStaticPrivate()
+    public static function getStaticPrivate(): string
     {
         return self::$static_private;
     }
