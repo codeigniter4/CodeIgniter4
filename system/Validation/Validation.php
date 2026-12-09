@@ -249,6 +249,9 @@ class Validation implements ValidationInterface
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function getValidated(): array
     {
         return $this->validated;
