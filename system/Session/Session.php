@@ -278,7 +278,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function destroy()
+    public function destroy(): void
     {
         if (service('environment')->isTesting()) {
             return;
@@ -302,7 +302,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function set($data, $value = null)
+    public function set($data, $value = null): void
     {
         $data = is_array($data) ? $data : [$data => $value];
 
@@ -362,7 +362,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function remove($key)
+    public function remove($key): void
     {
         $key = is_array($key) ? $key : [$key];
 
@@ -417,7 +417,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function setFlashdata($data, $value = null)
+    public function setFlashdata($data, $value = null): void
     {
         $this->set($data, $value);
         $this->markAsFlashdata(is_array($data) ? array_keys($data) : $data);
@@ -448,7 +448,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function keepFlashdata($key)
+    public function keepFlashdata($key): void
     {
         $this->markAsFlashdata($key);
     }
@@ -471,7 +471,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function unmarkFlashdata($key)
+    public function unmarkFlashdata($key): void
     {
         if (! isset($_SESSION['__ci_vars'])) {
             return;
@@ -511,7 +511,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function setTempdata($data, $value = null, int $ttl = 300)
+    public function setTempdata($data, $value = null, int $ttl = 300): void
     {
         $this->set($data, $value);
         $this->markAsTempdata($data, $ttl);
@@ -542,7 +542,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function removeTempdata(string $key)
+    public function removeTempdata(string $key): void
     {
         $this->unmarkTempdata($key);
         unset($_SESSION[$key]);
@@ -581,7 +581,7 @@ class Session implements SessionInterface
     }
 
     #[Override]
-    public function unmarkTempdata($key)
+    public function unmarkTempdata($key): void
     {
         if (! isset($_SESSION['__ci_vars'])) {
             return;
