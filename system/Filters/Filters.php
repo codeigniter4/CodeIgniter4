@@ -859,7 +859,7 @@ class Filters
      *
      * @return bool True if any of the paths apply to the URI
      */
-    private function pathApplies(string $uri, $paths)
+    private function pathApplies(string $uri, $paths): bool
     {
         // empty path matches all
         if ($paths === '' || $paths === []) {

@@ -18,7 +18,7 @@ class TestRules
     /**
      * @param-out string $error
      */
-    public function customError(string $str, ?string &$error = null)
+    public function customError(string $str, ?string &$error = null): bool
     {
         $error = 'My lovely error';
 

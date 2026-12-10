@@ -19,7 +19,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Customfilter implements FilterInterface
 {
-    public function before(RequestInterface $request, $arguments = null)
+    public function before(RequestInterface $request, $arguments = null): RequestInterface
     {
         $request->appendBody('http://hellowworld.com');
 

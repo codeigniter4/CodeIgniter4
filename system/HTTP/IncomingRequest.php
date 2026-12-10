@@ -309,7 +309,7 @@ class IncomingRequest extends Request
      *
      * @return $this
      */
-    private function setPath(string $path)
+    private function setPath(string $path): static
     {
         $this->path = $path;
 
