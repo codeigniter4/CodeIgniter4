@@ -45,7 +45,8 @@ final class IncomingRequestTest extends CIUnitTestCase
         $this->resetServices();
         parent::setUp();
 
-        $_ENV = $_SESSION = [];
+        $_ENV     = [];
+        $_SESSION = [];
         service('superglobals')
             ->setPostArray([])
             ->setGetArray([])
