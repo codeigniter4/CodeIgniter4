@@ -48,7 +48,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    public function freeResult()
+    public function freeResult(): void
     {
         if (is_resource($this->resultID)) {
             oci_free_statement($this->resultID);

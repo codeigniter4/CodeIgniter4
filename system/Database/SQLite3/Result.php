@@ -76,7 +76,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    public function freeResult()
+    public function freeResult(): void
     {
         if (is_object($this->resultID)) {
             $this->resultID->finalize();

@@ -47,7 +47,7 @@ class MockResult extends BaseResult
     }
 
     #[Override]
-    public function freeResult()
+    public function freeResult(): void
     {
     }
 

@@ -65,7 +65,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    public function freeResult()
+    public function freeResult(): void
     {
         if ($this->resultID !== false) {
             pg_free_result($this->resultID);
