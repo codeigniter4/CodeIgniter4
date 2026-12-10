@@ -41,7 +41,7 @@ class MigrateStatus extends BaseCommand
      *
      * @var string
      */
-    protected $description = 'Displays a list of all migrations and whether they\'ve been run or not.';
+    protected $description = "Displays a list of all migrations and whether they've been run or not.";
 
     /**
      * the Command's usage

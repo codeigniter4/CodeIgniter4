@@ -130,7 +130,7 @@ final class TypographyTest extends CIUnitTestCase
     public function testAutoTypographySpecialCharacters(): void
     {
         $strs = [
-            '\'Text in single quotes\''      => '<p>&#8216;Text in single quotes&#8217;</p>',
+            "'Text in single quotes'"        => '<p>&#8216;Text in single quotes&#8217;</p>',
             '"Text in double quotes"'        => '<p>&#8220;Text in double quotes&#8221;</p>',
             'Double dash -- becomes em-dash' => '<p>Double dash&#8212;becomes em-dash</p>',
         ];

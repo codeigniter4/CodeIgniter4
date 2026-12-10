@@ -57,7 +57,7 @@ final class InsertModelTest extends LiveModelTestCase
         $jobData = [
             [
                 'name'        => 'Comedian',
-                'description' => 'There\'s something in your teeth',
+                'description' => "There's something in your teeth",
             ],
             [
                 'name'        => 'Cab Driver',

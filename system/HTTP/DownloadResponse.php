@@ -194,7 +194,7 @@ class DownloadResponse extends Response
         $result = sprintf('%s; filename="%s"', $disposition, addslashes($downloadFilename));
 
         if ($utf8Filename !== '') {
-            $result .= sprintf('; filename*=UTF-8\'\'%s', rawurlencode($utf8Filename));
+            $result .= sprintf("; filename*=UTF-8''%s", rawurlencode($utf8Filename));
         }
 
         return $result;

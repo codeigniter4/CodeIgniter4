@@ -119,7 +119,7 @@ class Autoloader
         // We have to have one or the other, though we don't enforce the need
         // to have both present in order to work.
         if ($config->psr4 === [] && $config->classmap === []) {
-            throw new InvalidArgumentException('Config array must contain either the \'psr4\' key or the \'classmap\' key.');
+            throw new InvalidArgumentException("Config array must contain either the 'psr4' key or the 'classmap' key.");
         }
 
         if ($config->psr4 !== []) {

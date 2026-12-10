@@ -148,7 +148,7 @@ final class InsertTest extends CIUnitTestCase
             [
                 'id'          => 2,
                 'name'        => 'Commedian',
-                'description' => 'There\'s something in your teeth',
+                'description' => "There's something in your teeth",
             ],
             [
                 'id'          => 3,
@@ -184,7 +184,7 @@ final class InsertTest extends CIUnitTestCase
             [
                 'id'          => 2,
                 'name'        => 'Commedian',
-                'description' => 'There\'s something in your teeth',
+                'description' => "There's something in your teeth",
             ],
             [
                 'id'          => 3,

@@ -672,9 +672,9 @@ final class MiscUrlTest extends CIUnitTestCase
     public function testUrlTitleExtraDashes(): void
     {
         $words = [
-            '_foo bar_'                 => 'foo_bar',
-            '_What\'s wrong with CSS?_' => 'Whats_wrong_with_CSS',
-            'Éléphant de PHP'           => 'Éléphant_de_PHP',
+            '_foo bar_'                => 'foo_bar',
+            "_What's wrong with CSS?_" => 'Whats_wrong_with_CSS',
+            'Éléphant de PHP'          => 'Éléphant_de_PHP',
         ];
 
         foreach ($words as $in => $out) {
@@ -699,10 +699,10 @@ final class MiscUrlTest extends CIUnitTestCase
     public function testMbUrlTitleExtraDashes(): void
     {
         $words = [
-            '_foo bar_'                 => 'foo_bar',
-            '_What\'s wrong with CSS?_' => 'Whats_wrong_with_CSS',
-            'Éléphant de PHP'           => 'Elephant_de_PHP',
-            'ä ö ü Ĝ β ę'               => 'ae_oe_ue_G_v_e',
+            '_foo bar_'                => 'foo_bar',
+            "_What's wrong with CSS?_" => 'Whats_wrong_with_CSS',
+            'Éléphant de PHP'          => 'Elephant_de_PHP',
+            'ä ö ü Ĝ β ę'              => 'ae_oe_ue_G_v_e',
         ];
 
         foreach ($words as $in => $out) {

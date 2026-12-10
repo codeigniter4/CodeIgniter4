@@ -793,7 +793,7 @@ class Builder extends BaseBuilder
                     array_map(
                         static fn ($columnName): string => $columnName === $tableIdentity
                     ? "CASE WHEN {$alias}.{$columnName} IS NULL THEN (SELECT "
-                    . 'isnull(IDENT_CURRENT(\'' . $fullTableName . '\')+IDENT_INCR(\''
+                    . "isnull(IDENT_CURRENT('" . $fullTableName . "')+IDENT_INCR('"
                     . $fullTableName . "'),1)) ELSE {$alias}.{$columnName} END"
                     : "{$alias}.{$columnName}",
                         $keys,

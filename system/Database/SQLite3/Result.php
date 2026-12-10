@@ -85,7 +85,7 @@ class Result extends BaseResult
     public function dataSeek(int $n = 0)
     {
         if ($n !== 0) {
-            throw new DatabaseException('SQLite3 doesn\'t support seeking to other offset.');
+            throw new DatabaseException("SQLite3 doesn't support seeking to other offset.");
         }
 
         return $this->resultID->reset();

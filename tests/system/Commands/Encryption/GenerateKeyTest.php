@@ -130,7 +130,7 @@ final class GenerateKeyTest extends CIUnitTestCase
 
         command('key:generate');
 
-        $this->assertStringContainsString('Application\'s new encryption key was successfully set.', $this->getBuffer());
+        $this->assertStringContainsString("Application's new encryption key was successfully set.", $this->getBuffer());
         $this->assertSame("\nencryption.key = " . env('encryption.key'), file_get_contents($this->envPath));
     }
 

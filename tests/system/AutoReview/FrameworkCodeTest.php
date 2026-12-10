@@ -77,7 +77,7 @@ final class FrameworkCodeTest extends TestCase
             $class,
             count($unrecognizedGroups) > 1 ? 's' : '',
             implode("\n", array_map(
-                static fn (string $group): string => sprintf('  * #[Group(\'%s\')]', $group),
+                static fn (string $group): string => sprintf("  * #[Group('%s')]", $group),
                 $unrecognizedGroups,
             )),
             implode(', ', self::$recognizedGroupAttributeNames),

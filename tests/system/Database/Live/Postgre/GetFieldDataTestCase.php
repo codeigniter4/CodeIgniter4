@@ -111,7 +111,7 @@ final class GetFieldDataTestCase extends AbstractGetFieldDataTestCase
                 'type'       => 'integer',
                 'max_length' => '32',
                 'nullable'   => false,
-                'default'    => 'nextval(\'db_test1_id_seq\'::regclass)',
+                'default'    => "nextval('db_test1_id_seq'::regclass)",
             ],
             1 => (object) [
                 'name'       => 'type_varchar',
