@@ -316,10 +316,8 @@ class Forge
      * Add Key
      *
      * @param list<string>|string $key
-     *
-     * @return Forge
      */
-    public function addKey($key, bool $primary = false, bool $unique = false, string $keyName = '')
+    public function addKey($key, bool $primary = false, bool $unique = false, string $keyName = ''): static
     {
         if ($primary) {
             $this->primaryKeys = ['fields' => (array) $key, 'keyName' => $keyName];
@@ -362,10 +360,8 @@ class Forge
      * Add Field
      *
      * @param array<array-key, array<string, mixed>|string>|string $fields Field array or Field string
-     *
-     * @return Forge
      */
-    public function addField($fields)
+    public function addField($fields): static
     {
         if (is_string($fields)) {
             if ($fields === 'id') {

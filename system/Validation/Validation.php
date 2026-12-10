@@ -540,7 +540,7 @@ class Validation implements ValidationInterface
     }
 
     #[Override]
-    public function setRule(string $field, ?string $label, $rules, array $errors = [])
+    public function setRule(string $field, ?string $label, $rules, array $errors = []): static
     {
         if (! is_array($rules) && ! is_string($rules)) {
             throw new InvalidArgumentException('$rules must be of type string|array');

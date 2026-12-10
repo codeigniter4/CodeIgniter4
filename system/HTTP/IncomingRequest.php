@@ -317,7 +317,7 @@ class IncomingRequest extends Request
      *
      * @return $this
      */
-    private function setPath(string $path)
+    private function setPath(string $path): static
     {
         $this->path = $path;
 
@@ -335,10 +335,8 @@ class IncomingRequest extends Request
 
     /**
      * Sets the locale string for this request.
-     *
-     * @return IncomingRequest
      */
-    public function setLocale(string $locale)
+    public function setLocale(string $locale): static
     {
         // If it's not a valid locale, set it
         // to the default locale for the site.
@@ -359,7 +357,7 @@ class IncomingRequest extends Request
      *
      * @return $this
      */
-    public function setValidLocales(array $locales)
+    public function setValidLocales(array $locales): static
     {
         $this->validLocales = $locales;
 

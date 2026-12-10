@@ -157,7 +157,7 @@ class Response extends Message implements ResponseInterface
      *
      * @internal For testing purposes only.
      */
-    public function pretend(bool $pretend = true)
+    public function pretend(bool $pretend = true): static
     {
         $this->pretend = $pretend;
 

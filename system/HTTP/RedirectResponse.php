@@ -88,7 +88,7 @@ class RedirectResponse extends Response
      *
      * @return $this
      */
-    public function withInput()
+    public function withInput(): static
     {
         $session = service('session');
         $session->setFlashdata('_ci_old_input', [
@@ -127,7 +127,7 @@ class RedirectResponse extends Response
      *
      * @return $this
      */
-    public function with(string $key, $message)
+    public function with(string $key, $message): static
     {
         service('session')->setFlashdata($key, $message);
 
@@ -139,10 +139,8 @@ class RedirectResponse extends Response
      * into this RedirectResponse. Useful when you've just
      * set a cookie but need ensure that's actually sent
      * with the response instead of lost.
-     *
-     * @return $this|RedirectResponse
      */
-    public function withCookies()
+    public function withCookies(): static
     {
         $this->cookieStore = new CookieStore(service('response')->getCookies());
 
@@ -154,10 +152,8 @@ class RedirectResponse extends Response
      * into this RedirectResponse. Useful when you've just
      * set a header be need to ensure its actually sent
      * with the redirect response.
-     *
-     * @return $this|RedirectResponse
      */
-    public function withHeaders()
+    public function withHeaders(): static
     {
         foreach (service('response')->headers() as $name => $value) {
             if ($value instanceof Header) {

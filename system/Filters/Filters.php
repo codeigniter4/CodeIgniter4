@@ -384,12 +384,10 @@ class Filters
      *
      * @TODO We don't need to accept null as $uri.
      *
-     * @return Filters
-     *
      * @testTag Only for test code. The run() calls this, so you don't need to
      *          call this in your app.
      */
-    public function initialize(?string $uri = null)
+    public function initialize(?string $uri = null): static
     {
         if ($this->initialized === true) {
             return $this;
@@ -479,7 +477,7 @@ class Filters
      *
      * @return $this
      */
-    public function addFilter(string $class, ?string $alias = null, string $position = 'before', string $section = 'globals')
+    public function addFilter(string $class, ?string $alias = null, string $position = 'before', string $section = 'globals'): static
     {
         $alias ??= md5($class);
 
@@ -559,10 +557,8 @@ class Filters
      * are passed to the filter when executed.
      *
      * @param list<string> $filters filter_name or filter_name:arguments like 'role:admin,manager'
-     *
-     * @return Filters
      */
-    public function enableFilters(array $filters, string $when = 'before')
+    public function enableFilters(array $filters, string $when = 'before'): static
     {
         foreach ($filters as $filter) {
             $this->enableFilter($filter, $when);

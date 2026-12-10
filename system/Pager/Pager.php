@@ -148,7 +148,7 @@ class Pager implements PagerInterface
      * @return $this
      */
     #[Override]
-    public function store(string $group, int $page, ?int $perPage, int $total, int $segment = 0)
+    public function store(string $group, int $page, ?int $perPage, int $total, int $segment = 0): static
     {
         if ($segment !== 0) {
             $this->setSegment($segment, $group);
@@ -176,7 +176,7 @@ class Pager implements PagerInterface
      *
      * @return $this
      */
-    public function setSegment(int $number, string $group = 'default')
+    public function setSegment(int $number, string $group = 'default'): static
     {
         $this->segment[$group] = $number;
 
@@ -193,7 +193,7 @@ class Pager implements PagerInterface
      * @return $this
      */
     #[Override]
-    public function setPath(string $path, string $group = 'default')
+    public function setPath(string $path, string $group = 'default'): static
     {
         $this->ensureGroup($group);
 

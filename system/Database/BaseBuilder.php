@@ -377,7 +377,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function testMode(bool $mode = true)
+    public function testMode(bool $mode = true): static
     {
         $this->testMode = $mode;
 
@@ -411,7 +411,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function ignore(bool $ignore = true)
+    public function ignore(bool $ignore = true): static
     {
         $this->QBIgnore = $ignore;
 
@@ -426,7 +426,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function select($select = '*', ?bool $escape = null)
+    public function select($select = '*', ?bool $escape = null): static
     {
         // If the escape value was not set, we will base it on the global setting
         if (! is_bool($escape)) {
@@ -595,7 +595,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function distinct(bool $val = true)
+    public function distinct(bool $val = true): static
     {
         $this->QBDistinct = $val;
 
@@ -1846,7 +1846,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function groupBy($by, ?bool $escape = null)
+    public function groupBy($by, ?bool $escape = null): static
     {
         if (! is_bool($escape)) {
             $escape = $this->db->protectIdentifiers;
@@ -1953,7 +1953,7 @@ class BaseBuilder
     /**
      * @return $this
      */
-    public function limit(?int $value = null, ?int $offset = 0)
+    public function limit(?int $value = null, ?int $offset = 0): static
     {
         $limitZeroAsAll = config(Feature::class)->limitZeroAsAll ?? true; // @phpstan-ignore nullCoalesce.property
         if ($limitZeroAsAll && $value === 0) {
@@ -2016,7 +2016,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function offset(int $offset)
+    public function offset(int $offset): static
     {
         if ($offset !== 0) {
             $this->QBOffset = $offset;
@@ -2052,7 +2052,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function set($key, $value = '', ?bool $escape = null)
+    public function set($key, $value = '', ?bool $escape = null): static
     {
         $key = $this->objectToArray($key);
 
@@ -2719,7 +2719,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function updateFields($set, bool $addToDefault = false, ?array $ignore = null)
+    public function updateFields($set, bool $addToDefault = false, ?array $ignore = null): static
     {
         if (! in_array($set, [null, [], ''], true)) {
             if (! is_array($set)) {
@@ -2761,7 +2761,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function onConstraint($set)
+    public function onConstraint($set): static
     {
         if (! in_array($set, [null, [], ''], true)) {
             if (is_string($set)) {
@@ -4266,7 +4266,7 @@ class BaseBuilder
      *
      * @return $this
      */
-    public function resetQuery()
+    public function resetQuery(): static
     {
         $this->resetSelect();
         $this->resetWrite();

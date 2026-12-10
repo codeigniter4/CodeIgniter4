@@ -19,50 +19,40 @@ class ValidationException extends FrameworkException
 {
     /**
      * Throws when the validation rule is not found.
-     *
-     * @return static
      */
-    public static function forRuleNotFound(?string $rule = null)
+    public static function forRuleNotFound(?string $rule = null): static
     {
         return new static(lang('Validation.ruleNotFound', [$rule]));
     }
 
     /**
      * Throws when the group value of config is not set.
-     *
-     * @return static
      */
-    public static function forGroupNotFound(?string $group = null)
+    public static function forGroupNotFound(?string $group = null): static
     {
         return new static(lang('Validation.groupNotFound', [$group]));
     }
 
     /**
      * Throws when the group value of config is not array type.
-     *
-     * @return static
      */
-    public static function forGroupNotArray(?string $group = null)
+    public static function forGroupNotArray(?string $group = null): static
     {
         return new static(lang('Validation.groupNotArray', [$group]));
     }
 
     /**
      * Throws when the template of config is invalid.
-     *
-     * @return static
      */
-    public static function forInvalidTemplate(?string $template = null)
+    public static function forInvalidTemplate(?string $template = null): static
     {
         return new static(lang('Validation.invalidTemplate', [$template]));
     }
 
     /**
      * Throws when there is no any rule set.
-     *
-     * @return static
      */
-    public static function forNoRuleSets()
+    public static function forNoRuleSets(): static
     {
         return new static(lang('Validation.noRuleSets'));
     }

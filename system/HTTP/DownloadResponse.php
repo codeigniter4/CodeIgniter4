@@ -106,7 +106,7 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
      *
      * @return $this
      */
-    public function setFileName(string $filename)
+    public function setFileName(string $filename): static
     {
         $this->filename = $filename;
 
@@ -215,7 +215,7 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
      * @return $this
      */
     #[Override]
-    public function setContentType(string $mime, string $charset = 'UTF-8')
+    public function setContentType(string $mime, string $charset = 'UTF-8'): static
     {
         parent::setContentType($mime, $charset);
 
@@ -247,7 +247,7 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
      * @todo Do downloads need CSP or Cookies? Compare with ResponseTrait::send()
      */
     #[Override]
-    public function send()
+    public function send(): static
     {
         // Turn off output buffering completely, even if php.ini output_buffering is not off
         if (! service('environment')->isTesting()) {
@@ -335,10 +335,8 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
 
     /**
      * Sets the response header to display the file in the browser.
-     *
-     * @return DownloadResponse
      */
-    public function inline()
+    public function inline(): static
     {
         $this->setHeader('Content-Disposition', $this->getContentDisposition(true));
 

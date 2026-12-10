@@ -268,7 +268,7 @@ class MockCache extends BaseHandler implements CacheInterface, LockStoreProvider
      *
      * @return $this
      */
-    public function bypass(bool $bypass = true)
+    public function bypass(bool $bypass = true): static
     {
         $this->clean();
         $this->bypass = $bypass;

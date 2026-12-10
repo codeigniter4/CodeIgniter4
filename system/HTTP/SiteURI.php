@@ -245,7 +245,7 @@ class SiteURI extends URI
      * @return $this
      */
     #[Override]
-    public function setPath(string $path)
+    public function setPath(string $path): static
     {
         $this->setRoutePath($path);
 

@@ -25,10 +25,8 @@ class FormatException extends RuntimeException
 
     /**
      * Thrown when the instantiated class does not exist.
-     *
-     * @return static
      */
-    public static function forInvalidFormatter(string $class)
+    public static function forInvalidFormatter(string $class): static
     {
         return new static(lang('Format.invalidFormatter', [$class]));
     }
@@ -38,10 +36,8 @@ class FormatException extends RuntimeException
      * an error code other than JSON_ERROR_NONE and JSON_ERROR_RECURSION.
      *
      * @param string|null $error The error message
-     *
-     * @return static
      */
-    public static function forInvalidJSON(?string $error = null)
+    public static function forInvalidJSON(?string $error = null): static
     {
         return new static(lang('Format.invalidJSON', [$error]));
     }
@@ -49,10 +45,8 @@ class FormatException extends RuntimeException
     /**
      * Thrown when the supplied MIME type has no
      * defined Formatter class.
-     *
-     * @return static
      */
-    public static function forInvalidMime(string $mime)
+    public static function forInvalidMime(string $mime): static
     {
         return new static(lang('Format.invalidMime', [$mime]));
     }
@@ -60,10 +54,8 @@ class FormatException extends RuntimeException
     /**
      * Thrown in XMLFormatter when a value cannot be converted
      * to a string.
-     *
-     * @return static
      */
-    public static function forInvalidXMLValue(string $type)
+    public static function forInvalidXMLValue(string $type): static
     {
         return new static(lang('Format.invalidXMLValue', [$type]));
     }
@@ -72,11 +64,9 @@ class FormatException extends RuntimeException
      * Thrown on XMLFormatter when the `simplexml` extension
      * is not installed.
      *
-     * @return static
-     *
      * @codeCoverageIgnore
      */
-    public static function forMissingExtension()
+    public static function forMissingExtension(): static
     {
         return new static(lang('Format.missingExtension'));
     }

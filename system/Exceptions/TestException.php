@@ -20,10 +20,7 @@ class TestException extends LogicException
 {
     use DebugTraceableTrait;
 
-    /**
-     * @return static
-     */
-    public static function forInvalidMockClass(string $name)
+    public static function forInvalidMockClass(string $name): static
     {
         return new static(lang('Test.invalidMockClass', [$name]));
     }

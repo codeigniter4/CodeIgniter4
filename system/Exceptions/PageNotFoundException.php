@@ -24,42 +24,27 @@ class PageNotFoundException extends RuntimeException implements HTTPExceptionInt
      */
     protected $code = 404;
 
-    /**
-     * @return static
-     */
-    public static function forPageNotFound(?string $message = null)
+    public static function forPageNotFound(?string $message = null): static
     {
         return new static($message ?? self::lang('HTTP.pageNotFound'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forEmptyController()
+    public static function forEmptyController(): static
     {
         return new static(self::lang('HTTP.emptyController'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forControllerNotFound(string $controller, string $method)
+    public static function forControllerNotFound(string $controller, string $method): static
     {
         return new static(self::lang('HTTP.controllerNotFound', [$controller, $method]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forMethodNotFound(string $method)
+    public static function forMethodNotFound(string $method): static
     {
         return new static(self::lang('HTTP.methodNotFound', [$method]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forLocaleNotSupported(string $locale)
+    public static function forLocaleNotSupported(string $locale): static
     {
         return new static(self::lang('HTTP.localeNotSupported', [$locale]));
     }

@@ -196,7 +196,7 @@ class ImageMagickHandler extends BaseHandler
      * @throws ImagickException
      */
     #[Override]
-    protected function _rotate(int $angle)
+    protected function _rotate(int $angle): static
     {
         $this->ensureResource();
 
@@ -216,7 +216,7 @@ class ImageMagickHandler extends BaseHandler
      * @throws ImagickException|ImagickPixelException
      */
     #[Override]
-    protected function _flatten(int $red = 255, int $green = 255, int $blue = 255)
+    protected function _flatten(int $red = 255, int $green = 255, int $blue = 255): static
     {
         $this->ensureResource();
 
@@ -251,7 +251,7 @@ class ImageMagickHandler extends BaseHandler
      * @throws ImagickException
      */
     #[Override]
-    protected function _flip(string $direction)
+    protected function _flip(string $direction): static
     {
         $this->ensureResource();
 

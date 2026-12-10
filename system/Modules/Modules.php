@@ -63,7 +63,7 @@ class Modules
     /**
      * @param array<string, mixed> $array
      */
-    public static function __set_state(array $array)
+    public static function __set_state(array $array): static
     {
         $obj = new static();
 

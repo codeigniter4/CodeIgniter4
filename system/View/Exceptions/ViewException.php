@@ -17,66 +17,42 @@ use CodeIgniter\Exceptions\FrameworkException;
 
 class ViewException extends FrameworkException
 {
-    /**
-     * @return static
-     */
-    public static function forInvalidCellMethod(string $class, string $method)
+    public static function forInvalidCellMethod(string $class, string $method): static
     {
         return new static(lang('View.invalidCellMethod', ['class' => $class, 'method' => $method]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forMissingCellParameters(string $class, string $method)
+    public static function forMissingCellParameters(string $class, string $method): static
     {
         return new static(lang('View.missingCellParameters', ['class' => $class, 'method' => $method]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidCellParameter(string $key)
+    public static function forInvalidCellParameter(string $key): static
     {
         return new static(lang('View.invalidCellParameter', [$key]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forNoCellClass()
+    public static function forNoCellClass(): static
     {
         return new static(lang('View.noCellClass'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidCellClass(?string $class = null)
+    public static function forInvalidCellClass(?string $class = null): static
     {
         return new static(lang('View.invalidCellClass', [$class]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forTagSyntaxError(string $output)
+    public static function forTagSyntaxError(string $output): static
     {
         return new static(lang('View.tagSyntaxError', [$output]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forRestrictedConditional(string $tag)
+    public static function forRestrictedConditional(string $tag): static
     {
         return new static(lang('View.restrictedConditional', [$tag]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidDecorator(string $className)
+    public static function forInvalidDecorator(string $className): static
     {
         return new static(lang('View.invalidDecoratorClass', [$className]));
     }

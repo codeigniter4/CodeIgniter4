@@ -18,26 +18,17 @@ namespace CodeIgniter\Exceptions;
  */
 class ModelException extends FrameworkException
 {
-    /**
-     * @return static
-     */
-    public static function forNoPrimaryKey(string $modelName)
+    public static function forNoPrimaryKey(string $modelName): static
     {
         return new static(lang('Database.noPrimaryKey', [$modelName]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forNoDateFormat(string $modelName)
+    public static function forNoDateFormat(string $modelName): static
     {
         return new static(lang('Database.noDateFormat', [$modelName]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forMethodNotAvailable(string $modelName, string $methodName)
+    public static function forMethodNotAvailable(string $modelName, string $methodName): static
     {
         return new static(lang('Database.methodNotAvailable', [$modelName, $methodName]));
     }

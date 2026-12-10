@@ -25,60 +25,48 @@ class EncryptionException extends RuntimeException
 
     /**
      * Thrown when no driver is present in the active encryption session.
-     *
-     * @return static
      */
-    public static function forNoDriverRequested()
+    public static function forNoDriverRequested(): static
     {
         return new static(lang('Encryption.noDriverRequested'));
     }
 
     /**
      * Thrown when the handler requested is not available.
-     *
-     * @return static
      */
-    public static function forNoHandlerAvailable(string $handler)
+    public static function forNoHandlerAvailable(string $handler): static
     {
         return new static(lang('Encryption.noHandlerAvailable', [$handler]));
     }
 
     /**
      * Thrown when the handler requested is unknown.
-     *
-     * @return static
      */
-    public static function forUnKnownHandler(?string $driver = null)
+    public static function forUnKnownHandler(?string $driver = null): static
     {
         return new static(lang('Encryption.unKnownHandler', [$driver]));
     }
 
     /**
      * Thrown when no starter key is provided for the current encryption session.
-     *
-     * @return static
      */
-    public static function forNeedsStarterKey()
+    public static function forNeedsStarterKey(): static
     {
         return new static(lang('Encryption.starterKeyNeeded'));
     }
 
     /**
      * Thrown during data decryption when a problem or error occurred.
-     *
-     * @return static
      */
-    public static function forAuthenticationFailed()
+    public static function forAuthenticationFailed(): static
     {
         return new static(lang('Encryption.authenticationFailed'));
     }
 
     /**
      * Thrown during data encryption when a problem or error occurred.
-     *
-     * @return static
      */
-    public static function forEncryptionFailed()
+    public static function forEncryptionFailed(): static
     {
         return new static(lang('Encryption.encryptionFailed'));
     }

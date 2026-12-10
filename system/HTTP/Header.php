@@ -84,7 +84,7 @@ class Header implements Stringable
      *
      * @throws InvalidArgumentException
      */
-    public function setName(string $name)
+    public function setName(string $name): static
     {
         $this->validateName($name);
         $this->name = $name;
@@ -101,7 +101,7 @@ class Header implements Stringable
      *
      * @throws InvalidArgumentException
      */
-    public function setValue($value = null)
+    public function setValue($value = null): static
     {
         $value = is_array($value) ? $value : (string) $value;
 
@@ -122,7 +122,7 @@ class Header implements Stringable
      *
      * @throws InvalidArgumentException
      */
-    public function appendValue($value = null)
+    public function appendValue($value = null): static
     {
         if ($value === null) {
             return $this;
@@ -151,7 +151,7 @@ class Header implements Stringable
      *
      * @throws InvalidArgumentException
      */
-    public function prependValue($value = null)
+    public function prependValue($value = null): static
     {
         if ($value === null) {
             return $this;

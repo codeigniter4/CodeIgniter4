@@ -66,7 +66,7 @@ class TestResponse
      *
      * @return $this
      */
-    public function setRequest(RequestInterface $request)
+    public function setRequest(RequestInterface $request): static
     {
         $this->request = $request;
 
@@ -78,7 +78,7 @@ class TestResponse
      *
      * @return $this
      */
-    public function setResponse(ResponseInterface $response)
+    public function setResponse(ResponseInterface $response): static
     {
         $this->response  = $response;
         $this->domParser = new DOMParser();

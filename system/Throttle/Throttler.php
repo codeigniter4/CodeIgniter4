@@ -169,7 +169,7 @@ class Throttler implements ThrottlerInterface
      *
      * @return $this
      */
-    public function setTestTime(int $time)
+    public function setTestTime(int $time): static
     {
         $this->testTime = $time;
 

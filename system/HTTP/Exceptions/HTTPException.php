@@ -24,31 +24,25 @@ class HTTPException extends FrameworkException implements ExceptionInterface
     /**
      * For CurlRequest
      *
-     * @return static
-     *
      * @codeCoverageIgnore
      */
-    public static function forMissingCurl()
+    public static function forMissingCurl(): static
     {
         return new static(lang('HTTP.missingCurl'));
     }
 
     /**
      * For CurlRequest
-     *
-     * @return static
      */
-    public static function forSSLCertNotFound(string $cert)
+    public static function forSSLCertNotFound(string $cert): static
     {
         return new static(lang('HTTP.sslCertNotFound', [$cert]));
     }
 
     /**
      * For CurlRequest
-     *
-     * @return static
      */
-    public static function forInvalidSSLKey(string $key)
+    public static function forInvalidSSLKey(string $key): static
     {
         return new static(lang('HTTP.invalidSSLKey', [$key]));
     }
@@ -56,21 +50,17 @@ class HTTPException extends FrameworkException implements ExceptionInterface
     /**
      * For CurlRequest
      *
-     * @return HTTPException
-     *
      * @codeCoverageIgnore
      */
-    public static function forCurlError(string $errorNum, string $error)
+    public static function forCurlError(string $errorNum, string $error): static
     {
         return new static(lang('HTTP.curlError', [$errorNum, $error]));
     }
 
     /**
      * For IncomingRequest
-     *
-     * @return HTTPException
      */
-    public static function forInvalidNegotiationType(string $type)
+    public static function forInvalidNegotiationType(string $type): static
     {
         return new static(lang('HTTP.invalidNegotiationType', [$type]));
     }
@@ -80,131 +70,105 @@ class HTTPException extends FrameworkException implements ExceptionInterface
      *  an error code other than JSON_ERROR_NONE.
      *
      * @param string $error The error message
-     *
-     * @return static
      */
-    public static function forInvalidJSON(?string $error = null)
+    public static function forInvalidJSON(?string $error = null): static
     {
         return new static(lang('HTTP.invalidJSON', [$error]));
     }
 
     /**
      * For Message
-     *
-     * @return HTTPException
      */
-    public static function forInvalidHTTPProtocol(string $invalidVersion)
+    public static function forInvalidHTTPProtocol(string $invalidVersion): static
     {
         return new static(lang('HTTP.invalidHTTPProtocol', [$invalidVersion]));
     }
 
     /**
      * For Negotiate
-     *
-     * @return HTTPException
      */
-    public static function forEmptySupportedNegotiations()
+    public static function forEmptySupportedNegotiations(): static
     {
         return new static(lang('HTTP.emptySupportedNegotiations'));
     }
 
     /**
      * For RedirectResponse
-     *
-     * @return HTTPException
      */
-    public static function forInvalidRedirectRoute(string $route)
+    public static function forInvalidRedirectRoute(string $route): static
     {
         return new static(lang('HTTP.invalidRoute', [$route]));
     }
 
     /**
      * For Response
-     *
-     * @return HTTPException
      */
-    public static function forMissingResponseStatus()
+    public static function forMissingResponseStatus(): static
     {
         return new static(lang('HTTP.missingResponseStatus'));
     }
 
     /**
      * For Response
-     *
-     * @return HTTPException
      */
-    public static function forInvalidStatusCode(int $code)
+    public static function forInvalidStatusCode(int $code): static
     {
         return new static(lang('HTTP.invalidStatusCode', [$code]));
     }
 
     /**
      * For Response
-     *
-     * @return HTTPException
      */
-    public static function forUnkownStatusCode(int $code)
+    public static function forUnkownStatusCode(int $code): static
     {
         return new static(lang('HTTP.unknownStatusCode', [$code]));
     }
 
     /**
      * For URI
-     *
-     * @return HTTPException
      */
-    public static function forUnableToParseURI(string $uri)
+    public static function forUnableToParseURI(string $uri): static
     {
         return new static(lang('HTTP.cannotParseURI', [$uri]));
     }
 
     /**
      * For URI
-     *
-     * @return HTTPException
      */
-    public static function forURISegmentOutOfRange(int $segment)
+    public static function forURISegmentOutOfRange(int $segment): static
     {
         return new static(lang('HTTP.segmentOutOfRange', [$segment]));
     }
 
     /**
      * For URI
-     *
-     * @return HTTPException
      */
-    public static function forInvalidPort(int $port)
+    public static function forInvalidPort(int $port): static
     {
         return new static(lang('HTTP.invalidPort', [$port]));
     }
 
     /**
      * For URI
-     *
-     * @return HTTPException
      */
-    public static function forMalformedQueryString()
+    public static function forMalformedQueryString(): static
     {
         return new static(lang('HTTP.malformedQueryString'));
     }
 
     /**
      * For Uploaded file move
-     *
-     * @return static
      */
-    public static function forAlreadyMoved()
+    public static function forAlreadyMoved(): static
     {
         return new static(lang('HTTP.alreadyMoved'));
     }
 
     /**
      * For Uploaded file move
-     *
-     * @return static
      */
     #[Override]
-    public static function forInvalidFile(?string $path = null)
+    public static function forInvalidFile(?string $path = null): static
     {
         return new static(lang('HTTP.invalidFile'));
     }
@@ -219,10 +183,8 @@ class HTTPException extends FrameworkException implements ExceptionInterface
 
     /**
      * For Uploaded file move
-     *
-     * @return HTTPException
      */
-    public static function forMoveFailed(string $source, string $target, string $error)
+    public static function forMoveFailed(string $source, string $target, string $error): static
     {
         return new static(lang('HTTP.moveFailed', [$source, $target, $error]));
     }
@@ -230,10 +192,8 @@ class HTTPException extends FrameworkException implements ExceptionInterface
     /**
      * Thrown when the JSON format is not supported.
      * This is specifically for cases where data validation is expected to work with key-value structures.
-     *
-     * @return HTTPException
      */
-    public static function forUnsupportedJSONFormat()
+    public static function forUnsupportedJSONFormat(): static
     {
         return new static(lang('HTTP.unsupportedJSONFormat'));
     }

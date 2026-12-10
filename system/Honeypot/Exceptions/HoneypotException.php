@@ -20,30 +20,24 @@ class HoneypotException extends ConfigException implements HTTPExceptionInterfac
 {
     /**
      * Thrown when the template value of config is empty.
-     *
-     * @return static
      */
-    public static function forNoTemplate()
+    public static function forNoTemplate(): static
     {
         return new static(lang('Honeypot.noTemplate'), 500);
     }
 
     /**
      * Thrown when the name value of config is empty.
-     *
-     * @return static
      */
-    public static function forNoNameField()
+    public static function forNoNameField(): static
     {
         return new static(lang('Honeypot.noNameField'), 500);
     }
 
     /**
      * Thrown when there are no data in the request of honeypot field.
-     *
-     * @return static
      */
-    public static function isBot()
+    public static function isBot(): static
     {
         return new static(lang('Honeypot.theClientIsABot'), 403);
     }

@@ -502,7 +502,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function reportOnly(bool $value = true)
+    public function reportOnly(bool $value = true): static
     {
         $this->reportOnly = $value;
 
@@ -520,7 +520,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addBaseURI($uri, ?bool $explicitReporting = null)
+    public function addBaseURI($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'baseURI', $explicitReporting ?? $this->reportOnly);
 
@@ -540,7 +540,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addChildSrc($uri, ?bool $explicitReporting = null)
+    public function addChildSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'childSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -559,7 +559,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addConnectSrc($uri, ?bool $explicitReporting = null)
+    public function addConnectSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'connectSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -595,7 +595,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function setDefaultSrc($uri, ?bool $explicitReporting = null)
+    public function setDefaultSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->defaultSrc = [];
         $this->addDefaultSrc($uri, $explicitReporting);
@@ -614,7 +614,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addFontSrc($uri, ?bool $explicitReporting = null)
+    public function addFontSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'fontSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -630,7 +630,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addFormAction($uri, ?bool $explicitReporting = null)
+    public function addFormAction($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'formAction', $explicitReporting ?? $this->reportOnly);
 
@@ -646,7 +646,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addFrameAncestor($uri, ?bool $explicitReporting = null)
+    public function addFrameAncestor($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'frameAncestors', $explicitReporting ?? $this->reportOnly);
 
@@ -662,7 +662,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addFrameSrc($uri, ?bool $explicitReporting = null)
+    public function addFrameSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'frameSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -678,7 +678,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addImageSrc($uri, ?bool $explicitReporting = null)
+    public function addImageSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'imageSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -694,7 +694,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addMediaSrc($uri, ?bool $explicitReporting = null)
+    public function addMediaSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'mediaSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -710,7 +710,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addManifestSrc($uri, ?bool $explicitReporting = null)
+    public function addManifestSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'manifestSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -726,7 +726,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addObjectSrc($uri, ?bool $explicitReporting = null)
+    public function addObjectSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'objectSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -742,7 +742,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addPluginType($mime, ?bool $explicitReporting = null)
+    public function addPluginType($mime, ?bool $explicitReporting = null): static
     {
         $this->addOption($mime, 'pluginTypes', $explicitReporting ?? $this->reportOnly);
 
@@ -758,7 +758,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addSandbox($flags, ?bool $explicitReporting = null)
+    public function addSandbox($flags, ?bool $explicitReporting = null): static
     {
         $this->addOption($flags, 'sandbox', $explicitReporting ?? $this->reportOnly);
 
@@ -774,7 +774,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addScriptSrc($uri, ?bool $explicitReporting = null)
+    public function addScriptSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'scriptSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -818,7 +818,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function addStyleSrc($uri, ?bool $explicitReporting = null)
+    public function addStyleSrc($uri, ?bool $explicitReporting = null): static
     {
         $this->addOption($uri, 'styleSrc', $explicitReporting ?? $this->reportOnly);
 
@@ -872,7 +872,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function upgradeInsecureRequests(bool $value = true)
+    public function upgradeInsecureRequests(bool $value = true): static
     {
         $this->upgradeInsecureRequests = $value;
 
@@ -890,7 +890,7 @@ class ContentSecurityPolicy
      *
      * @return $this
      */
-    public function setReportURI(string $uri)
+    public function setReportURI(string $uri): static
     {
         $this->reportURI = $uri;
 

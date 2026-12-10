@@ -19,80 +19,64 @@ class ImageException extends FrameworkException
 {
     /**
      * Thrown when the image is not found.
-     *
-     * @return static
      */
-    public static function forMissingImage()
+    public static function forMissingImage(): static
     {
         return new static(lang('Images.sourceImageRequired'));
     }
 
     /**
      * Thrown when the file specific is not following the role.
-     *
-     * @return static
      */
-    public static function forFileNotSupported()
+    public static function forFileNotSupported(): static
     {
         return new static(lang('Images.fileNotSupported'));
     }
 
     /**
      * Thrown when the angle is undefined.
-     *
-     * @return static
      */
-    public static function forMissingAngle()
+    public static function forMissingAngle(): static
     {
         return new static(lang('Images.rotationAngleRequired'));
     }
 
     /**
      * Thrown when the direction property is invalid.
-     *
-     * @return static
      */
-    public static function forInvalidDirection(?string $dir = null)
+    public static function forInvalidDirection(?string $dir = null): static
     {
         return new static(lang('Images.invalidDirection', [$dir]));
     }
 
     /**
      * Thrown when the path property is invalid.
-     *
-     * @return static
      */
-    public static function forInvalidPath()
+    public static function forInvalidPath(): static
     {
         return new static(lang('Images.invalidPath'));
     }
 
     /**
      * Thrown when the EXIF function is not supported.
-     *
-     * @return static
      */
-    public static function forEXIFUnsupported()
+    public static function forEXIFUnsupported(): static
     {
         return new static(lang('Images.exifNotSupported'));
     }
 
     /**
      * Thrown when the image specific is invalid.
-     *
-     * @return static
      */
-    public static function forInvalidImageCreate(?string $extra = null)
+    public static function forInvalidImageCreate(?string $extra = null): static
     {
         return new static(lang('Images.unsupportedImageCreate') . ' ' . $extra);
     }
 
     /**
      * Thrown when the image save failed.
-     *
-     * @return static
      */
-    public static function forSaveFailed()
+    public static function forSaveFailed(): static
     {
         return new static(lang('Images.saveFailed'));
     }
@@ -101,20 +85,16 @@ class ImageException extends FrameworkException
      * Thrown when the image library path is invalid.
      *
      * @deprecated 4.7.0 No longer used.
-     *
-     * @return static
      */
-    public static function forInvalidImageLibraryPath(?string $path = null)
+    public static function forInvalidImageLibraryPath(?string $path = null): static
     {
         return new static(lang('Images.libPathInvalid', [$path]));
     }
 
     /**
      * Thrown when the image process failed.
-     *
-     * @return static
      */
-    public static function forImageProcessFailed()
+    public static function forImageProcessFailed(): static
     {
         return new static(lang('Images.imageProcessFailed'));
     }

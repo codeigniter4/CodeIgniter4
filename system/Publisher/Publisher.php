@@ -279,7 +279,7 @@ class Publisher extends FileCollection
      *
      * @return $this
      */
-    final public function addPaths(array $paths, bool $recursive = true)
+    final public function addPaths(array $paths, bool $recursive = true): static
     {
         foreach ($paths as $path) {
             $this->addPath($path, $recursive);
@@ -293,7 +293,7 @@ class Publisher extends FileCollection
      *
      * @return $this
      */
-    final public function addPath(string $path, bool $recursive = true)
+    final public function addPath(string $path, bool $recursive = true): static
     {
         $this->add($this->source . $path, $recursive);
 
@@ -307,7 +307,7 @@ class Publisher extends FileCollection
      *
      * @return $this
      */
-    final public function addUris(array $uris)
+    final public function addUris(array $uris): static
     {
         foreach ($uris as $uri) {
             $this->addUri($uri);
@@ -343,7 +343,7 @@ class Publisher extends FileCollection
      *
      * @return $this
      */
-    final public function wipe()
+    final public function wipe(): static
     {
         self::wipeDirectory($this->destination);
 

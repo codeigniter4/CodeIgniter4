@@ -20,10 +20,7 @@ class FileNotFoundException extends RuntimeException implements ExceptionInterfa
 {
     use DebugTraceableTrait;
 
-    /**
-     * @return static
-     */
-    public static function forFileNotFound(string $path)
+    public static function forFileNotFound(string $path): static
     {
         return new static(lang('Files.fileNotFound', [$path]));
     }

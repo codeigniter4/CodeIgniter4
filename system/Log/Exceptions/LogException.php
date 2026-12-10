@@ -17,18 +17,12 @@ use CodeIgniter\Exceptions\FrameworkException;
 
 class LogException extends FrameworkException
 {
-    /**
-     * @return static
-     */
-    public static function forInvalidLogLevel(string $level)
+    public static function forInvalidLogLevel(string $level): static
     {
         return new static(lang('Log.invalidLogLevel', [$level]));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidMessageType(string $messageType)
+    public static function forInvalidMessageType(string $messageType): static
     {
         return new static(lang('Log.invalidMessageType', [$messageType]));
     }

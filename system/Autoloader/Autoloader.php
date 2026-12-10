@@ -111,7 +111,7 @@ class Autoloader
      *
      * @return $this
      */
-    public function initialize(Autoload $config, Modules $modules)
+    public function initialize(Autoload $config, Modules $modules): static
     {
         $this->prefixes = [];
         $this->classmap = [];
@@ -214,7 +214,7 @@ class Autoloader
      *
      * @return $this
      */
-    public function addNamespace($namespace, ?string $path = null)
+    public function addNamespace($namespace, ?string $path = null): static
     {
         if (is_array($namespace)) {
             foreach ($namespace as $prefix => $namespacedPath) {
@@ -258,7 +258,7 @@ class Autoloader
      *
      * @return $this
      */
-    public function removeNamespace(string $namespace)
+    public function removeNamespace(string $namespace): static
     {
         if (isset($this->prefixes[trim($namespace, '\\')])) {
             unset($this->prefixes[trim($namespace, '\\')]);
