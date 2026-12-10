@@ -162,7 +162,7 @@ class CheckPhpIni
                 'opcache.jit_buffer_size'         => ['recommended' => '128', 'remark' => 'Adjust with your free space of memory'],
                 'opcache.memory_consumption'      => ['recommended' => '128', 'remark' => 'Adjust with your free space of memory'],
                 'opcache.interned_strings_buffer' => ['recommended' => '16'],
-                'opcache.max_accelerated_files'   => ['remark' => 'Adjust based on the number of PHP files in your project (e.g.: find your_project/ -iname \'*.php\'|wc -l)'],
+                'opcache.max_accelerated_files'   => ['remark' => "Adjust based on the number of PHP files in your project (e.g.: find your_project/ -iname '*.php'|wc -l)"],
                 'opcache.max_wasted_percentage'   => ['recommended' => '10'],
                 'opcache.validate_timestamps'     => ['recommended' => '0', 'remark' => 'When disabled, opcache will hold your code into shared memory. Restart webserver as needed'],
                 'opcache.revalidate_freq'         => [],

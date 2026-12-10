@@ -130,7 +130,7 @@ final class GenerateChangelogTest extends TestCase
             $this->markTestSkipped(
                 'The GitHub CLI is not available or not authenticated. This test is expected '
                 . 'to be skipped in CI and runs only where `gh` is authenticated, such as on '
-                . 'a maintainer\'s machine.',
+                . "a maintainer's machine.",
             );
         }
     }

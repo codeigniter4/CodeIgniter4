@@ -201,7 +201,7 @@ class SiteURI extends URI
         // Validate baseURL
         if (filter_var($baseURL, FILTER_VALIDATE_URL) === false) {
             throw new ConfigException(
-                'Config\App::$baseURL "' . $baseURL . '" is not a valid URL.',
+                App::class . '::$baseURL "' . $baseURL . '" is not a valid URL.',
             );
         }
 

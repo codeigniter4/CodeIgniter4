@@ -106,7 +106,7 @@ class GenerateKey extends BaseCommand
         $dotenv = new DotEnv((new Paths())->envDirectory ?? ROOTPATH); // @phpstan-ignore nullCoalesce.property
         $dotenv->load();
 
-        CLI::write('Application\'s new encryption key was successfully set.', 'green');
+        CLI::write("Application's new encryption key was successfully set.", 'green');
         CLI::newLine();
     }
 
@@ -162,7 +162,7 @@ class GenerateKey extends BaseCommand
         if (! is_file($envFile)) {
             if (! is_file($baseEnv)) {
                 CLI::write('Both default shipped `env` file and custom `.env` are missing.', 'yellow');
-                CLI::write('Here\'s your new key instead: ' . CLI::color($newKey, 'yellow'));
+                CLI::write("Here's your new key instead: " . CLI::color($newKey, 'yellow'));
                 CLI::newLine();
 
                 return false;

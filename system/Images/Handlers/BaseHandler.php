@@ -602,7 +602,8 @@ abstract class BaseHandler implements ImageHandlerInterface
     {
         $position = strtolower($position);
 
-        $x = $y = 0;
+        $x = 0;
+        $y = 0;
 
         switch ($position) {
             case 'top-left':

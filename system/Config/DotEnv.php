@@ -134,7 +134,7 @@ class DotEnv
 
         // Sanitize the name
         $name = preg_replace('/^export[ \t]++(\S+)/', '$1', $name);
-        $name = str_replace(['\'', '"'], '', $name);
+        $name = str_replace(["'", '"'], '', $name);
 
         // Sanitize the value
         $value = $this->sanitizeValue($value);

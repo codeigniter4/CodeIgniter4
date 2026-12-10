@@ -380,14 +380,14 @@ class Query implements QueryInterface, Stringable
 
                 continue;
             } elseif (
-                $char === '\'' && $isOCI8
+                $char === "'" && $isOCI8
                 && preg_match('/(?<![\w$#])[nN]?[qQ]\z/', substr($sql, max(0, $position - 3), min(3, $position))) === 1
                 && preg_match('/\S/', $sql[$position + 1] ?? ' ') === 1
             ) {
                 // Oracle alternative quoting: q'[...]', q'{...}', q'<...>', q'(...)' or q'X...X'
-                $close = strpos($sql, strtr($sql[$position + 1], '[{<(', ']}>)') . '\'', $position + 2);
+                $close = strpos($sql, strtr($sql[$position + 1], '[{<(', ']}>)') . "'", $position + 2);
                 $end   = $close === false ? $length : $close + 2;
-            } elseif ($char === '\'') {
+            } elseif ($char === "'") {
                 // PostgreSQL E'...' strings always use backslash escapes.
                 $isEscapeString = $isPostgre
                     && $position > 0
@@ -395,7 +395,7 @@ class Query implements QueryInterface, Stringable
                     && ($sql[$position - 1] === 'E' || $sql[$position - 1] === 'e')
                     && ($position === 1 || preg_match('/[\w$\x80-\xff]/', $sql[$position - 2]) !== 1);
 
-                $end = $this->findQuotedEnd($sql, $position, '\'', $backslashEscapes || $isEscapeString, $multibyte);
+                $end = $this->findQuotedEnd($sql, $position, "'", $backslashEscapes || $isEscapeString, $multibyte);
             } elseif ($char === '"') {
                 // Only MySQL uses "..." for strings; elsewhere it quotes
                 // identifiers, in which a backslash is never an escape.

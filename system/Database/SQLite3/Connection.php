@@ -99,7 +99,7 @@ class Connection extends BaseConnection
     public function connect(bool $persistent = false)
     {
         if ($persistent && $this->DBDebug) {
-            throw new DatabaseException('SQLite3 doesn\'t support persistent connections.');
+            throw new DatabaseException("SQLite3 doesn't support persistent connections.");
         }
 
         try {
@@ -204,7 +204,7 @@ class Connection extends BaseConnection
         return 'SELECT "NAME" FROM "SQLITE_MASTER" WHERE "TYPE" = \'table\''
                . ' AND "NAME" NOT LIKE \'sqlite!_%\' ESCAPE \'!\''
                . (($prefixLimit && $this->DBPrefix !== '')
-                    ? ' AND "NAME" LIKE \'' . $this->escapeLikeString($this->DBPrefix) . '%\' ' . sprintf($this->likeEscapeStr, $this->likeEscapeChar)
+                    ? ' AND "NAME" LIKE \'' . $this->escapeLikeString($this->DBPrefix) . "%' " . sprintf($this->likeEscapeStr, $this->likeEscapeChar)
                     : '');
     }
 

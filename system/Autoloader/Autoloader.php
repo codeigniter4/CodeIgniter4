@@ -119,7 +119,7 @@ class Autoloader
         // We have to have one or the other, though we don't enforce the need
         // to have both present in order to work.
         if ($config->psr4 === [] && $config->classmap === []) {
-            throw new InvalidArgumentException('Config array must contain either the \'psr4\' key or the \'classmap\' key.');
+            throw new InvalidArgumentException("Config array must contain either the 'psr4' key or the 'classmap' key.");
         }
 
         if ($config->psr4 !== []) {
@@ -409,7 +409,7 @@ class Autoloader
         $exclude = $composerPackages['exclude'] ?? [];
 
         if ($only !== [] && $exclude !== []) {
-            throw new ConfigException('Cannot use "only" and "exclude" at the same time in "Config\Modules::$composerPackages".');
+            throw new ConfigException('Cannot use "only" and "exclude" at the same time in "' . Modules::class . '::$composerPackages".');
         }
 
         // When no package filtering is configured (the default), all PSR-4 prefixes

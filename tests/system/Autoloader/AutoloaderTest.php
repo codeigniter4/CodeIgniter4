@@ -389,7 +389,7 @@ final class AutoloaderTest extends CIUnitTestCase
     public function testComposerPackagesOnlyAndExclude(): void
     {
         $this->expectException(ConfigException::class);
-        $this->expectExceptionMessage('Cannot use "only" and "exclude" at the same time in "Config\Modules::$composerPackages".');
+        $this->expectExceptionMessage('Cannot use "only" and "exclude" at the same time in "' . Modules::class . '::$composerPackages".');
 
         $config                      = new Autoload();
         $config->psr4                = [];

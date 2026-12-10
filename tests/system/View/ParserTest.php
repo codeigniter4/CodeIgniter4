@@ -1622,7 +1622,7 @@ final class ParserTest extends CIUnitTestCase
     public function testWontParsePHP(): void
     {
         $template = "<?php echo 'Foo' ?> - <?= 'Bar' ?>";
-        $this->assertSame('&lt;?php echo \'Foo\' ?&gt; - &lt;?= \'Bar\' ?&gt;', $this->parser->renderString($template));
+        $this->assertSame("&lt;?php echo 'Foo' ?&gt; - &lt;?= 'Bar' ?&gt;", $this->parser->renderString($template));
     }
 
     #[DataProvider('provideParserDoesNotExecutePhpTagsAssembledByComments')]

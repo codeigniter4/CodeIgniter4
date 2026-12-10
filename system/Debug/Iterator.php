@@ -66,8 +66,9 @@ class Iterator
             // clear memory before start
             gc_collect_cycles();
 
-            $start    = microtime(true);
-            $startMem = $maxMemory = memory_get_usage(true);
+            $start     = microtime(true);
+            $startMem  = memory_get_usage(true);
+            $maxMemory = $startMem;
 
             for ($i = 0; $i < $iterations; $i++) {
                 $result    = $test();

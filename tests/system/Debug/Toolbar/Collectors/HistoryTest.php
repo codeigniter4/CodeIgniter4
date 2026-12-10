@@ -76,7 +76,8 @@ final class HistoryTest extends CIUnitTestCase
         // test dir is now populated with json
         $this->createDummyDebugbarJson();
 
-        $activeRowTime = $time = sprintf('%.6F', $time - self::STEP);
+        $activeRowTime = sprintf('%.6F', $time - self::STEP);
+        $time          = $activeRowTime;
 
         $history = new History();
         $history->setFiles($time, 20);
