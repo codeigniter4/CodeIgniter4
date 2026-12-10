@@ -606,7 +606,7 @@ final class CommonFunctionsTest extends CIUnitTestCase
     public function testSlashItemThrowsErrorOnNonStringableItem(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot convert "Config\\App::$supportedLocales" of type "array" to type "string".');
+        $this->expectExceptionMessage('Cannot convert "' . App::class . '::$supportedLocales" of type "array" to type "string".');
 
         slash_item('supportedLocales');
     }

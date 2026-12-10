@@ -409,7 +409,7 @@ class Autoloader
         $exclude = $composerPackages['exclude'] ?? [];
 
         if ($only !== [] && $exclude !== []) {
-            throw new ConfigException('Cannot use "only" and "exclude" at the same time in "Config\Modules::$composerPackages".');
+            throw new ConfigException('Cannot use "only" and "exclude" at the same time in "' . Modules::class . '::$composerPackages".');
         }
 
         // When no package filtering is configured (the default), all PSR-4 prefixes

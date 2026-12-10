@@ -87,7 +87,7 @@ class Seeder
         $this->seedPath = rtrim($this->seedPath, '\\/') . '/Seeds/';
 
         if (! is_dir($this->seedPath)) {
-            throw new InvalidArgumentException('Unable to locate the seeds directory. Please check Config\Database::filesPath');
+            throw new InvalidArgumentException('Unable to locate the seeds directory. Please check ' . Database::class . '::filesPath');
         }
 
         $this->config = &$config;

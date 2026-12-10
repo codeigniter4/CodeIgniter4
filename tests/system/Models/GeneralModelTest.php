@@ -86,7 +86,7 @@ final class GeneralModelTest extends CIUnitTestCase
     public function testUndefinedModelMethod(): void
     {
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('Call to undefined method Tests\Support\Models\UserModel::undefinedMethodCall');
+        $this->expectExceptionMessage('Call to undefined method ' . UserModel::class . '::undefinedMethodCall');
 
         $this->createModel(UserModel::class)->undefinedMethodCall(); // @phpstan-ignore method.notFound (Testing Model::__call() fallback)
     }
