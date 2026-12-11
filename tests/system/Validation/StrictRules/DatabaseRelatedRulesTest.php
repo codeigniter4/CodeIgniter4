@@ -16,6 +16,7 @@ namespace CodeIgniter\Validation\StrictRules;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use CodeIgniter\Validation\Rules as NonStrictRules;
 use CodeIgniter\Validation\Validation;
 use Config\Database;
 use LogicException;
@@ -66,7 +67,7 @@ class DatabaseRelatedRulesTest extends CIUnitTestCase
         $this->validation->reset();
     }
 
-    protected function createRules(): object
+    protected function createRules(): NonStrictRules|Rules
     {
         return new Rules();
     }
