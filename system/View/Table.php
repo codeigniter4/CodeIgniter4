@@ -107,10 +107,8 @@ class Table
      * Set the template
      *
      * @param array<string, string>|string $template
-     *
-     * @return bool
      */
-    public function setTemplate($template)
+    public function setTemplate($template): bool
     {
         if (! is_array($template)) {
             return false;

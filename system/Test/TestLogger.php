@@ -64,10 +64,8 @@ class TestLogger extends Logger
      * Used by CIUnitTestCase class to provide ->assertLogged() methods.
      *
      * @param string $message
-     *
-     * @return bool
      */
-    public static function didLog(string $level, $message, bool $useExactComparison = true)
+    public static function didLog(string $level, $message, bool $useExactComparison = true): bool
     {
         $lowerLevel = strtolower($level);
 

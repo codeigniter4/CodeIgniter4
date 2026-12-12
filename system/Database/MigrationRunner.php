@@ -159,12 +159,10 @@ class MigrationRunner
     /**
      * Locate and run all new migrations
      *
-     * @return bool
-     *
      * @throws ConfigException
      * @throws RuntimeException
      */
-    public function latest(?string $group = null)
+    public function latest(?string $group = null): bool
     {
         if (! $this->enabled) {
             throw ConfigException::forDisabledMigrations();
@@ -247,7 +245,7 @@ class MigrationRunner
      * @throws ConfigException
      * @throws RuntimeException
      */
-    public function regress(int $targetBatch = 0, ?string $group = null)
+    public function regress(int $targetBatch = 0, ?string $group = null): bool
     {
         if (! $this->enabled) {
             throw ConfigException::forDisabledMigrations();
@@ -356,10 +354,8 @@ class MigrationRunner
      *
      * @param string $path Full path to a valid migration file
      * @param string $path Namespace of the target migration
-     *
-     * @return bool
      */
-    public function force(string $path, string $namespace, ?string $group = null)
+    public function force(string $path, string $namespace, ?string $group = null): bool
     {
         if (! $this->enabled) {
             throw ConfigException::forDisabledMigrations();
