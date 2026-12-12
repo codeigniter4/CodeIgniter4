@@ -134,15 +134,6 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
         $this->ipAddress = $ipAddress;
     }
 
-    /**
-     * Preserve the previous behavior for custom handlers.
-     */
-    #[Override]
-    public function validateId(string $id): bool
-    {
-        return true;
-    }
-
     #[Override]
     public function updateTimestamp(string $id, string $data): bool
     {

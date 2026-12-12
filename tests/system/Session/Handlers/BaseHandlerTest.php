@@ -20,6 +20,7 @@ use Config\Session as SessionConfig;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use ReflectionMethod;
 
 /**
  * Mock setcookie function in CodeIgniter\Session\Handlers namespace.
@@ -94,6 +95,12 @@ final class BaseHandlerTest extends CIUnitTestCase
 
         return new class ($sessionConfig, '127.0.0.1') extends BaseHandler {
             #[Override]
+            public function validateId(string $id): bool
+            {
+                return false;
+            }
+
+            #[Override]
             public function open(string $path, string $name): bool
             {
                 return true;
@@ -131,11 +138,11 @@ final class BaseHandlerTest extends CIUnitTestCase
         };
     }
 
-    public function testCustomHandlerKeepsPermissiveIdValidation(): void
+    public function testBaseHandlerRequiresIdValidationImplementation(): void
     {
-        $handler = $this->createHandler();
+        $method = new ReflectionMethod(BaseHandler::class, 'validateId');
 
-        $this->assertTrue($handler->validateId('unissued-id'));
+        $this->assertTrue($method->isAbstract());
     }
 
     public function testCreateSidReturnsUniqueThirtyTwoHexCharacters(): void

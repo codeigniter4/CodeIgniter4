@@ -564,10 +564,12 @@ As already mentioned, the Session library comes with five handlers, or storage e
 - CodeIgniter\Session\Handlers\RedisHandler
 - CodeIgniter\Session\Handlers\ArrayHandler
 
-!!! note "Since v4.7.7"
-    The built-in handlers now enforce PHP's strict session mode by rejecting client-supplied session IDs that are not present in their storage. Custom handlers must implement `SessionUpdateTimestampHandlerInterface` and validate IDs against their storage to provide the same protection. Handlers extending `BaseHandler` already implement the interface, but must override its `validateId()` method, which accepts every ID by default for backward compatibility.
+!!! note "Custom Session Handlers"
+    The built-in handlers enforce PHP's strict session mode by rejecting client-supplied session IDs that are not present in their storage. Custom handlers must implement `SessionUpdateTimestampHandlerInterface` and validate IDs against their storage to provide the same protection. Handlers extending `BaseHandler` already implement the interface.
 
-    When PHP uses lazy session writing and the session data is unchanged, `BaseHandler::updateTimestamp()` delegates the timestamp refresh to `write()`, preserving the handler's existing behavior.
+    Since v4.8.0, `BaseHandler` no longer provides a default `validateId()` implementation. Custom handlers extending `BaseHandler` must implement `validateId(string $id): bool` as required by `SessionUpdateTimestampHandlerInterface`, unless they inherit an implementation from another handler. Return `true` only when a session with that ID exists in storage, or `false` otherwise. Check for the existence of the session record rather than using `read($id) !== ''`, since an existing session can have no data. See [Custom Session Handler ID Validation](../installation/upgrade_480.md#custom-session-handler-id-validation) for upgrade instructions.
+
+    When PHP uses lazy session writing and the session data is unchanged, `BaseHandler::updateTimestamp()` delegates the timestamp refresh to `write()`.
 
 By default, the `FileHandler` will be used when a session is initialized, because it is the safest choice and is expected to work everywhere (virtually every environment has a file system).
 
