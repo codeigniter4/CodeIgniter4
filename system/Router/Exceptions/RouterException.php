@@ -30,16 +30,6 @@ class RouterException extends FrameworkException implements ExceptionInterface
     }
 
     /**
-     * Thrown when a default route is not set.
-     *
-     * @deprecated 4.2.0 No longer used.
-     */
-    public static function forMissingDefaultRoute(): static
-    {
-        return new static(lang('Router.missingDefaultRoute'));
-    }
-
-    /**
      * Throw when controller or its method is not found.
      */
     public static function forControllerNotFound(string $controller, string $method): static
