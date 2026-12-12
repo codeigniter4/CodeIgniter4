@@ -375,7 +375,6 @@ class Session implements SessionInterface
      * Magic method to set variables in the session by simply calling
      *  $session->foo = 'bar';
      *
-     *
      * @return void
      */
     public function __set(string $key, mixed $value)

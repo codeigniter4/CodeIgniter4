@@ -95,7 +95,7 @@ class Image extends File
      *
      * A helper function that gets info about the file
      *
-     * @return array{width: int, height: int, image_type: int, size_str: string, mime_type: string}|bool
+     * @return array{width: int, height: int, image_type: int, size_str: string, mime_type: string}|true
      */
     public function getProperties(bool $return = false): array|true
     {

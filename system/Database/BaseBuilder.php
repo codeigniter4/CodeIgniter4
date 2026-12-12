@@ -2199,7 +2199,7 @@ class BaseBuilder
      * Generates a platform-specific query string that counts all records in
      * the particular table
      */
-    public function countAll(bool $reset = true): string|int
+    public function countAll(bool $reset = true): int|string
     {
         $table = $this->QBFrom[0];
 
@@ -2230,7 +2230,7 @@ class BaseBuilder
      *
      * @return bool|string SQL string when test mode is enabled.
      */
-    public function exists(bool $reset = true)
+    public function exists(bool $reset = true): bool|string
     {
         $exists = $this->doExists($reset);
 
@@ -2242,7 +2242,7 @@ class BaseBuilder
      *
      * @return bool|string SQL string when test mode is enabled.
      */
-    public function doesntExist(bool $reset = true): string|bool
+    public function doesntExist(bool $reset = true): bool|string
     {
         $exists = $this->doExists($reset);
 
@@ -2254,7 +2254,7 @@ class BaseBuilder
      *
      * @return bool|string|null SQL string when test mode is enabled, or null when the query fails.
      */
-    protected function doExists(bool $reset = true): string|bool|null
+    protected function doExists(bool $reset = true): bool|string|null
     {
         $sql = $this->compileExists();
 
@@ -2333,7 +2333,7 @@ class BaseBuilder
      * Generates a platform-specific query string that counts all records
      * returned by an Query Builder query.
      */
-    public function countAllResults(bool $reset = true): string|int
+    public function countAllResults(bool $reset = true): int|string
     {
         $this->assertSelectLockWaitHasLock();
 
@@ -2455,7 +2455,7 @@ class BaseBuilder
      *
      * @throws DatabaseException
      */
-    protected function batchExecute(string $renderMethod, int $batchSize = 100): false|array|int|float
+    protected function batchExecute(string $renderMethod, int $batchSize = 100): array|false|float|int
     {
         if ($this->QBSet === []) {
             if ($this->db->DBDebug) {
@@ -2592,7 +2592,7 @@ class BaseBuilder
      *
      * @throws DatabaseException
      */
-    public function upsert($set = null, ?bool $escape = null)
+    public function upsert($set = null, ?bool $escape = null): array|false|float|int
     {
         // if set() has been used merge QBSet with binds and then setData()
         if ($set === null && ! is_array(current($this->QBSet))) {
@@ -2918,7 +2918,6 @@ class BaseBuilder
 
     /**
      * Compiles an insert query and returns the sql
-     *
      *
      * @throws DatabaseException
      */

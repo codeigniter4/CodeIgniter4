@@ -108,7 +108,6 @@ trait TimeTrait
      *
      * @param DateTimeZone|string|null $timezone
      *
-     *
      * @throws Exception
      */
     public static function now($timezone = null, ?string $locale = null): static
@@ -123,7 +122,6 @@ trait TimeTrait
      *  $time = Time::parse('first day of December 2008');
      *
      * @param DateTimeZone|string|null $timezone
-     *
      *
      * @throws Exception
      */
@@ -208,7 +206,6 @@ trait TimeTrait
      *
      * @param DateTimeZone|string|null $timezone
      *
-     *
      * @throws Exception
      */
     public static function create(
@@ -269,7 +266,6 @@ trait TimeTrait
     /**
      * Takes an instance of DateTimeInterface and returns an instance of Time with it's same values.
      *
-     *
      * @throws Exception
      */
     public static function createFromInstance(DateTimeInterface $dateTime, ?string $locale = null): static
@@ -287,7 +283,7 @@ trait TimeTrait
      *
      * @throws Exception
      */
-    public function toDateTime(): DateTime|false
+    public function toDateTime()
     {
         return DateTime::createFromFormat(
             'Y-m-d H:i:s.u',
@@ -900,10 +896,9 @@ trait TimeTrait
     /**
      * Returns the localized value of this instance in $format.
      *
-     *
      * @throws Exception
      */
-    public function toLocalizedString(?string $format = null): string|false
+    public function toLocalizedString(?string $format = null): false|string
     {
         $format ??= $this->toStringFormat;
 
@@ -1135,7 +1130,6 @@ trait TimeTrait
 
     /**
      * @param DateTimeInterface|self|string $testTime
-     *
      *
      * @throws Exception
      */

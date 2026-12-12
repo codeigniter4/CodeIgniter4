@@ -154,7 +154,7 @@ class TimeDifference
     /**
      * Returns the number of weeks difference between the two dates.
      */
-    public function getWeeks(bool $raw = false): int|float
+    public function getWeeks(bool $raw = false): float|int
     {
         if ($raw) {
             return $this->difference / WEEK;

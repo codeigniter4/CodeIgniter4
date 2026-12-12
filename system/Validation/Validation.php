@@ -408,7 +408,7 @@ class Validation implements ValidationInterface
      *
      * @return list<(Closure(mixed, array<array-key, mixed>=, string|null=, string|null=): (bool|string))|string>|true The modified rules or true if we return early
      */
-    private function processIfExist(string $field, array $rules, array $data): true|array
+    private function processIfExist(string $field, array $rules, array $data): array|true
     {
         if (in_array('if_exist', $rules, true)) {
             $flattenedData = array_flatten_with_dots($data);
@@ -451,7 +451,7 @@ class Validation implements ValidationInterface
      *
      * @return list<(Closure(mixed, array<array-key, mixed>=, string|null=, string|null=): (bool|string))|string>|true The modified rules or true if we return early
      */
-    private function processPermitEmpty($value, array $rules, array $data): true|array
+    private function processPermitEmpty($value, array $rules, array $data): array|true
     {
         if (in_array('permit_empty', $rules, true)) {
             if (

@@ -40,7 +40,7 @@ class PostgreHandler extends DatabaseHandler
      * @param string $data
      */
     #[Override]
-    protected function decodeData($data): string|false
+    protected function decodeData($data): false|string
     {
         return base64_decode(rtrim($data), true);
     }

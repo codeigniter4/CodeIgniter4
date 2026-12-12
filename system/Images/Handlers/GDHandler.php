@@ -118,7 +118,7 @@ class GDHandler extends BaseHandler
      * @return string
      */
     #[Override]
-    public function getVersion(): string|array
+    public function getVersion()
     {
         if (! function_exists('gd_info')) {
             return ''; // @codeCoverageIgnore
@@ -341,7 +341,7 @@ class GDHandler extends BaseHandler
      *
      * @throws ImageException
      */
-    protected function getImageResource(string $path, int $imageType): GdImage|false
+    protected function getImageResource(string $path, int $imageType): false|GdImage
     {
         switch ($imageType) {
             case IMAGETYPE_GIF:

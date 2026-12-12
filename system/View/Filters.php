@@ -55,7 +55,7 @@ class Filters
      *
      * @param int|string|null $value
      */
-    public static function date_modify($value, string $adjustment): int|false
+    public static function date_modify($value, string $adjustment): false|int
     {
         $value = static::date($value, 'Y-m-d H:i:s');
 

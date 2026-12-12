@@ -56,7 +56,7 @@ class FileLocator implements FileLocatorInterface
      * @return false|non-empty-string The path to the file, or false if not found.
      */
     #[Override]
-    public function locateFile(string $file, ?string $folder = null, string $ext = 'php')
+    public function locateFile(string $file, ?string $folder = null, string $ext = 'php'): false|string
     {
         $file = $this->ensureExt($file, $ext);
 
@@ -385,7 +385,7 @@ class FileLocator implements FileLocatorInterface
      *
      * @return false|string The path to the file, or false if not found.
      */
-    protected function legacyLocate(string $file, ?string $folder = null): string|false
+    protected function legacyLocate(string $file, ?string $folder = null): false|string
     {
         $path         = APPPATH . ($folder === null ? $file : $folder . '/' . $file);
         $resolvedPath = realpath($path);

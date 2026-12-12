@@ -307,7 +307,7 @@ class BaseConfig
      *
      * @param bool|float|int|string|null $default
      */
-    private static function castEnvValue(mixed $value, $default): bool|int|float|string
+    private static function castEnvValue(mixed $value, $default): bool|float|int|string
     {
         if ($value === 'false') {
             return false;

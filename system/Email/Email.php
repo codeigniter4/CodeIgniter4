@@ -670,8 +670,6 @@ class Email
      * @param string      $disposition 'attachment'
      * @param string|null $newname
      * @param string      $mime
-     *
-     * @return bool|Email
      */
     public function attach($file, $disposition = '', $newname = null, $mime = ''): false|static
     {
@@ -718,7 +716,7 @@ class Email
      *
      * @param string $filename
      */
-    public function setAttachmentCID($filename): string|false
+    public function setAttachmentCID($filename): false|string
     {
         foreach ($this->attachments as $i => $attachment) {
             // For file path.
@@ -761,7 +759,7 @@ class Email
      *
      * @return list<string>
      */
-    protected function stringToArray($email): false|array
+    protected function stringToArray($email): array|false
     {
         if (! is_array($email)) {
             return str_contains($email, ',')
@@ -1041,7 +1039,7 @@ class Email
      *
      * @return string
      */
-    public function wordWrap($str, $charlim = null): string|array
+    public function wordWrap($str, $charlim = null)
     {
         $charlim ??= 0;
 

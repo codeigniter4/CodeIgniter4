@@ -164,6 +164,18 @@ return RectorConfig::configure()
             __DIR__ . '/system/HTTP/SiteURI.php',
         ],
 
+        // return type would not be covariant with the parent method or its PHPDoc
+        ReturnUnionTypeRector::class => [
+            __DIR__ . '/system/Database/OCI8/Forge.php',
+            __DIR__ . '/system/Database/Postgre/Connection.php',
+            __DIR__ . '/system/Database/SQLSRV/Forge.php',
+            __DIR__ . '/system/Email/Email.php',
+            __DIR__ . '/system/Format/XMLFormatter.php',
+            __DIR__ . '/system/I18n/TimeTrait.php',
+            __DIR__ . '/system/Images/Handlers/GDHandler.php',
+            __DIR__ . '/system/View/Parser.php',
+        ],
+
         CompactToVariablesRector::class,
 
         // possibly isset() on purpose, on updated Config classes property across versions

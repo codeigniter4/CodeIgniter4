@@ -171,7 +171,6 @@ class Connection extends BaseConnection
     /**
      * Connect to the database.
      *
-     *
      * @throws DatabaseException
      */
     #[Override]

@@ -674,7 +674,7 @@ class Forge
     /**
      * Generates a platform-specific DROP TABLE string
      */
-    protected function _dropTable(string $table, bool $ifExists, bool $cascade): true|string
+    protected function _dropTable(string $table, bool $ifExists, bool $cascade): string|true
     {
         $sql = 'DROP TABLE';
 

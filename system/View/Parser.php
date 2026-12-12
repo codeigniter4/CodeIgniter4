@@ -987,7 +987,7 @@ class Parser extends View
      *
      * @return string
      */
-    protected function parsePlugins(string $template): string|array
+    protected function parsePlugins(string $template)
     {
         foreach ($this->plugins as $plugin => $callable) {
             // Paired tags are enclosed in an array in the config array.

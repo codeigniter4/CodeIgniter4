@@ -617,8 +617,6 @@ class Entity implements JsonSerializable
 
     /**
      * Change the value of the private $_cast property.
-     *
-     * @return bool|Entity
      */
     public function cast(?bool $cast = null): bool|static
     {
@@ -639,7 +637,6 @@ class Entity implements JsonSerializable
      * Examples:
      *  $this->my_property = $p;
      *  $this->setMyProperty() = $p;
-     *
      *
      * @return void
      *
@@ -689,7 +686,6 @@ class Entity implements JsonSerializable
      * Examples:
      *  $p = $this->my_property
      *  $p = $this->getMyProperty()
-     *
      *
      * @throws Exception
      */
