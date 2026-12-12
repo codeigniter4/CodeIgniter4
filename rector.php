@@ -29,6 +29,7 @@ use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
+use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddKeysExistsAssertForKeyUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
@@ -119,6 +120,26 @@ return RectorConfig::configure()
         // use mt_rand instead of random_int on purpose on non-cryptographically random
         RandomFunctionRector::class,
 
+        // non-string array keys make the rule loop forever
+        AddKeysExistsAssertForKeyUseRector::class => [
+            __DIR__ . '/tests/system/API/TransformerTest.php',
+            __DIR__ . '/tests/system/Autoloader/FileLocatorTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/ControllerFinderTest.php',
+            __DIR__ . '/tests/system/Database/Live/DbUtilsTest.php',
+            __DIR__ . '/tests/system/Database/Live/EscapeTest.php',
+            __DIR__ . '/tests/system/Database/Live/ForgeTest.php',
+            __DIR__ . '/tests/system/Database/Migrations/MigrationRunnerTest.php',
+            __DIR__ . '/tests/system/Helpers/InflectorHelperTest.php',
+            __DIR__ . '/tests/system/HTTP/CURLRequestExceptionTest.php',
+            __DIR__ . '/tests/system/HTTP/CURLRequestTest.php',
+            __DIR__ . '/tests/system/HTTP/RedirectExceptionTest.php',
+            __DIR__ . '/tests/system/Log/LoggerTest.php',
+            __DIR__ . '/tests/system/Models/FindModelTest.php',
+            __DIR__ . '/tests/system/Publisher/PublisherSupportTest.php',
+            __DIR__ . '/tests/system/Router/Attributes/FilterTest.php',
+            __DIR__ . '/tests/system/Validation/ValidationTest.php',
+        ],
+
         // PHP 8.0 features but cause breaking changes
         ClassPropertyAssignToConstructorPromotionRector::class => [
             __DIR__ . '/system/Database/BaseResult.php',
@@ -181,6 +202,7 @@ return RectorConfig::configure()
         TypedPropertyFromAssignsRector::class,
         ClosureReturnTypeRector::class,
         AddArrowFunctionReturnTypeRector::class,
+        AddKeysExistsAssertForKeyUseRector::class,
     ])
     ->withConfiguredRule(RenameConstantRector::class, [
         'FILTER_DEFAULT' => 'FILTER_UNSAFE_RAW',
