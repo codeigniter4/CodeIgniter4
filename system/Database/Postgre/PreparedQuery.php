@@ -15,6 +15,7 @@ namespace CodeIgniter\Database\Postgre;
 
 use CodeIgniter\Database\BasePreparedQuery;
 use CodeIgniter\Database\Exceptions\DatabaseException;
+use CodeIgniter\Database\SqlPlaceholderScanner;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use Exception;
 use PgSql\Connection as PgSqlConnection;
@@ -104,13 +105,15 @@ class PreparedQuery extends BasePreparedQuery
      */
     public function parameterize(string $sql): string
     {
-        // Track our current value
-        $count = 0;
+        $positions = (new SqlPlaceholderScanner($this->db))->findPositionalPlaceholders($sql);
+        $result    = '';
+        $offset    = 0;
 
-        return preg_replace_callback('/\?/', static function () use (&$count): string {
-            $count++;
+        foreach ($positions as $index => $position) {
+            $result .= substr($sql, $offset, $position - $offset) . '$' . ($index + 1);
+            $offset = $position + 1;
+        }
 
-            return "\${$count}";
-        }, $sql);
+        return $result . substr($sql, $offset);
     }
 }

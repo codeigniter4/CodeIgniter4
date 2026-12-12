@@ -180,6 +180,26 @@ final class PreparedQueryTest extends CIUnitTestCase
         $this->assertNotSame('now()::timestamp', $result->getRow()->created_at);
     }
 
+    public function testPreparePreservesQuotedTextAndComments(): void
+    {
+        $table   = $this->db->protectIdentifiers($this->db->DBPrefix . 'user');
+        $name    = $this->db->escapeIdentifiers('name');
+        $email   = $this->db->escapeIdentifiers('email');
+        $literal = $this->db->escapeIdentifiers('literal');
+        $alias   = $this->db->escapeIdentifiers('ok?:name');
+
+        $sql = "SELECT 'a:b' AS {$literal}, '?' AS {$alias} /* ? :name: */\n"
+            . "FROM {$table} -- ? :email:\n"
+            . "WHERE {$name} = :name: AND {$email} = ?";
+
+        $this->query = $this->db->prepare(static fn ($db) => $db->query($sql));
+
+        $result = $this->query->execute('Derek Jones', 'derek@world.com');
+
+        $this->assertInstanceOf(ResultInterface::class, $result);
+        $this->assertSame(['literal' => 'a:b', 'ok?:name' => '?'], $result->getRowArray());
+    }
+
     public function testExecuteRunsQueryAndReturnsTrue(): void
     {
         $this->query = $this->db->prepare(static fn ($db) => $db->table('user')->insert([

@@ -72,10 +72,30 @@ abstract class BasePreparedQuery implements PreparedQueryInterface
 
     public function prepare(string $sql, array $options = [], string $queryClass = Query::class)
     {
-        // We only support positional placeholders (?), so convert
-        // named placeholders (:name or :name:) while leaving dialect
-        // syntax like PostgreSQL casts (::type) untouched.
-        $sql = preg_replace('/(?<!:):([a-zA-Z_]\w*):?(?!:)/', '?', $sql);
+        if (str_contains($sql, ':')) {
+            // Convert :name and :name: to positional placeholders and keep adjacent :: casts.
+            $matches = (new SqlPlaceholderScanner($this->db))->findUnquotedPlaceholders(
+                $sql,
+                ':',
+                static fn (string $query, int $position): ?string => preg_match(
+                    '/\G(?<!:):[a-zA-Z_]\w*(?::(?!:)|:(?=::))?/',
+                    $query,
+                    $match,
+                    0,
+                    $position,
+                ) === 1 ? $match[0] : null,
+            );
+
+            $result = '';
+            $offset = 0;
+
+            foreach ($matches as [$position, $placeholder]) {
+                $result .= substr($sql, $offset, $position - $offset) . '?';
+                $offset = $position + strlen($placeholder);
+            }
+
+            $sql = $result . substr($sql, $offset);
+        }
 
         /** @var Query $query */
         $query = new $queryClass($this->db);

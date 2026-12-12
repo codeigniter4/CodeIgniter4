@@ -15,6 +15,7 @@ namespace CodeIgniter\Database\OCI8;
 
 use CodeIgniter\Database\BasePreparedQuery;
 use CodeIgniter\Database\Exceptions\DatabaseException;
+use CodeIgniter\Database\SqlPlaceholderScanner;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use OCILob;
 
@@ -97,11 +98,15 @@ class PreparedQuery extends BasePreparedQuery
      */
     public function parameterize(string $sql): string
     {
-        // Track our current value
-        $count = 0;
+        $positions = (new SqlPlaceholderScanner($this->db))->findPositionalPlaceholders($sql);
+        $result    = '';
+        $offset    = 0;
 
-        return preg_replace_callback('/\?/', static function ($matches) use (&$count): string {
-            return ':' . ($count++);
-        }, $sql);
+        foreach ($positions as $index => $position) {
+            $result .= substr($sql, $offset, $position - $offset) . ':' . $index;
+            $offset = $position + 1;
+        }
+
+        return $result . substr($sql, $offset);
     }
 }

@@ -303,6 +303,19 @@ final class BaseQueryTest extends CIUnitTestCase
         $this->assertSame($expected, $query->getQuery());
     }
 
+    public function testSimpleBindsRecognizeLineCommentEndings(): void
+    {
+        foreach ([new PostgreConnection([]), new SQLSRVConnection([])] as $db) {
+            $query = new Query($db);
+
+            foreach (['CR' => "\r", 'LF' => "\n", 'CRLF' => "\r\n"] as $name => $lineEnd) {
+                $query->setQuery("SELECT 1 -- ?{$lineEnd}, ?", [[42, false]], false);
+
+                $this->assertSame("SELECT 1 -- ?{$lineEnd}, 42", $query->getQuery(), $db::class . ' ' . $name);
+            }
+        }
+    }
+
     public function testSimpleBindsAreNotReplacedInsideSQLSRVDoubleQuotedStrings(): void
     {
         $query = new Query(new SQLSRVConnection([]));
