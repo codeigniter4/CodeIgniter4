@@ -52,13 +52,15 @@ final class AutoRouter implements AutoRouterInterface
          * Whether dashes in URI's should be converted
          * to underscores when determining method names.
          */
-        private bool $translateURIDashes,
+        private readonly bool $translateURIDashes,
     ) {
     }
 
     #[Override]
     public function getRoute(string $uri, string $httpVerb): array
     {
+        $this->directory = null;
+
         $segments = explode('/', $uri);
 
         // WARNING: Directories get shifted out of the segments array.
@@ -158,19 +160,6 @@ final class AutoRouter implements AutoRouterInterface
     }
 
     /**
-     * Tells the system whether we should translate URI dashes or not
-     * in the URI from a dash to an underscore.
-     *
-     * @deprecated 4.2.0 This method should be removed.
-     */
-    public function setTranslateURIDashes(bool $val = false): self
-    {
-        $this->translateURIDashes = $val;
-
-        return $this;
-    }
-
-    /**
      * Scans the controller directory, attempting to locate a controller matching the supplied uri `$segments`.
      * Returns an array of remaining uri segments that don't map onto a directory.
      *
@@ -183,11 +172,6 @@ final class AutoRouter implements AutoRouterInterface
         $segments = array_filter($segments, static fn ($segment): bool => $segment !== '');
         // numerically reindex the array, removing gaps
         $segments = array_values($segments);
-
-        // if a prior directory value has been set, just return segments and get out of here
-        if (isset($this->directory)) {
-            return $segments;
-        }
 
         // Loop through our segments and return as soon as a controller
         // is found or when such a directory doesn't exist
@@ -206,7 +190,7 @@ final class AutoRouter implements AutoRouterInterface
 
             // as long as each segment is *not* a controller file but does match a directory, add it to $this->directory
             if (! is_file($test . '.php') && is_dir($test)) {
-                $this->setDirectory($segmentConvert, true, false);
+                $this->directory .= $segmentConvert . '/';
                 array_shift($segments);
 
                 continue;
@@ -227,51 +211,6 @@ final class AutoRouter implements AutoRouterInterface
     private function isValidSegment(string $segment): bool
     {
         return (bool) preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $segment);
-    }
-
-    /**
-     * Sets the sub-directory that the controller is in.
-     *
-     * @param bool $validate if true, checks to make sure $dir consists of only PSR4 compliant segments
-     *
-     * @deprecated 4.2.0 This method should be removed.
-     *
-     * @return void
-     */
-    public function setDirectory(?string $dir = null, bool $append = false, bool $validate = true)
-    {
-        if ((string) $dir === '') {
-            $this->directory = null;
-
-            return;
-        }
-
-        if ($validate) {
-            $segments = explode('/', trim($dir, '/'));
-
-            foreach ($segments as $segment) {
-                if (! $this->isValidSegment($segment)) {
-                    return;
-                }
-            }
-        }
-
-        if (! $append || ((string) $this->directory === '')) {
-            $this->directory = trim($dir, '/') . '/';
-        } else {
-            $this->directory .= trim($dir, '/') . '/';
-        }
-    }
-
-    /**
-     * Returns the name of the sub-directory the controller is in,
-     * if any. Relative to APPPATH.'Controllers'.
-     *
-     * @deprecated 4.2.0 This method should be removed.
-     */
-    public function directory(): string
-    {
-        return ((string) $this->directory !== '') ? $this->directory : '';
     }
 
     private function controllerName(): string

@@ -166,7 +166,11 @@ class Router implements RouterInterface
         $this->controller = $this->collection->getDefaultController();
         $this->method     = $this->collection->getDefaultMethod();
 
-        $this->collection->setHTTPVerb($request->getMethod() === '' ? service('superglobals')->server('REQUEST_METHOD') : $request->getMethod());
+        $verb = $request->getMethod() === ''
+            ? service('superglobals')->server('REQUEST_METHOD')
+            : $request->getMethod();
+
+        $this->collection->setHTTPVerb(strtoupper($verb));
 
         $this->translateURIDashes = $this->collection->shouldTranslateURIDashes();
 
@@ -223,6 +227,7 @@ class Router implements RouterInterface
 
         // Restart filterInfo
         $this->filtersInfo = [];
+        $this->directory   = null;
 
         // Checks defined routes
         if ($this->checkRoutes($uri)) {
@@ -343,11 +348,7 @@ class Router implements RouterInterface
      */
     public function directory(): string
     {
-        if ($this->autoRouter instanceof AutoRouter) {
-            return $this->autoRouter->directory();
-        }
-
-        return '';
+        return $this->autoRouter instanceof AutoRouter ? (string) $this->directory : '';
     }
 
     /**
@@ -383,23 +384,6 @@ class Router implements RouterInterface
     public function setIndexPage($page): self
     {
         $this->indexPage = $page;
-
-        return $this;
-    }
-
-    /**
-     * Tells the system whether we should translate URI dashes or not
-     * in the URI from a dash to an underscore.
-     *
-     * @deprecated 4.2.0 This method should be removed.
-     */
-    public function setTranslateURIDashes(bool $val = false): self
-    {
-        if ($this->autoRouter instanceof AutoRouter) {
-            $this->autoRouter->setTranslateURIDashes($val);
-
-            return $this;
-        }
 
         return $this;
     }
@@ -608,102 +592,6 @@ class Router implements RouterInterface
     }
 
     /**
-     * Scans the controller directory, attempting to locate a controller matching the supplied uri $segments
-     *
-     * @param list<string> $segments URI segments
-     *
-     * @return list<string> Returns an array of remaining uri segments that don't map onto a directory
-     *
-     * @deprecated 4.1.2 this function name does not properly describe its behavior so it has been deprecated
-     *
-     * @codeCoverageIgnore
-     */
-    protected function validateRequest(array $segments): array
-    {
-        return $this->scanControllers($segments);
-    }
-
-    /**
-     * Scans the controller directory, attempting to locate a controller matching the supplied uri $segments
-     *
-     * @param list<string> $segments URI segments
-     *
-     * @return list<string> Returns an array of remaining uri segments that don't map onto a directory
-     *
-     * @deprecated 4.2.0 Not used. Moved to AutoRouter class.
-     */
-    protected function scanControllers(array $segments): array
-    {
-        $segments = array_filter($segments, static fn ($segment): bool => $segment !== '');
-        // numerically reindex the array, removing gaps
-        $segments = array_values($segments);
-
-        // if a prior directory value has been set, just return segments and get out of here
-        if (isset($this->directory)) {
-            return $segments;
-        }
-
-        // Loop through our segments and return as soon as a controller
-        // is found or when such a directory doesn't exist
-        $c = count($segments);
-
-        while ($c-- > 0) {
-            $segmentConvert = ucfirst($this->translateURIDashes === true ? str_replace('-', '_', $segments[0]) : $segments[0]);
-            // as soon as we encounter any segment that is not PSR-4 compliant, stop searching
-            if (! $this->isValidSegment($segmentConvert)) {
-                return $segments;
-            }
-
-            $test = APPPATH . 'Controllers/' . $this->directory . $segmentConvert;
-
-            // as long as each segment is *not* a controller file but does match a directory, add it to $this->directory
-            if (! is_file($test . '.php') && is_dir($test)) {
-                $this->setDirectory($segmentConvert, true, false);
-                array_shift($segments);
-
-                continue;
-            }
-
-            return $segments;
-        }
-
-        // This means that all segments were actually directories
-        return $segments;
-    }
-
-    /**
-     * Sets the sub-directory that the controller is in.
-     *
-     * @param bool $validate if true, checks to make sure $dir consists of only PSR4 compliant segments
-     *
-     * @return void
-     *
-     * @deprecated 4.2.0 This method should be removed.
-     */
-    public function setDirectory(?string $dir = null, bool $append = false, bool $validate = true)
-    {
-        if ($dir === null || $dir === '') {
-            $this->directory = null;
-        }
-
-        if ($this->autoRouter instanceof AutoRouter) {
-            $this->autoRouter->setDirectory($dir, $append, $validate);
-        }
-    }
-
-    /**
-     * Returns true if the supplied $segment string represents a valid PSR-4 compliant namespace/directory segment
-     *
-     * regex comes from https://www.php.net/manual/en/language.variables.basics.php
-     *
-     * @deprecated 4.2.0 Moved to AutoRouter class.
-     */
-    private function isValidSegment(string $segment): bool
-    {
-        return (bool) preg_match('/^[a-zA-Z_\x80-\xff][a-zA-Z0-9_\x80-\xff]*$/', $segment);
-    }
-
-    /**
      * Set request route
      *
      * Takes an array of URI segments as input and sets the class/method
@@ -733,30 +621,6 @@ class Router implements RouterInterface
         array_shift($segments);
 
         $this->params = $segments;
-    }
-
-    /**
-     * Sets the default controller based on the info set in the RouteCollection.
-     *
-     * @deprecated 4.2.0 This was an unnecessary method, so it is no longer used.
-     *
-     * @return void
-     */
-    protected function setDefaultController()
-    {
-        if (! is_string($this->controller) || $this->controller === '') {
-            throw RouterException::forMissingDefaultRoute();
-        }
-
-        sscanf($this->controller, '%[^/]/%s', $class, $this->method);
-
-        if (! is_file(APPPATH . 'Controllers/' . $this->directory . ucfirst($class) . '.php')) {
-            return;
-        }
-
-        $this->controller = ucfirst($class);
-
-        log_message('info', 'Used the default controller.');
     }
 
     /**
