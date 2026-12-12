@@ -69,9 +69,6 @@ $uriString = URI::createURIString($scheme, $authority, $path, $query, $fragment)
 echo URI::createURIString('http', 'example.com', 'some/path', 'foo=bar', 'first-heading');
 ```
 
-!!! important "Important"
-    When `URI` is cast to a string, it will attempt to adjust project URLs to the settings defined in `Config\App`. If you need the exact, unaltered string representation then use `URI::createURIString()` instead.
-
 ## The URI Parts
 
 Once you have a URI instance, you can set or retrieve any of the various parts of the URI. This section will provide details on what those parts are, and how to work with them.

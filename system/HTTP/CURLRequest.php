@@ -421,21 +421,11 @@ class CURLRequest extends OutgoingRequest
      */
     protected function prepareURL(string $url): string
     {
-        // If it's a full URI, then we have nothing to do here...
         if (str_contains($url, '://')) {
             return $url;
         }
 
-        $uri = $this->baseURI->resolveRelativeURI($url);
-
-        // Create the string instead of casting to prevent baseURL muddling
-        return URI::createURIString(
-            $uri->getScheme(),
-            $uri->getAuthority(),
-            $uri->getPath(),
-            $uri->getQuery(),
-            $uri->getFragment(),
-        );
+        return (string) $this->baseURI->resolveRelativeURI($url);
     }
 
     /**

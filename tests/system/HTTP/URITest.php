@@ -1224,12 +1224,24 @@ final class URITest extends CIUnitTestCase
 
         // Standalone
         $uri = new URI('http://example.com/ci/v4/controller/method');
-        $this->assertSame('https://example.com/ci/v4/controller/method', (string) $uri);
+        $this->assertSame('http://example.com/ci/v4/controller/method', (string) $uri);
 
         $this->assertSame(
             trim($uri->getPath(), '/'),
             trim($request->getUri()->getPath(), '/'),
         );
+    }
+
+    public function testStringCastDoesNotApplyBaseURL(): void
+    {
+        $config          = new App();
+        $config->baseURL = 'http://example.com/ci/v4/';
+
+        $config->forceGlobalSecureRequests = true;
+        Factories::injectMock('config', 'App', $config);
+
+        $uri = new URI('http://example.com/page');
+        $this->assertSame('http://example.com/page', (string) $uri);
     }
 
     public function testZeroAsURIPath(): void
