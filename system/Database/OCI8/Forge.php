@@ -73,7 +73,7 @@ class Forge extends BaseForge
     protected $fkAllowActions = ['CASCADE', 'SET NULL', 'NO ACTION'];
 
     #[Override]
-    protected function _alterTable(string $alterType, string $table, $processedFields)
+    protected function _alterTable(string $alterType, string $table, $processedFields): array|false|string|null
     {
         $sql = 'ALTER TABLE ' . $this->db->escapeIdentifiers($table);
 

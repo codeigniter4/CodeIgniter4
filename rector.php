@@ -166,9 +166,7 @@ return RectorConfig::configure()
 
         // return type would not be covariant with the parent method or its PHPDoc
         ReturnUnionTypeRector::class => [
-            __DIR__ . '/system/Database/OCI8/Forge.php',
             __DIR__ . '/system/Database/Postgre/Connection.php',
-            __DIR__ . '/system/Database/SQLSRV/Forge.php',
             __DIR__ . '/system/Email/Email.php',
             __DIR__ . '/system/Format/XMLFormatter.php',
             __DIR__ . '/system/I18n/TimeTrait.php',
