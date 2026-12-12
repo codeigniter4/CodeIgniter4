@@ -68,10 +68,7 @@ final class PhpStreamWrapper
         return false;
     }
 
-    /**
-     * @return string
-     */
-    public function stream_read(int $count)
+    public function stream_read(int $count): string
     {
         $return = substr(self::$content, $this->position, $count);
         $this->position += strlen($return);

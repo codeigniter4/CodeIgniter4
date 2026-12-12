@@ -288,10 +288,8 @@ class Table
      * Generate the table
      *
      * @param array<int, mixed>|BaseResult|null $tableData
-     *
-     * @return string
      */
-    public function generate($tableData = null)
+    public function generate($tableData = null): string
     {
         // The table data can optionally be passed to this function
         // either as a database result object or an array

@@ -194,10 +194,8 @@ abstract class BaseUtils
 
     /**
      * Generate CSV from a query result object
-     *
-     * @return string
      */
-    public function getCSVFromResult(ResultInterface $query, string $delim = ',', string $newline = "\n", string $enclosure = '"')
+    public function getCSVFromResult(ResultInterface $query, string $delim = ',', string $newline = "\n", string $enclosure = '"'): string
     {
         $out = '';
 

@@ -42,10 +42,8 @@ abstract class BaseHandler implements EncrypterInterface
      * @param string $str
      * @param int    $start
      * @param int    $length
-     *
-     * @return string
      */
-    protected static function substr($str, $start, $length = null)
+    protected static function substr($str, $start, $length = null): string
     {
         return mb_substr($str, $start, $length, '8bit');
     }

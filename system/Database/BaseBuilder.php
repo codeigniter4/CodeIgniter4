@@ -2572,11 +2572,9 @@ class BaseBuilder
     /**
      * Compiles an upsert query and returns the sql
      *
-     * @return string
-     *
      * @throws DatabaseException
      */
-    public function getCompiledUpsert()
+    public function getCompiledUpsert(): string
     {
         [$currentTestMode, $this->testMode] = [$this->testMode, true];
 
