@@ -81,6 +81,7 @@ final class UpdateDocsNavTest extends TestCase
         unlink($this->docs . '/.nav.yml');
 
         $result = $this->runScript('');
+        $this->assertArrayHasKey('exitCode', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame(1, $result['exitCode']);
         $this->assertStringContainsString('is not found', $result['output']);
@@ -98,8 +99,10 @@ final class UpdateDocsNavTest extends TestCase
         ));
 
         $result = $this->runScript('--check');
+        $this->assertArrayHasKey('exitCode', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame(0, $result['exitCode']);
+        $this->assertArrayHasKey('output', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('', $result['output']);
     }
 
@@ -109,6 +112,7 @@ final class UpdateDocsNavTest extends TestCase
         unlink($this->docs . '/installation/upgrade_100.md');
 
         $result = $this->runScript('--check');
+        $this->assertArrayHasKey('exitCode', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame(1, $result['exitCode']);
         $this->assertStringContainsString('changelogs/v1.3.0.md is missing from the nav', $result['output']);
@@ -123,6 +127,7 @@ final class UpdateDocsNavTest extends TestCase
         $this->write('installation/upgrade_110.md', "# Page\n");
 
         $result = $this->runScript('');
+        $this->assertArrayHasKey('exitCode', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame(0, $result['exitCode']);
         $this->assertSame(
@@ -152,6 +157,7 @@ final class UpdateDocsNavTest extends TestCase
         $this->write('extra.md', "# Page\n");
 
         $result = $this->runScript('');
+        $this->assertArrayHasKey('exitCode', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame(0, $result['exitCode']);
         $this->assertStringContainsString('Move it by hand', $result['output']);
