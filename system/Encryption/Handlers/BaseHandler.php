@@ -58,7 +58,7 @@ abstract class BaseHandler implements EncrypterInterface
      *
      * @return array<array-key, mixed>|bool|int|string|null
      */
-    public function __get($key)
+    public function __get(string $key)
     {
         if ($this->__isset($key)) {
             return $this->{$key};
