@@ -220,7 +220,7 @@ abstract class BaseCommand
      *
      * @return array<string, string>|Commands|LoggerInterface|string|null
      */
-    public function __get(string $key)
+    public function __get(string $key): mixed
     {
         return $this->{$key} ?? null;
     }

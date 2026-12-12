@@ -58,7 +58,7 @@ abstract class BaseHandler implements EncrypterInterface
      *
      * @return array<array-key, mixed>|bool|int|string|null
      */
-    public function __get(string $key)
+    public function __get(string $key): mixed
     {
         if ($this->__isset($key)) {
             return $this->{$key};
@@ -72,7 +72,7 @@ abstract class BaseHandler implements EncrypterInterface
      *
      * @param string $key Property name
      */
-    public function __isset($key): bool
+    public function __isset(string $key): bool
     {
         return property_exists($this, $key);
     }

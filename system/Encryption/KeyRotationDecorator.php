@@ -95,7 +95,7 @@ class KeyRotationDecorator implements EncrypterInterface
      *
      * @return array<array-key, mixed>|bool|int|string|null
      */
-    public function __get(string $key)
+    public function __get(string $key): mixed
     {
         if (method_exists($this->innerHandler, '__get')) {
             return $this->innerHandler->__get($key);

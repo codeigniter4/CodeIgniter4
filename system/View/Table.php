@@ -156,7 +156,7 @@ class Table
      *
      * @return array<int, mixed>|false
      */
-    public function makeColumns($array = [], $columnLimit = 0)
+    public function makeColumns($array = [], $columnLimit = 0): false|array
     {
         if (! is_array($array) || $array === [] || ! is_int($columnLimit)) {
             return false;

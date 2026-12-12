@@ -169,7 +169,7 @@ class FileCollection
      *
      * @return array<array-key, mixed>|UploadedFile
      */
-    protected function createFileObject(array $array)
+    protected function createFileObject(array $array): array|UploadedFile
     {
         if (! isset($array['name'])) {
             $output = [];

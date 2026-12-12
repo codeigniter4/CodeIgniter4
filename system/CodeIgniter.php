@@ -677,7 +677,7 @@ class CodeIgniter
      *
      * @return Controller
      */
-    protected function createController()
+    protected function createController(): object
     {
         assert(is_string($this->controller));
 

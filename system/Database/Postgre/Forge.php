@@ -80,7 +80,7 @@ class Forge extends BaseForge
     }
 
     #[Override]
-    protected function _alterTable(string $alterType, string $table, $processedFields)
+    protected function _alterTable(string $alterType, string $table, $processedFields): array|false|string|null
     {
         if (in_array($alterType, ['DROP', 'ADD'], true)) {
             return parent::_alterTable($alterType, $table, $processedFields);

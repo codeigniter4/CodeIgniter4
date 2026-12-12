@@ -30,7 +30,7 @@ class JSONFormatter implements FormatterInterface
      * @return false|non-empty-string
      */
     #[Override]
-    public function format($data)
+    public function format($data): string|false
     {
         $config = new Format();
 

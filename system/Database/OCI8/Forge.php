@@ -73,7 +73,7 @@ class Forge extends BaseForge
     protected $fkAllowActions = ['CASCADE', 'SET NULL', 'NO ACTION'];
 
     #[Override]
-    protected function _alterTable(string $alterType, string $table, $processedFields)
+    protected function _alterTable(string $alterType, string $table, $processedFields): string|array
     {
         $sql = 'ALTER TABLE ' . $this->db->escapeIdentifiers($table);
 
@@ -259,11 +259,9 @@ class Forge extends BaseForge
 
     /**
      * Generates a platform-specific DROP TABLE string
-     *
-     * @return bool|string
      */
     #[Override]
-    protected function _dropTable(string $table, bool $ifExists, bool $cascade)
+    protected function _dropTable(string $table, bool $ifExists, bool $cascade): true|string
     {
         $sql = parent::_dropTable($table, $ifExists, $cascade);
 

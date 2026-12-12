@@ -192,10 +192,8 @@ trait FeatureTestTrait
      * @param         string                       $method HTTP verb
      * @param         array<array-key, mixed>|null $params
      * @phpstan-param uppercase-string             $method
-     *
-     * @return TestResponse
      */
-    public function call(string $method, string $path, ?array $params = null)
+    public function call(string $method, string $path, ?array $params = null): TestResponse
     {
         // Simulate having a blank session
         $_SESSION = [];

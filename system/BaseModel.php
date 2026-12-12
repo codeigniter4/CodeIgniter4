@@ -2120,10 +2120,8 @@ abstract class BaseModel
 
     /**
      * Provides the DB connection and model's properties.
-     *
-     * @return mixed
      */
-    public function __get(string $name)
+    public function __get(string $name): mixed
     {
         if (property_exists($this, $name)) {
             return $this->{$name};

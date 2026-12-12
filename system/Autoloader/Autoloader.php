@@ -333,7 +333,7 @@ class Autoloader
      *
      * @return false|non-empty-string The filename on success, false if the file is not loaded
      */
-    protected function includeFile(string $file)
+    protected function includeFile(string $file): string|false
     {
         if (is_file($file)) {
             include_once $file;

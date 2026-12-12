@@ -122,7 +122,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    protected function fetchAssoc()
+    protected function fetchAssoc(): array|false|null
     {
         return sqlsrv_fetch_array($this->resultID, SQLSRV_FETCH_ASSOC);
     }

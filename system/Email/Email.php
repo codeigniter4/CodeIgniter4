@@ -673,7 +673,7 @@ class Email
      *
      * @return bool|Email
      */
-    public function attach($file, $disposition = '', $newname = null, $mime = '')
+    public function attach($file, $disposition = '', $newname = null, $mime = ''): false|static
     {
         if ($mime === '') {
             if (! str_contains($file, '://') && ! is_file($file)) {
@@ -717,10 +717,8 @@ class Email
      * Useful for attached inline pictures
      *
      * @param string $filename
-     *
-     * @return bool|string
      */
-    public function setAttachmentCID($filename)
+    public function setAttachmentCID($filename): string|false
     {
         foreach ($this->attachments as $i => $attachment) {
             // For file path.
@@ -763,7 +761,7 @@ class Email
      *
      * @return list<string>
      */
-    protected function stringToArray($email)
+    protected function stringToArray($email): false|array
     {
         if (! is_array($email)) {
             return str_contains($email, ',')
@@ -1043,7 +1041,7 @@ class Email
      *
      * @return string
      */
-    public function wordWrap($str, $charlim = null)
+    public function wordWrap($str, $charlim = null): string|array
     {
         $charlim ??= 0;
 
@@ -2112,10 +2110,7 @@ class Email
         return true;
     }
 
-    /**
-     * @return string
-     */
-    protected function getSMTPData()
+    protected function getSMTPData(): string
     {
         $data = '';
 

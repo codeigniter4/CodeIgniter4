@@ -271,7 +271,7 @@ class FileLocator implements FileLocatorInterface
     }
 
     #[Override]
-    public function findQualifiedNameFromPath(string $path)
+    public function findQualifiedNameFromPath(string $path): false|string
     {
         $resolvedPath = realpath($path);
         $path         = $resolvedPath !== false ? $resolvedPath : $path;
@@ -385,7 +385,7 @@ class FileLocator implements FileLocatorInterface
      *
      * @return false|string The path to the file, or false if not found.
      */
-    protected function legacyLocate(string $file, ?string $folder = null)
+    protected function legacyLocate(string $file, ?string $folder = null): string|false
     {
         $path         = APPPATH . ($folder === null ? $file : $folder . '/' . $file);
         $resolvedPath = realpath($path);

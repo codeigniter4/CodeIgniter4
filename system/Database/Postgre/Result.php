@@ -83,7 +83,7 @@ class Result extends BaseResult
      * @return array<string, mixed>|false
      */
     #[Override]
-    protected function fetchAssoc()
+    protected function fetchAssoc(): array|false
     {
         return pg_fetch_assoc($this->resultID);
     }

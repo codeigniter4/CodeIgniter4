@@ -171,12 +171,11 @@ class Connection extends BaseConnection
     /**
      * Connect to the database.
      *
-     * @return false|mysqli
      *
      * @throws DatabaseException
      */
     #[Override]
-    public function connect(bool $persistent = false)
+    public function connect(bool $persistent = false): false|mysqli
     {
         // Do we have a socket path?
         if ($this->hostname[0] === '/') {
@@ -469,7 +468,7 @@ class Connection extends BaseConnection
      *
      * @return list<string>|string
      */
-    public function escapeLikeStringDirect($str)
+    public function escapeLikeStringDirect($str): array|string
     {
         if (is_array($str)) {
             foreach ($str as $key => $val) {

@@ -306,10 +306,8 @@ class BaseConfig
      * Converts a raw env value to the type of the property's default value.
      *
      * @param bool|float|int|string|null $default
-     *
-     * @return bool|float|int|string
      */
-    private static function castEnvValue(mixed $value, $default)
+    private static function castEnvValue(mixed $value, $default): bool|int|float|string
     {
         if ($value === 'false') {
             return false;

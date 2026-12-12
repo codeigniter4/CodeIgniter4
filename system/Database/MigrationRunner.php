@@ -506,7 +506,7 @@ class MigrationRunner
      *
      * @return false|object Returns the migration object, or false on failure
      */
-    protected function migrationFromFile(string $path, string $namespace)
+    protected function migrationFromFile(string $path, string $namespace): false|stdClass
     {
         if (! str_ends_with($path, '.php')) {
             return false;

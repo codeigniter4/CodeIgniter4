@@ -90,7 +90,7 @@ class XMLFormatter implements FormatterInterface
      *
      * @see https://stackoverflow.com/questions/60001029/invalid-characters-in-xml-tag-name
      */
-    protected function normalizeXMLTag($key)
+    protected function normalizeXMLTag($key): string|array|null
     {
         $startChar = 'A-Z_a-z' .
             '\\x{C0}-\\x{D6}\\x{D8}-\\x{F6}\\x{F8}-\\x{2FF}\\x{370}-\\x{37D}' .

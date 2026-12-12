@@ -2459,10 +2459,8 @@ abstract class BaseConnection implements ConnectionInterface
 
     /**
      * Accessor for properties if they exist.
-     *
-     * @return mixed
      */
-    public function __get(string $key)
+    public function __get(string $key): mixed
     {
         if (property_exists($this, $key)) {
             return $this->{$key};

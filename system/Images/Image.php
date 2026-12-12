@@ -97,7 +97,7 @@ class Image extends File
      *
      * @return array{width: int, height: int, image_type: int, size_str: string, mime_type: string}|bool
      */
-    public function getProperties(bool $return = false)
+    public function getProperties(bool $return = false): array|true
     {
         $path = $this->getPathname();
         $vals = getimagesize($path);

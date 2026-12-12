@@ -314,7 +314,7 @@ class Router implements RouterInterface
      *
      * @return array{string, string}|(Closure(string): (ResponseInterface|string|void))|null
      */
-    public function get404Override()
+    public function get404Override(): array|callable|null
     {
         $route = $this->collection->get404Override();
 

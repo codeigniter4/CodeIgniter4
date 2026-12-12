@@ -54,10 +54,8 @@ class Filters
      *      my_date|date_modify(+1 day)
      *
      * @param int|string|null $value
-     *
-     * @return false|int
      */
-    public static function date_modify($value, string $adjustment)
+    public static function date_modify($value, string $adjustment): int|false
     {
         $value = static::date($value, 'Y-m-d H:i:s');
 
@@ -215,10 +213,8 @@ class Filters
      *  - floor     always rounds down
      *
      * @param int|string $precision precision or type
-     *
-     * @return float|string
      */
-    public static function round(string $value, $precision = 2, string $type = 'common')
+    public static function round(string $value, $precision = 2, string $type = 'common'): float|string
     {
         // In case that $precision is a type like `{ value1|round(ceil) }`
         if (! is_numeric($precision)) {

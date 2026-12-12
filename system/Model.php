@@ -505,7 +505,7 @@ class Model extends BaseModel
      * This method works only with dbCalls.
      */
     #[Override]
-    protected function doErrors()
+    protected function doErrors(): array
     {
         // $error is always ['code' => string|int, 'message' => string]
         $error = $this->db->error();
@@ -1056,11 +1056,9 @@ class Model extends BaseModel
 
     /**
      * Provides/instantiates the builder/db connection and model's table/primary key names and return type.
-     *
-     * @return mixed
      */
     #[Override]
-    public function __get(string $name)
+    public function __get(string $name): mixed
     {
         if (parent::__isset($name)) {
             return parent::__get($name);

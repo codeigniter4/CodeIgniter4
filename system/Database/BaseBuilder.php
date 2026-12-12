@@ -2198,10 +2198,8 @@ class BaseBuilder
     /**
      * Generates a platform-specific query string that counts all records in
      * the particular table
-     *
-     * @return int|string
      */
-    public function countAll(bool $reset = true)
+    public function countAll(bool $reset = true): string|int
     {
         $table = $this->QBFrom[0];
 
@@ -2244,7 +2242,7 @@ class BaseBuilder
      *
      * @return bool|string SQL string when test mode is enabled.
      */
-    public function doesntExist(bool $reset = true)
+    public function doesntExist(bool $reset = true): string|bool
     {
         $exists = $this->doExists($reset);
 
@@ -2256,7 +2254,7 @@ class BaseBuilder
      *
      * @return bool|string|null SQL string when test mode is enabled, or null when the query fails.
      */
-    protected function doExists(bool $reset = true)
+    protected function doExists(bool $reset = true): string|bool|null
     {
         $sql = $this->compileExists();
 
@@ -2334,10 +2332,8 @@ class BaseBuilder
     /**
      * Generates a platform-specific query string that counts all records
      * returned by an Query Builder query.
-     *
-     * @return int|string
      */
-    public function countAllResults(bool $reset = true)
+    public function countAllResults(bool $reset = true): string|int
     {
         $this->assertSelectLockWaitHasLock();
 
@@ -2459,7 +2455,7 @@ class BaseBuilder
      *
      * @throws DatabaseException
      */
-    protected function batchExecute(string $renderMethod, int $batchSize = 100)
+    protected function batchExecute(string $renderMethod, int $batchSize = 100): false|array|int|float
     {
         if ($this->QBSet === []) {
             if ($this->db->DBDebug) {
@@ -2923,11 +2919,10 @@ class BaseBuilder
     /**
      * Compiles an insert query and returns the sql
      *
-     * @return bool|string
      *
      * @throws DatabaseException
      */
-    public function getCompiledInsert(bool $reset = true)
+    public function getCompiledInsert(bool $reset = true): false|string
     {
         if ($this->validateInsert() === false) {
             return false;
@@ -3108,10 +3103,8 @@ class BaseBuilder
 
     /**
      * Compiles an update query and returns the sql
-     *
-     * @return bool|string
      */
-    public function getCompiledUpdate(bool $reset = true)
+    public function getCompiledUpdate(bool $reset = true): false|string
     {
         if ($this->validateUpdate() === false) {
             return false;

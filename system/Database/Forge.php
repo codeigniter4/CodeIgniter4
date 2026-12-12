@@ -673,10 +673,8 @@ class Forge
 
     /**
      * Generates a platform-specific DROP TABLE string
-     *
-     * @return bool|string
      */
-    protected function _dropTable(string $table, bool $ifExists, bool $cascade)
+    protected function _dropTable(string $table, bool $ifExists, bool $cascade): true|string
     {
         $sql = 'DROP TABLE';
 
@@ -840,7 +838,7 @@ class Forge
      *
      * @return ($alterType is 'DROP' ? string : false|list<string>|null)
      */
-    protected function _alterTable(string $alterType, string $table, $processedFields)
+    protected function _alterTable(string $alterType, string $table, $processedFields): array|false|string|null
     {
         $sql = 'ALTER TABLE ' . $this->db->escapeIdentifiers($table) . ' ';
 

@@ -529,7 +529,7 @@ class Builder extends BaseBuilder
      * @return int|string when $test = true
      */
     #[Override]
-    public function countAll(bool $reset = true)
+    public function countAll(bool $reset = true): string|int
     {
         $table = $this->QBFrom[0];
 

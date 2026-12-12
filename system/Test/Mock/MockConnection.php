@@ -78,7 +78,7 @@ class MockConnection extends BaseConnection
      * @todo BC set $queryClass default as null in 4.1
      */
     #[Override]
-    public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = '')
+    public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = ''): bool|object
     {
         /** @var class-string<Query> $queryClass */
         $queryClass = str_replace('Connection', 'Query', static::class);
