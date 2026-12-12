@@ -64,7 +64,7 @@ class MockResult extends BaseResult
      * @return array{}
      */
     #[Override]
-    protected function fetchAssoc()
+    protected function fetchAssoc(): array
     {
         return [];
     }

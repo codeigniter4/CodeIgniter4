@@ -498,7 +498,7 @@ class Table
      *
      * @return array<string, string>
      */
-    protected function _defaultTemplate()
+    protected function _defaultTemplate(): array
     {
         return [
             'table_open'         => '<table border="0" cellpadding="4" cellspacing="0">',

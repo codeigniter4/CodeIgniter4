@@ -251,7 +251,7 @@ class DOMParser
      *
      * @return array{tag: string, id: string|null, class: string|null, attr: array<string, string>|null}
      */
-    public function parseSelector(string $selector)
+    public function parseSelector(string $selector): array
     {
         $id    = null;
         $class = null;
