@@ -808,7 +808,7 @@ final class EmailTest extends CIUnitTestCase
     {
         $email = new Email();
 
-        $validateForShell = Closure::bind(fn (&$email) => $this->validateEmailForShell($email), $email, Email::class);
+        $validateForShell = Closure::bind(fn (&$email): bool => $this->validateEmailForShell($email), $email, Email::class);
 
         $address = 'test@example.com';
         $this->assertTrue($validateForShell($address));

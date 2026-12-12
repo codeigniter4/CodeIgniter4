@@ -1319,10 +1319,8 @@ class Email
      * Refer to RFC 2045 http://www.ietf.org/rfc/rfc2045.txt
      *
      * @param string $str
-     *
-     * @return string
      */
-    protected function prepQuotedPrintable($str)
+    protected function prepQuotedPrintable($str): string
     {
         // We are intentionally wrapping so mail servers will encode characters
         // properly and MUAs will behave, so {unwrap} must go!
@@ -1409,10 +1407,8 @@ class Email
      * own method.
      *
      * @param string $str
-     *
-     * @return string
      */
-    protected function prepQEncoding($str)
+    protected function prepQEncoding($str): string
     {
         $str = str_replace(["\r", "\n"], '', $str);
 
@@ -1811,10 +1807,7 @@ class Email
         $this->sendCommand($this->SMTPKeepAlive ? 'reset' : 'quit');
     }
 
-    /**
-     * @return bool|string
-     */
-    protected function SMTPConnect()
+    protected function SMTPConnect(): bool
     {
         if ($this->isSMTPConnected()) {
             return true;
