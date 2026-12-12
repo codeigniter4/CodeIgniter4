@@ -232,7 +232,7 @@ final class SecurityHelperTest extends CIUnitTestCase
 
         // Empty src or tags without src should be stripped
         $this->assertSame('', strip_image_tags('<img src="" onerror="alert(1)">'));
-        $this->assertSame('', strip_image_tags('<img src=\'\' onerror=\'alert(1)\'>'));
+        $this->assertSame('', strip_image_tags("<img src='' onerror='alert(1)'>"));
         $this->assertSame('', strip_image_tags('<img onerror="alert(1)">'));
         $this->assertSame('', strip_image_tags('<img alt="no image">'));
         $this->assertSame('Hello  World', strip_image_tags('Hello <img> World'));
@@ -248,7 +248,7 @@ final class SecurityHelperTest extends CIUnitTestCase
 
         // Attribute injection and quote handling
         $this->assertSame('test', strip_image_tags('<img src="test" onmouseover="alert(1)">'));
-        $this->assertSame('test', strip_image_tags('<img src=\'test\' onmouseover=\'alert(1)\'>'));
+        $this->assertSame('test', strip_image_tags("<img src='test' onmouseover='alert(1)'>"));
         $this->assertSame('test', strip_image_tags('<img src=\'test\' onmouseover="alert(1)">'));
         $this->assertSame('test', strip_image_tags('<img src="test" onmouseover=\'alert(1)\'>'));
 

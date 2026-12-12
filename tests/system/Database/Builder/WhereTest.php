@@ -575,7 +575,7 @@ final class WhereTest extends CIUnitTestCase
         // Closure
         $builder = $this->db->table('users');
 
-        $builder->whereExists(static fn (BaseBuilder $builder) => $builder
+        $builder->whereExists(static fn (BaseBuilder $builder): BaseBuilder => $builder
             ->select('1', false)
             ->from('orders')
             ->whereColumn('orders.user_id', 'users.id'));
@@ -601,7 +601,7 @@ final class WhereTest extends CIUnitTestCase
 
         $builder->where('active', 1);
 
-        $builder->{$method}(static fn (BaseBuilder $builder) => $builder
+        $builder->{$method}(static fn (BaseBuilder $builder): BaseBuilder => $builder
             ->select('1', false)
             ->from('orders')
             ->whereColumn('orders.user_id', 'users.id'));
@@ -630,11 +630,11 @@ final class WhereTest extends CIUnitTestCase
         $builder = $this->db->table('users');
 
         $builder->groupStart()
-            ->whereExists(static fn (BaseBuilder $builder) => $builder
+            ->whereExists(static fn (BaseBuilder $builder): BaseBuilder => $builder
                 ->select('1', false)
                 ->from('orders')
                 ->whereColumn('orders.user_id', 'users.id'))
-            ->orWhereNotExists(static fn (BaseBuilder $builder) => $builder
+            ->orWhereNotExists(static fn (BaseBuilder $builder): BaseBuilder => $builder
                 ->select('1', false)
                 ->from('jobs')
                 ->whereColumn('jobs.user_id', 'users.id'))

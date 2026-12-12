@@ -181,7 +181,8 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
      */
     private function getContentDisposition(bool $inline = false): string
     {
-        $downloadFilename = $utf8Filename = $this->getDownloadFileName();
+        $downloadFilename = $this->getDownloadFileName();
+        $utf8Filename     = $downloadFilename;
         $disposition      = $inline ? 'inline' : 'attachment';
 
         if (strtoupper($this->charset) !== 'UTF-8') {
@@ -191,7 +192,7 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
         $result = sprintf('%s; filename="%s"', $disposition, addslashes($downloadFilename));
 
         if ($utf8Filename !== '') {
-            $result .= sprintf('; filename*=UTF-8\'\'%s', rawurlencode($utf8Filename));
+            $result .= sprintf("; filename*=UTF-8''%s", rawurlencode($utf8Filename));
         }
 
         return $result;

@@ -64,7 +64,7 @@ class PostgreHandler extends DatabaseHandler
     #[Override]
     public function gc(int $max_lifetime): false|int
     {
-        $separator = '\'';
+        $separator = "'";
         $interval  = implode($separator, ['', "{$max_lifetime} second", '']);
 
         return $this->db->table($this->table)->where('timestamp <', "now() - INTERVAL {$interval}", false)->delete() ? 1 : $this->fail();

@@ -19,7 +19,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class TestAttributeFilter implements FilterInterface
 {
-    public function before(RequestInterface $request, $arguments = null)
+    public function before(RequestInterface $request, $arguments = null): RequestInterface
     {
         if ($arguments !== null) {
             $arguments = '(' . implode(',', $arguments) . ')';
@@ -30,7 +30,7 @@ class TestAttributeFilter implements FilterInterface
         return $request;
     }
 
-    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
+    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null): ResponseInterface
     {
         if ($arguments !== null) {
             $arguments = '(' . implode(',', $arguments) . ')';

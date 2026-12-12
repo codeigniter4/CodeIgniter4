@@ -50,7 +50,7 @@ final class DatabaseRelatedRulesTest extends StrictDatabaseRelatedRulesTest
     ];
 
     #[Override]
-    protected function createRules(): object
+    protected function createRules(): Rules
     {
         return new Rules();
     }

@@ -191,7 +191,7 @@ final class FilterTest extends CIUnitTestCase
     {
         $filter   = new Filter(by: 'toolbar');
         $request  = $this->createMockRequest('GET', '/test');
-        $response = Services::response();
+        $response = single_service('response');
         $response->setBody('Test content');
         $response->setStatusCode(200);
 

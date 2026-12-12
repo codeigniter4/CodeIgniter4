@@ -21,7 +21,7 @@ namespace Tests\Support\Config;
  */
 class BadRegistrar
 {
-    public static function RegistrarConfig()
+    public static function RegistrarConfig(): string
     {
         return 'I am not worthy';
     }

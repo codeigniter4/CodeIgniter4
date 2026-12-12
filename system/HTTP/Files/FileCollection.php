@@ -29,7 +29,7 @@ class FileCollection
      * Populated the first time either files(), file(), or hasFile()
      * is called.
      *
-     * @var array<string, array<array-key, UploadedFile>|UploadedFile>|null
+     * @var array<string, array<array-key, mixed>|UploadedFile>|null
      */
     protected $files;
 
@@ -38,7 +38,7 @@ class FileCollection
      * Each element in the array will be an instance of UploadedFile.
      * The key of each element will be the client filename.
      *
-     * @return array<string, array<array-key, UploadedFile>|UploadedFile>|null
+     * @return array<string, array<array-key, mixed>|UploadedFile>|null
      */
     public function all()
     {
@@ -167,7 +167,7 @@ class FileCollection
      *
      * @param array<string, mixed> $array
      *
-     * @return array<array-key, array<array-key, UploadedFile>|UploadedFile>|UploadedFile
+     * @return array<array-key, mixed>|UploadedFile
      */
     protected function createFileObject(array $array)
     {
@@ -250,8 +250,8 @@ class FileCollection
     /**
      * Navigate through an array looking for a particular index
      *
-     * @param list<string>                                                  $index The index sequence we are navigating down
-     * @param array<array-key, array<array-key, UploadedFile>|UploadedFile> $value The portion of the array to process
+     * @param list<string>            $index The index sequence we are navigating down
+     * @param array<array-key, mixed> $value The portion of the array to process
      *
      * @return list<UploadedFile>|UploadedFile|null
      */

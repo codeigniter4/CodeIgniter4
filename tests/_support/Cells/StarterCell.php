@@ -21,7 +21,7 @@ namespace Tests\Support\Cells;
  */
 class StarterCell
 {
-    public function hello($params)
+    public function hello($params): string
     {
         $name = $params['name'] ?? 'World';
 

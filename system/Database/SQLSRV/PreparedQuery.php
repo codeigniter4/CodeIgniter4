@@ -15,6 +15,7 @@ namespace CodeIgniter\Database\SQLSRV;
 
 use CodeIgniter\Database\BasePreparedQuery;
 use CodeIgniter\Database\Exceptions\DatabaseException;
+use CodeIgniter\Database\SqlPlaceholderScanner;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use Override;
 
@@ -120,7 +121,7 @@ class PreparedQuery extends BasePreparedQuery
      */
     protected function parameterize(string $queryString, array $options): array
     {
-        $numberOfVariables = substr_count($queryString, '?');
+        $numberOfVariables = count((new SqlPlaceholderScanner($this->db))->findPositionalPlaceholders($queryString));
 
         $params = [];
 

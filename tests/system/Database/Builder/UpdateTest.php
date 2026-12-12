@@ -218,7 +218,7 @@ final class UpdateTest extends CIUnitTestCase
             [
                 'id'          => 2,
                 'name'        => 'Comedian',
-                'description' => 'There\'s something in your teeth',
+                'description' => "There's something in your teeth",
             ],
             [
                 'id'          => 3,

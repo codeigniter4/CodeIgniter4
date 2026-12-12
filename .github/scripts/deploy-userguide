@@ -51,6 +51,7 @@ cp -Rf ${SOURCE}/admin/userguide/. ./
 
 # Copy files
 cp -Rf ${SOURCE}/site ./docs
+touch ./docs/.nojekyll
 
 # Commit the changes
 git add .

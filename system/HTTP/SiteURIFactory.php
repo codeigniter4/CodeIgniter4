@@ -59,7 +59,8 @@ final readonly class SiteURIFactory
             throw HTTPException::forUnableToParseURI($uri);
         }
 
-        $query = $fragment = '';
+        $query    = '';
+        $fragment = '';
         if (isset($parts['query'])) {
             $query = '?' . $parts['query'];
         }

@@ -18,12 +18,14 @@ use CodeIgniter\Test\CIUnitTestCase;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use Override;
+use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
  * @internal
  */
+#[BackupGlobals(true)]
 #[Group('Others')]
 final class FileMovingTest extends CIUnitTestCase
 {
@@ -34,6 +36,8 @@ final class FileMovingTest extends CIUnitTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->resetServices();
 
         $this->root = vfsStream::setup();
         $path       = '_support/Files/';
@@ -55,6 +59,7 @@ final class FileMovingTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         parent::tearDown();
+        $this->resetServices();
         $this->root = null;
 
         // cleanup folder being left behind (why?)

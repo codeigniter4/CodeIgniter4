@@ -253,6 +253,9 @@ class Validation implements ValidationInterface
         );
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     #[Override]
     public function getValidated(): array
     {
