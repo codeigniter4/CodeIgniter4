@@ -20,7 +20,6 @@ use Rector\CodingStyle\Rector\ClassMethod\FuncGetArgsToVariadicParamRector;
 use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
 use Rector\CodingStyle\Rector\FuncCall\VersionCompareFuncCallToConstantRector;
 use Rector\Config\RectorConfig;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector;
 use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
@@ -96,10 +95,6 @@ return RectorConfig::configure()
             __DIR__ . '/tests/_support/Test/TestForReflectionHelper.php',
         ],
 
-        RemoveUnusedConstructorParamRector::class => [
-            __DIR__ . '/system/HTTP/Response.php',
-        ],
-
         // Keep property defaults for backward compatibility.
         RemoveDefaultValueFromAssignedPropertyRector::class,
 
@@ -112,7 +107,12 @@ return RectorConfig::configure()
 
         UnderscoreToCamelCaseVariableNameRector::class => [
             // session handlers have the gc() method with underscored parameter `$max_lifetime`
-            __DIR__ . '/system/Session/Handlers',
+            __DIR__ . '/system/Session/Handlers/ArrayHandler.php',
+            __DIR__ . '/system/Session/Handlers/Database/PostgreHandler.php',
+            __DIR__ . '/system/Session/Handlers/DatabaseHandler.php',
+            __DIR__ . '/system/Session/Handlers/FileHandler.php',
+            __DIR__ . '/system/Session/Handlers/MemcachedHandler.php',
+            __DIR__ . '/system/Session/Handlers/RedisHandler.php',
             __DIR__ . '/tests/_support/Entity/CustomUser.php',
         ],
 
@@ -123,9 +123,15 @@ return RectorConfig::configure()
         // Handler strings with a leading backslash are absolute, `::class` drops the backslash.
         StringClassNameToClassConstantRector::class => [
             __DIR__ . '/tests/system/CodeIgniterTest.php',
-            __DIR__ . '/tests/system/Commands/Utilities/Routes',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/AutoRouteCollectorTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/AutoRouterImproved/AutoRouteCollectorTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/AutoRouterImproved/ControllerMethodReaderTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/ControllerMethodReaderTest.php',
             __DIR__ . '/tests/system/HomeTest.php',
-            __DIR__ . '/tests/system/Router',
+            __DIR__ . '/tests/system/Router/DefinedRouteCollectorTest.php',
+            __DIR__ . '/tests/system/Router/EnvironmentRoutesTest.php',
+            __DIR__ . '/tests/system/Router/RouteCollectionTest.php',
+            __DIR__ . '/tests/system/Router/RouterTest.php',
             __DIR__ . '/tests/system/Test/FeatureTestTraitTest.php',
         ],
 
@@ -138,24 +144,19 @@ return RectorConfig::configure()
             __DIR__ . '/system/Database/RawSql.php',
             __DIR__ . '/system/Database/Exceptions/DatabaseException.php',
             __DIR__ . '/system/Debug/BaseExceptionHandler.php',
-            __DIR__ . '/system/Debug/Exceptions.php',
             __DIR__ . '/system/Filters/Filters.php',
             __DIR__ . '/system/HTTP/CURLRequest.php',
             __DIR__ . '/system/HTTP/DownloadResponse.php',
-            __DIR__ . '/system/HTTP/IncomingRequest.php',
-            __DIR__ . '/system/Security/Security.php',
             __DIR__ . '/system/Session/Session.php',
         ],
 
         ReturnNeverTypeRector::class => [
-            __DIR__ . '/system/CodeIgniter.php',
             __DIR__ . '/system/Database/MySQLi/Utils.php',
             __DIR__ . '/system/Database/OCI8/Utils.php',
             __DIR__ . '/system/Database/Postgre/Utils.php',
             __DIR__ . '/system/Database/SQLSRV/Utils.php',
             __DIR__ . '/system/Database/SQLite3/Utils.php',
             __DIR__ . '/system/HTTP/DownloadResponse.php',
-            __DIR__ . '/system/HTTP/SiteURI.php',
         ],
 
         CompactToVariablesRector::class,
@@ -169,8 +170,11 @@ return RectorConfig::configure()
         RemoveNullArgOnNullDefaultParamRector::class => [
             // skip form query usage, easier to read
             __DIR__ . '/system/Model.php',
-            __DIR__ . '/tests/system/Database',
-            __DIR__ . '/tests/system/Models',
+            __DIR__ . '/tests/system/Database/Builder/UpdateTest.php',
+            __DIR__ . '/tests/system/Database/Builder/WhereTest.php',
+            __DIR__ . '/tests/system/Database/Live/WhereTest.php',
+            __DIR__ . '/tests/system/Database/Live/WriteTypeQueryTest.php',
+            __DIR__ . '/tests/system/Models/CountAllModelTest.php',
         ],
 
         // to be applied in separate PRs to ease review
