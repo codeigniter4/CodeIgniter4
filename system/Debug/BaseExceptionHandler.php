@@ -231,8 +231,6 @@ abstract class BaseExceptionHandler
 
     /**
      * Creates a syntax-highlighted version of a PHP file.
-     *
-     * @return bool|string
      */
     protected static function highlightFile(string $file, int $lineNumber, int $lines = 15): false|string
     {
