@@ -83,10 +83,8 @@ class FormatRules
      * ~ ! # $ % & * - _ + = | : .
      *
      * @param mixed $str
-     *
-     * @return bool
      */
-    public function alpha_numeric_punct($str)
+    public function alpha_numeric_punct($str): bool
     {
         if (is_int($str) || is_float($str)) {
             $str = (string) $str;

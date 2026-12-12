@@ -386,10 +386,8 @@ class Logger implements LoggerInterface
      *
      * @param string|Stringable    $message
      * @param array<string, mixed> $context
-     *
-     * @return string
      */
-    protected function interpolate($message, array $context = [])
+    protected function interpolate($message, array $context = []): string
     {
         if (! is_string($message)) {
             return print_r($message, true);

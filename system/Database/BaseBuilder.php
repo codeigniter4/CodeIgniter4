@@ -3964,10 +3964,8 @@ class BaseBuilder
     /**
      * Checks if the ignore option is supported by
      * the Database Driver for the specific statement.
-     *
-     * @return string
      */
-    protected function compileIgnore(string $statement)
+    protected function compileIgnore(string $statement): string
     {
         if ($this->QBIgnore && isset($this->supportedIgnoreStatements[$statement])) {
             return trim($this->supportedIgnoreStatements[$statement]) . ' ';

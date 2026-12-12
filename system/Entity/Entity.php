@@ -527,7 +527,7 @@ class Entity implements JsonSerializable
      *
      * @return string Database column name.
      */
-    protected function mapProperty(string $key)
+    protected function mapProperty(string $key): string
     {
         if ($this->datamap === []) {
             return $key;

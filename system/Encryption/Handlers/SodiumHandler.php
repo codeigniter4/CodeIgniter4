@@ -83,7 +83,7 @@ class SodiumHandler extends BaseHandler
      * {@inheritDoc}
      */
     #[Override]
-    public function decrypt($data, #[SensitiveParameter] $params = null)
+    public function decrypt($data, #[SensitiveParameter] $params = null): string
     {
         $key       = $this->key;
         $blockSize = $this->blockSize;

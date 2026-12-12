@@ -266,11 +266,9 @@ class ImageMagickHandler extends BaseHandler
 
     /**
      * Get a driver version
-     *
-     * @return string
      */
     #[Override]
-    public function getVersion()
+    public function getVersion(): string
     {
         $version = Imagick::getVersion();
 

@@ -51,11 +51,9 @@ class Builder extends BaseBuilder
     /**
      * Checks if the ignore option is supported by
      * the Database Driver for the specific statement.
-     *
-     * @return string
      */
     #[Override]
-    protected function compileIgnore(string $statement)
+    protected function compileIgnore(string $statement): string
     {
         $sql = parent::compileIgnore($statement);
 

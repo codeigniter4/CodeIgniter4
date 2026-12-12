@@ -99,7 +99,7 @@ final class BaseResultTest extends CIUnitTestCase
             }
 
             #[Override]
-            protected function fetchObject(string $className = stdClass::class)
+            protected function fetchObject(string $className = stdClass::class): bool
             {
                 return false;
             }

@@ -140,11 +140,9 @@ class Exceptions
     /**
      * The callback to be registered to `set_error_handler()`.
      *
-     * @return bool
-     *
      * @throws ErrorException
      */
-    public function errorHandler(int $severity, string $message, ?string $file = null, ?int $line = null)
+    public function errorHandler(int $severity, string $message, ?string $file = null, ?int $line = null): bool
     {
         if ($this->isDeprecationError($severity)) {
             if ($this->isSessionSidDeprecationError($message) || $this->isSplObjectHashDeprecationError($message, $file)) {

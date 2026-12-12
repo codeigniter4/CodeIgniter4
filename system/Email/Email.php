@@ -852,20 +852,14 @@ class Email
         return $this;
     }
 
-    /**
-     * @return string
-     */
-    protected function getMessageID()
+    protected function getMessageID(): string
     {
         $from = str_replace(['>', '<'], '', $this->headers['Return-Path']);
 
         return '<' . uniqid('', true) . strstr($from, '@') . '>';
     }
 
-    /**
-     * @return string
-     */
-    protected function getProtocol()
+    protected function getProtocol(): string
     {
         $this->protocol = strtolower($this->protocol);
 
@@ -876,10 +870,7 @@ class Email
         return $this->protocol;
     }
 
-    /**
-     * @return string
-     */
-    protected function getEncoding()
+    protected function getEncoding(): string
     {
         if (! in_array($this->encoding, $this->bitDepths, true)) {
             $this->encoding = '8bit';
@@ -896,10 +887,7 @@ class Email
         return $this->encoding;
     }
 
-    /**
-     * @return string
-     */
-    protected function getContentType()
+    protected function getContentType(): string
     {
         if ($this->mailType === 'html') {
             return $this->attachments === [] ? 'html' : 'html-attach';
@@ -914,10 +902,8 @@ class Email
 
     /**
      * Set RFC 822 Date
-     *
-     * @return string
      */
-    protected function setDate()
+    protected function setDate(): string
     {
         $timezone = date('Z');
         $operator = ($timezone[0] === '-') ? '-' : '+';
@@ -927,20 +913,15 @@ class Email
         return sprintf('%s %s%04d', date('D, j M Y H:i:s'), $operator, $timezone);
     }
 
-    /**
-     * @return string
-     */
-    protected function getMimeMessage()
+    protected function getMimeMessage(): string
     {
         return 'This is a multi-part message in MIME format.' . $this->newline . 'Your email application may not support this format.';
     }
 
     /**
      * @param list<string>|string $email
-     *
-     * @return bool
      */
-    public function validateEmail($email)
+    public function validateEmail($email): bool
     {
         if (! is_array($email)) {
             $this->setErrorMessage(lang('Email.mustBeArray'));
@@ -961,10 +942,8 @@ class Email
 
     /**
      * @param string $email
-     *
-     * @return bool
      */
-    public function isValidEmail($email)
+    public function isValidEmail($email): bool
     {
         // Bound IDN conversion before processing oversized Unicode input.
         // Count characters so multibyte addresses over 254 bytes can remain valid.
@@ -1292,10 +1271,8 @@ class Email
 
     /**
      * @param string $type
-     *
-     * @return bool
      */
-    protected function attachmentsHaveMultipart($type)
+    protected function attachmentsHaveMultipart($type): bool
     {
         foreach ($this->attachments as $attachment) {
             if ($attachment['multipart'] === $type) {
@@ -1643,10 +1620,8 @@ class Email
 
     /**
      * Spool mail to the mail server
-     *
-     * @return bool
      */
-    protected function spoolEmail()
+    protected function spoolEmail(): bool
     {
         $this->unwrapSpecials();
         $protocol           = $this->getProtocol();
@@ -1690,10 +1665,8 @@ class Email
      * Credits for the base concept go to Paul Buonopane <paul@namepros.com>
      *
      * @param string $email
-     *
-     * @return bool
      */
-    protected function validateEmailForShell(&$email)
+    protected function validateEmailForShell(&$email): bool
     {
         // Same limit as isValidEmail(), checked before the address is altered so
         // that a rejected address is returned unchanged.
@@ -1714,10 +1687,8 @@ class Email
 
     /**
      * Send using mail()
-     *
-     * @return bool
      */
-    protected function sendWithMail()
+    protected function sendWithMail(): bool
     {
         $recipients = is_array($this->recipients) ? implode(', ', $this->recipients) : $this->recipients;
 
@@ -1736,10 +1707,8 @@ class Email
 
     /**
      * Send using Sendmail
-     *
-     * @return bool
      */
-    protected function sendWithSendmail()
+    protected function sendWithSendmail(): bool
     {
         // _validate_email_for_shell() below accepts by reference,
         // so this needs to be assigned to a variable
@@ -1767,10 +1736,8 @@ class Email
 
     /**
      * Send using SMTP
-     *
-     * @return bool
      */
-    protected function sendWithSmtp()
+    protected function sendWithSmtp(): bool
     {
         if ($this->SMTPHost === '') {
             $this->setErrorMessage(lang('Email.noHostname'));
@@ -1907,10 +1874,8 @@ class Email
     /**
      * @param string $cmd
      * @param string $data
-     *
-     * @return bool
      */
-    protected function sendCommand($cmd, $data = '')
+    protected function sendCommand($cmd, $data = ''): bool
     {
         if (($cmd === 'from' || $cmd === 'to') && strpbrk($data, "\r\n") !== false) {
             $this->setErrorMessage(lang('Email.invalidAddress', [addcslashes($data, "\r\n")]));
@@ -1985,10 +1950,7 @@ class Email
         return true;
     }
 
-    /**
-     * @return bool
-     */
-    protected function SMTPAuthenticate()
+    protected function SMTPAuthenticate(): bool
     {
         if (! $this->SMTPAuth) {
             return true;
@@ -2067,10 +2029,8 @@ class Email
 
     /**
      * @param string $data
-     *
-     * @return bool
      */
-    protected function sendData($data)
+    protected function sendData($data): bool
     {
         $data .= $this->newline;
 
@@ -2108,10 +2068,7 @@ class Email
         return true;
     }
 
-    /**
-     * @return string
-     */
-    protected function getSMTPData()
+    protected function getSMTPData(): string
     {
         $data = '';
 
@@ -2161,10 +2118,8 @@ class Email
     /**
      * @param list<string>|string $include List of raw data chunks to include in the output
      *                                     Valid options are: 'headers', 'subject', 'body'
-     *
-     * @return string
      */
-    public function printDebugger($include = ['headers', 'subject', 'body'])
+    public function printDebugger($include = ['headers', 'subject', 'body']): string
     {
         $msg = implode('', $this->debugMessage);
 
@@ -2252,10 +2207,8 @@ class Email
      * @param string   $str
      * @param int      $start
      * @param int|null $length
-     *
-     * @return string
      */
-    protected static function substr($str, $start, $length = null)
+    protected static function substr($str, $start, $length = null): string
     {
         if (static::$func_overload) {
             return mb_substr($str, $start, $length, '8bit');

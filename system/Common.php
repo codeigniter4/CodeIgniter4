@@ -1269,11 +1269,9 @@ if (! function_exists('class_basename')) {
      *
      * @param class-string|object $class
      *
-     * @return string
-     *
      * @codeCoverageIgnore
      */
-    function class_basename($class)
+    function class_basename($class): string
     {
         $class = is_object($class) ? $class::class : $class;
 

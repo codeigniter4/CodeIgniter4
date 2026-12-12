@@ -108,7 +108,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    public function dataSeek(int $n = 0)
+    public function dataSeek(int $n = 0): bool
     {
         if ($n > 0) {
             for ($i = 0; $i < $n; $i++) {

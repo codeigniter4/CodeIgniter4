@@ -153,10 +153,8 @@ class Encryption
      * Create a random key
      *
      * @param int $length Output length
-     *
-     * @return string
      */
-    public static function createKey($length = 32)
+    public static function createKey($length = 32): string
     {
         return random_bytes($length);
     }
