@@ -152,6 +152,10 @@ Config classes that override `getEnvValue()` or `initEnvValue()` keep the previo
 
 `RouteCollection` no longer applies `esc(strip_tags())` to namespace, controller, and method values, including custom controllers passed to `resource()` and `presenter()`. Applications relying on HTML tags being stripped or special characters being HTML-encoded must preprocess these values before passing them to the router. Values originating from untrusted sources should be restricted to an explicit allowlist of permitted handlers.
 
+### Lowercase HTTP Method Names in RouteCollection
+
+`RouteCollection::match()` and `RouteCollection::setHTTPVerb()` now throw an `InvalidArgumentException` for HTTP method names that are not uppercase. `RouteCollection::getRegisteredControllers()` no longer converts them to uppercase, so a lowercase name matches no routes. Pass uppercase names such as `GET` and `POST`, for example `$routes->match(['GET', 'POST'], 'users', 'Users::index')`. Incoming requests are not affected, since the router still converts the request method to uppercase.
+
 ### Detailed Exception Responses
 
 Detailed API error responses keep the `trace` field. It is empty when `SHOW_DEBUG_BACKTRACE` is disabled. When enabled, each frame contains call and source metadata. Remove any dependency on the former `args` field in API clients.

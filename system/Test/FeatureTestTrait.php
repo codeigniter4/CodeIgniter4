@@ -235,9 +235,6 @@ trait FeatureTestTrait
             ->setRequest($request)
             ->run($routes, true);
 
-        // Reset directory if it has been set
-        service('router')->setDirectory();
-
         return new TestResponse($response);
     }
 

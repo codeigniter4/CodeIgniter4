@@ -18,6 +18,7 @@ use App\Controllers\Product;
 use Closure;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Controller;
+use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\HTTP\Method;
 use CodeIgniter\Superglobals;
@@ -89,6 +90,37 @@ final class RouteCollectionTest extends CIUnitTestCase
         $routes = $routes->getRoutes();
 
         $this->assertSame($expects, $routes);
+    }
+
+    public function testSetHTTPVerbRejectsLowercaseMethod(): void
+    {
+        $routes = $this->getCollector();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('HTTP method names must be uppercase, "post" given.');
+
+        $routes->setHTTPVerb('post');
+    }
+
+    #[DataProvider('provideMatchRejectsNonUppercaseMethod')]
+    public function testMatchRejectsNonUppercaseMethod(string $verb): void
+    {
+        $routes = $this->getCollector();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(sprintf('HTTP method names must be uppercase, "%s" given.', $verb));
+
+        $routes->match([$verb], 'home', '\my\controller');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideMatchRejectsNonUppercaseMethod(): iterable
+    {
+        yield 'lowercase' => ['post'];
+
+        yield 'mixed case' => ['Post'];
     }
 
     public function testBasicAddCallable(): void

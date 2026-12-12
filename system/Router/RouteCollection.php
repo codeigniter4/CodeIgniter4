@@ -617,19 +617,11 @@ class RouteCollection implements RouteCollectionInterface
     #[Override]
     public function setHTTPVerb(string $verb)
     {
-        if ($verb !== '*' && $verb === strtolower($verb)) {
-            @trigger_error(
-                'Passing lowercase HTTP method "' . $verb . '" is deprecated.'
-                . ' Use uppercase HTTP method like "' . strtoupper($verb) . '".',
-                E_USER_DEPRECATED,
-            );
+        if ($verb !== strtoupper($verb)) {
+            throw new InvalidArgumentException(sprintf('HTTP method names must be uppercase, "%s" given.', $verb));
         }
 
-        /**
-         * @deprecated 4.5.0
-         * @TODO Remove strtoupper() in the future.
-         */
-        $this->HTTPVerb = strtoupper($verb);
+        $this->HTTPVerb = $verb;
 
         return $this;
     }
@@ -988,9 +980,10 @@ class RouteCollection implements RouteCollectionInterface
      * Example:
      *  $route->match( ['GET', 'POST'], 'users/(:num)', 'users/$1);
      *
-     * @param list<string>                           $verbs
-     * @param array<array-key, mixed>|Closure|string $to
-     * @param array<string, mixed>|null              $options
+     * @param         list<string>                           $verbs
+     * @param         array<array-key, mixed>|Closure|string $to
+     * @param         array<string, mixed>|null              $options
+     * @phpstan-param list<uppercase-string>                 $verbs
      */
     public function match(array $verbs = [], string $from = '', $to = '', ?array $options = null): RouteCollectionInterface
     {
@@ -999,21 +992,11 @@ class RouteCollection implements RouteCollectionInterface
         }
 
         foreach ($verbs as $verb) {
-            if ($verb === strtolower($verb)) {
-                @trigger_error(
-                    'Passing lowercase HTTP method "' . $verb . '" is deprecated.'
-                    . ' Use uppercase HTTP method like "' . strtoupper($verb) . '".',
-                    E_USER_DEPRECATED,
-                );
+            if ($verb !== strtoupper($verb)) {
+                throw new InvalidArgumentException(sprintf('HTTP method names must be uppercase, "%s" given.', $verb));
             }
 
-            /**
-             * @TODO We should use correct uppercase verb.
-             * @deprecated 4.5.0
-             */
-            $verb = strtolower($verb);
-
-            $this->{$verb}($from, $to, $options);
+            $this->{strtolower($verb)}($from, $to, $options);
         }
 
         return $this;
@@ -1239,16 +1222,6 @@ class RouteCollection implements RouteCollectionInterface
         return false;
     }
 
-    /**
-     * Replaces the {locale} tag with the current application locale
-     *
-     * @deprecated 4.3.0 Unused.
-     */
-    protected function localizeRoute(string $route): string
-    {
-        return strtr($route, ['{locale}' => service('request')->getLocale()]);
-    }
-
     #[Override]
     public function isFiltered(string $search, ?string $verb = null): bool
     {
@@ -1271,46 +1244,6 @@ class RouteCollection implements RouteCollectionInterface
         }
 
         return $options[$search]['filter'];
-    }
-
-    /**
-     * Given a
-     *
-     * @param list<int|string>|null $params
-     *
-     * @throws RouterException
-     *
-     * @deprecated 4.3.0 Unused. Now uses buildReverseRoute().
-     */
-    protected function fillRouteParams(string $from, ?array $params = null): string
-    {
-        // Find all of our back-references in the original route
-        preg_match_all('/\(([^)]+)\)/', $from, $matches);
-
-        if ($matches[0] === []) {
-            return '/' . ltrim($from, '/');
-        }
-
-        /**
-         * Build our resulting string, inserting the $params in
-         * the appropriate places.
-         *
-         * @var list<string> $patterns
-         */
-        $patterns = $matches[0];
-
-        foreach ($patterns as $index => $pattern) {
-            if (preg_match('#^' . $pattern . '$#u', $params[$index]) !== 1) {
-                throw RouterException::forInvalidParameterType();
-            }
-
-            // Ensure that the param we're inserting matches
-            // the expected param type.
-            $pos  = strpos($from, (string) $pattern);
-            $from = substr_replace($from, $params[$index], $pos, strlen($pattern));
-        }
-
-        return '/' . ltrim($from, '/');
     }
 
     /**
@@ -1730,20 +1663,6 @@ class RouteCollection implements RouteCollectionInterface
      */
     public function getRegisteredControllers(?string $verb = '*'): array
     {
-        if ($verb !== '*' && $verb === strtolower($verb)) {
-            @trigger_error(
-                'Passing lowercase HTTP method "' . $verb . '" is deprecated.'
-                . ' Use uppercase HTTP method like "' . strtoupper($verb) . '".',
-                E_USER_DEPRECATED,
-            );
-        }
-
-        /**
-         * @deprecated 4.5.0
-         * @TODO Remove this in the future.
-         */
-        $verb = strtoupper($verb);
-
         if ($verb === '*') {
             return $this->getDefinedControllers();
         }
