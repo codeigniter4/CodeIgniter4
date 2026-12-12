@@ -748,6 +748,31 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertSame(Method::PUT, service('incomingrequest')->getMethod());
     }
 
+    public function testSpoofedRequestMethodReachesMethodFiltersAndSharedRequest(): void
+    {
+        service('superglobals')->setServer('argv', ['index.php']);
+        service('superglobals')->setServer('argc', 1);
+        service('superglobals')->setServer('REQUEST_URI', '/');
+        service('superglobals')->setServer('SCRIPT_NAME', '/index.php');
+        service('superglobals')->setServer('REQUEST_METHOD', 'POST');
+        service('superglobals')->setPost('_method', Method::PUT);
+
+        $routes = service('routes');
+        $routes->resetRoutes();
+        $routes->put('/', static fn (): string => service('request')->getMethod() . ' ' . service('request')->getBody());
+
+        $filters = config(FiltersConfig::class);
+
+        $filters->aliases['test-customfilter'] = CustomFilter::class;
+        $filters->methods                      = [Method::PUT => ['test-customfilter']];
+
+        ob_start();
+        $this->codeigniter->run();
+        $output = ob_get_clean();
+
+        $this->assertStringContainsString('PUT http://helloworld.com', (string) $output);
+    }
+
     public function testSpoofRequestMethodCannotUseGET(): void
     {
         service('superglobals')->setServer('argv', ['index.php']);

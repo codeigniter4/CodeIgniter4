@@ -55,8 +55,7 @@ final class RouterTest extends CIUnitTestCase
         $this->disableAutoRoutesImproved();
         $this->createRouteCollection();
 
-        $this->request = service('request');
-        $this->request->setMethod(Method::GET);
+        $this->request = service('request')->withMethod(Method::GET);
     }
 
     private function disableAutoRoutesImproved(): void

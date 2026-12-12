@@ -23,11 +23,13 @@ use CodeIgniter\Test\Mock\MockCodeIgniter;
 use CodeIgniter\Test\Mock\MockUploadedFile;
 use Config\App;
 use Config\Feature;
+use Config\Filters;
 use Config\Routing;
 use Override;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Tests\Support\Filters\CustomFilter;
 use Tests\Support\Filters\RedirectFilter;
 
 /**
@@ -124,6 +126,26 @@ final class FeatureTestTraitTest extends CIUnitTestCase
         $this->assertTrue($response->isOK());
         $this->assertSame('test echo', $response->response()->getBody());
         $this->assertSame(200, $response->response()->getStatusCode());
+    }
+
+    public function testCallPostWithSpoofedMethodRunsMethodFilters(): void
+    {
+        $filters = config(Filters::class);
+
+        $filters->aliases['test-customfilter'] = CustomFilter::class;
+        $filters->methods                      = [Method::PUT => ['test-customfilter']];
+
+        $this->withRoutes([
+            [
+                'PUT',
+                'home',
+                static fn (): string => service('request')->getMethod() . ' ' . service('request')->getBody(),
+            ],
+        ]);
+
+        $response = $this->post('home', ['_method' => Method::PUT]);
+
+        $response->assertSee('PUT http://helloworld.com');
     }
 
     public function testCallPost(): void

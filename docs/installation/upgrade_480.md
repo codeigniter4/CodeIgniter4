@@ -156,6 +156,16 @@ Config classes that override `getEnvValue()` or `initEnvValue()` keep the previo
 
 `RouteCollection::match()` and `RouteCollection::setHTTPVerb()` now throw an `InvalidArgumentException` for HTTP method names that are not uppercase. `RouteCollection::getRegisteredControllers()` no longer converts them to uppercase, so a lowercase name matches no routes. Pass uppercase names such as `GET` and `POST`, for example `$routes->match(['GET', 'POST'], 'users', 'Users::index')`. Incoming requests are not affected, since the router still converts the request method to uppercase.
 
+### Removed Request setMethod()
+
+The deprecated `setMethod()` method of `Request` and `OutgoingRequest` has been removed. Use `withMethod()`, which returns a new instance and leaves the original unchanged:
+
+```php
+$request = $request->withMethod('PUT');
+```
+
+For the same reason, method spoofing now replaces the shared `request` service with a new instance. If you keep a reference to the request from before `CodeIgniter::run()`, call `service('request')` again to see the spoofed method.
+
 ### URI String Casting
 
 Casting a `URI` to a string now returns the URI as it is. Previously, an `http` or `https` URI with the same host as `Config\App::$baseURL` got the `baseURL` subfolder added to its path, and its scheme changed to `https` when `forceGlobalSecureRequests` was enabled.

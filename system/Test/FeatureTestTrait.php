@@ -189,8 +189,9 @@ trait FeatureTestTrait
      * Calls a single URI, executes it, and returns a TestResponse
      * instance that can be used to run many assertions against.
      *
-     * @param uppercase-string             $method HTTP verb
-     * @param array<array-key, mixed>|null $params
+     * @param         string                       $method HTTP verb
+     * @param         array<array-key, mixed>|null $params
+     * @phpstan-param uppercase-string             $method
      *
      * @return TestResponse
      */
@@ -220,12 +221,12 @@ trait FeatureTestTrait
 
         $routes->setHTTPVerb($method);
 
-        // Make sure any other classes that might call the request
-        // instance get the right one.
-        Services::injectMock('request', $request);
+        // Not injected as mocks, so that method spoofing can replace the shared request
+        Services::resetSingle('request');
+        Services::override('request', $request);
 
-        // Make sure filters are reset between tests
-        Services::injectMock('filters', service('filters', null, false));
+        // Built on first use, so that filters receive the spoofed request
+        Services::resetSingle('filters');
 
         // Make sure validation is reset between tests
         Services::injectMock('validation', service('validation', null, false));
@@ -371,7 +372,7 @@ trait FeatureTestTrait
 
         $request = service('incomingrequest', $config, false);
 
-        $request->setMethod($method);
+        $request = $request->withMethod($method);
         $request->setProtocolVersion('1.1');
 
         if ($config->forceGlobalSecureRequests) {
