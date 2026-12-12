@@ -55,10 +55,8 @@ class Honeypot
 
     /**
      * Checks the request if honeypot field has data.
-     *
-     * @return bool
      */
-    public function hasContent(RequestInterface $request)
+    public function hasContent(RequestInterface $request): bool
     {
         assert($request instanceof IncomingRequest);
 

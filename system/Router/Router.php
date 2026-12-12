@@ -409,10 +409,8 @@ class Router implements RouterInterface
     /**
      * Returns true/false based on whether the current route contained
      * a {locale} placeholder.
-     *
-     * @return bool
      */
-    public function hasLocale()
+    public function hasLocale(): bool
     {
         return (bool) $this->detectedLocale;
     }

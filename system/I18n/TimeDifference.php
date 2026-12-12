@@ -297,10 +297,8 @@ class TimeDifference
      * Allow property-like checking for our calculated values.
      *
      * @param string $name
-     *
-     * @return bool
      */
-    public function __isset($name)
+    public function __isset($name): bool
     {
         $name   = ucfirst(strtolower($name));
         $method = "get{$name}";

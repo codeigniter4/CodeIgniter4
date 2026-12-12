@@ -91,11 +91,9 @@ class FormatRules
      *
      * @param string|null $str
      *
-     * @return bool
-     *
      * @see https://regex101.com/r/6N8dDY/1
      */
-    public function alpha_numeric_punct($str)
+    public function alpha_numeric_punct($str): bool
     {
         if ($str === null) {
             return false;

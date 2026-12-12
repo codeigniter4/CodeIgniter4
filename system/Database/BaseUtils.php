@@ -101,11 +101,9 @@ abstract class BaseUtils
     /**
      * Optimize Table
      *
-     * @return bool
-     *
      * @throws DatabaseException
      */
-    public function optimizeTable(string $tableName)
+    public function optimizeTable(string $tableName): bool
     {
         if ($this->optimizeTable === false) {
             if ($this->db->DBDebug) {
