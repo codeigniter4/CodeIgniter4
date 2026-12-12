@@ -53,6 +53,14 @@ trait DatabaseTestTrait
      */
     private static $doneSeed = false;
 
+    /**
+     * Cross-process lock so parallel random-order jobs do not migrate/regress
+     * the shared test database at the same time.
+     *
+     * @var resource|null
+     */
+    private static $dbTestLock;
+
     // --------------------------------------------------------------------
     // Staging
     // --------------------------------------------------------------------
@@ -64,6 +72,7 @@ trait DatabaseTestTrait
      */
     protected function setUpDatabase()
     {
+        $this->acquireDbTestLock();
         $this->loadDependencies();
         $this->setUpMigrate();
         $this->setUpSeed();
@@ -77,6 +86,41 @@ trait DatabaseTestTrait
     protected function tearDownDatabase()
     {
         $this->clearInsertCache();
+        $this->releaseDbTestLock();
+    }
+
+    /**
+     * @return void
+     */
+    private function acquireDbTestLock()
+    {
+        if (self::$dbTestLock !== null) {
+            return;
+        }
+
+        $lockFile = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'codeigniter4-db-test.lock';
+        $handle   = fopen($lockFile, 'c+b');
+
+        if ($handle === false) {
+            return;
+        }
+
+        flock($handle, LOCK_EX);
+        self::$dbTestLock = $handle;
+    }
+
+    /**
+     * @return void
+     */
+    private function releaseDbTestLock()
+    {
+        if (self::$dbTestLock === null) {
+            return;
+        }
+
+        flock(self::$dbTestLock, LOCK_UN);
+        fclose(self::$dbTestLock);
+        self::$dbTestLock = null;
     }
 
     /**

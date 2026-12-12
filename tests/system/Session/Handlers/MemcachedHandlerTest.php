@@ -39,11 +39,24 @@ final class MemcachedHandlerTest extends CIUnitTestCase
      */
     private array $sessionIds = [];
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        MemcachedHandler::resetPersistentConnections();
+
+        // Isolate space per process, random-test workers share one Memcached server
+        $this->sessionName = 'ci_session_' . getmypid();
+    }
+
     /**
      * @param array<string, bool|int|string|null> $options Replace values for `Config\Session`.
      */
     protected function getInstance($options = []): MemcachedHandler
     {
+        // Reset every client to avoid sharing one Memcached client
+        MemcachedHandler::resetPersistentConnections();
+
         $defaults = [
             'driver'            => $this->sessionDriver,
             'cookieName'        => $this->sessionName,
@@ -88,9 +101,9 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         MemcachedHandler::resetPersistentConnections();
     }
 
-    private function generateSessionId(string $prefix): string
+    private function generateSessionId(): string
     {
-        $sessionId          = $prefix . bin2hex(random_bytes(13));
+        $sessionId          = bin2hex(random_bytes(16));
         $this->sessionIds[] = $sessionId;
 
         return $sessionId;
@@ -121,7 +134,7 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $sessionId = '555556b43phsnnf8if6bo33b635e4447';
+        $sessionId = $this->generateSessionId();
 
         // Initial read to acquire lock and set session ID
         $this->assertSame('', $handler->read($sessionId));
@@ -144,20 +157,21 @@ final class MemcachedHandlerTest extends CIUnitTestCase
 
     public function testReadEmptySession(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertSame('', $handler->read('123456b43phsnnf8if6bo33b635e4321'));
+        $this->assertSame('', $handler->read($sessionId));
 
         $handler->close();
     }
 
     public function testValidateIdAcceptsExistingItem(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $sessionId = '555556b43phsnnf8if6bo33b635e4448';
         $handler->read($sessionId);
 
         $data = <<<'DATA'
@@ -171,10 +185,11 @@ final class MemcachedHandlerTest extends CIUnitTestCase
 
     public function testValidateIdRejectsUnknownId(): void
     {
-        $handler = $this->getInstance();
+        $sessionId = $this->generateSessionId();
+        $handler   = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $this->assertFalse($handler->validateId('123456b43phsnnf8if6bo33b635e4321'));
+        $this->assertFalse($handler->validateId($sessionId));
 
         $handler->close();
     }
@@ -190,7 +205,7 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $sessionId = $this->generateSessionId('666666');
+        $sessionId = $this->generateSessionId();
 
         $this->assertSame('', $handler->read($sessionId));
 
@@ -209,8 +224,8 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $oldSessionId = $this->generateSessionId('777777');
-        $newSessionId = $this->generateSessionId('888888');
+        $oldSessionId = $this->generateSessionId();
+        $newSessionId = $this->generateSessionId();
 
         $this->assertSame('', $handler->read($oldSessionId));
 
@@ -234,8 +249,8 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $oldSessionId = $this->generateSessionId('999999');
-        $newSessionId = $this->generateSessionId('aaaaaa');
+        $oldSessionId = $this->generateSessionId();
+        $newSessionId = $this->generateSessionId();
 
         $this->assertSame('', $handler->read($oldSessionId));
 
@@ -279,8 +294,8 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $handler = $this->getInstance();
         $handler->open($this->sessionSavePath, $this->sessionName);
 
-        $firstSessionId  = $this->generateSessionId('bbbbbb');
-        $secondSessionId = $this->generateSessionId('cccccc');
+        $firstSessionId  = $this->generateSessionId();
+        $secondSessionId = $this->generateSessionId();
 
         $firstData = '__ci_last_regenerate|i:1664607454;user|s:5:"alice";';
         $this->assertSame('', $handler->read($firstSessionId));
@@ -291,6 +306,15 @@ final class MemcachedHandlerTest extends CIUnitTestCase
         $this->assertTrue($handler->open($this->sessionSavePath, $this->sessionName));
         $this->assertSame($firstData, $handler->read($firstSessionId));
         $this->assertSame('', $handler->read($secondSessionId));
+
+        $memcached = $this->getPrivateProperty($handler, 'memcached');
+        $this->assertInstanceOf(Memcached::class, $memcached);
+
+        $prefix = 'ci_session:' . $this->sessionName . ':';
+        $this->assertFalse($memcached->get($prefix . $firstSessionId . ':lock'));
+        $this->assertSame(Memcached::RES_NOTFOUND, $memcached->getResultCode());
+        $memcached->get($prefix . $secondSessionId . ':lock');
+        $this->assertSame(Memcached::RES_SUCCESS, $memcached->getResultCode());
 
         // Another handler should be able to acquire the lock for the first session ID
         $handler2 = $this->getInstance();
