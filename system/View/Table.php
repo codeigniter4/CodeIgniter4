@@ -463,7 +463,7 @@ class Table
         }
 
         foreach ($object->getResultArray() as $row) {
-            $this->rows[] = $this->_prepArgs($row);
+            $this->addRow($row);
         }
     }
 
@@ -480,7 +480,7 @@ class Table
             $this->heading = $this->_prepArgs(array_shift($data));
         }
 
-        foreach ($data as &$row) {
+        foreach ($data as $row) {
             $this->addRow($row);
         }
     }

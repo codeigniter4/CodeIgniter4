@@ -395,6 +395,33 @@ final class TableTest extends CIUnitTestCase
         $this->assertSame($expected, $this->table->rows[1]);
     }
 
+    public function testSetFromObjectWithSyncRowsWithHeading(): void
+    {
+        $dummy           = new stdClass();
+        $dummy->connID   = null;
+        $dummy->resultID = null;
+
+        $DBResult = new DBResultDummy($dummy->connID, $dummy->resultID); // @phpstan-ignore argument.type, argument.type
+
+        $this->table->setSyncRowsWithHeading(true)
+            ->setHeading(['email' => 'Email'])
+            ->setFromDBResult($DBResult); // @phpstan-ignore method.notFound
+
+        $this->assertSame(
+            [
+                'email' => [
+                    'data' => 'Email',
+                ],
+            ],
+            $this->table->heading,
+        );
+
+        $this->assertSame([
+            ['email' => ['data' => 'john@doe.com']],
+            ['email' => ['data' => 'foo@bar.com']],
+        ], $this->table->rows);
+    }
+
     public function testGenerate(): void
     {
         // Prepare the data
@@ -807,7 +834,6 @@ final class TableTest extends CIUnitTestCase
         $this->table->setSyncRowsWithHeading(true);
 
         $generated = $this->table->generate([$row]);
-
         $this->assertStringContainsString($expectContainsString, $generated);
     }
 
@@ -858,6 +884,32 @@ final class TableTest extends CIUnitTestCase
                 'expectContainsString' => '<td>30</td><td>Fred</td><td></td>',
             ],
         ];
+    }
+
+    public function testGenerateFromDBResultWithSyncAndAutoHeading(): void
+    {
+        $dummy           = new stdClass();
+        $dummy->connID   = null;
+        $dummy->resultID = null;
+        $result        = new DBResultDummy($dummy->connID, $dummy->resultID); // @phpstan-ignore argument.type, argument.type (deliberately null, exercising the fallback path)
+
+        $this->table->autoHeading = true;
+        $this->table->setSyncRowsWithHeading(true);
+
+        $generated = $this->table->generate($result);
+
+        $this->assertStringContainsString(
+            '<th>name</th><th>email</th>',
+            $generated,
+        );
+        $this->assertStringNotContainsString(
+            '<td>John Doe</td><td>john@doe.com</td>',
+            $generated,
+        );
+        $this->assertStringNotContainsString(
+            '<td>Foo Bar</td><td>foo@bar.com</td>',
+            $generated,
+        );
     }
 
     /**
