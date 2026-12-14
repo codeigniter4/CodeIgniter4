@@ -441,9 +441,6 @@ final class BaseConfigTest extends CIUnitTestCase
         $this->assertSame('bar', $config->foo);
     }
 
-    /**
-     * @psalm-suppress UndefinedClass
-     */
     public function testDiscoveryNotEnabledWillNotPopulateRegistrarsArray(): void
     {
         /** @var MockObject&Modules $modules */
@@ -456,9 +453,6 @@ final class BaseConfigTest extends CIUnitTestCase
         $this->assertSame([], $config::$registrars);
     }
 
-    /**
-     * @psalm-suppress UndefinedClass
-     */
     public function testRedoingDiscoveryWillStillSetDidDiscoveryPropertyToTrue(): void
     {
         /** @var FileLocator&MockObject $locator */

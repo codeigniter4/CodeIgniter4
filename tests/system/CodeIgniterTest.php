@@ -136,9 +136,6 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertStringContainsString('You want to see "about" page.', (string) $output);
     }
 
-    /**
-     * @psalm-suppress UndefinedClass
-     */
     public function testRun404Override(): void
     {
         $superglobals = service('superglobals');

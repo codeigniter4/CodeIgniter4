@@ -38,12 +38,6 @@
                 <directory name="system/Entity/Cast" />
             </errorLevel>
         </NoValue>
-        <UndefinedDocblockClass>
-            <errorLevel type="suppress">
-                <directory name="system/DataCaster/Cast" />
-                <directory name="system/Entity/Cast" />
-            </errorLevel>
-        </UndefinedDocblockClass>
         <PluginIssue name="MissingParentCall" errorLevel="suppress" />
         <UndefinedGlobalVariable>
             <errorLevel type="suppress">
