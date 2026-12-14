@@ -60,7 +60,7 @@ class Result extends BaseResult
      * @return false
      */
     #[Override]
-    public function dataSeek(int $n = 0)
+    public function dataSeek(int $n = 0): bool
     {
         // We can't support data seek by oci
         return false;

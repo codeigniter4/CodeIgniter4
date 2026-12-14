@@ -108,7 +108,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    public function dataSeek(int $n = 0)
+    public function dataSeek(int $n = 0): bool
     {
         return $this->resultID->data_seek($n);
     }
