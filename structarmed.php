@@ -20,7 +20,6 @@ use Boundwize\StructArmed\Rule\Rules\Class_\MustBeFinalRule;
 use Boundwize\StructArmed\Rule\Rules\Function_\MustHaveReturnTypeFunctionRule;
 use CodeIgniter\Cache\ResponseCache;
 use CodeIgniter\Database\BaseResult;
-use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\DataCaster\DataCaster;
 use CodeIgniter\DataConverter\DataConverter;
 use CodeIgniter\Entity\Cast\CastInterface;
@@ -148,9 +147,6 @@ return Architecture::define()
     ])
     ->skipClassViolation(DataConverter::class, [
         Entity::class,
-    ])
-    ->skipClassViolation(Entity::class, [
-        BinaryValue::class,
     ])
     ->skipClassViolation(URICast::class, [
         URI::class,
