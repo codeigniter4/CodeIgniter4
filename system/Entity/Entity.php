@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace CodeIgniter\Entity;
 
 use BackedEnum;
-use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\DataCaster\DataCaster;
 use CodeIgniter\Entity\Cast\ArrayCast;
 use CodeIgniter\Entity\Cast\BooleanCast;
@@ -463,12 +462,6 @@ class Entity implements JsonSerializable
             // Check for Entity instance (use raw values, recursive)
             if ($data instanceof self) {
                 $objectData = $data->toRawArray(false, true);
-            } elseif ($data instanceof BinaryValue) {
-                // The change snapshot must be JSON-safe even for arbitrary bytes.
-                return [
-                    '__class'  => $data::class,
-                    '__binary' => base64_encode($data->getValue()),
-                ];
             } elseif ($data instanceof UnitEnum) {
                 return [
                     '__class' => $data::class,
