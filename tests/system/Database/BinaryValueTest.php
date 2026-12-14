@@ -44,4 +44,9 @@ final class BinaryValueTest extends CIUnitTestCase
 
         $this->assertSame($binary, $binaryValue->getValue());
     }
+
+    public function testJsonEncodesEvenValidTextAsBase64(): void
+    {
+        $this->assertSame('"aGVsbG8="', json_encode(new BinaryValue('hello')));
+    }
 }

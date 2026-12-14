@@ -13,10 +13,13 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Database;
 
+use JsonSerializable;
+use Override;
+
 /**
  * Explicit binary data, encoded or bound by the database driver.
  */
-final readonly class BinaryValue
+final readonly class BinaryValue implements JsonSerializable
 {
     public function __construct(private string $binary)
     {
@@ -25,5 +28,11 @@ final readonly class BinaryValue
     public function getValue(): string
     {
         return $this->binary;
+    }
+
+    #[Override]
+    public function jsonSerialize(): string
+    {
+        return base64_encode($this->binary);
     }
 }

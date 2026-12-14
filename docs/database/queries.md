@@ -175,6 +175,10 @@ try {
 
 The `escape()` method also accepts `BinaryValue`. When building SQL manually, `$db->escape(new BinaryValue($bytes))` returns a complete driver-specific expression; do not surround that expression with quotes. `escapeString()` and `escapeLikeString()` remain text APIs.
 
+When you call `json_encode()`, each `BinaryValue` becomes a Base64 string, even inside an Entity. For example, `json_encode(new BinaryValue("\0\xff"))` returns `"AP8="`. PHP's `serialize()` preserves the original bytes. Use `getValue()` to access them.
+
+The [Model's `binary` cast](../models/model.md#binary) returns raw bytes as a PHP string when reading from the database. If you need Base64 in a JSON response, call `base64_encode()` on that string before encoding the response.
+
 Use a suitable database column type: `BLOB`/`VARBINARY` for MySQL, `bytea` for PostgreSQL, `BLOB` for SQLite, `varbinary` for SQL Server, and `RAW` or `BLOB` for Oracle. Database restrictions still apply, such as a fixed-length column's size or Oracle's requirement to use `DBMS_LOB.COMPARE` instead of ordinary equality for LOB values.
 
 On Oracle, `query()` and the Query Builder's `insert()`, `update()`, `delete()`, and `where()` conditions bind `BinaryValue` parameters natively, including large and empty BLOBs. Batch data, subqueries, `escape()`, and `getCompiled*()` embed the value as a SQL literal instead, which Oracle limits to a non-empty `RAW` value of 2000 bytes. Write larger or empty Oracle binary values with a regular `insert()` or `update()`, or with a prepared query.

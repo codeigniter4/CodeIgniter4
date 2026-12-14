@@ -2647,6 +2647,26 @@ final class EntityTest extends CIUnitTestCase
         $this->assertTrue($entity->hasChanged('newProp'));
     }
 
+    public function testJsonEncodesBinaryValuesAsBase64(): void
+    {
+        $entity = new Entity(['payload' => new BinaryValue("\0\xff"), 'items' => [new BinaryValue('')]]);
+
+        $this->assertSame('{"payload":"AP8=","items":[""]}', json_encode($entity));
+    }
+
+    public function testSerializationPreservesBinaryValues(): void
+    {
+        $entity = new Entity(['payload' => new BinaryValue("\0\xff"), 'items' => [new BinaryValue('')]]);
+        $entity->syncOriginal();
+
+        $restored = unserialize(serialize($entity));
+
+        $this->assertInstanceOf(Entity::class, $restored);
+        $this->assertSame("\0\xff", $restored->payload->getValue());
+        $this->assertSame('', $restored->items[0]->getValue());
+        $this->assertFalse($restored->hasChanged());
+    }
+
     public function testHasChangedComparesBinaryValuesByBytes(): void
     {
         $entity = new Entity(['payload' => new BinaryValue("\0\xff"), 'items' => [new BinaryValue('')]]);
