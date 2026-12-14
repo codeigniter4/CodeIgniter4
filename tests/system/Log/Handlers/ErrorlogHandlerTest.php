@@ -43,7 +43,7 @@ final class ErrorlogHandlerTest extends CIUnitTestCase
      *
      * @return ErrorlogHandler&MockObject
      */
-    private function getMockedHandler(array $config = [])
+    private function getMockedHandler(array $config = []): MockObject
     {
         return $this->getMockBuilder(ErrorlogHandler::class)
             ->onlyMethods(['errorLog'])
