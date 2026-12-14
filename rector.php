@@ -177,6 +177,22 @@ return RectorConfig::configure()
             __DIR__ . '/tests/system/Models/CountAllModelTest.php',
         ],
 
+        // interface contracts are typed together with their interface in separate PRs
+        BoolReturnTypeFromBooleanConstReturnsRector::class => [
+            __DIR__ . '/system/Database/OCI8/Result.php',
+            __DIR__ . '/system/Database/SQLSRV/Connection.php',
+            __DIR__ . '/system/Database/SQLSRV/Result.php',
+            __DIR__ . '/system/Test/Mock/MockConnection.php',
+            __DIR__ . '/system/Test/Mock/MockResult.php',
+        ],
+        BoolReturnTypeFromBooleanStrictReturnsRector::class => [
+            __DIR__ . '/system/Database/Postgre/Result.php',
+        ],
+        StringReturnTypeFromStrictStringReturnsRector::class => [
+            __DIR__ . '/system/Encryption/Handlers/OpenSSLHandler.php',
+            __DIR__ . '/system/Encryption/Handlers/SodiumHandler.php',
+        ],
+
         // to be applied in separate PRs to ease review
         NegatedAndsToPositiveOrsRector::class,
         SafeDeclareStrictTypesRector::class,

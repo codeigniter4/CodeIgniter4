@@ -74,7 +74,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    public function dataSeek(int $n = 0): bool
+    public function dataSeek(int $n = 0)
     {
         return pg_result_seek($this->resultID, $n);
     }

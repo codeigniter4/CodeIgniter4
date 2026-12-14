@@ -149,9 +149,11 @@ class MockConnection extends BaseConnection
 
     /**
      * Select a specific database table to use.
+     *
+     * @return bool
      */
     #[Override]
-    public function setDatabase(string $databaseName): bool
+    public function setDatabase(string $databaseName)
     {
         $this->database = $databaseName;
 

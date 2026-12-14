@@ -83,7 +83,7 @@ class OpenSSLHandler extends BaseHandler
      * {@inheritDoc}
      */
     #[Override]
-    public function encrypt(#[SensitiveParameter] $data, #[SensitiveParameter] $params = null): string
+    public function encrypt(#[SensitiveParameter] $data, #[SensitiveParameter] $params = null)
     {
         // Allow key override
         $key = $params !== null
@@ -120,7 +120,7 @@ class OpenSSLHandler extends BaseHandler
      * {@inheritDoc}
      */
     #[Override]
-    public function decrypt($data, #[SensitiveParameter] $params = null): string
+    public function decrypt($data, #[SensitiveParameter] $params = null)
     {
         // Allow key override
         $key = $params !== null
