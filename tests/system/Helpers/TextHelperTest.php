@@ -186,6 +186,8 @@ final class TextHelperTest extends CIUnitTestCase
 
         $this->assertSame('&#8230;', word_limiter($this->longString, 0));
         $this->assertSame('&hellip;', word_limiter($this->longString, -1, '&hellip;'));
+        $this->assertSame('&#8230;', word_limiter($this->mbLongString, 0));
+        $this->assertSame('&hellip;', word_limiter($this->mbLongString, -1, '&hellip;'));
         $this->assertSame('', word_limiter('', 0));
         $this->assertSame('   ', word_limiter('   ', -1));
     }
