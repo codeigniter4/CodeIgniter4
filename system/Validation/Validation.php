@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Validation;
 
 use Closure;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Exceptions\LogicException;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
@@ -454,7 +455,7 @@ class Validation implements ValidationInterface
         if (in_array('permit_empty', $rules, true)) {
             if (
                 ! in_array('required', $rules, true)
-                && (is_array($value) ? $value === [] : trim((string) $value) === '')
+                && $this->isEmptyValue($value)
             ) {
                 $passed = true;
 
@@ -488,6 +489,19 @@ class Validation implements ValidationInterface
         }
 
         return $rules;
+    }
+
+    private function isEmptyValue(mixed $value): bool
+    {
+        if (is_array($value)) {
+            return $value === [];
+        }
+
+        if ($value instanceof BinaryValue) {
+            return $value->getValue() === '';
+        }
+
+        return trim((string) $value) === '';
     }
 
     /**
@@ -801,7 +815,21 @@ class Validation implements ValidationInterface
                         // Validate the placeholder field
                         $dbGroup = $data['DBGroup'] ?? null;
                         if (! $validator->check($data[$field], $placeholderRules, [], $dbGroup)) {
-                            // if fails, do nothing
+                            // Uniqueness rules resolve binary placeholders from the data.
+                            // Drop the reference so they cannot use a rejected value.
+                            if (
+                                $data[$field] instanceof BinaryValue
+                                && preg_match('/^is_(?:not_)?unique\[/i', $row) === 1
+                            ) {
+                                $row = str_replace('{' . $field . '}', '', $row);
+                            }
+
+                            continue;
+                        }
+
+                        // A binary value cannot be written into the rule string.
+                        // The rules that support it read it from the data instead.
+                        if ($data[$field] instanceof BinaryValue) {
                             continue;
                         }
 

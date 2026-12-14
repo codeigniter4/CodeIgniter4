@@ -16,8 +16,10 @@ namespace CodeIgniter\Database\OCI8;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\Query;
+use CodeIgniter\Database\QueryInterface;
 use CodeIgniter\Database\TableName;
 use ErrorException;
+use OCILob;
 use Override;
 use stdClass;
 
@@ -229,6 +231,62 @@ class Connection extends BaseConnection
     }
 
     /**
+     * Binds binary values instead of embedding them in Oracle text literals.
+     *
+     * @return false|resource
+     */
+    #[Override]
+    protected function executeQuery(QueryInterface $query)
+    {
+        if (! $query instanceof Query) {
+            return parent::executeQuery($query);
+        }
+
+        [$sql, $parameters] = $query->getBinaryQuery(BinaryParameterBinder::parameterName(...));
+
+        if ($parameters === []) {
+            return parent::executeQuery($query);
+        }
+
+        $cleanup = [];
+        $values  = [];
+        $reset   = $this->resetStmtId;
+
+        try {
+            $this->stmtId = oci_parse($this->connID, $sql);
+
+            if ($this->stmtId === false) {
+                return false;
+            }
+
+            foreach ($parameters as $name => $binary) {
+                $values[$name] = $binary->getValue();
+
+                BinaryParameterBinder::bind($this->connID, $this->stmtId, ':' . $name, $values[$name], $cleanup);
+            }
+
+            $this->resetStmtId = false;
+
+            return $this->execute($sql);
+        } catch (ErrorException $e) {
+            $error     = $this->error();
+            $exception = $this->createDatabaseException($error['message'] !== '' ? $error['message'] : $e->getMessage(), $error['code'], $e);
+            if ($this->DBDebug) {
+                throw $exception;
+            }
+            $this->lastException = $exception;
+
+            return false;
+        } finally {
+            $this->resetStmtId = $reset;
+
+            foreach ($cleanup as $free) {
+                $free();
+            }
+        }
+    }
+
+    /**
      * Ping the database connection.
      */
     #[Override]
@@ -353,6 +411,27 @@ class Connection extends BaseConnection
         $tableName = $match[1] ?? '';
 
         return str_starts_with($tableName, '"') ? trim($tableName, '"') : strtoupper($tableName);
+    }
+
+    #[Override]
+    public function decodeBinary(mixed $value): string
+    {
+        if ($value instanceof OCILob) {
+            $bytes = $value->load();
+            if ($bytes === false) {
+                throw new DatabaseException('Unable to read a binary LOB.');
+            }
+
+            return $bytes;
+        }
+
+        return parent::decodeBinary($value);
+    }
+
+    #[Override]
+    protected function _escapeBinary(string $binary): string
+    {
+        return ($binary === '') ? 'EMPTY_BLOB()' : "HEXTORAW('" . bin2hex($binary) . "')";
     }
 
     /**

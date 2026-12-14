@@ -444,6 +444,12 @@ class Connection extends BaseConnection
         return $this->connID->affected_rows ?? 0;
     }
 
+    #[Override]
+    protected function _escapeBinary(string $binary): string
+    {
+        return "X'" . bin2hex($binary) . "'";
+    }
+
     /**
      * Platform-dependant string escape
      */

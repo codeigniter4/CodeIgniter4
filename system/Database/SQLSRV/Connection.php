@@ -258,6 +258,12 @@ class Connection extends BaseConnection
         sqlsrv_close($this->connID);
     }
 
+    #[Override]
+    protected function _escapeBinary(string $binary): string
+    {
+        return '0x' . bin2hex($binary);
+    }
+
     /**
      * Platform-dependant string escape
      */

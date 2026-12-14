@@ -361,7 +361,7 @@ When retrieving data from a database, data of integer type may be converted to s
 Model Field Casting allows you to convert data retrieved from a database into the appropriate PHP type.
 
 !!! important "Important"
-    If you use this feature with the [Entity](entities.md), do not use [Entity Property Casting](entities.md#property-casting). Using both at the same time does not work.
+    If you use this feature with the [Entity](entities.md), do not use [Entity Property Casting](entities.md#property-casting). Using both at the same time does not work. The only exception is the Model [`binary`](#binary) cast, which may be combined with an Entity cast that formats the resulting bytes, such as a UUID cast.
 
     Entity Property Casting works at (1)(4), but this casting works at (2)(3):
 
@@ -414,9 +414,101 @@ The following types are provided by default. Add a question mark at the beginnin
 | `timestamp`            | Time           | int type (UNIX timestamp) |
 | `uri`                  | URI            | string type               |
 | `enum`                 | Enum           | string/int type           |
+| `binary`               | string (bytes) | binary/BLOB/bytea type     |
 | `encrypted`            | string         | string/text type          |
 | `encrypted-json`       | stdClass       | string/text type          |
 | `encrypted-json-array` | array          | string/text type          |
+
+#### binary
+
+!!! success "Available from version 4.8.0"
+
+Casting as `binary` returns the original bytes as a PHP string and wraps values in `CodeIgniter\Database\BinaryValue` for database writes. It supports empty strings and arbitrary bytes without guessing from NUL bytes or UTF-8 validity. The connection decodes PostgreSQL `bytea` results and Oracle LOBs through `decodeBinary()`. Use `?binary` to allow `null`.
+
+```php
+<?php
+
+use CodeIgniter\Model;
+
+class DocumentModel extends Model
+{
+    protected $table            = 'documents';
+    protected $useAutoIncrement = false;
+    protected $allowedFields    = ['name', 'payload'];
+    protected array $casts      = [
+        'id'      => 'binary',
+        'payload' => '?binary',
+    ];
+}
+```
+
+With the built-in `binary` cast on the primary key, `find()`, `update()`, `delete()` and `withLockedRow()` accept the key's raw bytes as a string or a `BinaryValue`. The first three methods also accept lists of keys. As with `insert()`, passing an integer as a binary key throws an `InvalidArgumentException`. For example, `'0'` is a valid single byte, while `0` is an integer. See [Primary Key Validation](#primary-key-validation). For fixed-length columns, supply the full number of bytes.
+
+With `$useAutoIncrement = false`, `insert()` and `getInsertID()` return the binary key as a `BinaryValue`. Call `getValue()` to retrieve its bytes. The Model also wraps the key returned by `getIdValue()` so that `save()` can locate the row. An application-defined handler named `binary` keeps its own behavior.
+
+The built-in cast also applies to the index in `updateBatch()`, fields supplied to `replace()` and lookup attributes in `firstOrInsert()`.
+For Query Builder conditions, wrap the bytes explicitly, as in `$model->where('id', new BinaryValue($id))->first()`.
+
+##### Validation and Callbacks
+
+On writes, casting runs before validation and Model callbacks. Both receive a `BinaryValue` for each non-null binary field. See [Rules for Binary Values](../libraries/validation.md#rules-for-binary-values) for the supported rules.
+
+```php
+<?php
+
+use CodeIgniter\Model;
+
+class DocumentModel extends Model
+{
+    protected $table            = 'documents';
+    protected $useAutoIncrement = false;
+    protected $allowedFields    = ['name', 'digest'];
+    protected array $casts      = ['id' => 'binary', 'digest' => 'binary'];
+    protected $validationRules  = [
+        'id'     => 'required|exact_length[16]',
+        'digest' => 'required|exact_length[32]',
+        'name'   => 'required|is_unique[documents.name,id,{id}]',
+    ];
+}
+```
+
+When using `{id}` to exclude the current record, include the ID in the data being validated, for example `$model->update($id, ['id' => $id, 'name' => $name])`. The first argument to `update()` only selects the rows. An Entity saved with `$updateOnlyChanged = true` may omit its unchanged ID. When calling `$model->validate()` directly, pass a `BinaryValue` for each binary field because this method validates plain strings as text.
+
+A callback that sets a binary field must wrap the bytes itself because the cast has already run. After the last `beforeInsert`, `beforeUpdate` or corresponding batch callback, the Model throws a `DataException` if a binary field contains anything other than a `BinaryValue` or, for `?binary`, `null`. The following callback generates an ID after validation, so the validation rules must allow an absent ID.
+
+```php
+<?php
+
+use CodeIgniter\Database\BinaryValue;
+use CodeIgniter\Model;
+
+class DocumentModel extends Model
+{
+    protected $table            = 'documents';
+    protected $useAutoIncrement = false;
+    protected $allowedFields    = ['name'];
+    protected array $casts      = ['id' => 'binary'];
+    protected $beforeInsert     = ['generateId'];
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    protected function generateId(array $data): array
+    {
+        $data['data']['id'] ??= new BinaryValue(random_bytes(16));
+
+        return $data;
+    }
+}
+```
+
+Model events receive binary keys in `id` as a `BinaryValue` or a list of them, according to the [event](#model-events). In `afterFind`, the returned rows in `data` already contain decoded PHP values or Entities. When using the ID as a cache key, encode its bytes with `bin2hex($id->getValue())`.
+
+The Model accepts arrays, objects and Entities. An Entity UUID cast can format the bytes as a UUID string. Pass the original bytes or `$model->getIdValue($entity)` to `find()`. The Model does not parse a formatted UUID.
+
+The [chunk methods](#processing-large-amounts-of-data) return driver values without Model casting. Use `$this->db->decodeBinary($value)` to obtain the bytes. The cursor in `chunkById()` and `chunkRowsById()` handles binary primary keys automatically.
 
 #### float
 
@@ -920,7 +1012,7 @@ $userModel
 
 #### replace()
 
-Pass an associative array to `replace($data)` to perform the Query Builder's `CodeIgniter\Database\BaseBuilder::replace()` operation. The model validates the supplied data and handles timestamps, but does not trigger model callbacks.
+Pass an associative array to `replace($data)` to perform the Query Builder's `CodeIgniter\Database\BaseBuilder::replace()` operation. The model validates the supplied data and handles timestamps, but does not trigger model callbacks. Since v4.8.0, it applies the built-in [`binary` cast](#binary) before validation. Other field casts are skipped.
 
 Since v4.7.6, fields outside [$allowedFields](#allowedfields) are discarded when field protection is enabled, except for a supplied [$primaryKey](#primarykey). Supplied timestamp values not listed in [$allowedFields](#allowedfields) are discarded and, when timestamps are enabled, replaced by generated ones. Pass `true` as the second argument to return the SQL instead of executing it.
 
@@ -1060,7 +1152,7 @@ $user = $userModel->firstOrInsert(
 // or false if something went wrong
 ```
 
-`$attributes` is used as the WHERE condition for the lookup. If no record is found, a new row is inserted using the merged result of `$attributes` and `$values`. The `$values` data is only applied during insertion and is ignored when a matching record already exists.
+`$attributes` is used as the WHERE condition for the lookup. Fields with the built-in [`binary` cast](#binary) accept raw bytes in arrays, objects and Entities. If no record is found, a new row is inserted using the merged result of `$attributes` and `$values`. The `$values` data is only applied during insertion and is ignored when a matching record already exists.
 
 ```php
 <?php
@@ -1124,7 +1216,9 @@ When saving data, if you pass [Time](../libraries/time.md) instances, they are c
 
 !!! success "Available from version 4.7.0"
 
-The `insert()`, `insertBatch()` (when [$useAutoIncrement](#useautoincrement) is `false`), `update()`, and `delete()` methods validate primary key values before executing database queries. Invalid values such as `null`, `0`, `'0'`, empty strings, booleans, empty arrays, or nested arrays will throw an `InvalidArgumentException` with a specific error message.
+When [$useAutoIncrement](#useautoincrement) is `false`, `insert()` and `insertBatch()` validate the primary key in each row. The `update()` and `delete()` methods validate the IDs supplied as their first argument. Passing `null` as that argument lets you select rows with a condition such as `where()`.
+
+Invalid IDs such as `0`, `'0'`, empty strings, booleans, empty arrays, or nested arrays throw an `InvalidArgumentException`. Since v4.8.0, a [binary key](#binary) passes this check if it contains at least one byte, including the single byte `'0'`.
 
 If you need to customize this behavior (e.g., to allow `0` as a valid primary key for legacy systems), you can override the `validateID()` method in your model.
 
@@ -1544,7 +1638,7 @@ $users = $userModel->asObject('User')->where('status', 'active')->findAll();
 Sometimes, you need to process large amounts of data and would run the risk of running out of memory. This is best used during cron jobs, data exports, or other large tasks. To make this simpler, you can process the data in smaller, manageable pieces using the methods below.
 
 !!! note "Note"
-    The `chunk()`, `chunkRows()`, `chunkById()`, and `chunkRowsById()` methods do not trigger Model callbacks.
+    The `chunk()`, `chunkRows()`, `chunkById()`, and `chunkRowsById()` methods do not trigger Model callbacks and do not apply [Model Field Casting](#model-field-casting). Rows hold the values returned by the database driver.
 
 #### chunk()
 
