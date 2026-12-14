@@ -558,11 +558,9 @@ class Connection extends BaseConnection
 
     /**
      * Select a specific database table to use.
-     *
-     * @return bool
      */
     #[Override]
-    public function setDatabase(?string $databaseName = null)
+    public function setDatabase(?string $databaseName = null): bool
     {
         if ($databaseName === null || $databaseName === '') {
             $databaseName = $this->database;

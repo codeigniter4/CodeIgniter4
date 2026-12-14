@@ -63,10 +63,8 @@ interface ConnectionInterface
 
     /**
      * Select a specific database table to use.
-     *
-     * @return bool
      */
-    public function setDatabase(string $databaseName);
+    public function setDatabase(string $databaseName): bool;
 
     /**
      * Returns the name of the current database being used.
