@@ -377,7 +377,7 @@ final class URITest extends CIUnitTestCase
         $uri = new URI($url);
 
         $this->expectException(HTTPException::class);
-        $this->expectExceptionMessage(lang('HTTP.invalidPort', [0]));
+        $this->expectExceptionMessage('Ports must be between 1 and 65535. Given: 0');
 
         $uri->setPort(0);
     }
