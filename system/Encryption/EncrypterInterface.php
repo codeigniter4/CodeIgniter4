@@ -29,11 +29,9 @@ interface EncrypterInterface
      * @param string                           $data   Input data
      * @param array<string, mixed>|string|null $params Overridden parameters, specifically the key
      *
-     * @return string
-     *
      * @throws EncryptionException
      */
-    public function encrypt(#[SensitiveParameter] $data, #[SensitiveParameter] $params = null);
+    public function encrypt(#[SensitiveParameter] $data, #[SensitiveParameter] $params = null): string;
 
     /**
      * Decrypt - convert ciphertext into plaintext
@@ -41,9 +39,7 @@ interface EncrypterInterface
      * @param string                           $data   Encrypted data
      * @param array<string, mixed>|string|null $params Overridden parameters, specifically the key
      *
-     * @return string
-     *
      * @throws EncryptionException
      */
-    public function decrypt($data, #[SensitiveParameter] $params = null);
+    public function decrypt($data, #[SensitiveParameter] $params = null): string;
 }
