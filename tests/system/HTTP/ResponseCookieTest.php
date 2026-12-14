@@ -344,6 +344,7 @@ final class ResponseCookieTest extends CIUnitTestCase
         $options = $cookie->getOptions();
         $this->assertTrue($options['secure']);
         $this->assertTrue($options['httponly']);
+        $this->assertArrayHasKey('samesite', $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('None', $options['samesite']);
     }
 

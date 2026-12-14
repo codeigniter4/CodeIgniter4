@@ -31,6 +31,7 @@ final class IniTestTraitTest extends CIUnitTestCase
     {
         $this->backupIniValues(['highlight.default']);
         $backup = $this->getPrivateProperty($this, 'iniSettings');
+        $this->assertArrayHasKey('highlight.default', $backup, 'Existing keys are: ' . implode(', ', array_keys($backup)));
         $this->assertSame('#0000BB', $backup['highlight.default']);
 
         ini_set('highlight.default', '#FFFFFF');

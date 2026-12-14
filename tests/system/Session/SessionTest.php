@@ -102,6 +102,7 @@ final class SessionTest extends CIUnitTestCase
         $session->start();
 
         $session->set('foo', 'bar');
+        $this->assertArrayHasKey('foo', $_SESSION, 'Existing keys are: ' . implode(', ', array_keys($_SESSION)));
 
         $this->assertSame('bar', $_SESSION['foo']);
     }
@@ -115,8 +116,10 @@ final class SessionTest extends CIUnitTestCase
             'foo' => 'bar',
             'bar' => 'baz',
         ]);
+        $this->assertArrayHasKey('foo', $_SESSION, 'Existing keys are: ' . implode(', ', array_keys($_SESSION)));
 
         $this->assertSame('bar', $_SESSION['foo']);
+        $this->assertArrayHasKey('bar', $_SESSION, 'Existing keys are: ' . implode(', ', array_keys($_SESSION)));
         $this->assertSame('baz', $_SESSION['bar']);
         $this->assertArrayNotHasKey('__ci_vars', $_SESSION);
     }
@@ -225,6 +228,7 @@ final class SessionTest extends CIUnitTestCase
         $session->start();
 
         $session->set('foo', 'bar');
+        $this->assertArrayHasKey('foo', $_SESSION, 'Existing keys are: ' . implode(', ', array_keys($_SESSION)));
 
         $this->assertSame('bar', $_SESSION['foo']);
     }
