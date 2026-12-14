@@ -17,12 +17,15 @@ use Closure;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Database\BaseResult;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Database\ConnectionInterface;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\Exceptions\DataException;
 use CodeIgniter\Database\Exceptions\UniqueConstraintViolationException;
 use CodeIgniter\Database\Query;
 use CodeIgniter\Database\RawSql;
+use CodeIgniter\DataCaster\Cast\BinaryCast;
+use CodeIgniter\DataConverter\DataConverter;
 use CodeIgniter\Entity\Entity;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use CodeIgniter\Exceptions\InvalidArgumentException;
@@ -520,32 +523,79 @@ class Model extends BaseModel
     #[Override]
     public function getIdValue($row)
     {
-        if (is_object($row)) {
-            // Get the raw or mapped primary key value of the Entity.
-            if ($row instanceof Entity && $row->{$this->primaryKey} !== null) {
-                $cast = $row->cast();
+        // A row holds a single key. Read its bytes before an Entity cast formats them.
+        if ($this->hasBinaryPrimaryKey()) {
+            $id = $this->extractIdValue($row);
 
-                // Disable Entity casting, because raw primary key value is needed for database.
-                $row->cast(false);
+            return $id === null ? null : BinaryCast::set($id);
+        }
 
+        if ($row instanceof Entity && $row->{$this->primaryKey} === null) {
+            return null;
+        }
+
+        return $this->extractIdValue($row);
+    }
+
+    #[Override]
+    public function find($id = null)
+    {
+        return parent::find($this->prepareBinaryId($id));
+    }
+
+    #[Override]
+    public function delete($id = null, bool $purge = false)
+    {
+        return parent::delete($this->prepareBinaryId($id, allowRawSql: true), $purge);
+    }
+
+    /**
+     * Apply the same cast as a row write to each explicit binary key.
+     * A null argument means no ID was supplied.
+     */
+    private function prepareBinaryId(mixed $id, bool $allowRawSql = false): mixed
+    {
+        if ($id === null || ! $this->hasBinaryPrimaryKey()) {
+            return $id;
+        }
+
+        $cast = static fn (mixed $value): BinaryValue|RawSql => $allowRawSql && $value instanceof RawSql
+            ? $value
+            : BinaryCast::set($value);
+
+        return is_array($id) ? array_map($cast, $id) : $cast($id);
+    }
+
+    private function hasBinaryPrimaryKey(): bool
+    {
+        return isset($this->converter?->getBinaryFields()[$this->primaryKey]);
+    }
+
+    /**
+     * Returns the primary key exactly as the row holds it.
+     *
+     * @param object|row_array $row
+     */
+    private function extractIdValue($row): mixed
+    {
+        $primaryKey = null;
+
+        if ($row instanceof Entity) {
+            $cast = $row->cast();
+            $row->cast(false);
+
+            try {
                 $primaryKey = $row->{$this->primaryKey};
-
-                // Restore Entity casting setting.
+            } finally {
                 $row->cast($cast);
-
-                return $primaryKey;
             }
-
-            if (! $row instanceof Entity && isset($row->{$this->primaryKey})) {
-                return $row->{$this->primaryKey};
-            }
+        } elseif (is_object($row) && isset($row->{$this->primaryKey})) {
+            $primaryKey = $row->{$this->primaryKey};
+        } elseif (is_array($row) && isset($row[$this->primaryKey])) {
+            $primaryKey = $row[$this->primaryKey];
         }
 
-        if (is_array($row) && isset($row[$this->primaryKey])) {
-            return $row[$this->primaryKey];
-        }
-
-        return null;
+        return $primaryKey;
     }
 
     #[Override]
@@ -601,7 +651,7 @@ class Model extends BaseModel
      *
      * @return false|TReturn|null
      */
-    public function withLockedRow(int|string $id, callable $callback): mixed
+    public function withLockedRow(BinaryValue|int|string $id, callable $callback): mixed
     {
         return $this->db->transaction(function () use ($id, $callback): mixed {
             $row = $this->findLockedRow($id);
@@ -634,7 +684,7 @@ class Model extends BaseModel
     /**
      * Reloads a row with a database lock, without allowing find callbacks to short-circuit it.
      */
-    private function findLockedRow(int|string $id): mixed
+    private function findLockedRow(BinaryValue|int|string $id): mixed
     {
         $builder                  = $this->builder();
         $tempAllowCallbacks       = $this->tempAllowCallbacks;
@@ -746,7 +796,18 @@ class Model extends BaseModel
                 return;
             }
 
-            $lastPrimaryKey = $this->getIdValue($rows[array_key_last($rows)]);
+            // Chunk rows hold raw database values, and the cursor is used as is.
+            // Only a binary key is converted, because the driver's result
+            // format is not a valid condition value.
+            $lastRow = $rows[array_key_last($rows)];
+            if ($this->hasBinaryPrimaryKey()) {
+                $lastPrimaryKey = $this->extractIdValue($lastRow);
+                if ($lastPrimaryKey !== null) {
+                    $lastPrimaryKey = new BinaryValue($this->db->decodeBinary($lastPrimaryKey));
+                }
+            } else {
+                $lastPrimaryKey = $this->getIdValue($lastRow);
+            }
 
             if ($lastPrimaryKey === null) {
                 throw new InvalidArgumentException('The primary key must be selected for ID-based chunking.');
@@ -985,6 +1046,8 @@ class Model extends BaseModel
     {
         if (is_object($attributes)) {
             $attributes = $this->transformDataToArray($attributes, 'insert');
+        } elseif ($this->converter instanceof DataConverter) {
+            $attributes = $this->converter->castBinaryFields($attributes);
         }
 
         if ($attributes === []) {
@@ -1051,7 +1114,7 @@ class Model extends BaseModel
         $this->escape   = $this->tempData['escape'] ?? [];
         $this->tempData = [];
 
-        return parent::update($id, $row);
+        return parent::update($this->prepareBinaryId($id, allowRawSql: true), $row);
     }
 
     /**

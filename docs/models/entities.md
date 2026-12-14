@@ -801,6 +801,8 @@ For scalar values (strings, integers, floats, booleans, null), the Entity uses d
 
 #### Objects and Arrays
 
+Since v4.8.0, `hasChanged()` compares [`BinaryValue`](../database/queries.md#binary-values) instances by their bytes, including values nested in arrays. Assigning a new instance with the same bytes leaves the attribute unchanged.
+
 For objects and arrays, the Entity JSON-encodes and normalizes the values for comparison. This means that modifications to nested structures, object properties, array elements, nested entities (using `toRawArray()`), enums (`BackedEnum` and `UnitEnum`), datetime objects (`DateTimeInterface`), collections (`Traversable`), value objects with `__toString()`, and objects implementing `JsonSerializable` or `toArray()` will be properly detected.
 
 ## Merging Attributes During Injection

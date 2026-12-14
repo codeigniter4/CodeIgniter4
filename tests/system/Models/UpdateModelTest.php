@@ -13,15 +13,19 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Models;
 
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\Exceptions\DataException;
 use CodeIgniter\Database\RawSql;
 use CodeIgniter\Entity\Entity;
 use CodeIgniter\Exceptions\InvalidArgumentException;
+use CodeIgniter\Model;
 use Config\Database;
+use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use stdClass;
+use Tests\Support\Entity\Cast\CastBase64;
 use Tests\Support\Entity\Member;
 use Tests\Support\Entity\MemberStrict;
 use Tests\Support\Entity\User;
@@ -458,10 +462,6 @@ final class UpdateModelTest extends LiveModelTestCase
 
     public function testUpdateEntityWithPrimaryKeyCast(): void
     {
-        if (in_array($this->db->DBDriver, ['OCI8', 'Postgre', 'SQLSRV', 'SQLite3'], true)) {
-            $this->markTestSkipped($this->db->DBDriver . ' does not work with binary data as string data.');
-        }
-
         $this->createUuidTable();
 
         $model = $this->createModel(UUIDPkeyModel::class);
@@ -472,6 +472,7 @@ final class UpdateModelTest extends LiveModelTestCase
 
         $id     = $model->insert($entity);
         $entity = $model->find($id);
+        $this->assertSame('550e8400-e29b-41d4-a716-446655440000', $entity->id);
 
         $entity->value = 'id';
 
@@ -484,17 +485,6 @@ final class UpdateModelTest extends LiveModelTestCase
 
     public function testUpdateBatchEntityWithPrimaryKeyCast(): void
     {
-        if (
-            in_array($this->db->DBDriver, ['OCI8', 'Postgre', 'SQLSRV', 'SQLite3'], true)
-        ) {
-            $this->markTestSkipped($this->db->DBDriver . ' does not work with binary data as string data.');
-        }
-
-        // See https://github.com/codeigniter4/CodeIgniter4/pull/8282#issuecomment-1836974182
-        $this->markTestSkipped(
-            'batchUpdate() is currently not working due to data type issues in the generated SQL statement.',
-        );
-
         $this->createUuidTable();
 
         $this->createModel(UUIDPkeyModel::class);
@@ -529,12 +519,474 @@ final class UpdateModelTest extends LiveModelTestCase
         ]);
     }
 
-    private function createUuidTable(): void
+    public function testBinaryModelCrudWithMultipleKeys(): void
+    {
+        $this->createUuidTable();
+        $model  = $this->createModel(UUIDPkeyModel::class);
+        $first  = new UUID(['id' => '550e8400-e29b-41d4-a716-446655440000', 'value' => 'first']);
+        $second = new UUID(['id' => 'bd59cff1-7a24-dde5-ac10-7b929db6da8c', 'value' => 'second']);
+        $a      = $model->insert($first);
+        $b      = $model->insert($second);
+
+        $this->assertInstanceOf(BinaryValue::class, $a);
+        $this->assertInstanceOf(BinaryValue::class, $b);
+        $this->assertCount(2, $model->find([$a, $b]));
+        $this->assertTrue($model->update([$a, $b], ['value' => 'changed']));
+        $row = $model->find($a);
+        $this->assertInstanceOf(UUID::class, $row);
+        $this->assertSame('changed', $row->value);
+        $this->assertTrue($model->delete([$a, $b]));
+        $this->assertNull($model->find($a));
+        $this->assertSame([], $model->find([$a, $b]));
+    }
+
+    public function testBinaryKeyCastAcceptsPlainStringIds(): void
+    {
+        $this->createUuidTable(true);
+        $model = new class ($this->db) extends UUIDPkeyModel {
+            protected $afterInsert  = ['record'];
+            protected $beforeFind   = ['record'];
+            protected $afterFind    = ['record'];
+            protected $beforeUpdate = ['record'];
+            protected $afterUpdate  = ['record'];
+            protected $beforeDelete = ['record'];
+            protected $afterDelete  = ['record'];
+            public ?string $foundId = null;
+
+            /**
+             * @var list<mixed>
+             */
+            public array $ids = [];
+
+            /**
+             * @param array<string, mixed> $eventData
+             *
+             * @return array<string, mixed>
+             */
+            protected function record(array $eventData): array
+            {
+                $this->ids[] = $eventData['id'];
+                if (isset($eventData['method'], $eventData['data']['id'])) {
+                    $this->foundId = $eventData['data']['id'];
+                }
+
+                return $eventData;
+            }
+        };
+        // "0" is a valid binary key, although it is not a valid text key.
+        $a = $model->insert(['id' => new BinaryValue('0'), 'value' => 'first'])->getValue(); // @phpstan-ignore codeigniter.modelFieldNotAllowed (insert() keeps the primary key when useAutoIncrement is false)
+        $b = $model->insert(new UUID(['id' => 'bd59cff1-7a24-dde5-ac10-7b929db6da8c', 'value' => 'second']))->getValue();
+
+        $this->assertSame('first', $model->asArray()->find($a)['value']);
+        $this->assertSame($a, $model->foundId);
+        $this->assertCount(2, $model->find([$a, new BinaryValue($b)]));
+        $this->assertTrue($model->update($a, ['value' => 'changed']));
+        $this->assertSame('changed', $model->asArray()->find(new BinaryValue($a))['value']); // @phpstan-ignore offsetAccess.notFound (a BinaryValue ID finds a single row)
+        $this->assertTrue($model->delete([$a, $b]));
+        $this->assertSame([], $model->find([$a, $b]));
+
+        // Events receive the IDs the way they are used in the query.
+        $this->assertCount(14, $model->ids);
+
+        foreach ($model->ids as $ids) {
+            $this->assertContainsOnlyInstancesOf(BinaryValue::class, is_array($ids) ? $ids : [$ids]);
+        }
+    }
+
+    /**
+     * @param 'delete'|'find'|'getIdValue'|'insert'|'update'|'updateList' $method
+     */
+    #[DataProvider('provideBinaryKeyCastRejectsIntegerIds')]
+    public function testBinaryKeyCastRejectsIntegerIds(string $method): void
+    {
+        $this->createUuidTable(true);
+        $model = $this->createModel(UUIDPkeyModel::class);
+        $row   = new Entity(['id' => 123, 'value' => 'invalid']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid value type: int');
+
+        match ($method) {
+            'insert'     => $model->insert($row),
+            'getIdValue' => $model->getIdValue($row),
+            'find'       => $model->find(123),
+            'update'     => $model->update(123, ['value' => 'changed']),
+            'updateList' => $model->update(['valid', 123], ['value' => 'changed']),
+            'delete'     => $model->delete(123),
+        };
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideBinaryKeyCastRejectsIntegerIds(): iterable
+    {
+        foreach (['insert', 'getIdValue', 'find', 'update', 'updateList', 'delete'] as $method) {
+            yield $method => [$method];
+        }
+    }
+
+    public function testBinaryKeyInASingleRowCannotBeAList(): void
+    {
+        $model = $this->createModel(UUIDPkeyModel::class);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid value type: array');
+        $model->getIdValue(['id' => ['a', 'b']]);
+    }
+
+    public function testBinaryKeyCastPreservesRawSqlAndQueriesWithoutAnId(): void
+    {
+        $this->createUuidTable(true);
+        $model = $this->createModel(UUIDPkeyModel::class);
+        $id    = new BinaryValue('123');
+        $rawId = new RawSql($this->db->escape($id));
+        $model->insert(new Entity(['id' => $id, 'value' => 'original']));
+
+        $this->assertTrue($model->update($rawId, ['value' => 'changed']));
+        $this->assertSame('changed', $model->asArray()->find('123')['value']);
+        $this->assertTrue($model->where('id', $id)->update(null, ['value' => 'updated']));
+        $this->assertSame('updated', $model->asArray()->find()[0]['value']);
+        $this->assertTrue($model->delete($rawId));
+        $this->assertNull($model->find($id));
+    }
+
+    public function testBeforeFindCanReturnCachedDataForBinaryId(): void
+    {
+        $model = new class ($this->db) extends UUIDPkeyModel {
+            protected $beforeFind = ['cached'];
+            protected $afterFind  = ['shouldNotRun'];
+
+            /**
+             * @param array<string, mixed> $event
+             *
+             * @return array<string, mixed>
+             */
+            protected function cached(array $event): array
+            {
+                $event['returnData'] = true;
+                $event['data']       = ['id' => $event['id']->getValue(), 'value' => 'cached'];
+
+                return $event;
+            }
+        };
+
+        $this->assertSame(['id' => "a\0b", 'value' => 'cached'], $model->asArray()->find("a\0b"));
+    }
+
+    public function testBinaryBatchIndexSurvivesChangeTrackingAndCallbacks(): void
+    {
+        $this->createUuidTable();
+        $model = new class ($this->db) extends UUIDPkeyModel {
+            protected $beforeInsertBatch = ['record'];
+            protected $afterInsertBatch  = ['record'];
+            protected $beforeUpdateBatch = ['record'];
+            protected $afterUpdateBatch  = ['record'];
+
+            /**
+             * @var list<BinaryValue>
+             */
+            public array $ids = [];
+
+            /**
+             * @param array<string, mixed> $event
+             *
+             * @return array<string, mixed>
+             */
+            protected function record(array $event): array
+            {
+                $this->ids[] = $event['data'][0]['id'];
+
+                return $event;
+            }
+        };
+        $bytes = str_repeat("a\0", 8);
+        $this->assertSame(1, $model->insertBatch([new Entity(['id' => $bytes, 'value' => 'original'])]));
+        $row = $model->asObject(Entity::class)->find($bytes);
+        $this->assertInstanceOf(Entity::class, $row);
+        $row->value = 'changed';
+        $this->assertFalse($row->hasChanged('id'));
+        $this->assertSame(1, $model->updateBatch([$row], 'id'));
+        $this->assertSame('changed', $model->asArray()->find($bytes)['value']);
+        $this->assertCount(4, $model->ids);
+
+        foreach ($model->ids as $id) {
+            $this->assertSame($bytes, $id->getValue());
+        }
+    }
+
+    public function testCustomBinaryHandlerKeepsExplicitIdsUnchanged(): void
+    {
+        $model = new class ($this->db) extends WithoutAutoIncrementModel {
+            protected array $casts        = ['key' => 'binary'];
+            protected array $castHandlers = ['binary' => CastBase64::class];
+        };
+        $key = base64_encode('original');
+        $this->assertSame(123, $model->getIdValue(['key' => 123]));
+        $this->db->table('without_auto_increment')->insert(['key' => $key, 'value' => 'original']);
+
+        $this->assertSame('original', $model->find($key)['value']);
+        $this->assertTrue($model->update($key, ['value' => 'changed']));
+        $this->seeInDatabase('without_auto_increment', ['key' => $key, 'value' => 'changed']);
+        $this->assertTrue($model->delete($key));
+        $this->dontSeeInDatabase('without_auto_increment', ['key' => $key]);
+    }
+
+    public function testSaveAndBatchKeepExistingCustomCastKeys(): void
+    {
+        $model = new class ($this->db) extends WithoutAutoIncrementModel {
+            protected array $casts        = ['key' => 'base64'];
+            protected array $castHandlers = ['base64' => CastBase64::class];
+        };
+        $key = base64_encode('original');
+        $this->db->table('without_auto_increment')->insertBatch([
+            ['key' => $key, 'value' => 'original'],
+            ['key' => base64_encode($key), 'value' => 'untouched'],
+        ]);
+        $row = ['key' => $key, 'value' => 'saved'];
+        $this->assertSame($key, $model->getIdValue($row));
+        $this->assertTrue($model->save(new Entity($row)));
+        $this->seeInDatabase('without_auto_increment', $row);
+
+        $row['value'] = 'batched';
+        $this->assertSame(1, $model->updateBatch([$row], 'key'));
+        $this->seeInDatabase('without_auto_increment', $row);
+        $this->seeInDatabase('without_auto_increment', ['key' => base64_encode($key), 'value' => 'untouched']);
+    }
+
+    public function testFirstOrInsertFindsBinaryKeyForEveryRowType(): void
+    {
+        $this->createUuidTable();
+        $model = new class ($this->db) extends UUIDPkeyModel {
+            protected $returnType = 'array';
+        };
+        $bytes = str_repeat("a\0", 8);
+        $row   = $model->firstOrInsert(['id' => $bytes], ['value' => 'original']);
+        $this->assertIsArray($row);
+        $this->assertSame($bytes, $row['id']);
+
+        foreach ([['id' => $bytes], (object) ['id' => $bytes], new Entity(['id' => $bytes])] as $attributes) {
+            $this->assertSame($row, $model->firstOrInsert($attributes, ['value' => 'duplicate']));
+        }
+        $this->assertSame(1, $model->countAllResults());
+    }
+
+    /**
+     * @param 'delete'|'insert'|'insertBatch'|'update' $method
+     */
+    #[DataProvider('provideIdValidationRejectsEmptyBinaryKeys')]
+    public function testIdValidationRejectsEmptyBinaryKeys(string $method): void
+    {
+        $this->createUuidTable();
+        $model = $this->createModel(UUIDPkeyModel::class);
+        $row   = new Entity(['id' => '', 'value' => 'empty']);
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid primary key');
+
+        match ($method) {
+            'insert'      => $model->insert($row),
+            'insertBatch' => $model->insertBatch([$row]),
+            'update'      => $model->update(['valid', ''], ['value' => 'empty']),
+            'delete'      => $model->delete(new BinaryValue('')),
+        };
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideIdValidationRejectsEmptyBinaryKeys(): iterable
+    {
+        foreach (['insert', 'insertBatch', 'update', 'delete'] as $method) {
+            yield $method => [$method];
+        }
+    }
+
+    public function testBeforeUpdatePassesBinaryKeysToTheBuilder(): void
+    {
+        $model = new class ($this->db) extends UUIDPkeyModel {
+            protected $beforeUpdate     = ['changeKey'];
+            public ?BinaryValue $newKey = null;
+
+            #[Override]
+            protected function initialize(): void
+            {
+                $this->casts['id'] = '?binary';
+            }
+
+            /**
+             * @param array<string, mixed> $event
+             *
+             * @return array<string, mixed>
+             */
+            protected function changeKey(array $event): array
+            {
+                $event['data']['id'] = $this->newKey;
+
+                return $event;
+            }
+        };
+        $builder = $model->builder()->testMode();
+
+        // Check the values passed to the builder independently of database constraints.
+        foreach ([new BinaryValue(''), null] as $key) {
+            $model->newKey = $key;
+            $this->assertTrue($model->update('a', ['value' => 'changed']));
+            $sql = $builder->getCompiledUpdate();
+            $this->assertIsString($sql);
+            $this->assertStringContainsString($this->db->escape($key), $sql);
+        }
+    }
+
+    public function testUpdateBatchCompilesAnEmptyBinaryKey(): void
+    {
+        $this->createUuidTable(true);
+        $model = $this->createModel(UUIDPkeyModel::class);
+        $row   = ['id' => '', 'value' => 'updated'];
+
+        $sql = $model->updateBatch([$row], 'id', returnSQL: true);
+        $this->assertIsArray($sql);
+        $this->assertStringContainsString($this->db->escape(new BinaryValue('')), $sql[0]);
+    }
+
+    public function testReplaceCompilesAnEmptyBinaryKey(): void
+    {
+        $this->createUuidTable(true);
+        $model = $this->createModel(UUIDPkeyModel::class);
+
+        $this->assertIsString($model->replace(['id' => '', 'value' => 'replaced'], true));
+    }
+
+    public function testNonBinaryKeyCastLeavesExplicitIdsUnchanged(): void
+    {
+        $model = new class ($this->db) extends Model {
+            protected $table       = 'user';
+            protected $returnType  = 'array';
+            protected array $casts = ['id' => 'int'];
+            protected $beforeFind  = ['record'];
+            public mixed $id       = null;
+
+            /**
+             * @param array<string, mixed> $eventData
+             *
+             * @return array<string, mixed>
+             */
+            protected function record(array $eventData): array
+            {
+                $this->id = $eventData['id'];
+
+                return $eventData;
+            }
+        };
+
+        $this->assertSame(1, $model->find('1')['id']);
+        $this->assertSame('1', $model->id);
+    }
+
+    #[DataProvider('provideBinaryKeyCastSupportsSavingFetchedRows')]
+    public function testBinaryKeyCastSupportsSavingFetchedRows(string $returnType): void
+    {
+        $this->createUuidTable();
+        $model = $this->createModel(UUIDPkeyModel::class);
+        $id    = $model->insert(new UUID(['id' => '550e8400-e29b-41d4-a716-446655440000', 'value' => 'before']));
+        $row   = $returnType === 'array' ? $model->asArray()->find($id) : $model->asObject($returnType)->find($id);
+
+        if (is_array($row)) {
+            $this->assertIsString($row['id']);
+            $row['value'] = 'after';
+        } else {
+            $this->assertIsObject($row);
+            $this->assertIsString($row->id);
+            $row->value = 'after';
+        }
+
+        $key = $model->getIdValue($row);
+        $this->assertInstanceOf(BinaryValue::class, $key);
+        $this->assertSame($id->getValue(), $key->getValue());
+        $this->assertTrue($model->save($row));
+        $saved = $model->asArray()->find($id);
+        $this->assertSame('after', $saved['value']);
+    }
+
+    /**
+     * @return iterable<string, array{'array'|'object'|class-string}>
+     */
+    public static function provideBinaryKeyCastSupportsSavingFetchedRows(): iterable
+    {
+        yield 'array' => ['array'];
+
+        yield 'object' => ['object'];
+
+        yield 'Entity' => [UUID::class];
+    }
+
+    public function testBinaryKeyCastPreservesAbsentId(): void
+    {
+        $model = $this->createModel(UUIDPkeyModel::class);
+
+        foreach ([[], new stdClass(), new UUID(), ['id' => null]] as $row) {
+            $this->assertNull($model->getIdValue($row));
+        }
+    }
+
+    public function testBinaryKeyCastSupportsChunkReaders(): void
+    {
+        $this->createUuidTable();
+        $model  = $this->createModel(UUIDPkeyModel::class);
+        $first  = $model->insert(new UUID(['id' => '550e8400-e29b-41d4-a716-446655440000', 'value' => 'first']));
+        $second = $model->insert(new UUID(['id' => 'bd59cff1-7a24-dde5-ac10-7b929db6da8c', 'value' => 'second']));
+
+        // Chunk rows are not cast, so the key arrives in the driver's format,
+        // while chunkById() still has to page past it.
+        foreach (['chunk', 'chunkById'] as $method) {
+            $ids = [];
+            $model->asArray()->{$method}(1, function (array $row) use (&$ids): void {
+                $ids[] = $this->db->decodeBinary($row['id']);
+            });
+            $this->assertEqualsCanonicalizing([$first->getValue(), $second->getValue()], $ids);
+        }
+    }
+
+    public function testBinaryKeyCastSupportsUniqueRuleIgnoringOwnRow(): void
+    {
+        $this->createUuidTable();
+        $model  = $this->createModel(UUIDPkeyModel::class);
+        $first  = $model->insert(new UUID(['id' => '550e8400-e29b-41d4-a716-446655440000', 'value' => 'first']));
+        $second = $model->insert(new UUID(['id' => 'bd59cff1-7a24-dde5-ac10-7b929db6da8c', 'value' => 'second']));
+        $model->setValidationRules([
+            'id'    => 'required|exact_length[16]',
+            'value' => 'required|is_unique[uuid.value,id,{id}]',
+        ]);
+
+        $this->assertTrue($model->update($first, ['id' => $first->getValue(), 'value' => 'first'])); // @phpstan-ignore codeigniter.modelFieldNotAllowed (id feeds the {id} placeholder)
+        $this->assertFalse($model->update($second, ['id' => $second->getValue(), 'value' => 'first'])); // @phpstan-ignore codeigniter.modelFieldNotAllowed (id feeds the {id} placeholder)
+        $this->assertArrayHasKey('value', $model->errors());
+    }
+
+    public function testBinaryKeyCastSupportsLockedRow(): void
+    {
+        if ($this->db->DBDriver === 'SQLite3') {
+            $this->markTestSkipped('SQLite3 does not support lockForUpdate().');
+        }
+
+        $this->createUuidTable();
+        $model = $this->createModel(UUIDPkeyModel::class);
+        $id    = $model->insert(new UUID(['id' => '550e8400-e29b-41d4-a716-446655440000', 'value' => 'locked']));
+
+        $this->assertSame('locked', $model->withLockedRow($id, static fn (UUID $row): string => $row->value));
+        $this->assertFalse($this->db->inTransaction());
+    }
+
+    private function createUuidTable(bool $variableLength = false): void
     {
         $forge = Database::forge($this->DBGroup);
         $forge->dropTable('uuid', true);
         $forge->addField([
-            'id'    => ['type' => 'BINARY', 'constraint' => 16],
+            'id' => match ($this->db->DBDriver) {
+                'Postgre' => ['type' => 'BYTEA'],
+                'SQLite3' => ['type' => 'BLOB'],
+                'OCI8'    => ['type' => 'RAW', 'constraint' => 16],
+                default   => ['type' => $variableLength ? 'VARBINARY' : 'BINARY', 'constraint' => 16],
+            },
             'value' => ['type' => 'VARCHAR', 'constraint' => 400, 'null' => true],
         ])->addKey('id', true)->createTable('uuid', true);
     }

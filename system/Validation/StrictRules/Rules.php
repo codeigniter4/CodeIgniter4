@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Validation\StrictRules;
 
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Helpers\Array\ArrayHelper;
 use CodeIgniter\Validation\Rules as NonStrictRules;
 
@@ -82,7 +83,7 @@ class Rules
             $str = (string) $str;
         }
 
-        if (! is_string($str)) {
+        if (! is_string($str) && ! $str instanceof BinaryValue) {
             return false;
         }
 
@@ -140,7 +141,7 @@ class Rules
      */
     public function is_not_unique($str, string $field, array $data): bool
     {
-        if (is_object($str) || is_array($str)) {
+        if ((is_object($str) && ! $str instanceof BinaryValue) || is_array($str)) {
             return false;
         }
 
@@ -180,7 +181,7 @@ class Rules
      */
     public function is_unique($str, string $field, array $data): bool
     {
-        if (is_object($str) || is_array($str)) {
+        if ((is_object($str) && ! $str instanceof BinaryValue) || is_array($str)) {
             return false;
         }
 
@@ -266,7 +267,7 @@ class Rules
             $str = (string) $str;
         }
 
-        if (! is_string($str)) {
+        if (! is_string($str) && ! $str instanceof BinaryValue) {
             return false;
         }
 
@@ -284,7 +285,7 @@ class Rules
             $str = (string) $str;
         }
 
-        if (! is_string($str)) {
+        if (! is_string($str) && ! $str instanceof BinaryValue) {
             return false;
         }
 

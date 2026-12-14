@@ -19,6 +19,8 @@ Arguments passed to the Query Builder can be:
 
 The Query Builder will escape all **values** by default.
 
+For binary data, wrap the bytes in `CodeIgniter\Database\BinaryValue` when passing them to the Query Builder. See [Binary Values](queries.md#binary-values) for examples and driver limitations.
+
 It will also try to properly protect **identifiers** and identifiers in **SQL strings** by default. However, it is implemented to work well in many use cases and is not designed to prevent all attacks. Therefore, you should never feed user input to them without proper validation.
 
 Also, many methods have the `$escape` parameter that can be set to disable escaping. If `$escape` is set to false, no protection is provided by the Query Builder, so you must ensure by yourself that the values and identifiers are properly escaped or protected before passing them to the Query Builder. The same is true when using `RawSql`, which specifies a raw SQL statement.

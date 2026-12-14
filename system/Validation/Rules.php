@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Validation;
 
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Helpers\Array\ArrayHelper;
 use Config\Database;
@@ -56,18 +57,15 @@ class Rules
      * Returns true if $str is $val characters long.
      * $val = "5" (one) | "5,8,12" (multiple values)
      *
-     * @param string|null $str
+     * @param BinaryValue|string|null $str
      */
     public function exact_length($str, string $val): bool
     {
-        if (! is_string($str) && $str !== null) {
-            $str = (string) $str;
-        }
-
-        $val = explode(',', $val);
+        $length = $this->length($str);
+        $val    = explode(',', $val);
 
         foreach ($val as $tmp) {
-            if (is_numeric($tmp) && (int) $tmp === mb_strlen($str ?? '')) {
+            if (is_numeric($tmp) && (int) $tmp === $length) {
                 return true;
             }
         }
@@ -114,18 +112,14 @@ class Rules
      *    is_not_unique[menu.id,active,1]
      * ```
      *
-     * @param string|null             $str
+     * @param BinaryValue|string|null $str
      * @param array<array-key, mixed> $data
      */
     public function is_not_unique($str, string $field, array $data): bool
     {
         [$builder, $whereField, $whereValue] = $this->prepareUniqueQuery($str, $field, $data);
 
-        if (
-            $whereField !== null && $whereField !== ''
-            && $whereValue !== null && $whereValue !== ''
-            && preg_match('/^\{(\w+)\}$/', $whereValue) !== 1
-        ) {
+        if ($this->hasExtraCondition($whereField, $whereValue)) {
             $builder = $builder->where($whereField, $whereValue);
         }
 
@@ -158,18 +152,14 @@ class Rules
      *    is_unique[table.field,ignore_field,ignore_value]
      *    is_unique[users.email,id,5]
      *
-     * @param string|null             $str
+     * @param BinaryValue|string|null $str
      * @param array<array-key, mixed> $data
      */
     public function is_unique($str, string $field, array $data): bool
     {
         [$builder, $ignoreField, $ignoreValue] = $this->prepareUniqueQuery($str, $field, $data);
 
-        if (
-            $ignoreField !== null && $ignoreField !== ''
-            && $ignoreValue !== null && $ignoreValue !== ''
-            && preg_match('/^\{(\w+)\}$/', $ignoreValue) !== 1
-        ) {
+        if ($this->hasExtraCondition($ignoreField, $ignoreValue)) {
             $builder = $builder->where("{$ignoreField} !=", $ignoreValue);
         }
 
@@ -183,16 +173,26 @@ class Rules
      * @param string                  $field The field parameters.
      * @param array<array-key, mixed> $data  Additional data.
      *
-     * @return array{0: BaseBuilder, 1: string|null, 2: string|null}
+     * @return array{0: BaseBuilder, 1: string|null, 2: BinaryValue|string|null}
      */
     private function prepareUniqueQuery(mixed $value, string $field, array $data): array
     {
-        if (! is_string($value) && $value !== null) {
+        if (! is_string($value) && $value !== null && ! $value instanceof BinaryValue) {
             $value = (string) $value;
         }
 
         // Split the field parameters and pad the array to ensure three elements.
         [$field, $extraField, $extraValue] = array_pad(explode(',', $field), 3, null);
+
+        // A binary value cannot be written into the rule string, so its
+        // placeholder is left in place and resolved from the data here.
+        if (
+            $extraValue !== null
+            && preg_match('/^\{([^{}]+)\}$/D', $extraValue, $matches) === 1
+            && ($data[$matches[1]] ?? null) instanceof BinaryValue
+        ) {
+            $extraValue = $data[$matches[1]];
+        }
 
         // Parse the field string to extract dbGroup, table, and field.
         $parts    = explode('.', $field, 3);
@@ -215,6 +215,23 @@ class Rules
             ->limit(1);
 
         return [$builder, $extraField, $extraValue];
+    }
+
+    /**
+     * Whether the optional field/value pair of a uniqueness rule is usable.
+     * An unresolved placeholder is not.
+     */
+    private function hasExtraCondition(?string $field, BinaryValue|string|null $value): bool
+    {
+        if ($field === null || $field === '') {
+            return false;
+        }
+
+        if ($value instanceof BinaryValue) {
+            return true;
+        }
+
+        return $value !== null && $value !== '' && preg_match('/^\{(\w+)\}$/', $value) !== 1;
     }
 
     /**
@@ -263,29 +280,37 @@ class Rules
     /**
      * Returns true if $str is $val or fewer characters in length.
      *
-     * @param string|null $str
+     * @param BinaryValue|string|null $str
      */
     public function max_length($str, string $val): bool
     {
-        if (! is_string($str) && $str !== null) {
-            $str = (string) $str;
-        }
-
-        return is_numeric($val) && $val >= mb_strlen($str ?? '');
+        return is_numeric($val) && $val >= $this->length($str);
     }
 
     /**
      * Returns true if $str is at least $val length.
      *
-     * @param string|null $str
+     * @param BinaryValue|string|null $str
      */
     public function min_length($str, string $val): bool
     {
+        return is_numeric($val) && $val <= $this->length($str);
+    }
+
+    /**
+     * Counts characters, or bytes for a binary value.
+     */
+    private function length(mixed $str): int
+    {
+        if ($str instanceof BinaryValue) {
+            return strlen($str->getValue());
+        }
+
         if (! is_string($str) && $str !== null) {
             $str = (string) $str;
         }
 
-        return is_numeric($val) && $val <= mb_strlen($str ?? '');
+        return mb_strlen($str ?? '');
     }
 
     /**
@@ -323,6 +348,10 @@ class Rules
     {
         if ($str === null) {
             return false;
+        }
+
+        if ($str instanceof BinaryValue) {
+            return $str->getValue() !== '';
         }
 
         if (is_object($str)) {
@@ -442,9 +471,9 @@ class Rules
                 }
 
                 $nowField      = str_replace('*', (string) $fieldKey, $otherField);
-                $nowFieldVaule = dot_array_search($nowField, $data);
+                $nowFieldValue = dot_array_search($nowField, $data);
 
-                if ($nowFieldVaule === null) {
+                if ($nowFieldValue === null || ($nowFieldValue instanceof BinaryValue && $this->isBlank($nowFieldValue))) {
                     return false;
                 }
             }
@@ -481,6 +510,10 @@ class Rules
      */
     private function isBlank(mixed $value): bool
     {
+        if ($value instanceof BinaryValue) {
+            return $value->getValue() === '';
+        }
+
         return in_array($value, [null, false, 0, 0.0, '', '0', []], true);
     }
 }
