@@ -160,6 +160,66 @@ class Query implements QueryInterface, Stringable
         return $this->finalQueryString;
     }
 
+    /**
+     * Compiles SQL with driver-specific names for native binary parameters.
+     *
+     * @param callable(int, string): string $parameterName
+     *
+     * @return array{string, array<string, BinaryValue>}
+     *
+     * @internal
+     */
+    public function getBinaryQuery(callable $parameterName): array
+    {
+        $binds      = $this->binds;
+        $parameters = [];
+        $replacers  = [];
+
+        foreach ($binds as &$bind) {
+            $bind[0] = $this->replaceBinaryValue($bind[0], $parameters, $replacers, $parameterName);
+        }
+        unset($bind);
+
+        // Without binary values the query compiles as usual, only once.
+        if ($parameters === []) {
+            return [$this->getQuery(), []];
+        }
+
+        $query        = clone $this;
+        $query->binds = $binds;
+        unset($query->finalQueryString);
+
+        $used       = [];
+        $sql        = $this->replaceNamedPlaceholders($query->getQuery(), $replacers, $used);
+        $parameters = array_filter($parameters, static fn (string $name): bool => isset($used[':' . $name . ':']), ARRAY_FILTER_USE_KEY);
+
+        return [$sql, $parameters];
+    }
+
+    /**
+     * @param array<string, BinaryValue>    $parameters
+     * @param array<string, string>         $replacers
+     * @param callable(int, string): string $parameterName
+     */
+    private function replaceBinaryValue(mixed $value, array &$parameters, array &$replacers, callable $parameterName): mixed
+    {
+        if (is_array($value)) {
+            return array_map(function (mixed $item) use (&$parameters, &$replacers, $parameterName): mixed {
+                return $this->replaceBinaryValue($item, $parameters, $replacers, $parameterName);
+            }, $value);
+        }
+
+        if (! $value instanceof BinaryValue) {
+            return $value;
+        }
+
+        $name                         = $parameterName(count($parameters), $value->getValue());
+        $parameters[$name]            = $value;
+        $replacers[':' . $name . ':'] = ':' . $name;
+
+        return new RawSql(':' . $name . ':');
+    }
+
     #[Override]
     public function setDuration(float $start, ?float $end = null): self
     {
@@ -287,7 +347,7 @@ class Query implements QueryInterface, Stringable
 
         foreach ($binds as $placeholder => $value) {
             // $value[1] contains the boolean whether should be escaped or not
-            $escapedValue = $value[1] ? $this->db->escape($value[0]) : $value[0];
+            $escapedValue = $this->escapeBindValue($value[0], (bool) $value[1]);
 
             // In order to correctly handle backlashes in saved strings
             // we will need to preg_quote, so remove the wrapping escape characters
@@ -302,16 +362,31 @@ class Query implements QueryInterface, Stringable
         return $this->replaceNamedPlaceholders($sql, $replacers);
     }
 
+    private function escapeBindValue(mixed $value, bool $escape): mixed
+    {
+        // Preserve connection overrides, including custom handling of arrays.
+        if ($escape || $value instanceof BinaryValue) {
+            return $this->db->escape($value);
+        }
+
+        if (is_array($value)) {
+            return array_map(fn (mixed $item): mixed => $this->escapeBindValue($item, false), $value);
+        }
+
+        return $value;
+    }
+
     /**
      * Works like strtr(), but leaves quoted strings, quoted identifiers
      * and comments untouched, so that values already rendered into the SQL
      * (escaped values, compiled subqueries) are never treated as placeholders.
      *
-     * @param array<string, string> $replacers
+     * @param array<string, string>    $replacers
+     * @param array<string, true>|null $used      Replaced placeholder names
      */
-    private function replaceNamedPlaceholders(string $sql, array $replacers): string
+    private function replaceNamedPlaceholders(string $sql, array $replacers, ?array &$used = null): string
     {
-        if (strpbrk($sql, '\'"`#[$') === false && ! str_contains($sql, '--') && ! str_contains($sql, '/*')) {
+        if ($used === null && strpbrk($sql, '\'"`#[$') === false && ! str_contains($sql, '--') && ! str_contains($sql, '/*')) {
             return strtr($sql, $replacers);
         }
 
@@ -328,6 +403,10 @@ class Query implements QueryInterface, Stringable
         foreach ($matches as [$position, $placeholder]) {
             $result .= substr($sql, $offset, $position - $offset) . $replacers[$placeholder];
             $offset = $position + strlen($placeholder);
+
+            if ($used !== null) {
+                $used[$placeholder] = true;
+            }
         }
 
         return $result . substr($sql, $offset);
@@ -377,7 +456,7 @@ class Query implements QueryInterface, Stringable
         }
 
         for ($c = $bindCount - 1; $c >= 0; $c--) {
-            $escapedValue = $binds[$c][1] ? $this->db->escape($binds[$c][0]) : $binds[$c][0];
+            $escapedValue = $this->escapeBindValue($binds[$c][0], (bool) $binds[$c][1]);
 
             if (is_array($escapedValue)) {
                 $escapedValue = '(' . implode(',', $escapedValue) . ')';

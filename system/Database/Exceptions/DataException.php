@@ -28,6 +28,11 @@ class DataException extends RuntimeException implements ExceptionInterface
         return new static(lang('Database.invalidEvent', [$method]));
     }
 
+    public static function forInvalidBinaryValue(string $event, string $field): static
+    {
+        return new static(lang('Database.invalidBinaryValue', [$event, $field]));
+    }
+
     /**
      * Used by Model's insert/update methods when there isn't
      * any data to actually work with.

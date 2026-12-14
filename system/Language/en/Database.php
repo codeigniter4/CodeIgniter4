@@ -14,6 +14,7 @@ declare(strict_types=1);
 // Database language settings
 return [
     'invalidEvent'                     => '"{0}" is not a valid Model Event callback.',
+    'invalidBinaryValue'               => 'The "{0}" callback must use a BinaryValue for the binary field "{1}".',
     'invalidArgument'                  => 'You must provide a valid "{0}".',
     'invalidAllowedFields'             => 'Allowed fields must be specified for model: "{0}"',
     'disallowedFields'                 => 'Fields are not allowed for model "{0}": {1}',

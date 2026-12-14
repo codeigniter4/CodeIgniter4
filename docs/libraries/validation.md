@@ -823,6 +823,9 @@ So it will ignore the row in the database that has `id=4` when it verifies the e
 !!! note "Note"
     Since v4.3.5, if the placeholder (`id`) value does not pass the validation, the placeholder would not be replaced.
 
+!!! note "Note"
+    Since v4.8.0, a placeholder in `is_unique` or `is_not_unique` may refer to a field that holds a [`BinaryValue`](../database/queries.md#binary-values), such as a binary primary key. The value is not written into the rule string; the rule reads it from the data. Other rules cannot use a placeholder for a binary field. See [Rules for Binary Values](#rules-for-binary-values).
+
 This can also be used to create more dynamic rules at runtime, as long as you take care that any dynamic keys passed in don't conflict with your form data.
 
 ## Working with Errors
@@ -1397,6 +1400,9 @@ $validation->setRules([
 
 The following is a list of all the native rules that are available to use:
 
+!!! note "Note"
+    Only some rules support binary data. See [Rules for Binary Values](#rules-for-binary-values).
+
 | Rule | Parameter | Description | Example |
 |----|----|----|----|
 | alpha | No | Fails if field has anything other than alphabetic characters in ASCII or is empty. |  |
@@ -1452,6 +1458,61 @@ The following is a list of all the native rules that are available to use:
 
 !!! important "Important"
     The Validation library **never alters the data** to validate.
+
+### Rules for Binary Values
+
+!!! success "Available from version 4.8.0"
+
+Binary data is validated as a [`BinaryValue`](../database/queries.md#binary-values). A Model passes one to the rules for every field that uses the [`binary` cast](../models/model.md#binary). A plain string is always validated as text, so wrap binary data in a `BinaryValue` when you run the validation yourself.
+
+The following rules support a `BinaryValue`:
+
+| Rule | Behavior with a `BinaryValue` |
+|----|----|
+| required | Fails if the value has no bytes. Bytes are never trimmed. |
+| permit_empty | Treats a value with no bytes as empty. |
+| exact_length | Compares the number of bytes. |
+| min_length | Compares the number of bytes. |
+| max_length | Compares the number of bytes. |
+| is_unique | Compares the bytes with the database column. The ignore value may be a placeholder for a binary field. |
+| is_not_unique | Compares the bytes with the database column. The filter value may be a placeholder for a binary field. |
+| required_with | Requires the field when any listed field is non-empty. A binary value is empty only when it has zero bytes. |
+| required_without | Requires the field when any listed field is missing or empty. Both `'0'` and a single NUL byte count as non-empty binary values. |
+
+`if_exist` checks whether the field is present, regardless of the number of bytes.
+
+No other rule supports a `BinaryValue`. Depending on the rule, it fails or raises an error, and `matches` and `differs` compare the objects instead of their bytes. Use a [closure rule](#using-closure-rule) for any other check:
+
+```php
+<?php
+
+use CodeIgniter\Database\BinaryValue;
+
+$validation->setRules([
+    'digest' => [
+        'required',
+        'exact_length[32]',
+        static fn ($value): bool => $value instanceof BinaryValue && $value->getValue() !== str_repeat("\0", 32),
+    ],
+]);
+```
+
+A binary value cannot be written into a rule string, so use a placeholder to pass one to `is_unique` or `is_not_unique`. This ignores the row with the same binary `id` while checking that the email is unique:
+
+```php
+<?php
+
+$validation->setRules([
+    'id'    => 'required|exact_length[16]',
+    'email' => 'required|valid_email|is_unique[users.email,id,{id}]',
+]);
+```
+
+!!! warning "Warning"
+    Limit the length of binary data that comes from user input, and place the length rule before `is_unique` or `is_not_unique` so that an oversized value never reaches the database.
+
+!!! note "Note"
+    `is_unique` and `is_not_unique` compare with equality, which Oracle does not support for `BLOB` columns. Use a `RAW` column there.
 
 ### Rules for File Uploads
 

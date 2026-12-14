@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Database\MySQLi;
 
 use CodeIgniter\Database\BasePreparedQuery;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use mysqli;
 use mysqli_result;
@@ -60,7 +61,11 @@ class PreparedQuery extends BasePreparedQuery
 
         // Determine the type string
         foreach ($data as $key => $item) {
-            if (is_int($item)) {
+            if ($item instanceof BinaryValue) {
+                $bindTypes .= 'b';
+                $data[$key]       = $item->getValue();
+                $binaryData[$key] = $data[$key];
+            } elseif (is_int($item)) {
                 $bindTypes .= 'i';
             } elseif (is_numeric($item)) {
                 $bindTypes .= 'd';

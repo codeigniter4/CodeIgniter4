@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Database\SQLSRV;
 
 use CodeIgniter\Database\BasePreparedQuery;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\SqlPlaceholderScanner;
 use CodeIgniter\Exceptions\BadMethodCallException;
@@ -33,6 +34,18 @@ class PreparedQuery extends BasePreparedQuery
      */
     protected $parameters = [];
 
+    private string $sql = '';
+
+    /**
+     * @var array<array-key, mixed>
+     */
+    private array $options = [];
+
+    /**
+     * @var list<int>
+     */
+    private array $binaryParameters = [];
+
     public function __construct(Connection $db)
     {
         parent::__construct($db);
@@ -46,6 +59,21 @@ class PreparedQuery extends BasePreparedQuery
     #[Override]
     public function _prepare(string $sql, array $options = []): self
     {
+        $this->sql              = $sql;
+        $this->options          = $options;
+        $this->binaryParameters = [];
+
+        return $this->prepareStatement();
+    }
+
+    /**
+     * @return $this
+     */
+    private function prepareStatement(): self
+    {
+        $sql     = $this->sql;
+        $options = $this->options;
+
         // Prepare parameters for the query
         $queryString = $this->getQueryString();
 
@@ -74,6 +102,27 @@ class PreparedQuery extends BasePreparedQuery
     {
         if (! isset($this->statement)) {
             throw new BadMethodCallException('You must call prepare before trying to execute a prepared statement.');
+        }
+
+        $binaryParameters = [];
+
+        foreach ($data as $key => $value) {
+            if ($value instanceof BinaryValue) {
+                $binaryParameters[] = $key;
+                $data[$key]         = $value->getValue();
+            }
+        }
+
+        if (! is_resource($this->statement) || $binaryParameters !== $this->binaryParameters) {
+            if (is_resource($this->statement)) {
+                sqlsrv_free_stmt($this->statement);
+            }
+            $this->binaryParameters = $binaryParameters;
+            $this->prepareStatement();
+
+            if ($this->statement === false) {
+                return false;
+            }
         }
 
         foreach ($data as $key => $value) {
@@ -109,7 +158,7 @@ class PreparedQuery extends BasePreparedQuery
     #[Override]
     protected function _close(): bool
     {
-        return sqlsrv_free_stmt($this->statement);
+        return ! is_resource($this->statement) || sqlsrv_free_stmt($this->statement);
     }
 
     /**
@@ -127,7 +176,9 @@ class PreparedQuery extends BasePreparedQuery
 
         for ($c = 0; $c < $numberOfVariables; $c++) {
             $this->parameters[$c] = null;
-            if (isset($options[$c])) {
+            if (in_array($c, $this->binaryParameters, true)) {
+                $params[] = [&$this->parameters[$c], SQLSRV_PARAM_IN, SQLSRV_PHPTYPE_STRING(SQLSRV_ENC_BINARY), SQLSRV_SQLTYPE_VARBINARY('max')];
+            } elseif (isset($options[$c])) {
                 $params[] = [&$this->parameters[$c], SQLSRV_PARAM_IN, $options[$c]];
             } else {
                 $params[] = &$this->parameters[$c];

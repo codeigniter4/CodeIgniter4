@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Database\Postgre;
 
 use CodeIgniter\Database\BasePreparedQuery;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Database\SqlPlaceholderScanner;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use Exception;
@@ -78,7 +79,9 @@ class PreparedQuery extends BasePreparedQuery
         }
 
         foreach ($data as &$item) {
-            if (is_string($item) && $this->isBinary($item)) {
+            if ($item instanceof BinaryValue) {
+                $item = '\\x' . bin2hex($item->getValue());
+            } elseif (is_string($item) && $this->isBinary($item)) {
                 $item = pg_escape_bytea($this->db->connID, $item);
             }
         }

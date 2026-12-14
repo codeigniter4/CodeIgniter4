@@ -16,6 +16,7 @@ namespace CodeIgniter\Entity;
 use ArrayIterator;
 use ArrayObject;
 use Closure;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\DataCaster\DataCaster;
 use CodeIgniter\Entity\Exceptions\CastException;
 use CodeIgniter\HTTP\URI;
@@ -2644,6 +2645,25 @@ final class EntityTest extends CIUnitTestCase
 
         $this->assertTrue($entity->hasChanged());
         $this->assertTrue($entity->hasChanged('newProp'));
+    }
+
+    public function testHasChangedComparesBinaryValuesByBytes(): void
+    {
+        $entity = new Entity(['payload' => new BinaryValue("\0\xff"), 'items' => [new BinaryValue('')]]);
+        $entity->syncOriginal();
+        $entity->payload = new BinaryValue("\0\xff");
+        $entity->items   = [new BinaryValue('')];
+        $this->assertFalse($entity->hasChanged());
+
+        $entity->payload = new BinaryValue("\0\xfe");
+        $this->assertTrue($entity->hasChanged('payload'));
+        $this->assertSame(['payload' => $entity->payload], $entity->toRawArray(true));
+        $entity->syncOriginal();
+        $this->assertFalse($entity->hasChanged());
+
+        $entity->items = [new BinaryValue("\0")];
+        $this->assertTrue($entity->hasChanged('items'));
+        $this->assertTrue($entity->hasChanged());
     }
 
     public function testHasChangedWithBackedEnumString(): void

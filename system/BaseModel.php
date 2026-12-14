@@ -16,6 +16,7 @@ namespace CodeIgniter;
 use Closure;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Database\BaseResult;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\Exceptions\DataException;
 use CodeIgniter\Database\Exceptions\UniqueConstraintViolationException;
@@ -52,13 +53,13 @@ use stdClass;
  *
  * @phpstan-type row_array               array<array-key, mixed>
  * @phpstan-type event_data_beforeinsert array{data: row_array}
- * @phpstan-type event_data_afterinsert  array{id: int|string, data: row_array, result: bool}
- * @phpstan-type event_data_beforefind   array{id?: int|string, method: string, singleton: bool, limit?: int, offset?: int}
- * @phpstan-type event_data_afterfind    array{id: int|string|null|list<int|string>, data: row_array|list<row_array>|object|null, method: string, singleton: bool}
- * @phpstan-type event_data_beforeupdate array{id: null|list<int|string>, data: row_array}
- * @phpstan-type event_data_afterupdate  array{id: null|list<int|string>, data: row_array|object, result: bool}
- * @phpstan-type event_data_beforedelete array{id: null|list<int|string>, purge: bool}
- * @phpstan-type event_data_afterdelete  array{id: null|list<int|string>, data: null, purge: bool, result: bool}
+ * @phpstan-type event_data_afterinsert  array{id: BinaryValue|int|string, data: row_array, result: bool}
+ * @phpstan-type event_data_beforefind   array{id?: BinaryValue|int|string|null|list<BinaryValue|int|string>, method: string, singleton: bool, limit?: int, offset?: int}
+ * @phpstan-type event_data_afterfind    array{id: BinaryValue|int|string|null|list<BinaryValue|int|string>, data: row_array|list<row_array>|object|null, method: string, singleton: bool}
+ * @phpstan-type event_data_beforeupdate array{id: null|list<BinaryValue|int|string>, data: row_array}
+ * @phpstan-type event_data_afterupdate  array{id: null|list<BinaryValue|int|string>, data: row_array|object, result: bool}
+ * @phpstan-type event_data_beforedelete array{id: null|list<BinaryValue|int|string>, purge: bool}
+ * @phpstan-type event_data_afterdelete  array{id: null|list<BinaryValue|int|string>, data: null, purge: bool, result: bool}
  */
 abstract class BaseModel
 {
@@ -81,7 +82,7 @@ abstract class BaseModel
     /**
      * Last insert ID.
      *
-     * @var int|string
+     * @var BinaryValue|int|string
      */
     protected $insertID = 0;
 
@@ -433,8 +434,8 @@ abstract class BaseModel
      * matching $id.
      * This method works only with DB calls.
      *
-     * @param bool                             $singleton Single or multiple results.
-     * @param int|list<int|string>|string|null $id        One primary key or an array of primary keys.
+     * @param bool                                                     $singleton Single or multiple results.
+     * @param BinaryValue|int|list<BinaryValue|int|string>|string|null $id        One primary key or an array of primary keys.
      *
      * @return ($singleton is true ? object|row_array|null : list<object|row_array>) The resulting row of data or `null`.
      */
@@ -493,8 +494,8 @@ abstract class BaseModel
      * Updates a single record in the database.
      * This method works only with DB calls.
      *
-     * @param int|list<int|string>|string|null $id
-     * @param row_array|null                   $row
+     * @param BinaryValue|int|list<BinaryValue|int|string>|string|null $id
+     * @param row_array|null                                           $row
      */
     abstract protected function doUpdate($id = null, $row = null): bool;
 
@@ -518,8 +519,8 @@ abstract class BaseModel
      * the table's primary key.
      * This method works only with DB calls.
      *
-     * @param int|list<int|string>|string|null $id    The rows primary key(s).
-     * @param bool                             $purge Allows overriding the soft deletes setting.
+     * @param BinaryValue|int|list<BinaryValue|int|string>|string|null $id    The rows primary key(s).
+     * @param bool                                                     $purge Allows overriding the soft deletes setting.
      *
      * @return bool|string Returns a SQL string if in test mode.
      *
@@ -570,7 +571,7 @@ abstract class BaseModel
      *
      * @param object|row_array $row
      *
-     * @return int|string|null
+     * @return BinaryValue|int|string|null
      */
     abstract public function getIdValue($row);
 
@@ -648,13 +649,13 @@ abstract class BaseModel
     /**
      * Fetches the row of database.
      *
-     * @param int|list<int|string>|string|null $id One primary key or an array of primary keys.
+     * @param BinaryValue|int|list<BinaryValue|int|string>|string|null $id One primary key or an array of primary keys.
      *
-     * @return ($id is int|string ? object|row_array|null :  list<object|row_array>)
+     * @return ($id is BinaryValue|int|string ? object|row_array|null :  list<object|row_array>)
      */
     public function find($id = null)
     {
-        $singleton = is_numeric($id) || is_string($id);
+        $singleton = is_numeric($id) || is_string($id) || $id instanceof BinaryValue;
 
         if ($this->tempAllowCallbacks) {
             // Call the before event and check for a return
@@ -834,7 +835,7 @@ abstract class BaseModel
     /**
      * Returns last insert ID or 0.
      *
-     * @return int|string
+     * @return BinaryValue|int|string
      */
     public function getInsertID()
     {
@@ -847,7 +848,7 @@ abstract class BaseModel
      *
      * @param bool $allowArray Whether to allow array of IDs (true for update/delete, false for insert)
      *
-     * @phpstan-assert non-zero-int|non-empty-list<int|string>|RawSql|non-falsy-string $id
+     * @phpstan-assert non-zero-int|non-empty-list<BinaryValue|int|string>|BinaryValue|RawSql|non-falsy-string $id
      * @throws         InvalidArgumentException
      */
     protected function validateID(mixed $id, bool $allowArray = true): void
@@ -880,7 +881,14 @@ abstract class BaseModel
             return;
         }
 
-        // Allow RawSql objects for complex scenarios
+        if ($id instanceof BinaryValue) {
+            if ($id->getValue() === '') {
+                throw new InvalidArgumentException('Invalid primary key: binary keys cannot be empty.');
+            }
+
+            return;
+        }
+
         if ($id instanceof RawSql) {
             return;
         }
@@ -909,8 +917,9 @@ abstract class BaseModel
      * @param object|row_array|null $row
      * @param bool                  $returnID Whether insert ID should be returned or not.
      *
-     * @return ($returnID is true ? false|int|string : bool)
+     * @return ($returnID is true ? BinaryValue|false|int|string : bool)
      *
+     * @throws DataException
      * @throws ReflectionException
      * @throws UniqueConstraintViolationException
      */
@@ -1024,6 +1033,7 @@ abstract class BaseModel
      *
      * @return false|int|list<string> Number of rows inserted or `false` on failure.
      *
+     * @throws DataException
      * @throws ReflectionException
      */
     public function insertBatch(?array $set = null, ?bool $escape = null, int $batchSize = 100, bool $testing = false)
@@ -1084,9 +1094,11 @@ abstract class BaseModel
      * Updates a single record in the database. If an object is provided,
      * it will attempt to convert it into an array.
      *
-     * @param int|list<int|string>|RawSql|string|null $id
-     * @param object|row_array|null                   $row
+     * @param BinaryValue|int|list<BinaryValue|int|string>|RawSql|string|null $id
+     * @param object|row_array|null                                           $row
      *
+     * @throws DataException
+     * @throws InvalidArgumentException
      * @throws ReflectionException
      */
     public function update($id = null, $row = null): bool
@@ -1153,6 +1165,8 @@ abstract class BaseModel
      * @return false|int|list<string> Number of rows affected or `false` on failure, SQL array when test mode.
      *
      * @throws DatabaseException
+     * @throws DataException
+     * @throws InvalidArgumentException
      * @throws ReflectionException
      */
     public function updateBatch(?array $set = null, ?string $index = null, int $batchSize = 100, bool $returnSQL = false)
@@ -1184,6 +1198,10 @@ abstract class BaseModel
                 // When updateOnlyChanged is true, restore the pre-extracted
                 // index into $row. Otherwise read it from the transformed row.
                 if ($updateIndex !== null) {
+                    if ($index !== null && isset($this->converter?->getBinaryFields()[$index])) {
+                        $updateIndex = $row[$index] ?? $this->converter->toDataSource([$index => $updateIndex])[$index];
+                    }
+
                     $row[$index] = $updateIndex;
                 } else {
                     $updateIndex = $row[$index] ?? null;
@@ -1237,8 +1255,8 @@ abstract class BaseModel
     /**
      * Deletes a single record from the database where $id matches.
      *
-     * @param int|list<int|string>|RawSql|string|null $id    The rows primary key(s).
-     * @param bool                                    $purge Allows overriding the soft deletes setting.
+     * @param BinaryValue|int|list<BinaryValue|int|string>|RawSql|string|null $id    The rows primary key(s).
+     * @param bool                                                            $purge Allows overriding the soft deletes setting.
      *
      * @return bool|string Returns a SQL string if in test mode.
      *
@@ -1333,6 +1351,10 @@ abstract class BaseModel
      */
     public function replace(?array $row = null, bool $returnSQL = false)
     {
+        if ($row !== null && $this->converter instanceof DataConverter) {
+            $row = $this->converter->castBinaryFields($row);
+        }
+
         // Validate data before saving.
         if (($row !== null) && ! $this->skipValidation && ! $this->validate($row)) {
             return false;
@@ -1941,7 +1963,38 @@ abstract class BaseModel
             $eventData = $this->{$callback}($eventData);
         }
 
+        $binaryFields = $this->converter?->getBinaryFields() ?? [];
+        if ($binaryFields !== []) {
+            if ($event === 'beforeInsert' || $event === 'beforeUpdate') {
+                $this->checkBinaryCallbackData($event, $eventData['data'], $binaryFields);
+            } elseif ($event === 'beforeInsertBatch' || $event === 'beforeUpdateBatch') {
+                foreach ($eventData['data'] ?? [] as $row) {
+                    $this->checkBinaryCallbackData($event, $row, $binaryFields);
+                }
+            }
+        }
+
         return $eventData;
+    }
+
+    /**
+     * Callbacks run after casting. Reject raw bytes instead of writing them as
+     * text or applying the other casts a second time.
+     *
+     * @param row_array             $row
+     * @param array<string, string> $binaryFields
+     */
+    private function checkBinaryCallbackData(string $event, array $row, array $binaryFields): void
+    {
+        foreach ($binaryFields as $field => $type) {
+            if (! array_key_exists($field, $row) || $row[$field] instanceof BinaryValue) {
+                continue;
+            }
+
+            if ($type !== '?binary' || $row[$field] !== null) {
+                throw DataException::forInvalidBinaryValue($event, $field);
+            }
+        }
     }
 
     /**

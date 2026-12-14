@@ -1,9 +1,8 @@
-# total 38 errors
+# total 37 errors
 
 includes:
     - arguments.count.neon
     - assign.propertyType.neon
-    - deadCode.unreachable.neon
     - function.resultUnused.neon
     - missingType.callable.neon
     - property.defaultValue.neon

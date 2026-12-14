@@ -435,6 +435,18 @@ class Connection extends BaseConnection
         return parent::escape($str);
     }
 
+    #[Override]
+    public function decodeBinary(mixed $value): string
+    {
+        return pg_unescape_bytea(parent::decodeBinary($value));
+    }
+
+    #[Override]
+    protected function _escapeBinary(string $binary): string
+    {
+        return "decode('" . bin2hex($binary) . "', 'hex')";
+    }
+
     /**
      * Platform-dependant string escape
      */

@@ -93,6 +93,15 @@ return [
             ],
 
             [
+                'identifier' => 'codeigniter.castHandlerNotRegistered',
+                'paths'      => [
+                    'docs/models/model.md:428',
+                    'docs/models/model.md:456',
+                    'docs/models/model.md:479',
+                ],
+            ],
+
+            [
                 'identifier' => 'codeigniter.languageLineNotFound',
                 'paths'      => [
                     'docs/outgoing/localization.md:359',
@@ -149,7 +158,7 @@ return [
             [
                 'identifier' => 'paramOut.type',
                 'paths'      => [
-                    'docs/libraries/validation.md:1151',
+                    'docs/libraries/validation.md:1154',
                 ],
             ],
 
