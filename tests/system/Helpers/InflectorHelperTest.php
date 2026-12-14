@@ -295,22 +295,36 @@ final class InflectorHelperTest extends CIUnitTestCase
             ['nd', 22],
             ['rd', 23],
             ['th', 24],
+            ['th', 0],
+            ['st', -1],
+            ['nd', -2],
+            ['rd', -3],
+            ['th', -4],
+            ['th', -11],
+            ['th', -12],
+            ['th', -13],
+            ['st', -21],
+            ['th', PHP_INT_MIN],
         ];
     }
 
     public function testOrdinalize(): void
     {
         $suffixedNumbers = [
-            '1st'  => 1,
-            '2nd'  => 2,
-            '3rd'  => 3,
-            '4th'  => 4,
-            '11th' => 11,
-            '20th' => 20,
-            '21st' => 21,
-            '22nd' => 22,
-            '23rd' => 23,
-            '24th' => 24,
+            '1st'   => 1,
+            '2nd'   => 2,
+            '3rd'   => 3,
+            '4th'   => 4,
+            '11th'  => 11,
+            '20th'  => 20,
+            '21st'  => 21,
+            '22nd'  => 22,
+            '23rd'  => 23,
+            '24th'  => 24,
+            '0th'   => 0,
+            '-1st'  => -1,
+            '-11th' => -11,
+            '-22nd' => -22,
         ];
 
         foreach ($suffixedNumbers as $suffixed => $number) {
