@@ -1223,6 +1223,129 @@ class FormatRulesTest extends CIUnitTestCase
         ];
     }
 
+    #[DataProvider('provideValidInteger')]
+    public function testValidInteger(int|string $value, int $expected): void
+    {
+        $this->validation->setRules(['page' => 'valid_integer']);
+
+        $this->assertTrue($this->validation->run(['page' => $value]));
+        $this->assertSame(['page' => $value], $this->validation->getValidated());
+        $this->assertSame($expected, $this->validation->getValidatedInput()->integer('page'));
+    }
+
+    /**
+     * @return iterable<array{int|string, int}>
+     */
+    public static function provideValidInteger(): iterable
+    {
+        yield from [
+            [0, 0],
+            ['0', 0],
+            ['+42', 42],
+            [' -7 ', -7],
+            [(string) PHP_INT_MIN, PHP_INT_MIN],
+            [(string) PHP_INT_MAX, PHP_INT_MAX],
+        ];
+    }
+
+    #[DataProvider('provideValidFloat')]
+    public function testValidFloat(float|int|string $value, float $expected): void
+    {
+        $this->validation->setRules(['rating' => 'valid_float']);
+
+        $this->assertTrue($this->validation->run(['rating' => $value]));
+        $this->assertSame($expected, $this->validation->getValidatedInput()->float('rating'));
+    }
+
+    /**
+     * @return iterable<array{float|int|string, float}>
+     */
+    public static function provideValidFloat(): iterable
+    {
+        yield from [
+            [0, 0.0],
+            [0.00001, 0.00001],
+            ['-1.5', -1.5],
+            ['1e-5', 0.00001],
+            ['.5', 0.5],
+        ];
+    }
+
+    #[DataProvider('provideValidBoolean')]
+    public function testValidBoolean(bool|int|string $value, bool $expected): void
+    {
+        $this->validation->setRules(['active' => 'field_exists|valid_boolean']);
+
+        $this->assertTrue($this->validation->run(['active' => $value]));
+        $this->assertSame($expected, $this->validation->getValidatedInput()->boolean('active'));
+    }
+
+    /**
+     * @return iterable<array{bool|int|string, bool}>
+     */
+    public static function provideValidBoolean(): iterable
+    {
+        foreach ([true, 1, '1', 'true', 'YES', 'on'] as $value) {
+            yield [$value, true];
+        }
+
+        foreach ([false, 0, '0', 'false', 'No', 'off'] as $value) {
+            yield [$value, false];
+        }
+    }
+
+    #[DataProvider('provideInvalidScalar')]
+    public function testInvalidScalar(string $rule, mixed $value): void
+    {
+        $this->validation->setRules(['item' => $rule]);
+
+        $this->assertFalse($this->validation->run(['item' => $value]));
+        $this->assertArrayHasKey('item', $this->validation->getErrors());
+    }
+
+    /**
+     * @return iterable<array{string, mixed}>
+     */
+    public static function provideInvalidScalar(): iterable
+    {
+        foreach (['valid_integer', 'valid_float', 'valid_boolean'] as $rule) {
+            foreach ([null, '', '   ', [], ['1'], 'invalid'] as $value) {
+                yield [$rule, $value];
+            }
+        }
+
+        foreach ([true, 1.0, '007', '1e2', PHP_INT_MAX . '0', PHP_INT_MIN . '0'] as $value) {
+            yield ['valid_integer', $value];
+        }
+
+        foreach ([true, false, INF, -INF, NAN, '1e999', '1,5'] as $value) {
+            yield ['valid_float', $value];
+        }
+
+        foreach ([1.0, 2, '01'] as $value) {
+            yield ['valid_boolean', $value];
+        }
+    }
+
+    public function testOptionalScalarFieldsRejectSuppliedInvalidValues(): void
+    {
+        $this->validation->setRules([
+            'page'   => 'if_exist|valid_integer',
+            'rating' => 'if_exist|valid_float',
+            'active' => 'if_exist|valid_boolean',
+        ]);
+
+        $this->assertTrue($this->validation->run([]));
+        $this->assertSame(1, $this->validation->getValidatedInput()->integer('page', 1));
+
+        $this->assertFalse($this->validation->run(['page' => '', 'rating' => null, 'active' => []]));
+        $this->assertSame([
+            'page'   => 'The page field must contain a valid integer.',
+            'rating' => 'The rating field must contain a finite number.',
+            'active' => 'The active field must contain a valid boolean value.',
+        ], $this->validation->getErrors());
+    }
+
     #[DataProvider('provideJson')]
     public function testJson(?string $str, bool $expected): void
     {
