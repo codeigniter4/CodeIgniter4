@@ -33,11 +33,9 @@ use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Language\Language;
 use CodeIgniter\Model;
 use CodeIgniter\Session\Session;
-use CodeIgniter\Test\TestLogger;
 use Config\App;
 use Config\Database;
 use Config\DocTypes;
-use Config\Logger;
 use Config\Services;
 use Config\View;
 use Laminas\Escaper\Escaper;
@@ -820,18 +818,7 @@ if (! function_exists('log_message')) {
      */
     function log_message(string $level, string $message, array $context = []): void
     {
-        // When running tests, we want to always ensure that the
-        // TestLogger is running, which provides utilities for
-        // for asserting that logs were called in the test code.
-        if (ENVIRONMENT === 'testing') {
-            $logger = new TestLogger(new Logger());
-
-            $logger->log($level, $message, $context);
-
-            return;
-        }
-
-        service('logger')->log($level, $message, $context); // @codeCoverageIgnore
+        service('logger')->log($level, $message, $context);
     }
 }
 
