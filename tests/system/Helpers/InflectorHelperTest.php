@@ -308,6 +308,34 @@ final class InflectorHelperTest extends CIUnitTestCase
         ];
     }
 
+    /**
+     * Regression test ensuring PHP_INT_MIN does not trigger float promotion
+     * or implicit float-to-int conversion deprecation via abs(PHP_INT_MIN).
+     */
+    public function testOrdinalPhpIntMinDoesNotTriggerDeprecation(): void
+    {
+        $deprecationTriggered = false;
+
+        set_error_handler(static function (int $errno) use (&$deprecationTriggered): bool {
+            if ($errno === E_DEPRECATED) {
+                $deprecationTriggered = true;
+
+                return true;
+            }
+
+            return false;
+        });
+
+        try {
+            $result = ordinal(PHP_INT_MIN);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertFalse($deprecationTriggered);
+        $this->assertSame('th', $result);
+    }
+
     public function testOrdinalize(): void
     {
         $suffixedNumbers = [
