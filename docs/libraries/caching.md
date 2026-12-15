@@ -33,7 +33,7 @@ $foo = $cache->get('foo');
 ```
 
 !!! warning "Warning"
-    Retrieving a cached value may load class definitions and reconstruct objects. Persistent cache storage, such as the cache directory, Redis, or Memcached, must be accessible only to trusted parties.
+    Cached values are restored with PHP's native unserialization, which can load classes and instantiate objects. Anyone able to write to the cache storage (the cache directory, Redis, or Memcached) may therefore be able to execute code in your application. Never share the storage with untrusted parties, and only read values that were written through the Cache library.
 
 ## Configuring the Cache
 
