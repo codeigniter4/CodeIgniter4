@@ -57,6 +57,7 @@ final class CheckPhpIniTest extends CIUnitTestCase
             'recommended' => 'UTF-8',
             'remark'      => '',
         ];
+        $this->assertArrayHasKey('default_charset', $output, 'Existing keys are: ' . implode(', ', array_keys($output)));
         $this->assertSame($expected, $output['default_charset']);
     }
 
@@ -70,6 +71,7 @@ final class CheckPhpIniTest extends CIUnitTestCase
             'recommended' => '0',
             'remark'      => 'Enable when your code requires to read docblock annotations at runtime',
         ];
+        $this->assertArrayHasKey('opcache.save_comments', $output, 'Existing keys are: ' . implode(', ', array_keys($output)));
         $this->assertSame($expected, $output['opcache.save_comments']);
     }
 
@@ -90,6 +92,7 @@ final class CheckPhpIniTest extends CIUnitTestCase
             'recommended' => 'UTF-8',
             'remark'      => '',
         ];
+        $this->assertArrayHasKey('default_charset', $output, 'Existing keys are: ' . implode(', ', array_keys($output)));
         $this->assertSame($expected, $output['default_charset']);
     }
 

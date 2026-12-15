@@ -96,6 +96,7 @@ final class ErrorTest extends CIUnitTestCase
 
         $healthy = Database::connect($this->tests, false);
         $healthy->initialize();
+        $this->assertArrayHasKey('code', $expected, 'Existing keys are: ' . implode(', ', array_keys($expected)));
 
         $this->assertSame(1049, $expected['code']);
         $this->assertSame($expected, $failed->error());

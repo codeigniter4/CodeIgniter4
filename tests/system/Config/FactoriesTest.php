@@ -72,6 +72,7 @@ final class FactoriesTest extends CIUnitTestCase
         $result = Factories::getOptions('blahblahs');
 
         $this->assertTrue($result['preferApp']);
+        $this->assertArrayHasKey('path', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('Blahblahs', $result['path']);
     }
 
@@ -81,6 +82,7 @@ final class FactoriesTest extends CIUnitTestCase
 
         $result = Factories::getOptions('widgets');
 
+        $this->assertArrayHasKey('foo', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('bar', $result['foo']);
         $this->assertTrue($result['preferApp']);
     }
@@ -98,6 +100,7 @@ final class FactoriesTest extends CIUnitTestCase
 
         $result = Factories::getOptions('widgets');
 
+        $this->assertArrayHasKey('bar', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('bam', $result['bar']);
     }
 

@@ -92,6 +92,7 @@ class CURLRequestTest extends CIUnitTestCase
         $request->get('products');
 
         $options = $request->curl_options;
+        $this->assertArrayHasKey(CURLOPT_URL, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
 
         $this->assertSame('http://www.foo.com/api/v1/products', $options[CURLOPT_URL]);
     }
@@ -804,6 +805,7 @@ Transfer-Encoding: chunked\x0d\x0a\x0d\x0a<title>Update success! config</title>"
         $request->get('products');
 
         $options = $request->curl_options;
+        $this->assertArrayHasKey(CURLOPT_URL, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
 
         $this->assertSame('http://www.foo.com/api/v1/products?name=Henry&d.t=value', $options[CURLOPT_URL]);
     }
@@ -1616,36 +1618,46 @@ Connection: keep-alive\r\n\r\n" . $testBody;
 
         // Test Auth Options
         $options = $invoker([], ['auth' => ['user', 'pass', 'digest']]);
+        $this->assertArrayHasKey(CURLOPT_USERPWD, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('user:pass', $options[CURLOPT_USERPWD]);
+        $this->assertArrayHasKey(CURLOPT_HTTPAUTH, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame(CURLAUTH_DIGEST, $options[CURLOPT_HTTPAUTH]);
 
         $options2 = $invoker([], ['auth' => ['user', 'pass', 'basic']]);
+        $this->assertArrayHasKey(CURLOPT_HTTPAUTH, $options2, 'Existing keys are: ' . implode(', ', array_keys($options2)));
         $this->assertSame(CURLAUTH_BASIC, $options2[CURLOPT_HTTPAUTH]);
 
         // Test SSL Options
         $options3 = $invoker([], ['cert' => __FILE__]);
+        $this->assertArrayHasKey(CURLOPT_SSLCERT, $options3, 'Existing keys are: ' . implode(', ', array_keys($options3)));
         $this->assertSame(__FILE__, $options3[CURLOPT_SSLCERT]);
 
         $options4 = $invoker([], ['verify' => false]);
         $this->assertFalse($options4[CURLOPT_SSL_VERIFYPEER]);
+        $this->assertArrayHasKey(CURLOPT_SSL_VERIFYHOST, $options4, 'Existing keys are: ' . implode(', ', array_keys($options4)));
         $this->assertSame(0, $options4[CURLOPT_SSL_VERIFYHOST]);
 
         // Test Proxy Options
         $options5 = $invoker([], ['proxy' => 'http://proxy.example.com']);
         $this->assertTrue($options5[CURLOPT_HTTPPROXYTUNNEL]);
+        $this->assertArrayHasKey(CURLOPT_PROXY, $options5, 'Existing keys are: ' . implode(', ', array_keys($options5)));
         $this->assertSame('http://proxy.example.com', $options5[CURLOPT_PROXY]);
 
         // Test Debug Options
         $options6 = $invoker([], ['debug' => true]);
+        $this->assertArrayHasKey(CURLOPT_VERBOSE, $options6, 'Existing keys are: ' . implode(', ', array_keys($options6)));
         $this->assertSame(1, $options6[CURLOPT_VERBOSE]);
         $this->assertIsResource($options6[CURLOPT_STDERR]);
 
         // Test Redirect Options
         $options7 = $invoker([], ['allow_redirects' => false]);
+        $this->assertArrayHasKey(CURLOPT_FOLLOWLOCATION, $options7, 'Existing keys are: ' . implode(', ', array_keys($options7)));
         $this->assertSame(0, $options7[CURLOPT_FOLLOWLOCATION]);
 
         $options8 = $invoker([], ['allow_redirects' => true]);
+        $this->assertArrayHasKey(CURLOPT_FOLLOWLOCATION, $options8, 'Existing keys are: ' . implode(', ', array_keys($options8)));
         $this->assertSame(1, $options8[CURLOPT_FOLLOWLOCATION]);
+        $this->assertArrayHasKey(CURLOPT_MAXREDIRS, $options8, 'Existing keys are: ' . implode(', ', array_keys($options8)));
         $this->assertSame(5, $options8[CURLOPT_MAXREDIRS]);
 
         // Test Connection Options
@@ -1656,21 +1668,26 @@ Connection: keep-alive\r\n\r\n" . $testBody;
             'connect_timeout'   => 5,
             'force_ip_resolve'  => 'v4',
         ]);
+        $this->assertArrayHasKey(CURLOPT_DNS_CACHE_TIMEOUT, $options9, 'Existing keys are: ' . implode(', ', array_keys($options9)));
         $this->assertSame(120, $options9[CURLOPT_DNS_CACHE_TIMEOUT]);
         $this->assertFalse($options9[CURLOPT_FRESH_CONNECT]);
         $this->assertEqualsWithDelta(10000.0, $options9[CURLOPT_TIMEOUT_MS], PHP_FLOAT_EPSILON);
         $this->assertEqualsWithDelta(5000.0, $options9[CURLOPT_CONNECTTIMEOUT_MS], PHP_FLOAT_EPSILON);
+        $this->assertArrayHasKey(CURLOPT_IPRESOLVE, $options9, 'Existing keys are: ' . implode(', ', array_keys($options9)));
         $this->assertSame(CURL_IPRESOLVE_V4, $options9[CURLOPT_IPRESOLVE]);
 
         // Test Body Options (form_params / multipart / json)
         $options10 = $invoker([], ['form_params' => ['foo' => 'bar']]);
+        $this->assertArrayHasKey(CURLOPT_POSTFIELDS, $options10, 'Existing keys are: ' . implode(', ', array_keys($options10)));
         $this->assertSame('foo=bar', $options10[CURLOPT_POSTFIELDS]);
 
         $options11 = $invoker([], ['multipart' => ['file' => 'data']]);
+        $this->assertArrayHasKey(CURLOPT_POSTFIELDS, $options11, 'Existing keys are: ' . implode(', ', array_keys($options11)));
         $this->assertSame(['file' => 'data'], $options11[CURLOPT_POSTFIELDS]);
 
         // Test Response Options (decode_content / http_errors)
         $options12 = $invoker([], ['decode_content' => true]);
+        $this->assertArrayHasKey(CURLOPT_ENCODING, $options12, 'Existing keys are: ' . implode(', ', array_keys($options12)));
         $this->assertSame('', $options12[CURLOPT_ENCODING]);
         $this->assertArrayNotHasKey(CURLOPT_HTTPHEADER, $options12);
 
@@ -1682,9 +1699,13 @@ Connection: keep-alive\r\n\r\n" . $testBody;
             'user_agent'  => 'TestAgent',
         ]);
         $this->assertFalse($options13[CURLOPT_FAILONERROR]);
+        $this->assertArrayHasKey(CURLOPT_HTTP_VERSION, $options13, 'Existing keys are: ' . implode(', ', array_keys($options13)));
         $this->assertSame(CURL_HTTP_VERSION_2_0, $options13[CURLOPT_HTTP_VERSION]);
+        $this->assertArrayHasKey(CURLOPT_COOKIEJAR, $options13, 'Existing keys are: ' . implode(', ', array_keys($options13)));
         $this->assertSame('cookies.txt', $options13[CURLOPT_COOKIEJAR]);
+        $this->assertArrayHasKey(CURLOPT_COOKIEFILE, $options13, 'Existing keys are: ' . implode(', ', array_keys($options13)));
         $this->assertSame('cookies.txt', $options13[CURLOPT_COOKIEFILE]);
+        $this->assertArrayHasKey(CURLOPT_USERAGENT, $options13, 'Existing keys are: ' . implode(', ', array_keys($options13)));
         $this->assertSame('TestAgent', $options13[CURLOPT_USERAGENT]);
     }
 

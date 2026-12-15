@@ -84,10 +84,7 @@ final class CommonHelperTest extends CIUnitTestCase
         }
     }
 
-    /**
-     * @return FileLocator&MockObject
-     */
-    private function getMockLocator()
+    private function getMockLocator(): FileLocator&MockObject
     {
         return $this->getMockBuilder(FileLocator::class)
             ->setConstructorArgs([service('autoloader')])

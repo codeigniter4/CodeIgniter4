@@ -178,7 +178,9 @@ final class CacheTest extends CIUnitTestCase
         $cached   = cache($cacheKey);
 
         $this->assertIsArray($cached);
+        $this->assertArrayHasKey('body', $cached, 'Existing keys are: ' . implode(', ', array_keys($cached)));
         $this->assertSame('Test content', $cached['body']);
+        $this->assertArrayHasKey('status', $cached, 'Existing keys are: ' . implode(', ', array_keys($cached)));
         $this->assertSame(200, $cached['status']);
         $this->assertArrayHasKey('timestamp', $cached);
     }
@@ -196,6 +198,7 @@ final class CacheTest extends CIUnitTestCase
         $cached = cache('another_custom_key');
 
         $this->assertIsArray($cached);
+        $this->assertArrayHasKey('body', $cached, 'Existing keys are: ' . implode(', ', array_keys($cached)));
         $this->assertSame('Custom key content', $cached['body']);
     }
 

@@ -832,6 +832,7 @@ final class ResponseTraitTest extends CIUnitTestCase
 
         $responseBody = json_decode($this->response->getBody(), true);
 
+        $this->assertArrayHasKey('data', $responseBody, 'Existing keys are: ' . implode(', ', array_keys($responseBody)));
         $this->assertSame([], $responseBody['data']);
         $this->assertSame(4, $responseBody['meta']['page']);
         $this->assertSame(20, $responseBody['meta']['perPage']);
@@ -876,6 +877,7 @@ final class ResponseTraitTest extends CIUnitTestCase
         $this->assertSame(20, $responseBody['meta']['perPage']);
         $this->assertSame(50, $responseBody['meta']['total']);
         $this->assertSame(3, $responseBody['meta']['totalPages']);
+        $this->assertArrayHasKey('data', $responseBody, 'Existing keys are: ' . implode(', ', array_keys($responseBody)));
         $this->assertSame([], $responseBody['data']);
         $this->assertNull($responseBody['links']['next']);
     }
@@ -913,6 +915,7 @@ final class ResponseTraitTest extends CIUnitTestCase
         $this->assertSame(PHP_INT_MAX, $responseBody['meta']['page']);
         $this->assertSame(0, $responseBody['meta']['total']);
         $this->assertSame(0, $responseBody['meta']['totalPages']);
+        $this->assertArrayHasKey('data', $responseBody, 'Existing keys are: ' . implode(', ', array_keys($responseBody)));
         $this->assertSame([], $responseBody['data']);
     }
 
@@ -955,6 +958,7 @@ final class ResponseTraitTest extends CIUnitTestCase
         $this->assertSame(0, $responseBody['meta']['perPage']);
         $this->assertSame(50, $responseBody['meta']['total']);
         $this->assertSame(0, $responseBody['meta']['totalPages']);
+        $this->assertArrayHasKey('data', $responseBody, 'Existing keys are: ' . implode(', ', array_keys($responseBody)));
         $this->assertSame($data, $responseBody['data']);
     }
 
@@ -988,6 +992,7 @@ final class ResponseTraitTest extends CIUnitTestCase
         $responseBody = json_decode($this->response->getBody(), true);
 
         $this->assertSame(200, $this->response->getStatusCode());
+        $this->assertArrayHasKey('data', $responseBody, 'Existing keys are: ' . implode(', ', array_keys($responseBody)));
         $this->assertSame([], $responseBody['data']);
         $this->assertSame(4, $responseBody['meta']['page']);
         $this->assertSame(50, $responseBody['meta']['total']);
@@ -1191,6 +1196,7 @@ final class ResponseTraitTest extends CIUnitTestCase
 
         $responseBody = json_decode($this->response->getBody(), true);
 
+        $this->assertArrayHasKey('status', $responseBody, 'Existing keys are: ' . implode(', ', array_keys($responseBody)));
         // Check error response structure
         $this->assertSame(500, $responseBody['status']);
         $this->assertArrayHasKey('error', $responseBody);

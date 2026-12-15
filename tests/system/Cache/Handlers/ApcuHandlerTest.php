@@ -141,6 +141,7 @@ final class ApcuHandlerTest extends AbstractHandlerTestCase
 
         $this->assertNull($metaData['expire']);
         $this->assertLessThanOrEqual(1, $metaData['mtime'] - Time::now()->getTimestamp());
+        $this->assertArrayHasKey('data', $metaData, 'Existing keys are: ' . implode(', ', array_keys($metaData)));
         $this->assertSame('value', $metaData['data']);
 
         $this->assertTrue($this->handler->delete(self::$key1));

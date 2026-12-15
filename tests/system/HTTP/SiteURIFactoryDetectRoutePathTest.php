@@ -256,6 +256,7 @@ final class SiteURIFactoryDetectRoutePathTest extends CIUnitTestCase
 
         $expected = 'ci/woot';
         $this->assertSame($expected, $factory->detectRoutePath('QUERY_STRING'));
+        $this->assertArrayHasKey('QUERY_STRING', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('code=good', $_SERVER['QUERY_STRING']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
         $this->assertSame(['code' => 'good'], $_GET);
     }
@@ -272,6 +273,7 @@ final class SiteURIFactoryDetectRoutePathTest extends CIUnitTestCase
 
         $expected = 'ci/woot';
         $this->assertSame($expected, $factory->detectRoutePath('REQUEST_URI'));
+        $this->assertArrayHasKey('QUERY_STRING', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('code=good', $_SERVER['QUERY_STRING']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
         $this->assertSame(['code' => 'good'], $_GET);
     }
@@ -288,6 +290,7 @@ final class SiteURIFactoryDetectRoutePathTest extends CIUnitTestCase
 
         $expected = 'ci/woot';
         $this->assertSame($expected, $factory->detectRoutePath('REQUEST_URI'));
+        $this->assertArrayHasKey('QUERY_STRING', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('', $_SERVER['QUERY_STRING']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
         $this->assertSame([], $_GET);
     }
@@ -304,6 +307,7 @@ final class SiteURIFactoryDetectRoutePathTest extends CIUnitTestCase
 
         $expected = 'ci/woot';
         $this->assertSame($expected, $factory->detectRoutePath('REQUEST_URI'));
+        $this->assertArrayHasKey('QUERY_STRING', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         // Only the first '?' separates the path from the query string, so the
         // remaining question marks must be kept inside the query string.
         $this->assertSame('redirect=/a?b=1', $_SERVER['QUERY_STRING']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
@@ -322,6 +326,7 @@ final class SiteURIFactoryDetectRoutePathTest extends CIUnitTestCase
 
         $expected = 'ci/woot';
         $this->assertSame($expected, $factory->detectRoutePath('REQUEST_URI'));
+        $this->assertArrayHasKey('QUERY_STRING', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         // A trailing '?' keeps an empty query string, not the '?' itself.
         $this->assertSame('', $_SERVER['QUERY_STRING']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
         $this->assertSame([], $_GET);

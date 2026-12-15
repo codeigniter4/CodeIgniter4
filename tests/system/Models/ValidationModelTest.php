@@ -60,6 +60,7 @@ final class ValidationModelTest extends LiveModelTestCase
         $this->assertFalse($this->model->insert($data));
 
         $errors = $this->model->errors();
+        $this->assertArrayHasKey('name', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame('You forgot to name the baby.', $errors['name']);
     }
 
@@ -76,6 +77,7 @@ final class ValidationModelTest extends LiveModelTestCase
         $this->assertFalse($this->model->insert($data));
 
         $errors = $this->model->errors();
+        $this->assertArrayHasKey('name', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame('You forgot to name the baby.', $errors['name']);
 
         $data = [
@@ -102,6 +104,7 @@ final class ValidationModelTest extends LiveModelTestCase
         $this->assertFalse($this->model->insert($data));
 
         $errors = $this->model->errors();
+        $this->assertArrayHasKey('description', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame('Description is too short baby.', $errors['description']);
     }
 
@@ -129,7 +132,9 @@ final class ValidationModelTest extends LiveModelTestCase
         $this->assertFalse($this->model->insert($data));
 
         $errors = $this->model->errors();
+        $this->assertArrayHasKey('name', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame('Give me a name baby.', $errors['name']);
+        $this->assertArrayHasKey('description', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame('Description is too short baby.', $errors['description']);
     }
 
@@ -147,6 +152,7 @@ final class ValidationModelTest extends LiveModelTestCase
         $this->assertFalse($this->model->insert($data));
 
         $errors = $this->model->errors();
+        $this->assertArrayHasKey('name', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame('Your baby name is missing.', $errors['name']);
     }
 
@@ -357,6 +363,7 @@ final class ValidationModelTest extends LiveModelTestCase
         $this->setPrivateProperty($this->model, 'validationRules', ['description' => 'required']);
 
         $rules = $this->model->getValidationRules();
+        $this->assertArrayHasKey('description', $rules, 'Existing keys are: ' . implode(', ', array_keys($rules)));
         $this->assertSame('required', $rules['description']);
     }
 
@@ -376,6 +383,7 @@ final class ValidationModelTest extends LiveModelTestCase
         $this->assertFalse($this->model->insertBatch($jobData));
 
         $error = $this->model->getValidationMessages();
+        $this->assertArrayHasKey('description', $error, 'Existing keys are: ' . implode(', ', array_keys($error)));
         $this->assertSame('Description field is required.', $error['description']);
     }
 
@@ -414,6 +422,7 @@ final class ValidationModelTest extends LiveModelTestCase
 
         $errors = $model->errors();
         $this->assertCount(1, $errors);
+        $this->assertArrayHasKey('field1', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame(
             'The field1 field is required when field2,field3,field4 is present.',
             $errors['field1'],
@@ -454,6 +463,7 @@ final class ValidationModelTest extends LiveModelTestCase
 
         $errors = $model->errors();
         $this->assertCount(1, $errors);
+        $this->assertArrayHasKey('field1', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame(
             'The field1 field is required when field2,field3,field4 is present.',
             $errors['field1'],
@@ -487,6 +497,7 @@ final class ValidationModelTest extends LiveModelTestCase
 
         $errors = $model->errors();
         $this->assertCount(1, $errors);
+        $this->assertArrayHasKey('field2', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame(
             'The field2 field is required.',
             $errors['field2'],

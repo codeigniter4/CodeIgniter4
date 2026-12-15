@@ -540,6 +540,7 @@ final class EntityTest extends CIUnitTestCase
         $result = $entity->toRawArray();
 
         $this->assertIsString($result['twelfth']);
+        $this->assertArrayHasKey('twelfth', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('foo,bar,bam', $result['twelfth']);
 
         $this->assertIsArray($entity->twelfth);
@@ -1231,6 +1232,7 @@ final class EntityTest extends CIUnitTestCase
         $entity->cast(false);
         $beforeCast = $entity->cast();
         $result     = $entity->toArray(true, true);
+        $this->assertArrayHasKey('first', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame(2026, $result['first']);
         $this->assertSame($beforeCast, $entity->cast());
@@ -1239,6 +1241,7 @@ final class EntityTest extends CIUnitTestCase
         $entity->cast(true);
         $beforeCast = $entity->cast();
         $result     = $entity->toArray(true, false);
+        $this->assertArrayHasKey('first', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame('2026 Year', $result['first']);
         $this->assertSame($beforeCast, $entity->cast());
@@ -2287,9 +2290,11 @@ final class EntityTest extends CIUnitTestCase
         $entity->syncOriginal();
 
         $original = $this->getPrivateProperty($entity, 'original');
+        $this->assertArrayHasKey('scalar', $original, 'Existing keys are: ' . implode(', ', array_keys($original)));
 
         // Scalars should be stored as-is
         $this->assertSame('text', $original['scalar']);
+        $this->assertArrayHasKey('number', $original, 'Existing keys are: ' . implode(', ', array_keys($original)));
         $this->assertSame(42, $original['number']);
         $this->assertNull($original['null']);
         $this->assertTrue($original['boolean']);
@@ -2297,6 +2302,7 @@ final class EntityTest extends CIUnitTestCase
         // Objects and arrays should be JSON-encoded
         $this->assertIsString($original['array']);
         $this->assertIsString($original['object']);
+        $this->assertArrayHasKey('array', $original, 'Existing keys are: ' . implode(', ', array_keys($original)));
         $this->assertSame(json_encode([1, 2, 3]), $original['array']);
     }
 
@@ -2313,6 +2319,7 @@ final class EntityTest extends CIUnitTestCase
 
         $original = $this->getPrivateProperty($entity, 'original');
         $this->assertIsString($original['items']);
+        $this->assertArrayHasKey('items', $original, 'Existing keys are: ' . implode(', ', array_keys($original)));
         $this->assertSame(json_encode(['a', 'b']), $original['items']);
     }
 
@@ -2330,7 +2337,9 @@ final class EntityTest extends CIUnitTestCase
         $entity->syncOriginal();
 
         $original = $this->getPrivateProperty($entity, 'original');
+        $this->assertArrayHasKey('id', $original, 'Existing keys are: ' . implode(', ', array_keys($original)));
         $this->assertSame(1, $original['id']);
+        $this->assertArrayHasKey('name', $original, 'Existing keys are: ' . implode(', ', array_keys($original)));
         $this->assertSame('test', $original['name']);
         $this->assertTrue($original['active']);
         $this->assertEqualsWithDelta(99.99, $original['price'], PHP_FLOAT_EPSILON);
@@ -2607,6 +2616,7 @@ final class EntityTest extends CIUnitTestCase
         $entity->syncOriginal();
 
         $original = $this->getPrivateProperty($entity, 'original');
+        $this->assertArrayHasKey('id', $original, 'Existing keys are: ' . implode(', ', array_keys($original)));
         $this->assertSame(1, $original['id']);
         $this->assertNull($original['name']);
         $this->assertNull($original['email']);
@@ -2726,15 +2736,21 @@ final class EntityTest extends CIUnitTestCase
         $this->assertIsString($original['color']);
 
         $statusData = json_decode($original['status'], true);
+        $this->assertArrayHasKey('__class', $statusData, 'Existing keys are: ' . implode(', ', array_keys($statusData)));
         $this->assertSame(StatusEnum::class, $statusData['__class']);
+        $this->assertArrayHasKey('__enum', $statusData, 'Existing keys are: ' . implode(', ', array_keys($statusData)));
         $this->assertSame('pending', $statusData['__enum']);
 
         $roleData = json_decode($original['role'], true);
+        $this->assertArrayHasKey('__class', $roleData, 'Existing keys are: ' . implode(', ', array_keys($roleData)));
         $this->assertSame(RoleEnum::class, $roleData['__class']);
+        $this->assertArrayHasKey('__enum', $roleData, 'Existing keys are: ' . implode(', ', array_keys($roleData)));
         $this->assertSame(1, $roleData['__enum']);
 
         $colorData = json_decode($original['color'], true);
+        $this->assertArrayHasKey('__class', $colorData, 'Existing keys are: ' . implode(', ', array_keys($colorData)));
         $this->assertSame(ColorEnum::class, $colorData['__class']);
+        $this->assertArrayHasKey('__enum', $colorData, 'Existing keys are: ' . implode(', ', array_keys($colorData)));
         $this->assertSame('GREEN', $colorData['__enum']);
     }
 

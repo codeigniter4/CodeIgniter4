@@ -280,6 +280,7 @@ final class FabricatorTest extends CIUnitTestCase
         $fabricator->setOverrides($overrides);
 
         $result = $fabricator->makeArray();
+        $this->assertArrayHasKey('name', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame($overrides['name'], $result['name']);
     }

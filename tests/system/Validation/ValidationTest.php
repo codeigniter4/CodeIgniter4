@@ -1336,6 +1336,7 @@ class ValidationTest extends CIUnitTestCase
     {
         $method = self::getPrivateMethodInvoker($this->validation, 'splitRules');
         $result = $method('uploaded[avatar]|max_size[avatar,1024]');
+        $this->assertArrayHasKey(0, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('uploaded[avatar]', $result[0]);
     }
 
@@ -1343,6 +1344,7 @@ class ValidationTest extends CIUnitTestCase
     {
         $method = self::getPrivateMethodInvoker($this->validation, 'splitRules');
         $result = $method('required|regex_match[/^[0-9]{4}[\-\.\[\/][0-9]{2}[\-\.\[\/][0-9]{2}/]|max_length[10]');
+        $this->assertArrayHasKey(1, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('regex_match[/^[0-9]{4}[\-\.\[\/][0-9]{2}[\-\.\[\/][0-9]{2}/]', $result[1]);
     }
 
@@ -1366,6 +1368,7 @@ class ValidationTest extends CIUnitTestCase
         }
 
         $expected = 'Supplied value (Pizza) for Username must have at least 6 characters.';
+        $this->assertArrayHasKey('Username', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame($expected, $errors['Username']);
     }
 
@@ -1662,6 +1665,7 @@ class ValidationTest extends CIUnitTestCase
         }
 
         $expected = 'Supplied value (Pizza) for Foo Bar Translated must have at least 6 characters.';
+        $this->assertArrayHasKey('Username', $errors, 'Existing keys are: ' . implode(', ', array_keys($errors)));
         $this->assertSame($expected, $errors['Username']);
     }
 

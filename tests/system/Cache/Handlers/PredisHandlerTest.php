@@ -108,6 +108,7 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
         $this->assertIsArray($metadata);
         $this->assertNull($metadata['expire']);
         $this->assertLessThanOrEqual(1, $metadata['mtime'] - Time::now()->getTimestamp());
+        $this->assertArrayHasKey('data', $metadata, 'Existing keys are: ' . implode(', ', array_keys($metadata)));
         $this->assertSame('value', $metadata['data']);
 
         $this->assertTrue($this->handler->delete(self::$key1));

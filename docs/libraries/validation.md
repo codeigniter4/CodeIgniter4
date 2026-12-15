@@ -1450,8 +1450,11 @@ See also [File Upload Form Tutorial](uploaded_files.md#file-upload-form-tutorial
 | min_dims | Yes | Fails if the minimum width and height of an uploaded image do not meet values. The first parameter is the field name. The second is the width, and the third is the height. Will also fail if the file cannot be determined to be an image or the upload failed with an error other than `UPLOAD_ERR_NO_FILE`. (This rule was added in v4.6.0.) | `min_dims[field_name,300,150]` |
 | mime_in | Yes | Fails if the file's mime type is not one listed in the parameters. | `mime_in[field_name,image/png,image/jpeg]` |
 | ext_in | Yes | Fails if the client filename's extension is not one listed in the parameters, or if the detected MIME type does not match the MIME types associated with the extension. | `ext_in[field_name,png,jpg,gif]` |
-| is_image | Yes | Fails if the file cannot be determined to be an image based on the mime type. | `is_image[field_name]` |
+| is_image | Yes | Fails if the file cannot be determined to be an image based on the mime type. SVG (`image/svg+xml`) is considered an image. | `is_image[field_name]` |
 
 The file validation rules apply to both single and multiple file uploads.
+
+!!! warning "SVG uploads"
+    The `is_image` rule does not sanitize SVG content. SVG files can contain scripts that may run when opened as documents on your application's origin. If you accept SVG from untrusted users, sanitize it before serving it inline, or serve it as a download or from a separate origin.
 
 The `is_image`, `mime_in`, and `ext_in` rules check the uploaded file and its client filename, but they cannot guarantee that a web server will not execute a file saved under that name. See [Moving Files](uploaded_files.md#moving-files) for safe storage practices.

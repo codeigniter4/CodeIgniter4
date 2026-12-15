@@ -163,7 +163,7 @@ echo $uri->setHost('anotherexample.com')->getHost();    // anotherexample.com
 
 ### Port
 
-The port is an integer between 0 and 65535. Each scheme has a default value associated with it.
+The port is an integer between 1 and 65535. Each scheme has a default value associated with it.
 
 ```php
 <?php

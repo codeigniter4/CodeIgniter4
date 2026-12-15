@@ -42,6 +42,7 @@ jobs:
   coverage-php-version:
     name: Setup PHP Version for Code Coverage
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.coverage-php-version.outputs.version }}
     steps:

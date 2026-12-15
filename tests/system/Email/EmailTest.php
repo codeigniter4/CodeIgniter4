@@ -231,6 +231,7 @@ final class EmailTest extends CIUnitTestCase
         $this->assertTrue($email->send());
 
         $this->assertIsArray($result);
+        $this->assertArrayHasKey('recipients', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['foo@foo.com'], $result['recipients']);
     }
 
@@ -674,6 +675,7 @@ final class EmailTest extends CIUnitTestCase
 
         // Verify state before clear
         $headers = $this->getPrivateProperty($email, 'headers');
+        $this->assertArrayHasKey('Subject', $headers, 'Existing keys are: ' . implode(', ', array_keys($headers)));
         $this->assertSame('=?UTF-8?Q?My=20Subject?=', $headers['Subject']);
         $this->assertNotEmpty($this->getPrivateProperty($email, 'attachments'));
 
@@ -718,7 +720,9 @@ final class EmailTest extends CIUnitTestCase
         $email->setFrom('john@example.com', 'John Doe');
 
         $headers = $this->getPrivateProperty($email, 'headers');
+        $this->assertArrayHasKey('From', $headers, 'Existing keys are: ' . implode(', ', array_keys($headers)));
         $this->assertSame('"John Doe" <john@example.com>', $headers['From']);
+        $this->assertArrayHasKey('Return-Path', $headers, 'Existing keys are: ' . implode(', ', array_keys($headers)));
         $this->assertSame('<john@example.com>', $headers['Return-Path']);
 
         // Testing Q Encoding
@@ -733,6 +737,7 @@ final class EmailTest extends CIUnitTestCase
         $email->setReplyTo('support@example.com', 'Support Team');
 
         $headers = $this->getPrivateProperty($email, 'headers');
+        $this->assertArrayHasKey('Reply-To', $headers, 'Existing keys are: ' . implode(', ', array_keys($headers)));
         $this->assertSame('"Support Team" <support@example.com>', $headers['Reply-To']);
         $this->assertTrue($this->getPrivateProperty($email, 'replyToFlag'));
     }

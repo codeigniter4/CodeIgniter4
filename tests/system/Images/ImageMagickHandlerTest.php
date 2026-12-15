@@ -82,12 +82,15 @@ final class ImageMagickHandlerTest extends CIUnitTestCase
         $props = $file->getProperties(true);
 
         $this->assertSame(155, $this->handler->getWidth());
+        $this->assertArrayHasKey('width', $props, 'Existing keys are: ' . implode(', ', array_keys($props)));
         $this->assertSame(155, $props['width']);
         $this->assertSame(155, $file->origWidth);
 
         $this->assertSame(200, $this->handler->getHeight());
+        $this->assertArrayHasKey('height', $props, 'Existing keys are: ' . implode(', ', array_keys($props)));
         $this->assertSame(200, $props['height']);
         $this->assertSame(200, $file->origHeight);
+        $this->assertArrayHasKey('size_str', $props, 'Existing keys are: ' . implode(', ', array_keys($props)));
 
         $this->assertSame('width="155" height="200"', $props['size_str']);
     }
@@ -97,8 +100,10 @@ final class ImageMagickHandlerTest extends CIUnitTestCase
         $this->handler->withFile($this->path);
         $file  = $this->handler->getFile();
         $props = $file->getProperties(true);
+        $this->assertArrayHasKey('image_type', $props, 'Existing keys are: ' . implode(', ', array_keys($props)));
 
         $this->assertSame(IMAGETYPE_PNG, $props['image_type']);
+        $this->assertArrayHasKey('mime_type', $props, 'Existing keys are: ' . implode(', ', array_keys($props)));
         $this->assertSame('image/png', $props['mime_type']);
     }
 

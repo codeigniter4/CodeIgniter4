@@ -67,10 +67,14 @@ final class FindModelTest extends LiveModelTestCase
     {
         $this->createModel(JobModel::class);
         $job = $this->model->findColumn('name');
+        $this->assertArrayHasKey(0, $job, 'Existing keys are: ' . implode(', ', array_keys($job)));
 
         $this->assertSame('Developer', $job[0]);
+        $this->assertArrayHasKey(1, $job, 'Existing keys are: ' . implode(', ', array_keys($job)));
         $this->assertSame('Politician', $job[1]);
+        $this->assertArrayHasKey(2, $job, 'Existing keys are: ' . implode(', ', array_keys($job)));
         $this->assertSame('Accountant', $job[2]);
+        $this->assertArrayHasKey(3, $job, 'Existing keys are: ' . implode(', ', array_keys($job)));
         $this->assertSame('Musician', $job[3]);
     }
 

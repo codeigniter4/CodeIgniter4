@@ -839,6 +839,26 @@ final class TableTest extends CIUnitTestCase
                 'row'                  => ['name' => 'Fred', 'id' => 5],
                 'expectContainsString' => '<td>5</td><td></td><td>Fred</td>',
             ],
+            '(critical case) heading is list, data is assoc array' => [
+                'heading'              => ['ID', 'Age', 'Name'],
+                'row'                  => ['name' => 'Fred', 'id' => 5, 'age' => 30],
+                'expectContainsString' => '<td></td><td></td><td></td>',
+            ],
+            '(critical case) heading is list, data is list' => [
+                'heading'              => ['ID', 'Age', 'Name'],
+                'row'                  => ['Fred', 5, 30],
+                'expectContainsString' => '<td>Fred</td><td>5</td><td>30</td>',
+            ],
+            '(critical case) heading is list has more than data list' => [
+                'heading'              => ['ID', 'Age'],
+                'row'                  => ['Fred', 5, 30],
+                'expectContainsString' => '<td>Fred</td><td>5</td>',
+            ],
+            '(critical case) heading is list has less than data list' => [
+                'heading'              => ['ID', 'Age', 'Name'],
+                'row'                  => [30, 'Fred'],
+                'expectContainsString' => '<td>30</td><td>Fred</td><td></td>',
+            ],
         ];
     }
 
@@ -898,5 +918,47 @@ final class TableTest extends CIUnitTestCase
         $this->assertStringContainsString('<td>codigo1</td><td>2023-10-16 21:53:25</td><td>NENHUM</td><td></td>', $generated);
         $this->assertStringContainsString('<td>codigo2</td><td>2023-10-16 21:53:25</td><td>REAL</td><td>10</td>', $generated);
         $this->assertStringContainsString('<td>codigo3</td><td>2023-10-16 21:53:25</td><td>PERCENTUAL</td><td>10</td>', $generated);
+    }
+
+    public function testAddStringableRowData(): void
+    {
+        $valueObject = new class ('') extends stdClass {
+            public function __construct(public int|string $value)
+            {
+            }
+
+            #[Override]
+            public function __toString(): string
+            {
+                return (string) $this->value;
+            }
+        };
+
+        $this->table->setHeading(new $valueObject('Name'), new $valueObject('Color'), new $valueObject('Size'))
+            ->addRow(new $valueObject('Fred'), new $valueObject('<strong>Blue</strong>'), new $valueObject(46));
+
+        $generated = $this->table->generate(
+            [
+                [new $valueObject('Ivan'), new $valueObject('<strong>Green</strong>'), new $valueObject(52)],
+            ],
+        );
+
+        $this->assertSame(
+            <<<'HTML'
+                <table border="0" cellpadding="4" cellspacing="0">
+                <thead>
+                <tr>
+                <th>Name</th><th>Color</th><th>Size</th></tr>
+                </thead>
+                <tbody>
+                <tr>
+                <td>Fred</td><td><strong>Blue</strong></td><td>46</td></tr>
+                <tr>
+                <td>Ivan</td><td><strong>Green</strong></td><td>52</td></tr>
+                </tbody>
+                </table>
+                HTML,
+            $generated,
+        );
     }
 }

@@ -592,6 +592,7 @@ final class DataConverterTest extends CIUnitTestCase
         ];
         $data = $converter->toDataSource($phpData);
 
+        $this->assertArrayHasKey('date', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame('2023-11-18 14:18:18', $data['date']);
     }
 
@@ -609,6 +610,7 @@ final class DataConverterTest extends CIUnitTestCase
         ];
         $data = $converter->toDataSource($phpData);
 
+        $this->assertArrayHasKey('date', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame('2009-02-15 00:00:01.123456', $data['date']);
     }
 
@@ -660,6 +662,7 @@ final class DataConverterTest extends CIUnitTestCase
         ];
         $data = $converter->toDataSource($phpData);
 
+        $this->assertArrayHasKey('date', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame(1_700_285_831, $data['date']);
 
         // Restore timezone.
@@ -698,6 +701,7 @@ final class DataConverterTest extends CIUnitTestCase
         ];
         $data = $converter->toDataSource($phpData);
 
+        $this->assertArrayHasKey('url', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame('http://example.com/', $data['url']);
     }
 

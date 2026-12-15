@@ -71,8 +71,11 @@ final class SignalTest extends CIUnitTestCase
         $this->assertSame([SIGTERM, SIGINT], $this->command->testGetSignals());
 
         $state = $this->command->testGetProcessState();
+        $this->assertArrayHasKey('registered_signals', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(2, $state['registered_signals']);
+        $this->assertArrayHasKey('registered_signals_names', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(['SIGTERM', 'SIGINT'], $state['registered_signals_names']);
+        $this->assertArrayHasKey('explicit_mappings', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(1, $state['explicit_mappings']);
     }
 
@@ -116,9 +119,12 @@ final class SignalTest extends CIUnitTestCase
 
         // Signal handling status
         $this->assertTrue($state['pcntl_available']);
+        $this->assertArrayHasKey('registered_signals', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(3, $state['registered_signals']);
+        $this->assertArrayHasKey('registered_signals_names', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(['SIGTERM', 'SIGINT', 'SIGUSR1'], $state['registered_signals_names']);
         $this->assertFalse($state['signals_blocked']);
+        $this->assertArrayHasKey('explicit_mappings', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(0, $state['explicit_mappings']);
 
         // System resources
@@ -171,6 +177,7 @@ final class SignalTest extends CIUnitTestCase
         $this->command->testMapSignal(SIGUSR1, 'customHandler');
 
         $state = $this->command->testGetProcessState();
+        $this->assertArrayHasKey('explicit_mappings', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(1, $state['explicit_mappings']);
     }
 

@@ -9,6 +9,7 @@ subscribers:
   - pr-title-linter
   - signed-commits
   - template-enforcer
+  - thanks
   - welcome
 settings:
   auto-labeler:
@@ -100,6 +101,8 @@ settings:
         - pattern: 'Explain what you have changed, and why\.'
           description: 'Replace the placeholder text under **Description** with your own explanation.'
           mode: forbid
+  thanks:
+    message: 'Thank you, @{{user}}!'
   welcome:
     first_time:
       pull_request: |-

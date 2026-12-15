@@ -191,11 +191,15 @@ final class BaseHandlerTest extends CIUnitTestCase
         $this->assertSame('', self::$lastSetCookieArgs['value']);
 
         $options = self::$lastSetCookieArgs['options'];
+        $this->assertArrayHasKey('expires', $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame(1, $options['expires']);
+        $this->assertArrayHasKey('path', $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('/app', $options['path']);
+        $this->assertArrayHasKey('domain', $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('example.com', $options['domain']);
         $this->assertTrue($options['secure']);
         $this->assertTrue($options['httponly']);
+        $this->assertArrayHasKey('samesite', $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('Strict', $options['samesite']);
     }
 

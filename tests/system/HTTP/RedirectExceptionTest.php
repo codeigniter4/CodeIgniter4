@@ -114,6 +114,7 @@ final class RedirectExceptionTest extends TestCase
 
         $this->assertSame($uri, $response->getHeaderLine('Location'));
         $this->assertSame('', $response->getHeaderLine('Refresh'));
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -129,6 +130,7 @@ final class RedirectExceptionTest extends TestCase
 
         $this->assertSame($uri, substr($response->getHeaderLine('Refresh'), 6));
         $this->assertSame('', $response->getHeaderLine('Location'));
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 }

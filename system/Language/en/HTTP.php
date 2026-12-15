@@ -47,7 +47,7 @@ return [
     // URI
     'cannotParseURI'       => 'Unable to parse URI: "{0}"',
     'segmentOutOfRange'    => 'Request URI segment is out of range: "{0}"',
-    'invalidPort'          => 'Ports must be between 0 and 65535. Given: {0}',
+    'invalidPort'          => 'Ports must be between 1 and 65535. Given: {0}',
     'malformedQueryString' => 'Query strings may not include URI fragments.',
 
     // Page Not Found

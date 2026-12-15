@@ -83,6 +83,7 @@ final class PublisherSupportTest extends CIUnitTestCase
         $publisher->set([])->addFile($this->file);
 
         $result = Publisher::discover();
+        $this->assertArrayHasKey(0, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame($publisher, $result[0]);
         $this->assertSame([$this->file], $result[0]->get());
     }

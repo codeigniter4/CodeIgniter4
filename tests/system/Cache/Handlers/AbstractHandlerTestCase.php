@@ -47,6 +47,7 @@ abstract class AbstractHandlerTestCase extends CIUnitTestCase
         // will result in maximum of (60 + 1).
         $this->assertLessThanOrEqual(60 + 1, $actual['expire'] - $time);
         $this->assertLessThanOrEqual(1, $actual['mtime'] - $time);
+        $this->assertArrayHasKey('data', $actual, 'Existing keys are: ' . implode(', ', array_keys($actual)));
         $this->assertSame('value', $actual['data']);
     }
 }

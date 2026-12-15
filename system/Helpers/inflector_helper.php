@@ -321,7 +321,9 @@ if (! function_exists('ordinal')) {
             'th',
         ];
 
-        return $integer % 100 >= 11 && $integer % 100 <= 13 ? 'th' : $suffixes[$integer % 10];
+        $mod100 = abs($integer % 100);
+
+        return $mod100 >= 11 && $mod100 <= 13 ? 'th' : $suffixes[abs($integer % 10)];
     }
 }
 

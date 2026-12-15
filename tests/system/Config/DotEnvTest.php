@@ -237,9 +237,13 @@ final class DotEnvTest extends CIUnitTestCase
         $dotenv = new DotEnv($this->fixturesFolder, '.env');
         $dotenv->load();
 
+        $this->assertArrayHasKey('FOO', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('bar', $_SERVER['FOO']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
+        $this->assertArrayHasKey('BAR', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('baz', $_SERVER['BAR']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
+        $this->assertArrayHasKey('SPACED', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('with spaces', $_SERVER['SPACED']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
+        $this->assertArrayHasKey('NULL', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('', $_SERVER['NULL']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
     }
 
@@ -248,6 +252,7 @@ final class DotEnvTest extends CIUnitTestCase
         $dotenv = new DotEnv($this->fixturesFolder, '.env');
         $dotenv->load();
 
+        $this->assertArrayHasKey('SimpleConfig_simple_name', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('complex', $_SERVER['SimpleConfig_simple_name']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
     }
 
@@ -257,6 +262,7 @@ final class DotEnvTest extends CIUnitTestCase
         $dotenv = new DotEnv($this->fixturesFolder, 'nested.env');
         $dotenv->load();
 
+        $this->assertArrayHasKey('NVAR7', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('TT', $_ENV['NVAR7']);
     }
 
@@ -264,9 +270,13 @@ final class DotEnvTest extends CIUnitTestCase
     {
         $dotenv = new DotEnv($this->fixturesFolder);
         $dotenv->load();
+        $this->assertArrayHasKey('FOO', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('bar', $_ENV['FOO']);
+        $this->assertArrayHasKey('BAR', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('baz', $_ENV['BAR']);
+        $this->assertArrayHasKey('SPACED', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('with spaces', $_ENV['SPACED']);
+        $this->assertArrayHasKey('NULL', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('', $_ENV['NULL']);
     }
 
@@ -274,9 +284,13 @@ final class DotEnvTest extends CIUnitTestCase
     {
         $dotenv = new DotEnv($this->fixturesFolder, 'nested.env');
         $dotenv->load();
+        $this->assertArrayHasKey('NVAR3', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('{$NVAR1} {$NVAR2}', $_ENV['NVAR3']); // not resolved
+        $this->assertArrayHasKey('NVAR4', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('Hello World!', $_ENV['NVAR4']);
+        $this->assertArrayHasKey('NVAR5', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('$NVAR1 {NVAR2}', $_ENV['NVAR5']); // not resolved
+        $this->assertArrayHasKey('NVAR8', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('Hello/World!', $_ENV['NVAR8']);
     }
 

@@ -38,6 +38,7 @@ final class NamedBindsTest extends CIUnitTestCase
 
         $row = $this->db->query($sql, ['id' => 5])->getRowArray();
 
+        $this->assertArrayHasKey('lit', $row, 'Existing keys are: ' . implode(', ', array_keys($row)));
         $this->assertSame(':id:', $row['lit']);
         $this->assertSame(5, (int) $row['id']);
     }

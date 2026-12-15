@@ -39,6 +39,7 @@ final class DataConverterModelTest extends LiveModelTestCase
 
         $this->assertIsInt($user['id']);
         $this->assertInstanceOf(Time::class, $user['created_at']);
+        $this->assertArrayHasKey('name', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
         $this->assertSame('John Smith', $user['name']);
         // `name` is cast by custom CastBase64 handler.
         $this->seeInDatabase('user', ['name' => 'Sm9obiBTbWl0aA==']);
@@ -265,6 +266,7 @@ final class DataConverterModelTest extends LiveModelTestCase
         $id = $this->model->insert($data, true);
 
         $user = $this->model->find($id);
+        $this->assertArrayHasKey('email', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame(['joe@example.com'], $user['email']);
     }
@@ -281,6 +283,7 @@ final class DataConverterModelTest extends LiveModelTestCase
         $id = $this->model->insert($data, true);
 
         $user = $this->model->find($id);
+        $this->assertArrayHasKey('email', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame(['joe@example.com'], $user['email']);
     }
@@ -294,6 +297,7 @@ final class DataConverterModelTest extends LiveModelTestCase
         $this->model->update($user['id'], $user); // @phpstan-ignore codeigniter.modelFieldNotAllowed, codeigniter.modelFieldNotAllowed, codeigniter.modelFieldNotAllowed, codeigniter.modelFieldNotAllowed
 
         $user = $this->model->find($id);
+        $this->assertArrayHasKey('email', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame([
             'john@example.com',
@@ -310,6 +314,7 @@ final class DataConverterModelTest extends LiveModelTestCase
         $this->model->update($user->id, $user);
 
         $user = $this->model->find($id);
+        $this->assertArrayHasKey('email', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame([
             'john@example.com',
@@ -361,6 +366,7 @@ final class DataConverterModelTest extends LiveModelTestCase
         $this->model->save($user); // @phpstan-ignore codeigniter.modelFieldNotAllowed, codeigniter.modelFieldNotAllowed, codeigniter.modelFieldNotAllowed, codeigniter.modelFieldNotAllowed
 
         $user = $this->model->find($id);
+        $this->assertArrayHasKey('email', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame([
             'john@example.com',
@@ -377,6 +383,7 @@ final class DataConverterModelTest extends LiveModelTestCase
         $this->model->save($user);
 
         $user = $this->model->find($id);
+        $this->assertArrayHasKey('email', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame([
             'john@example.com',
