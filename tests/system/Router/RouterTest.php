@@ -561,8 +561,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testClosuresWithTranslateURIDashes(): void
     {
+        $this->collection->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         $router->handle('closure-dash/123/alpha');
         $closure = $router->controllerName();
@@ -643,9 +643,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteFindsDashedSubfolder(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         mkdir(APPPATH . 'Controllers/Dash_folder');
         copy(TESTPATH . '_support/_controller/Dash_folder/Mycontroller.php', APPPATH . 'Controllers/Dash_folder/Mycontroller.php');
@@ -662,9 +661,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteFindsDashedController(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         mkdir(APPPATH . 'Controllers/Dash_folder');
         copy(TESTPATH . '_support/_controller/Dash_folder/Dash_controller.php', APPPATH . 'Controllers/Dash_folder/Dash_controller.php');
@@ -681,9 +679,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteFindsDashedMethod(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         mkdir(APPPATH . 'Controllers/Dash_folder');
         copy(TESTPATH . '_support/_controller/Dash_folder/Dash_controller.php', APPPATH . 'Controllers/Dash_folder/Dash_controller.php');
@@ -700,9 +697,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteFindsDefaultDashFolder(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         mkdir(APPPATH . 'Controllers/Dash_folder');
         copy(TESTPATH . '_support/_controller/Dash_folder/Home.php', APPPATH . 'Controllers/Dash_folder/Home.php');
@@ -719,9 +715,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteFindsMByteDir(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         mkdir(APPPATH . 'Controllers/Φ');
         copy(TESTPATH . '_support/_controller/Φ/Home.php', APPPATH . 'Controllers/Φ/Home.php');
@@ -738,9 +733,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteFindsMByteController(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         copy(TESTPATH . '_support/_controller/Φ.php', APPPATH . 'Controllers/Φ.php');
 
@@ -754,9 +748,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteRejectsSingleDot(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         $this->expectException(PageNotFoundException::class);
 
@@ -765,9 +758,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteRejectsDoubleDot(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         $this->expectException(PageNotFoundException::class);
 
@@ -776,9 +768,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteRejectsMidDot(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         $this->expectException(PageNotFoundException::class);
 
@@ -787,9 +778,8 @@ final class RouterTest extends CIUnitTestCase
 
     public function testAutoRouteRejectsInitController(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         $this->expectException(PageNotFoundException::class);
 
@@ -1101,11 +1091,10 @@ final class RouterTest extends CIUnitTestCase
      */
     public function testTranslateURIDashes(): void
     {
+        $this->collection->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
 
         $router->handle('user-setting/show-list');
-
-        $router->setTranslateURIDashes(true);
 
         $this->assertSame('\User_setting', $router->controllerName());
         $this->assertSame('show_list', $router->methodName());
@@ -1116,8 +1105,8 @@ final class RouterTest extends CIUnitTestCase
      */
     public function testTranslateURIDashesForParams(): void
     {
+        $this->collection->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         $router->handle('user-setting/2018-12-02');
 
@@ -1131,9 +1120,8 @@ final class RouterTest extends CIUnitTestCase
      */
     public function testTranslateURIDashesForAutoRoute(): void
     {
-        $this->collection->setAutoRoute(true);
+        $this->collection->setAutoRoute(true)->setTranslateURIDashes(true);
         $router = new Router($this->collection, $this->request);
-        $router->setTranslateURIDashes(true);
 
         copy(TESTPATH . '_support/_controller/Admin_user.php', APPPATH . 'Controllers/Admin_user.php');
 
@@ -1229,48 +1217,36 @@ final class RouterTest extends CIUnitTestCase
         $this->assertSame($expected, $router->params());
     }
 
-    public function testRouterPriorDirectory(): void
+    public function testAutoRouteDoesNotCarryDirectoryIntoNextRoute(): void
     {
         $this->collection->setAutoRoute(true);
         $router = new Router($this->collection, $this->request);
 
-        mkdir(APPPATH . 'Controllers/foo');
-        mkdir(APPPATH . 'Controllers/foo/bar');
-        mkdir(APPPATH . 'Controllers/foo/bar/baz');
-        copy(TESTPATH . '_support/_controller/foo/bar/baz/Some_controller.php', APPPATH . 'Controllers/foo/bar/baz/Some_controller.php');
+        mkdir(APPPATH . 'Controllers/Dash_folder');
+        copy(TESTPATH . '_support/_controller/Dash_folder/Mycontroller.php', APPPATH . 'Controllers/Dash_folder/Mycontroller.php');
+        copy(TESTPATH . '_support/_controller/Mycontroller.php', APPPATH . 'Controllers/Mycontroller.php');
 
-        $router->setDirectory('foo/bar/baz', false, true);
-        $router->handle('Some_controller/some_method/param1/param2/param3');
+        $router->autoRoute('Dash_folder/Mycontroller/getSomemethod');
+        $firstDirectory = $router->directory();
+        $router->autoRoute('Mycontroller/getSomemethod');
 
-        unlink(APPPATH . 'Controllers/foo/bar/baz/Some_controller.php');
-        rmdir(APPPATH . 'Controllers/foo/bar/baz');
-        rmdir(APPPATH . 'Controllers/foo/bar');
-        rmdir(APPPATH . 'Controllers/foo');
+        unlink(APPPATH . 'Controllers/Dash_folder/Mycontroller.php');
+        rmdir(APPPATH . 'Controllers/Dash_folder');
+        unlink(APPPATH . 'Controllers/Mycontroller.php');
 
-        $this->assertSame('foo/bar/baz/', $router->directory());
-        $this->assertSame('Some_controller', $router->controllerName());
-        $this->assertSame('some_method', $router->methodName());
-    }
-
-    public function testSetDirectoryValid(): void
-    {
-        $this->collection->setAutoRoute(true);
-        $router = new Router($this->collection, $this->request);
-        $router->setDirectory('foo/bar/baz', false, true);
-
-        $this->assertSame('foo/bar/baz/', $router->directory());
-    }
-
-    public function testSetDirectoryInvalid(): void
-    {
-        $this->collection->setAutoRoute(true);
-        $router = new Router($this->collection, $this->request);
-        $router->setDirectory('foo/bad-segment/bar', false, true);
-
-        $internal = $this->getPrivateProperty($router, 'directory');
-
-        $this->assertNull($internal);
+        $this->assertSame('Dash_folder/', $firstDirectory);
         $this->assertSame('', $router->directory());
+    }
+
+    public function testLowercaseRequestMethodMatchesUppercaseRoute(): void
+    {
+        $this->collection->post('submit', 'Home::submit');
+        $router = new Router($this->collection, $this->request->withMethod('post'));
+
+        $router->handle('submit');
+
+        $this->assertSame('submit', $router->methodName());
+        $this->assertSame(Method::POST, $this->collection->getHTTPVerb());
     }
 
     #[DataProvider('provideRedirectRoute')]
