@@ -33,7 +33,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Controllers\Hello;
 use Tests\Support\Controllers\Newautorouting;
-use Tests\Support\Filters\Customfilter;
+use Tests\Support\Filters\CustomFilter;
 use Tests\Support\Router\Controllers\CallableController;
 use Tests\Support\Router\Controllers\InvalidAttributeController;
 
@@ -999,14 +999,14 @@ final class RouterTest extends CIUnitTestCase
     {
         $collection = $this->collection;
 
-        $collection->add('foo', 'TestController::foo', ['filter' => Customfilter::class]);
+        $collection->add('foo', 'TestController::foo', ['filter' => CustomFilter::class]);
         $router = new Router($collection, $this->request);
 
         $router->handle('foo');
 
         $this->assertSame('\TestController', $router->controllerName());
         $this->assertSame('foo', $router->methodName());
-        $this->assertSame([Customfilter::class], $router->getFilters());
+        $this->assertSame([CustomFilter::class], $router->getFilters());
 
         $this->resetServices();
     }

@@ -37,7 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\WithoutErrorHandler;
-use Tests\Support\Filters\Customfilter;
+use Tests\Support\Filters\CustomFilter;
 use Tests\Support\Filters\RedirectFilter;
 use Tests\Support\Router\Filters\TestAttributeFilter;
 
@@ -308,7 +308,7 @@ final class CodeIgniterTest extends CIUnitTestCase
         $routes->add(
             'pages/about',
             static fn () => service('incomingrequest')->getBody(),
-            ['filter' => Customfilter::class],
+            ['filter' => CustomFilter::class],
         );
 
         $router = service('router', $routes, service('incomingrequest'));
@@ -318,7 +318,7 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->codeigniter->run();
         $output = ob_get_clean();
 
-        $this->assertStringContainsString('http://hellowworld.com', (string) $output);
+        $this->assertStringContainsString('http://helloworld.com', (string) $output);
 
         $this->resetServices();
     }
@@ -356,7 +356,7 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->codeigniter->run();
         $output = ob_get_clean();
 
-        $this->assertStringContainsString('http://hellowworld.comhttp://hellowworld.com', (string) $output);
+        $this->assertStringContainsString('http://helloworld.comhttp://helloworld.com', (string) $output);
 
         $this->resetServices();
     }
@@ -374,7 +374,7 @@ final class CodeIgniterTest extends CIUnitTestCase
         $routes->add(
             'pages/about',
             static fn () => service('incomingrequest')->getBody(),
-            ['filter' => Customfilter::class],
+            ['filter' => CustomFilter::class],
         );
         $router = service('router', $routes, service('incomingrequest'));
         Services::injectMock('router', $router);
