@@ -9,6 +9,7 @@ on:
       - reopened
       - labeled
       - ready_for_review
+      - closed
   issues:
     types:
       - opened
