@@ -183,6 +183,13 @@ final class TextHelperTest extends CIUnitTestCase
         $this->assertSame('Давным-давно во фреймворке не было тестов.&hellip;', word_limiter($this->mbLongString, 6, '&hellip;'));
         $this->assertSame('Давным-давно во фреймворке&hellip;', word_limiter($this->mbLongString, 3, '&hellip;'));
         $this->assertSame('Давным-давно во фреймворке не было тестов.', word_limiter('Давным-давно во фреймворке не было тестов.', 6, '&hellip;'));
+
+        $this->assertSame('&#8230;', word_limiter($this->longString, 0));
+        $this->assertSame('&hellip;', word_limiter($this->longString, -1, '&hellip;'));
+        $this->assertSame('&#8230;', word_limiter($this->mbLongString, 0));
+        $this->assertSame('&hellip;', word_limiter($this->mbLongString, -1, '&hellip;'));
+        $this->assertSame('', word_limiter('', 0));
+        $this->assertSame('   ', word_limiter('   ', -1));
     }
 
     public function testCharacterLimiter(): void
