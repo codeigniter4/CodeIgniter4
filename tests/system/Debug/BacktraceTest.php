@@ -141,6 +141,7 @@ final class BacktraceTest extends CIUnitTestCase
             $line,
         );
         $this->assertStringContainsString("'self' => *RECURSION*", Backtrace::argumentPreview($frame, ['pin'])[0]);
+        $this->assertArrayHasKey('pin', $shared, 'Existing keys are: ' . implode(', ', array_keys($shared)));
         $this->assertSame('hidden', $shared['pin']);
     }
 

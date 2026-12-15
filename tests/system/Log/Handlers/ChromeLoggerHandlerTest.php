@@ -90,7 +90,9 @@ final class ChromeLoggerHandlerTest extends CIUnitTestCase
         $decoded = json_decode(base64_decode($response->getHeaderLine('X-ChromeLogger-Data'), true), true);
         $logArgs = $decoded['rows'][0][0];
 
+        $this->assertArrayHasKey(0, $logArgs, 'Existing keys are: ' . implode(', ', array_keys($logArgs)));
         $this->assertSame('Test message', $logArgs[0]);
+        $this->assertArrayHasKey(1, $logArgs, 'Existing keys are: ' . implode(', ', array_keys($logArgs)));
         $this->assertSame([HandlerInterface::GLOBAL_CONTEXT_KEY => ['foo' => 'bar']], $logArgs[1]);
     }
 

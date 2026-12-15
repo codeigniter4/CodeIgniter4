@@ -727,6 +727,7 @@ final class ConsoleTest extends CIUnitTestCase
         $this->assertStringContainsString('very verbose', $this->getUndecoratedIoOutput($io));
         $this->assertSame('2', VerbosityProbeCommand::$observedShellVerbosity);
         $this->assertFalse(getenv('SHELL_VERBOSITY'));
+        $this->assertArrayHasKey('SHELL_VERBOSITY', $_ENV, 'Existing keys are: ' . implode(', ', array_keys($_ENV)));
         $this->assertSame('2', $_ENV['SHELL_VERBOSITY']);
         $this->assertSame('1', service('superglobals')->server('SHELL_VERBOSITY'));
     }
