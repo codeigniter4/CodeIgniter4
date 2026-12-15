@@ -310,15 +310,16 @@ final class InflectorHelperTest extends CIUnitTestCase
 
     /**
      * Regression test ensuring PHP_INT_MIN does not trigger float promotion
-     * or implicit float-to-int conversion deprecation via abs(PHP_INT_MIN).
+     * or implicit float-to-int conversion diagnostics (E_DEPRECATED / E_WARNING)
+     * via abs(PHP_INT_MIN).
      */
-    public function testOrdinalPhpIntMinDoesNotTriggerDeprecation(): void
+    public function testOrdinalPhpIntMinDoesNotTriggerConversionError(): void
     {
-        $deprecationTriggered = false;
+        $diagnosticTriggered = false;
 
-        set_error_handler(static function (int $errno) use (&$deprecationTriggered): bool {
-            if ($errno === E_DEPRECATED) {
-                $deprecationTriggered = true;
+        set_error_handler(static function (int $errno) use (&$diagnosticTriggered): bool {
+            if (in_array($errno, [E_DEPRECATED, E_WARNING], true)) {
+                $diagnosticTriggered = true;
 
                 return true;
             }
@@ -332,7 +333,7 @@ final class InflectorHelperTest extends CIUnitTestCase
             restore_error_handler();
         }
 
-        $this->assertFalse($deprecationTriggered);
+        $this->assertFalse($diagnosticTriggered);
         $this->assertSame('th', $result);
     }
 
