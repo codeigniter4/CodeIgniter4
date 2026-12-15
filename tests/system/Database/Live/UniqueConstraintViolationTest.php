@@ -77,6 +77,7 @@ final class UniqueConstraintViolationTest extends CIUnitTestCase
             default   => $this->fail('No expected error code defined for DB driver: ' . $this->db->DBDriver),
         };
 
+        $this->assertArrayHasKey('code', $error, 'Existing keys are: ' . implode(', ', array_keys($error)));
         $this->assertSame($expectedCode, $error['code']);
         $this->assertNotEmpty($error['message']);
 

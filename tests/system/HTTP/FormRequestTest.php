@@ -758,7 +758,9 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertSame(200, $response->getStatusCode());
 
         $body = json_decode((string) $response->getBody(), true);
+        $this->assertArrayHasKey('title', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame('My Post', $body['title']);
+        $this->assertArrayHasKey('body', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame('Post content here', $body['body']);
     }
 
@@ -788,6 +790,7 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertSame(200, $response->getStatusCode());
 
         $body = json_decode((string) $response->getBody(), true);
+        $this->assertArrayHasKey('id', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame('99', $body['id']);
         $this->assertSame('Updated Title', $body['data']['title']);
         $this->assertSame('Updated body content', $body['data']['body']);
@@ -819,7 +822,9 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertSame(200, $response->getStatusCode());
 
         $body = json_decode((string) $response->getBody(), true);
+        $this->assertArrayHasKey('id', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame('42', $body['id']);
+        $this->assertArrayHasKey('format', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame('json', $body['format']);
         $this->assertSame('Hello', $body['data']['title']);
     }
@@ -849,6 +854,7 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertSame(200, $response->getStatusCode());
 
         $body = json_decode((string) $response->getBody(), true);
+        $this->assertArrayHasKey('tags', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame(['php', 'ci4'], $body['tags']);
         $this->assertSame('Tagged Post', $body['data']['title']);
     }
@@ -878,6 +884,7 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertSame(200, $response->getStatusCode());
 
         $body = json_decode((string) $response->getBody(), true);
+        $this->assertArrayHasKey('id', $body, 'Existing keys are: ' . implode(', ', array_keys($body)));
         $this->assertSame('55', $body['id']);
         $this->assertSame('Closure Title', $body['data']['title']);
         $this->assertSame('Closure body text', $body['data']['body']);

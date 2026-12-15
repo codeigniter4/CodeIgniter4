@@ -375,7 +375,9 @@ final class CommandsTest extends CIUnitTestCase
     {
         $aliases = (new Commands())->getCommandAliases();
 
+        $this->assertArrayHasKey('fixture:alias', $aliases, 'Existing keys are: ' . implode(', ', array_keys($aliases)));
         $this->assertSame('fixture:aliased', $aliases['fixture:alias']);
+        $this->assertArrayHasKey('fa', $aliases, 'Existing keys are: ' . implode(', ', array_keys($aliases)));
         $this->assertSame('fixture:aliased', $aliases['fa']);
     }
 

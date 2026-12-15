@@ -58,6 +58,7 @@ final class SelectLockTest extends CIUnitTestCase
         }
 
         $this->assertIsArray($row);
+        $this->assertArrayHasKey('name', $row, 'Existing keys are: ' . implode(', ', array_keys($row)));
         $this->assertSame('Developer', $row['name']);
     }
 }

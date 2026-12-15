@@ -100,11 +100,11 @@ class CURLRequestTest extends CIUnitTestCase
     public function testGetPreservesDottedQueryKeysFromBaseURI(): void
     {
         $request = $this->getRequest(['baseURI' => 'https://api.example.com/resource?foo.bar=baz']);
-
         $request->get('');
 
         $options = $request->curl_options;
 
+        $this->assertArrayHasKey(CURLOPT_URL, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('https://api.example.com/resource?foo.bar=baz', $options[CURLOPT_URL]);
     }
 
@@ -202,7 +202,9 @@ class CURLRequestTest extends CIUnitTestCase
         $options = $this->request->curl_options;
 
         $this->assertSame('QUERY', $this->request->getMethod());
+        $this->assertArrayHasKey(CURLOPT_CUSTOMREQUEST, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('QUERY', $options[CURLOPT_CUSTOMREQUEST]);
+        $this->assertArrayHasKey(CURLOPT_POSTFIELDS, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame(json_encode($params), $options[CURLOPT_POSTFIELDS]);
         $this->assertContains('Content-Type: application/json', $options[CURLOPT_HTTPHEADER]);
     }

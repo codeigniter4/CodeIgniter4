@@ -145,7 +145,9 @@ final class EscapeTest extends CIUnitTestCase
         $this->assertArrayHasKey(3, $escapedString, 'Existing keys are: ' . implode(', ', array_keys($escapedString)));
 
         $this->assertSame('NULL', $escapedString[3]);
+        $this->assertArrayHasKey(4, $escapedString, 'Existing keys are: ' . implode(', ', array_keys($escapedString)));
         $this->assertSame("'active'", $escapedString[4]);
+        $this->assertArrayHasKey(5, $escapedString, 'Existing keys are: ' . implode(', ', array_keys($escapedString)));
         $this->assertSame(2, $escapedString[5]);
     }
 }

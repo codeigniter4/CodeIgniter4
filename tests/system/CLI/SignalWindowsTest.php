@@ -89,7 +89,9 @@ final class SignalWindowsTest extends CIUnitTestCase
         $this->assertSame([self::SIGINT_NUMBER], $this->command->testGetSignals());
 
         $state = $this->command->testGetProcessState();
+        $this->assertArrayHasKey('explicit_mappings', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(1, $state['explicit_mappings']);
+        $this->assertArrayHasKey('registered_signals_names', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(['SIGINT'], $state['registered_signals_names']);
     }
 
@@ -255,6 +257,7 @@ final class SignalWindowsTest extends CIUnitTestCase
         $state = $this->command->testGetProcessState();
 
         $this->assertFalse($state['pcntl_available']);
+        $this->assertArrayHasKey('registered_signals', $state, 'Existing keys are: ' . implode(', ', array_keys($state)));
         $this->assertSame(1, $state['registered_signals']);
         $this->assertArrayNotHasKey('session_id', $state);
     }

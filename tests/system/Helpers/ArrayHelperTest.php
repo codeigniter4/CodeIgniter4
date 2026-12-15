@@ -302,8 +302,11 @@ final class ArrayHelperTest extends CIUnitTestCase
         $result = dot_array_except($data, 'user.id');
 
         // "user" is partially excluded, so it is rebuilt as an array...
+        $this->assertArrayHasKey('user', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['name' => 'john'], $result['user']);
+
         // ...but the untouched "meta" object is preserved as-is.
+        $this->assertArrayHasKey('meta', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame($meta, $result['meta']);
     }
 
@@ -343,8 +346,10 @@ final class ArrayHelperTest extends CIUnitTestCase
         ];
 
         $result = dot_array_except($data, 'user.id');
+        $this->assertArrayHasKey('user', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
 
         $this->assertSame([], $result['user']);
+        $this->assertArrayHasKey('created', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         // Untouched value-objects must survive instead of collapsing to [].
         $this->assertSame($created, $result['created']);
     }

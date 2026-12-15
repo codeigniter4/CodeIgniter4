@@ -695,7 +695,9 @@ final class LoggerTest extends CIUnitTestCase
         $contexts = TestHandler::getContexts();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expectedMessage, $logs[0]);
+        $this->assertArrayHasKey(0, $contexts, 'Existing keys are: ' . implode(', ', array_keys($contexts)));
         $this->assertSame(['_ci_context' => ['foo' => 'bar']], $contexts[0]);
     }
 
@@ -717,6 +719,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -738,6 +741,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -816,9 +820,12 @@ final class LoggerTest extends CIUnitTestCase
         $this->assertArrayHasKey('exception', $contexts[0]);
 
         $normalized = $contexts[0]['exception'];
+        $this->assertArrayHasKey('class', $normalized, 'Existing keys are: ' . implode(', ', array_keys($normalized)));
 
         $this->assertSame(RuntimeException::class, $normalized['class']);
+        $this->assertArrayHasKey('message', $normalized, 'Existing keys are: ' . implode(', ', array_keys($normalized)));
         $this->assertSame('Something went wrong', $normalized['message']);
+        $this->assertArrayHasKey('code', $normalized, 'Existing keys are: ' . implode(', ', array_keys($normalized)));
         $this->assertSame(42, $normalized['code']);
         $this->assertArrayHasKey('file', $normalized);
         $this->assertArrayHasKey('line', $normalized);
@@ -886,7 +893,9 @@ final class LoggerTest extends CIUnitTestCase
         $normalized = $contexts[0]['exception'];
 
         $this->assertIsArray($normalized);
+        $this->assertArrayHasKey('class', $normalized, 'Existing keys are: ' . implode(', ', array_keys($normalized)));
         $this->assertSame(RuntimeException::class, $normalized['class']);
+        $this->assertArrayHasKey('message', $normalized, 'Existing keys are: ' . implode(', ', array_keys($normalized)));
         $this->assertSame('Something went wrong', $normalized['message']);
     }
 
