@@ -32,6 +32,9 @@ $cache = service('cache');
 $foo = $cache->get('foo');
 ```
 
+!!! warning "Warning"
+    Retrieving a cached value may load class definitions and reconstruct objects. Persistent cache storage, such as the cache directory, Redis, or Memcached, must be accessible only to trusted parties.
+
 ## Configuring the Cache
 
 All configuration for the cache engine is done in **app/Config/Cache.php**. In that file, the following items are available.
