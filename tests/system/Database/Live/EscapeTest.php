@@ -117,8 +117,10 @@ final class EscapeTest extends CIUnitTestCase
         $stringArray = [' A simple string ', new RawSql('CURRENT_TIMESTAMP()'), false, null];
 
         $escapedString = $this->db->escape($stringArray);
+        $this->assertArrayHasKey(0, $escapedString, 'Existing keys are: ' . implode(', ', array_keys($escapedString)));
 
         $this->assertSame("' A simple string '", $escapedString[0]);
+        $this->assertArrayHasKey(1, $escapedString, 'Existing keys are: ' . implode(', ', array_keys($escapedString)));
         $this->assertSame('CURRENT_TIMESTAMP()', $escapedString[1]);
 
         if ($this->db->DBDriver === 'Postgre') {
@@ -126,6 +128,7 @@ final class EscapeTest extends CIUnitTestCase
         } else {
             $this->assertSame(0, $escapedString[2]);
         }
+        $this->assertArrayHasKey(3, $escapedString, 'Existing keys are: ' . implode(', ', array_keys($escapedString)));
 
         $this->assertSame('NULL', $escapedString[3]);
     }

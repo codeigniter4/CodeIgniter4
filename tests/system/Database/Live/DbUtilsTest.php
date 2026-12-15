@@ -186,6 +186,7 @@ final class DbUtilsTest extends CIUnitTestCase
         $data = $util->getCSVFromResult($data);
 
         $data = array_filter(preg_split('/(\r\n|\n|\r)/', $data));
+        $this->assertArrayHasKey(1, $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
 
         $this->assertSame('"1","Developer","Awesome job, but sometimes makes you bored","","",""', $data[1]);
     }

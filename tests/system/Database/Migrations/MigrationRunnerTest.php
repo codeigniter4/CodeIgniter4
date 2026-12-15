@@ -394,6 +394,7 @@ final class MigrationRunnerTest extends CIUnitTestCase
         $runner->latest();
 
         $this->assertIsArray($result);
+        $this->assertArrayHasKey('method', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('latest', $result['method']);
     }
 
@@ -416,6 +417,7 @@ final class MigrationRunnerTest extends CIUnitTestCase
         $runner->regress();
 
         $this->assertIsArray($result);
+        $this->assertArrayHasKey('method', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('regress', $result['method']);
     }
 
@@ -475,7 +477,9 @@ final class MigrationRunnerTest extends CIUnitTestCase
         $database->close();
 
         $this->assertCount(2, $tables);
+        $this->assertArrayHasKey(0, $tables, 'Existing keys are: ' . implode(', ', array_keys($tables)));
         $this->assertSame('migrations', $tables[0]);
+        $this->assertArrayHasKey(1, $tables, 'Existing keys are: ' . implode(', ', array_keys($tables)));
         $this->assertSame('foo', $tables[1]);
 
         if (is_file($config['database'])) {

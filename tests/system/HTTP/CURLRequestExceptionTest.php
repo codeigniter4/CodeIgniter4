@@ -85,6 +85,7 @@ final class CURLRequestExceptionTest extends CIUnitTestCase
         $request->get('https://other.example/');
 
         $options = $request->curl_options;
+        $this->assertArrayHasKey(CURLOPT_URL, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
 
         $this->assertSame('https://other.example/', $options[CURLOPT_URL]);
         $this->assertArrayNotHasKey(CURLOPT_HTTPHEADER, $options);
@@ -215,9 +216,12 @@ final class CURLRequestExceptionTest extends CIUnitTestCase
         $request->get('https://other.example/');
 
         $options = $request->curl_options;
+        $this->assertArrayHasKey(CURLOPT_URL, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
 
         $this->assertSame('https://other.example/', $options[CURLOPT_URL]);
+        $this->assertArrayHasKey(CURLOPT_HTTPHEADER, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame(['X-Default: configured'], $options[CURLOPT_HTTPHEADER]);
+        $this->assertArrayHasKey(CURLOPT_USERAGENT, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('DefaultAgent', $options[CURLOPT_USERAGENT]);
         $this->assertArrayNotHasKey(CURLOPT_POSTFIELDS, $options);
         $this->assertArrayNotHasKey(CURLOPT_USERPWD, $options);
@@ -272,8 +276,10 @@ final class CURLRequestExceptionTest extends CIUnitTestCase
         $request->get('https://other.example/');
 
         $options = $request->curl_options;
+        $this->assertArrayHasKey(CURLOPT_HTTPHEADER, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
 
         $this->assertSame(['Authorization: Bearer secret'], $options[CURLOPT_HTTPHEADER]);
+        $this->assertArrayHasKey(CURLOPT_POSTFIELDS, $options, 'Existing keys are: ' . implode(', ', array_keys($options)));
         $this->assertSame('private body', $options[CURLOPT_POSTFIELDS]);
     }
 
