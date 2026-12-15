@@ -15,7 +15,6 @@ namespace CodeIgniter\HTTP;
 
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
-use Config\App;
 use Override;
 use SensitiveParameter;
 use Stringable;
@@ -602,63 +601,17 @@ class URI implements Stringable
 
     /**
      * Formats the URI as a string.
-     *
-     * Warning: For backwards-compatibility this method
-     * assumes URIs with the same host as baseURL should
-     * be relative to the project's configuration.
-     * This aspect of __toString() is deprecated and should be avoided.
      */
     #[Override]
     public function __toString(): string
     {
-        $path   = $this->getPath();
-        $scheme = $this->getScheme();
-
-        // If the hosts matches then assume this should be relative to baseURL
-        [$scheme, $path] = $this->changeSchemeAndPath($scheme, $path);
-
         return static::createURIString(
-            $scheme,
+            $this->getScheme(),
             $this->getAuthority(),
-            $path, // Absolute URIs should use a "/" for an empty path
+            $this->getPath(), // Absolute URIs should use a "/" for an empty path
             $this->getQuery(),
             $this->getFragment(),
         );
-    }
-
-    /**
-     * Change the path (and scheme) assuming URIs with the same host as baseURL
-     * should be relative to the project's configuration.
-     *
-     * @return array{string, string}
-     *
-     * @deprecated 4.2.0 This method will be deleted.
-     */
-    private function changeSchemeAndPath(string $scheme, string $path): array
-    {
-        // Check if this is an internal URI
-        $config  = config(App::class);
-        $baseUri = new self($config->baseURL);
-
-        if (
-            str_starts_with($this->getScheme(), 'http')
-            && $this->getHost() === $baseUri->getHost()
-        ) {
-            // Check for additional segments
-            $basePath = trim($baseUri->getPath(), '/') . '/';
-            $trimPath = ltrim($path, '/');
-
-            if ($basePath !== '/' && ! str_starts_with($trimPath, $basePath)) {
-                $path = $basePath . $trimPath;
-            }
-
-            // Check for forced HTTPS
-            if ($config->forceGlobalSecureRequests) {
-                $scheme = 'https';
-            }
-        }
-
-        return [$scheme, $path];
     }
 
     /**
