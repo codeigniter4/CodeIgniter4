@@ -17,11 +17,11 @@ use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
-class Customfilter implements FilterInterface
+class CustomFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null): RequestInterface
     {
-        $request->appendBody('http://hellowworld.com');
+        $request->appendBody('http://helloworld.com');
 
         return $request;
     }

@@ -16,16 +16,16 @@ namespace CodeIgniter\Test;
 use Closure;
 use CodeIgniter\HTTP\RequestInterface;
 use PHPUnit\Framework\Attributes\Group;
-use Tests\Support\Filters\Customfilter;
+use Tests\Support\Filters\CustomFilter;
 
 /**
  * FilterTestTrait Test
  *
  * Implements the FilterTestTrait and then runs tests
  * on itself. Most test rely on the test filter defined
- * in test/_support/Filters/Customfilter.php:
+ * in test/_support/Filters/CustomFilter.php:
  *  - alias: test-customfilter
- *  - class: \Tests\Support\Filters\Customfilter::class
+ *  - class: \Tests\Support\Filters\CustomFilter::class
  *
  * @internal
  */
@@ -39,7 +39,7 @@ final class FilterTestTraitTest extends CIUnitTestCase
         parent::setUp();
 
         // Apply the Custom Filter
-        $this->filtersConfig->aliases['test-customfilter'] = Customfilter::class;
+        $this->filtersConfig->aliases['test-customfilter'] = CustomFilter::class;
         $this->filtersConfig->globals['before']            = ['test-customfilter'];
         $this->filtersConfig->globals['after']             = ['secureheaders'];
     }
@@ -67,28 +67,28 @@ final class FilterTestTraitTest extends CIUnitTestCase
 
     public function testCallerSupportsArray(): void
     {
-        $this->filtersConfig->aliases['test-customfilter'] = [Customfilter::class];
+        $this->filtersConfig->aliases['test-customfilter'] = [CustomFilter::class];
 
         $caller = $this->getFilterCaller('test-customfilter', 'before');
         $result = $caller();
 
-        $this->assertSame('http://hellowworld.com', $result->getBody());
+        $this->assertSame('http://helloworld.com', $result->getBody());
     }
 
     public function testCallerSupportsClassname(): void
     {
-        $caller = $this->getFilterCaller(Customfilter::class, 'before');
+        $caller = $this->getFilterCaller(CustomFilter::class, 'before');
         $result = $caller();
 
-        $this->assertSame('http://hellowworld.com', $result->getBody());
+        $this->assertSame('http://helloworld.com', $result->getBody());
     }
 
     public function testCallerSupportsFilterInstance(): void
     {
-        $caller = $this->getFilterCaller(new Customfilter(), 'before');
+        $caller = $this->getFilterCaller(new CustomFilter(), 'before');
         $result = $caller();
 
-        $this->assertSame('http://hellowworld.com', $result->getBody());
+        $this->assertSame('http://helloworld.com', $result->getBody());
     }
 
     public function testCallerUsesClonedInstance(): void
@@ -96,7 +96,7 @@ final class FilterTestTraitTest extends CIUnitTestCase
         $caller = $this->getFilterCaller('test-customfilter', 'before');
         $result = $caller();
 
-        $this->assertSame('http://hellowworld.com', $result->getBody());
+        $this->assertSame('http://helloworld.com', $result->getBody());
         $this->assertNull(service('response')->getBody());
 
         $this->resetServices();
