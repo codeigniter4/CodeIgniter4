@@ -40,6 +40,7 @@ final class SuperglobalsTest extends CIUnitTestCase
         $this->superglobals->setServer('TEST_KEY', 'test_value');
 
         $this->assertSame('test_value', $this->superglobals->server('TEST_KEY'));
+        $this->assertArrayHasKey('TEST_KEY', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
         $this->assertSame('test_value', $_SERVER['TEST_KEY']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
     }
 
@@ -108,6 +109,7 @@ final class SuperglobalsTest extends CIUnitTestCase
         $this->superglobals->setGet('test', 'value1');
 
         $this->assertSame('value1', $this->superglobals->get('test'));
+        $this->assertArrayHasKey('test', $_GET, 'Existing keys are: ' . implode(', ', array_keys($_GET)));
         $this->assertSame('value1', $_GET['test']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
     }
 
@@ -158,6 +160,7 @@ final class SuperglobalsTest extends CIUnitTestCase
         $this->superglobals->setPost('test', 'value1');
 
         $this->assertSame('value1', $this->superglobals->post('test'));
+        $this->assertArrayHasKey('test', $_POST, 'Existing keys are: ' . implode(', ', array_keys($_POST)));
         $this->assertSame('value1', $_POST['test']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
     }
 
@@ -208,6 +211,7 @@ final class SuperglobalsTest extends CIUnitTestCase
         $this->superglobals->setCookie('session', 'abc123');
 
         $this->assertSame('abc123', $this->superglobals->cookie('session'));
+        $this->assertArrayHasKey('session', $_COOKIE, 'Existing keys are: ' . implode(', ', array_keys($_COOKIE)));
         $this->assertSame('abc123', $_COOKIE['session']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
     }
 
@@ -258,6 +262,7 @@ final class SuperglobalsTest extends CIUnitTestCase
         $this->superglobals->setRequest('test', 'value1');
 
         $this->assertSame('value1', $this->superglobals->request('test'));
+        $this->assertArrayHasKey('test', $_REQUEST, 'Existing keys are: ' . implode(', ', array_keys($_REQUEST)));
         $this->assertSame('value1', $_REQUEST['test']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
     }
 
@@ -308,8 +313,10 @@ final class SuperglobalsTest extends CIUnitTestCase
         $this->superglobals->setPostArray(['post_key' => 'post_value']);
 
         $data = $this->superglobals->getRequestData('GP');
+        $this->assertArrayHasKey('get_key', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
 
         $this->assertSame('get_value', $data['get_key']);
+        $this->assertArrayHasKey('post_key', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame('post_value', $data['post_key']);
     }
 
@@ -332,9 +339,12 @@ final class SuperglobalsTest extends CIUnitTestCase
         $this->superglobals->setCookieArray(['cookie_key' => 'cookie_value']);
 
         $data = $this->superglobals->getRequestData('GPC');
+        $this->assertArrayHasKey('get_key', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
 
         $this->assertSame('get_value', $data['get_key']);
+        $this->assertArrayHasKey('post_key', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame('post_value', $data['post_key']);
+        $this->assertArrayHasKey('cookie_key', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame('cookie_value', $data['cookie_key']);
     }
 
@@ -573,12 +583,17 @@ final class SuperglobalsTest extends CIUnitTestCase
         ];
 
         new Superglobals($server, $get, $post, $cookie, $files, $request);
+        $this->assertArrayHasKey('CUSTOM_SERVER', $_SERVER, 'Existing keys are: ' . implode(', ', array_keys($_SERVER)));
 
         // Verify PHP superglobals are synchronized
         $this->assertSame('server_val', $_SERVER['CUSTOM_SERVER']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
+        $this->assertArrayHasKey('custom_get', $_GET, 'Existing keys are: ' . implode(', ', array_keys($_GET)));
         $this->assertSame('get_val', $_GET['custom_get']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
+        $this->assertArrayHasKey('custom_post', $_POST, 'Existing keys are: ' . implode(', ', array_keys($_POST)));
         $this->assertSame('post_val', $_POST['custom_post']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
+        $this->assertArrayHasKey('custom_cookie', $_COOKIE, 'Existing keys are: ' . implode(', ', array_keys($_COOKIE)));
         $this->assertSame('cookie_val', $_COOKIE['custom_cookie']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
+        $this->assertArrayHasKey('custom_request', $_REQUEST, 'Existing keys are: ' . implode(', ', array_keys($_REQUEST)));
         $this->assertSame('request_val', $_REQUEST['custom_request']); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (checks the live superglobal, not the snapshot service)
         $this->assertSame($files, $_FILES);
     }

@@ -178,6 +178,7 @@ class FileLocatorTest extends CIUnitTestCase
         $expected = APPPATH . 'Config/App.php';
 
         $foundFiles = $this->locator->search('Config/App.php');
+        $this->assertArrayHasKey(0, $foundFiles, 'Existing keys are: ' . implode(', ', array_keys($foundFiles)));
 
         $this->assertSame($expected, $foundFiles[0]);
     }
@@ -187,6 +188,7 @@ class FileLocatorTest extends CIUnitTestCase
         $expected = APPPATH . 'Config/App.php';
 
         $foundFiles = $this->locator->search('Config/App', 'php');
+        $this->assertArrayHasKey(0, $foundFiles, 'Existing keys are: ' . implode(', ', array_keys($foundFiles)));
 
         $this->assertSame($expected, $foundFiles[0]);
     }

@@ -89,6 +89,7 @@ final class PagerTest extends CIUnitTestCase
         $this->pager->setPath('foo/bar');
 
         $details = $this->pager->getDetails();
+        $this->assertArrayHasKey('currentPage', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
 
         $this->assertSame(2, $details['currentPage']);
     }
@@ -101,6 +102,7 @@ final class PagerTest extends CIUnitTestCase
         $this->pager->setPath('foo/bar', 'foo');
 
         $details = $this->pager->getDetails('foo');
+        $this->assertArrayHasKey('currentPage', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
 
         $this->assertSame(2, $details['currentPage']);
     }
@@ -118,6 +120,7 @@ final class PagerTest extends CIUnitTestCase
         $this->pager->setPath('foo/bar', 'foo');
 
         $details = $this->pager->getDetails('foo');
+        $this->assertArrayHasKey('perPage', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
 
         $this->assertSame($this->config->perPage, $details['perPage']);
     }
@@ -127,9 +130,12 @@ final class PagerTest extends CIUnitTestCase
         $this->pager->store('foo', 3, 25, 100);
 
         $details = $this->pager->getDetails('foo');
+        $this->assertArrayHasKey('total', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
 
         $this->assertSame(100, $details['total']);
+        $this->assertArrayHasKey('perPage', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
         $this->assertSame(25, $details['perPage']);
+        $this->assertArrayHasKey('currentPage', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
         $this->assertSame(3, $details['currentPage']);
     }
 
@@ -138,9 +144,12 @@ final class PagerTest extends CIUnitTestCase
         $this->pager->store('foo', 3, null, 100);
 
         $details = $this->pager->getDetails('foo');
+        $this->assertArrayHasKey('total', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
 
         $this->assertSame(100, $details['total']);
+        $this->assertArrayHasKey('perPage', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
         $this->assertSame(20, $details['perPage']);
+        $this->assertArrayHasKey('currentPage', $details, 'Existing keys are: ' . implode(', ', array_keys($details)));
         $this->assertSame(3, $details['currentPage']);
     }
 

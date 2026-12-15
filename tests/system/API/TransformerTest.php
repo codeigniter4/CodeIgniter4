@@ -193,8 +193,11 @@ final class TransformerTest extends CIUnitTestCase
         $result = $transformer->transformMany($data);
 
         $this->assertCount(3, $result);
+        $this->assertArrayHasKey(0, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['id' => 1, 'name' => 'First'], $result[0]);
+        $this->assertArrayHasKey(1, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['id' => 2, 'name' => 'Second'], $result[1]);
+        $this->assertArrayHasKey(2, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['id' => 3, 'name' => 'Third'], $result[2]);
     }
 
@@ -524,7 +527,9 @@ final class TransformerTest extends CIUnitTestCase
         $result = $transformer->transformMany($data);
 
         $this->assertCount(2, $result);
+        $this->assertArrayHasKey(0, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['id' => 1, 'name' => 'First'], $result[0]);
+        $this->assertArrayHasKey(1, $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['id' => 2, 'name' => 'Second'], $result[1]);
     }
 
@@ -749,6 +754,7 @@ final class TransformerTest extends CIUnitTestCase
         // Root keeps only parent_id (plus the include key), the child is intact.
         $this->assertArrayHasKey('parent_id', $result);
         $this->assertArrayNotHasKey('secret', $result);
+        $this->assertArrayHasKey('children', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(['child_id' => 99, 'status' => 'transformed'], $result['children']);
     }
 

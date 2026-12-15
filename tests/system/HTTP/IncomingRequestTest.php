@@ -421,8 +421,11 @@ final class IncomingRequestTest extends CIUnitTestCase
 
         $jsonVar = $request->getJsonVar('baz', true);
         $this->assertIsArray($jsonVar);
+        $this->assertArrayHasKey('fizz', $jsonVar, 'Existing keys are: ' . implode(', ', array_keys($jsonVar)));
         $this->assertSame('buzz', $jsonVar['fizz']);
+        $this->assertArrayHasKey('foo', $jsonVar, 'Existing keys are: ' . implode(', ', array_keys($jsonVar)));
         $this->assertSame('bar', $jsonVar['foo']);
+        $this->assertArrayHasKey('int', $jsonVar, 'Existing keys are: ' . implode(', ', array_keys($jsonVar)));
         $this->assertSame(123, $jsonVar['int']);
         $this->assertEqualsWithDelta(3.14, $jsonVar['float'], PHP_FLOAT_EPSILON);
         $this->assertTrue($jsonVar['true']);
@@ -511,7 +514,9 @@ final class IncomingRequestTest extends CIUnitTestCase
 
         $multiple = $request->getVar(['foo', 'fizz']);
         $this->assertIsArray($multiple);
+        $this->assertArrayHasKey('foo', $multiple, 'Existing keys are: ' . implode(', ', array_keys($multiple)));
         $this->assertSame('bar', $multiple['foo']);
+        $this->assertArrayHasKey('fizz', $multiple, 'Existing keys are: ' . implode(', ', array_keys($multiple)));
         $this->assertSame('buzz', $multiple['fizz']);
 
         $all = $request->getVar();
@@ -541,12 +546,16 @@ final class IncomingRequestTest extends CIUnitTestCase
 
         $multiple = $request->getVar(['foo', 'fizz']);
         $this->assertIsArray($multiple);
+        $this->assertArrayHasKey('foo', $multiple, 'Existing keys are: ' . implode(', ', array_keys($multiple)));
         $this->assertSame('bar', $multiple['foo']);
+        $this->assertArrayHasKey('fizz', $multiple, 'Existing keys are: ' . implode(', ', array_keys($multiple)));
         $this->assertSame('buzz', $multiple['fizz']);
 
         $all = $request->getVar();
         $this->assertIsArray($all);
+        $this->assertArrayHasKey('foo', $all, 'Existing keys are: ' . implode(', ', array_keys($all)));
         $this->assertSame('bar', $all['foo']);
+        $this->assertArrayHasKey('fizz', $all, 'Existing keys are: ' . implode(', ', array_keys($all)));
         $this->assertSame('buzz', $all['fizz']);
     }
 

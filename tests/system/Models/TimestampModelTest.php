@@ -102,8 +102,10 @@ final class TimestampModelTest extends LiveModelTestCase
         if ($this->db->DBDriver === 'SQLSRV') {
             $expected .= '.000';
         }
+        $this->assertArrayHasKey('created_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame($expected, $user['created_at']);
+        $this->assertArrayHasKey('updated_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
         $this->assertSame($expected, $user['updated_at']);
     }
 
@@ -127,8 +129,10 @@ final class TimestampModelTest extends LiveModelTestCase
         if ($this->db->DBDriver === 'SQLSRV') {
             $expected .= '.000';
         }
+        $this->assertArrayHasKey('created_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame($expected, $user['created_at']);
+        $this->assertArrayHasKey('updated_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
         $this->assertSame($expected, $user['updated_at']);
     }
 
@@ -157,8 +161,10 @@ final class TimestampModelTest extends LiveModelTestCase
         if ($this->db->DBDriver === 'SQLSRV') {
             $expected .= '.000';
         }
+        $this->assertArrayHasKey('created_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame($expected, $user['created_at']);
+        $this->assertArrayHasKey('updated_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
         $this->assertSame($expected, $user['updated_at']);
     }
 
@@ -211,8 +217,10 @@ final class TimestampModelTest extends LiveModelTestCase
         if ($this->db->DBDriver === 'SQLSRV') {
             $expected .= '.000';
         }
+        $this->assertArrayHasKey('created_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame($expected, $user['created_at']);
+        $this->assertArrayHasKey('updated_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
         $this->assertSame($expected, $user['updated_at']);
     }
 
@@ -240,8 +248,10 @@ final class TimestampModelTest extends LiveModelTestCase
         if ($this->db->DBDriver === 'SQLSRV') {
             $expected .= '.000';
         }
+        $this->assertArrayHasKey('created_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame($expected, $user['created_at']);
+        $this->assertArrayHasKey('updated_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
         $this->assertSame($expected, $user['updated_at']);
     }
 
@@ -274,8 +284,10 @@ final class TimestampModelTest extends LiveModelTestCase
         if ($this->db->DBDriver === 'SQLSRV') {
             $expected .= '.000';
         }
+        $this->assertArrayHasKey('created_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame($expected, $user['created_at']);
+        $this->assertArrayHasKey('updated_at', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
         $this->assertSame($expected, $user['updated_at']);
     }
 

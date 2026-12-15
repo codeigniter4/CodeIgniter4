@@ -238,8 +238,10 @@ final class InflectorHelperTest extends CIUnitTestCase
 
         $humanizedUnderscore = humanize($underscored[0]);
         $humanizedDash       = humanize($dashed[0], '-');
+        $this->assertArrayHasKey(1, $underscored, 'Existing keys are: ' . implode(', ', array_keys($underscored)));
 
         $this->assertSame($humanizedUnderscore, $underscored[1]);
+        $this->assertArrayHasKey(1, $dashed, 'Existing keys are: ' . implode(', ', array_keys($dashed)));
         $this->assertSame($humanizedDash, $dashed[1]);
     }
 

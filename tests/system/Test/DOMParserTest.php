@@ -47,8 +47,10 @@ final class DOMParserTest extends CIUnitTestCase
         $dom = new DOMParser();
 
         $selector = $dom->parseSelector('div#row');
+        $this->assertArrayHasKey('tag', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
 
         $this->assertSame('div', $selector['tag']);
+        $this->assertArrayHasKey('id', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
         $this->assertSame('row', $selector['id']);
     }
 
@@ -57,8 +59,10 @@ final class DOMParserTest extends CIUnitTestCase
         $dom = new DOMParser();
 
         $selector = $dom->parseSelector('div.row');
+        $this->assertArrayHasKey('tag', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
 
         $this->assertSame('div', $selector['tag']);
+        $this->assertArrayHasKey('class', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
         $this->assertSame('row', $selector['class']);
     }
 
@@ -67,8 +71,10 @@ final class DOMParserTest extends CIUnitTestCase
         $dom = new DOMParser();
 
         $selector = $dom->parseSelector('div.row.another');
+        $this->assertArrayHasKey('tag', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
 
         $this->assertSame('div', $selector['tag']);
+        $this->assertArrayHasKey('class', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
         // Only parses the first class
         $this->assertSame('row', $selector['class']);
     }
@@ -78,8 +84,10 @@ final class DOMParserTest extends CIUnitTestCase
         $dom = new DOMParser();
 
         $selector = $dom->parseSelector('a[ href = http://example.com ]');
+        $this->assertArrayHasKey('tag', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
 
         $this->assertSame('a', $selector['tag']);
+        $this->assertArrayHasKey('attr', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
         $this->assertSame(['href' => 'http://example.com'], $selector['attr']);
     }
 
@@ -422,6 +430,7 @@ final class DOMParserTest extends CIUnitTestCase
 
         $path     = '[ name = user ]';
         $selector = $dom->parseSelector($path);
+        $this->assertArrayHasKey('attr', $selector, 'Existing keys are: ' . implode(', ', array_keys($selector)));
 
         $this->assertSame(['name' => 'user'], $selector['attr']);
 

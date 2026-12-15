@@ -31,6 +31,7 @@ final class ControllerFinderTest extends CIUnitTestCase
         $controllers = $finder->find();
 
         $this->assertCount(4, $controllers);
+        $this->assertArrayHasKey(0, $controllers, 'Existing keys are: ' . implode(', ', array_keys($controllers)));
         $this->assertSame(Hello::class, $controllers[0]);
     }
 }

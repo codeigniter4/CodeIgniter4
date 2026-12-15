@@ -90,6 +90,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -123,6 +124,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -141,6 +143,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -161,6 +164,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -181,6 +185,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -205,6 +210,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -223,6 +229,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -240,6 +247,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -260,6 +268,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -278,6 +287,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -297,6 +307,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -316,6 +327,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -335,6 +347,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -353,6 +366,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -373,6 +387,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -445,6 +460,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -462,6 +478,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -479,6 +496,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -496,6 +514,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -513,6 +532,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -530,6 +550,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -547,6 +568,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -564,6 +586,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 
@@ -581,6 +604,7 @@ final class LoggerTest extends CIUnitTestCase
         $logs = TestHandler::getLogs();
 
         $this->assertCount(1, $logs);
+        $this->assertArrayHasKey(0, $logs, 'Existing keys are: ' . implode(', ', array_keys($logs)));
         $this->assertSame($expected, $logs[0]);
     }
 

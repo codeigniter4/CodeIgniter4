@@ -247,6 +247,7 @@ final class GetTest extends CIUnitTestCase
     public function testGetRowWithReturnType(): void
     {
         $user = $this->db->table('user')->get()->getRow(0, 'array');
+        $this->assertArrayHasKey('name', $user, 'Existing keys are: ' . implode(', ', array_keys($user)));
 
         $this->assertSame('Derek Jones', $user['name']);
     }

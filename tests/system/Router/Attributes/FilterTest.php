@@ -80,6 +80,7 @@ final class FilterTest extends CIUnitTestCase
         $filters = $filter->getFilters();
 
         $this->assertCount(1, $filters);
+        $this->assertArrayHasKey(0, $filters, 'Existing keys are: ' . implode(', ', array_keys($filters)));
         $this->assertSame('csrf', $filters[0]);
     }
 
@@ -90,6 +91,7 @@ final class FilterTest extends CIUnitTestCase
         $filters = $filter->getFilters();
 
         $this->assertCount(1, $filters);
+        $this->assertArrayHasKey(0, $filters, 'Existing keys are: ' . implode(', ', array_keys($filters)));
         $this->assertSame('auth:admin', $filters[0]);
     }
 
@@ -100,6 +102,7 @@ final class FilterTest extends CIUnitTestCase
         $filters = $filter->getFilters();
 
         $this->assertCount(1, $filters);
+        $this->assertArrayHasKey(0, $filters, 'Existing keys are: ' . implode(', ', array_keys($filters)));
         $this->assertSame('permission:posts.edit,posts.delete', $filters[0]);
     }
 
@@ -110,6 +113,7 @@ final class FilterTest extends CIUnitTestCase
         $filters = $filter->getFilters();
 
         $this->assertCount(1, $filters);
+        $this->assertArrayHasKey(0, $filters, 'Existing keys are: ' . implode(', ', array_keys($filters)));
         $this->assertSame('cors', $filters[0]);
     }
 
@@ -135,10 +139,12 @@ final class FilterTest extends CIUnitTestCase
 
         // Without args:
         $this->assertCount(1, $filters1);
+        $this->assertArrayHasKey(0, $filters1, 'Existing keys are: ' . implode(', ', array_keys($filters1)));
         $this->assertSame('filter1', $filters1[0]);
 
         // With args:
         $this->assertCount(1, $filters2);
+        $this->assertArrayHasKey(0, $filters2, 'Existing keys are: ' . implode(', ', array_keys($filters2)));
         $this->assertSame('filter2:arg1', $filters2[0]);
     }
 
@@ -149,6 +155,7 @@ final class FilterTest extends CIUnitTestCase
         $filters = $filter->getFilters();
 
         $this->assertCount(1, $filters);
+        $this->assertArrayHasKey(0, $filters, 'Existing keys are: ' . implode(', ', array_keys($filters)));
         $this->assertSame('rate_limit:100,60', $filters[0]);
     }
 
@@ -159,6 +166,7 @@ final class FilterTest extends CIUnitTestCase
         $filters = $filter->getFilters();
 
         $this->assertCount(1, $filters);
+        $this->assertArrayHasKey(0, $filters, 'Existing keys are: ' . implode(', ', array_keys($filters)));
         $this->assertSame('custom:string,123,1', $filters[0]);
     }
 
@@ -169,6 +177,7 @@ final class FilterTest extends CIUnitTestCase
         $filters = $filter->getFilters();
 
         $this->assertCount(1, $filters);
+        $this->assertArrayHasKey(0, $filters, 'Existing keys are: ' . implode(', ', array_keys($filters)));
         $this->assertSame('configured:value1,value2', $filters[0]);
     }
 

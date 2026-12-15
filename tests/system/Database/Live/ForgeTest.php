@@ -874,6 +874,7 @@ final class ForgeTest extends CIUnitTestCase
             ->getFieldNames();
 
         $this->forge->dropTable('forge_test_table', true);
+        $this->assertArrayHasKey(1, $fieldNames, 'Existing keys are: ' . implode(', ', array_keys($fieldNames)));
 
         $this->assertSame('username', $fieldNames[1]);
     }

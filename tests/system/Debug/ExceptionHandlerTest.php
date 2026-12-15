@@ -393,7 +393,9 @@ final class ExceptionHandlerTest extends CIUnitTestCase
         $result = $sanitizeData($data);
 
         $this->assertIsArray($result);
+        $this->assertArrayHasKey('string', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('test', $result['string']);
+        $this->assertArrayHasKey('number', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame(123, $result['number']);
         $this->assertIsString($result['resource']);
         $this->assertStringStartsWith('[Resource #', $result['resource']);
@@ -415,7 +417,9 @@ final class ExceptionHandlerTest extends CIUnitTestCase
         $result = $sanitizeData($obj);
 
         $this->assertIsArray($result);
+        $this->assertArrayHasKey('name', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('test', $result['name']);
+        $this->assertArrayHasKey('database', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('mydb', $result['database']);
         $this->assertIsString($result['connID']);
         $this->assertStringStartsWith('[Resource #', $result['connID']);
@@ -440,6 +444,7 @@ final class ExceptionHandlerTest extends CIUnitTestCase
         $result = $sanitizeData($outer);
 
         $this->assertIsArray($result);
+        $this->assertArrayHasKey('cache', $result, 'Existing keys are: ' . implode(', ', array_keys($result)));
         $this->assertSame('file', $result['cache']);
         $this->assertIsArray($result['db']);
         $this->assertSame('localhost', $result['db']['host']);
