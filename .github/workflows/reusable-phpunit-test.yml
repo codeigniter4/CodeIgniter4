@@ -69,6 +69,7 @@ jobs:
   tests:
     name: ${{ inputs.job-name }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     # Service containers cannot be extracted to caller workflows yet
     services:

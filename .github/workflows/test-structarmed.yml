@@ -42,6 +42,7 @@ jobs:
   build:
     name: PHP ${{ matrix.php-version }} Analyze code (Structarmed)
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
