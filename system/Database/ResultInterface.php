@@ -204,8 +204,6 @@ interface ResultInterface
      * Moves the internal pointer to the desired offset. This is called
      * internally before fetching results to make sure the result set
      * starts at zero.
-     *
-     * @return bool
      */
-    public function dataSeek(int $n = 0);
+    public function dataSeek(int $n = 0): bool;
 }

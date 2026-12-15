@@ -88,7 +88,7 @@ class Result extends BaseResult
      * @throws DatabaseException
      */
     #[Override]
-    public function dataSeek(int $n = 0)
+    public function dataSeek(int $n = 0): bool
     {
         if ($n !== 0) {
             throw new DatabaseException("SQLite3 doesn't support seeking to other offset.");

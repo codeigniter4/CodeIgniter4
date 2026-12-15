@@ -55,7 +55,7 @@ class MockResult extends BaseResult
      * @return true
      */
     #[Override]
-    public function dataSeek(int $n = 0)
+    public function dataSeek(int $n = 0): bool
     {
         return true;
     }
