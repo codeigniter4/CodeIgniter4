@@ -1239,6 +1239,17 @@ class ValidationTest extends CIUnitTestCase
         $this->assertSame($expected, $errors['Username']);
     }
 
+    public function testValuePlaceholderForNan(): void
+    {
+        $this->validation->setRules(
+            ['name' => 'string'],
+            ['name' => ['string' => '{value} is not a string.']],
+        );
+
+        $this->assertFalse($this->validation->run(['name' => NAN]));
+        $this->assertSame('NAN is not a string.', $this->validation->getError('name'));
+    }
+
     public function testRulesForObjectField(): void
     {
         $this->validation->setRules([
