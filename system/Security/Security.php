@@ -371,7 +371,7 @@ class Security implements SecurityInterface
     /**
      * @phpstan-assert-if-true non-empty-string $token
      */
-    private function isNonEmptyTokenString(mixed $token): bool
+    private function isNonEmptyTokenString(#[SensitiveParameter] mixed $token): bool
     {
         return is_string($token) && $token !== '';
     }
@@ -391,7 +391,7 @@ class Security implements SecurityInterface
      *
      * @return string CSRF token
      */
-    protected function randomize(string $hash): string
+    protected function randomize(#[SensitiveParameter] string $hash): string
     {
         $keyBinary  = random_bytes(static::CSRF_HASH_BYTES);
         $hashBinary = hex2bin($hash);

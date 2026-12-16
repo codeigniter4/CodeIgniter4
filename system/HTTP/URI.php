@@ -691,7 +691,7 @@ class URI implements Stringable
      *
      * @return $this
      */
-    public function setAuthority(string $str)
+    public function setAuthority(#[SensitiveParameter] string $str)
     {
         $parts = parse_url($str);
 

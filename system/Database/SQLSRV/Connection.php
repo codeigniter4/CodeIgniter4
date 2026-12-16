@@ -16,6 +16,7 @@ namespace CodeIgniter\Database\SQLSRV;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\TableName;
+use SensitiveParameter;
 use stdClass;
 
 /**
@@ -84,7 +85,7 @@ class Connection extends BaseConnection
      */
     protected $_reserved_identifiers = ['*'];
 
-    public function __construct(array $params)
+    public function __construct(#[SensitiveParameter] array $params)
     {
         parent::__construct($params);
 

@@ -34,6 +34,7 @@ class KeyRotationDecorator implements EncrypterInterface
      */
     public function __construct(
         private readonly EncrypterInterface $innerHandler,
+        #[SensitiveParameter]
         private readonly array $previousKeys,
     ) {
     }

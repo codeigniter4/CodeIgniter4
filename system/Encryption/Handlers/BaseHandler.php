@@ -15,6 +15,7 @@ namespace CodeIgniter\Encryption\Handlers;
 
 use CodeIgniter\Encryption\EncrypterInterface;
 use Config\Encryption;
+use SensitiveParameter;
 
 /**
  * Base class for encryption handling
@@ -24,7 +25,7 @@ abstract class BaseHandler implements EncrypterInterface
     /**
      * Constructor
      */
-    public function __construct(?Encryption $config = null)
+    public function __construct(#[SensitiveParameter] ?Encryption $config = null)
     {
         $config ??= config(Encryption::class);
 

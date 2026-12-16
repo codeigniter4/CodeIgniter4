@@ -91,6 +91,7 @@ use Config\Toolbar as ToolbarConfig;
 use Config\Validation as ValidationConfig;
 use Config\View as ViewConfig;
 use Locale;
+use SensitiveParameter;
 
 /**
  * Services Configuration file.
@@ -225,7 +226,7 @@ class Services extends BaseService
      *
      * @return Email
      */
-    public static function email($config = null, bool $getShared = true)
+    public static function email(#[SensitiveParameter] $config = null, bool $getShared = true)
     {
         if ($getShared) {
             return static::getSharedInstance('email', $config);
@@ -245,7 +246,7 @@ class Services extends BaseService
      *
      * @return EncrypterInterface Encryption handler
      */
-    public static function encrypter(?EncryptionConfig $config = null, $getShared = false)
+    public static function encrypter(#[SensitiveParameter] ?EncryptionConfig $config = null, $getShared = false)
     {
         if ($getShared === true) {
             return static::getSharedInstance('encrypter', $config);
