@@ -581,19 +581,19 @@ use App\Enums\PostStatus;
 $validation = service('validation');
 $validation->setRules([
     'title'        => 'required|string',
-    'page'         => 'permit_empty|integer',
-    'rating'       => 'permit_empty|decimal',
-    'active'       => 'permit_empty|in_list[0,1,true,false,yes,no,on,off]',
-    'tags'         => 'permit_empty|is_array',
-    'published_at' => 'permit_empty|valid_date[Y-m-d]',
-    'status'       => 'permit_empty|in_list[draft,published]',
+    'page'         => 'if_exist|valid_integer',
+    'rating'       => 'permit_null|valid_float',
+    'active'       => 'field_exists|permit_null|valid_boolean',
+    'tags'         => 'if_exist|is_array',
+    'published_at' => 'if_exist|valid_date[Y-m-d]',
+    'status'       => 'if_exist|in_list[draft,published]',
 ]);
 
 $data = [
     'title'        => 'Hello World',
     'page'         => '2',
-    'rating'       => '4.5',
-    'active'       => 'true',
+    'rating'       => null,
+    'active'       => false,
     'tags'         => ['php', 'codeigniter'],
     'published_at' => '2026-05-04',
     'status'       => 'published',
@@ -609,7 +609,7 @@ $input = $validation->getValidatedInput();
 $title       = $input->string('title');
 $page        = $input->integer('page', 1);
 $rating      = $input->float('rating', 0.0);
-$active      = $input->boolean('active', false);
+$active      = $input->boolean('active');
 $tags        = $input->array('tags', []);
 $publishedAt = $input->date('published_at', 'Y-m-d');
 $status      = $input->enum('status', PostStatus::class, PostStatus::DRAFT);
@@ -633,9 +633,15 @@ All methods support dot-array syntax for nested validated data.
 - `date($key, $format = null, $timezone = null, $default = null)` returns `CodeIgniter\I18n\Time` or `null`. If the field is missing, it returns the default value or `null`. Pass a format when the value should be parsed with a specific date format. The default value must be `null` or a `CodeIgniter\I18n\Time` instance.
 - `enum($key, $enumClass, $default = null)` returns an enum instance or `null`. The default value must be `null` or an instance of the requested enum class.
 
-Fields that are present with a `null` value return `null`. This lets you distinguish a missing optional field from a field that was validated as `null`.
+The rules `valid_integer`, `valid_float`, and `valid_boolean` behave identically in [Traditional and Strict Rules](#traditional-and-strict-rules). They use the same parsing logic as the corresponding typed methods. Validation preserves the original value, so `$validation->getValidated()['page']` is the string `"2"` and `$input->integer('page')` returns the integer `2`.
 
-Use validation rules such as `integer`, `decimal`, `valid_date`, `in_list`, or a custom rule to ensure the value matches the type you plan to read. The `date()` method only parses the value; validation rules should enforce acceptable date formats and ranges. For strict calendar validation, add a rule such as `valid_date[Y-m-d]`.
+- `if_exist|valid_integer` allows you to omit `page`. If you supply `null`, validation fails.
+- [`permit_null`](#allowing-null-values) allows you to omit `rating` or set it to `null`. In the example, `$input->float('rating', 0.0)` returns `null`. It returns the default `0.0` only when the key is missing.
+- `field_exists|permit_null|valid_boolean` requires the `active` key and accepts both `null` and `false`. The `required` rule considers `false` empty.
+
+With `permit_empty`, a value such as `""` can skip validation and then cause `integer()` to throw.
+
+The `date()` method only parses the value. Use a rule such as `valid_date[Y-m-d]` to enforce the expected date format.
 
 The `enum()` method accepts PHP enum class names. Backed enums are matched by their backing value, while unit enums are matched by case name.
 
@@ -1429,10 +1435,13 @@ The following is a list of all the native rules that are available to use:
 | string | No | A generic alternative to the **alpha**\* rules that confirms the element is a string |  |
 | timezone | No | Fails if field does not match a timezone per [timezone_identifiers_list()](https://www.php.net/manual/en/function.timezone-identifiers-list.php) |  |
 | valid_base64 | No | Fails if field contains anything other than valid Base64 characters. |  |
+| valid_boolean | No | Accepts booleans, integers `0` and `1`, and the strings `"0"`, `"1"`, `"true"`, `"false"`, `"yes"`, `"no"`, `"on"`, and `"off"` (case-insensitive). Rejects blank strings. Since v4.8.0. | `field_exists\|valid_boolean` |
 | valid_cc_number | Yes | Verifies that the credit card number matches the format used by the specified provider. Currently supported providers are: American Express (`amex`), China Unionpay (`unionpay`), Diners Club Carte Blanche (`carteblanche`), Diners Club (`dinersclub`), Discover Card (`discover`), Interpayment (`interpayment`), JCB (`jcb`), Maestro (`maestro`), Dankort (`dankort`), NSPK MIR (`mir`), Troy (`troy`), MasterCard (`mastercard`), Visa (`visa`), UATP (`uatp`), Verve (`verve`), CIBC Convenience Card (`cibc`), Royal Bank of Canada Client Card (`rbc`), TD Canada Trust Access Card (`tdtrust`), Scotiabank Scotia Card (`scotia`), BMO ABM Card (`bmoabm`), HSBC Canada Card (`hsbc`) | `valid_cc_number[amex]` |
 | valid_date | Yes | Fails if field does not contain a valid date. Any string that [strtotime()](https://www.php.net/manual/en/function.strtotime.php) accepts is valid if you don't specify an optional parameter that matches a date format. **So it is usually necessary to specify the parameter.** | `valid_date[d/m/Y]` |
 | valid_email | No | Fails if field does not contain a valid email address or exceeds 254 Unicode characters. |  |
 | valid_emails | No | Fails if any address in a comma-separated list is invalid or exceeds 254 Unicode characters. |  |
+| valid_float | No | Accepts integers, finite floats, and strings that PHP's `FILTER_VALIDATE_FLOAT` parses as finite numbers, including scientific notation such as `"1e-5"`. Since v4.8.0. |  |
+| valid_integer | No | Accepts integers and strings that pass PHP's `FILTER_VALIDATE_INT`, including surrounding whitespace. Rejects values outside the PHP integer range and strings with leading zeros such as `"007"`, which the `integer` rule accepts. Since v4.8.0. |  |
 | valid_ip | Yes | Fails if the supplied IP is not valid. Accepts an optional parameter of `ipv4` or `ipv6` to specify an IP format. | `valid_ip[ipv6]` |
 | valid_json | No | Fails if field does not contain a valid JSON string. |  |
 | valid_url | No | Fails if field does not contain (loosely) a URL. Includes simple strings that could be hostnames, like "codeigniter". **Normally,** `valid_url_strict` **should be used.** |  |

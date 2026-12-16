@@ -76,19 +76,11 @@ class InputData
     {
         $value = $this->get($key, $default);
 
-        if ($value === null || is_int($value)) {
-            return $value;
+        if ($value === null) {
+            return null;
         }
 
-        if (is_string($value)) {
-            $integer = filter_var($value, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
-
-            if ($integer !== null) {
-                return $integer;
-            }
-        }
-
-        return $this->invalidValue($key, 'integer', $default);
+        return ScalarParser::integer($value) ?? $this->invalidValue($key, 'integer', $default);
     }
 
     /**
@@ -100,23 +92,11 @@ class InputData
     {
         $value = $this->get($key, $default);
 
-        if ($value === null || is_float($value)) {
-            return $value;
+        if ($value === null) {
+            return null;
         }
 
-        if (is_int($value)) {
-            return (float) $value;
-        }
-
-        if (is_string($value)) {
-            $float = filter_var($value, FILTER_VALIDATE_FLOAT, FILTER_NULL_ON_FAILURE);
-
-            if ($float !== null) {
-                return $float;
-            }
-        }
-
-        return $this->invalidValue($key, 'float', $default);
+        return ScalarParser::float($value) ?? $this->invalidValue($key, 'float', $default);
     }
 
     /**
@@ -128,19 +108,11 @@ class InputData
     {
         $value = $this->get($key, $default);
 
-        if ($value === null || is_bool($value)) {
-            return $value;
+        if ($value === null) {
+            return null;
         }
 
-        if (is_int($value) || is_string($value)) {
-            $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-
-            if ($boolean !== null) {
-                return $boolean;
-            }
-        }
-
-        return $this->invalidValue($key, 'boolean', $default);
+        return ScalarParser::boolean($value) ?? $this->invalidValue($key, 'boolean', $default);
     }
 
     /**

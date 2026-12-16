@@ -107,6 +107,14 @@ final class InputDataTest extends CIUnitTestCase
         $this->assertSame(1, $input->integer('page', 1));
     }
 
+    public function testIntegerRejectsLeadingZerosAndOverflow(): void
+    {
+        $input = new InputData(['page' => '007', 'count' => PHP_INT_MAX . '0']);
+
+        $this->assertSame(1, $input->integer('page', 1));
+        $this->assertNull($input->integer('count'));
+    }
+
     public function testFloatReturnsInputFloat(): void
     {
         $input = new InputData(['price' => '15.50']);
@@ -119,6 +127,14 @@ final class InputDataTest extends CIUnitTestCase
         $input = new InputData(['price' => 15]);
 
         $this->assertEqualsWithDelta(15.0, $input->float('price'), PHP_FLOAT_EPSILON);
+    }
+
+    public function testFloatPreservesNonFiniteInput(): void
+    {
+        $input = new InputData(['infinite' => INF, 'undefined' => NAN]);
+
+        $this->assertSame(INF, $input->float('infinite'));
+        $this->assertNan($input->float('undefined'));
     }
 
     public function testFloatReturnsDefaultForMissingInputField(): void
@@ -147,6 +163,14 @@ final class InputDataTest extends CIUnitTestCase
         $input = new InputData(['active' => 'false']);
 
         $this->assertFalse($input->boolean('active'));
+    }
+
+    public function testBooleanReadsBlankStringsAsFalse(): void
+    {
+        $input = new InputData(['empty' => '', 'spaces' => '   ']);
+
+        $this->assertFalse($input->boolean('empty', true));
+        $this->assertFalse($input->boolean('spaces', true));
     }
 
     public function testBooleanReturnsDefaultForMissingInputField(): void

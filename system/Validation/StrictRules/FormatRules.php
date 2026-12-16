@@ -301,6 +301,21 @@ class FormatRules
         return $this->nonStrictFormatRules->valid_base64($str);
     }
 
+    public function valid_boolean(mixed $value = null): bool
+    {
+        return $this->nonStrictFormatRules->valid_boolean($value);
+    }
+
+    public function valid_float(mixed $value = null): bool
+    {
+        return $this->nonStrictFormatRules->valid_float($value);
+    }
+
+    public function valid_integer(mixed $value = null): bool
+    {
+        return $this->nonStrictFormatRules->valid_integer($value);
+    }
+
     /**
      * Valid JSON
      *

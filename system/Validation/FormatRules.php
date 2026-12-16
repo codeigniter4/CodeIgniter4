@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Validation;
 
+use CodeIgniter\Input\ScalarParser;
 use DateTime;
 
 /**
@@ -294,6 +295,27 @@ class FormatRules
         }
 
         return base64_encode($decoded) === $str;
+    }
+
+    public function valid_boolean(mixed $value = null): bool
+    {
+        if (is_string($value) && trim($value) === '') {
+            return false;
+        }
+
+        return ScalarParser::boolean($value) !== null;
+    }
+
+    public function valid_float(mixed $value = null): bool
+    {
+        $parsed = ScalarParser::float($value);
+
+        return $parsed !== null && is_finite($parsed);
+    }
+
+    public function valid_integer(mixed $value = null): bool
+    {
+        return ScalarParser::integer($value) !== null;
     }
 
     /**

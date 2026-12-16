@@ -231,6 +231,12 @@ public function handle($level, $message, array $context = []): bool
 
 The context array may contain the CI global context data under the `HandlerInterface::GLOBAL_CONTEXT_KEY` (`'_ci_context'`) key when `$logGlobalContext` is enabled in `Config\Logger`.
 
+### Validation Rule Name Conflicts
+
+Both Strict and Traditional Rules now include `valid_integer`, `valid_float`, and `valid_boolean`.
+
+If a custom rule uses one of these names, the validator calls the first matching method in the order listed in `Config\Validation::$ruleSets`. If the built-in `FormatRules` class comes first, the validator skips your custom rule. To preserve its behavior, rename the custom method and update the rule name in your validation rules and custom error messages.
+
 ## Project Files
 
 Some files in the **project space** (root, app, public, writable) received updates. Due to these files being outside of the **system** scope they will not be changed without your intervention.
