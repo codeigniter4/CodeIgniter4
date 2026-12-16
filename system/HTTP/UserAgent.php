@@ -179,7 +179,7 @@ class UserAgent implements Stringable
             if ($referer === null || $referer === '') {
                 $this->referrer = false;
             } else {
-                $refererHost = @parse_url($referer, PHP_URL_HOST);
+                $refererHost = parse_url($referer, PHP_URL_HOST);
                 $ownHost     = parse_url(\base_url(), PHP_URL_HOST);
 
                 $this->referrer = ($refererHost && $refererHost !== $ownHost);
