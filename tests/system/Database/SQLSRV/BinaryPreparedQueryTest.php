@@ -72,7 +72,9 @@ final class BinaryPreparedQueryTest extends CIUnitTestCase
         $this->assertTrue($query->_execute([new BinaryValue("a\0b")]));
         $this->assertCount(2, self::$preparations);
         $parameter = self::$preparations[1]['parameters'][0];
+        $this->assertArrayHasKey(2, $parameter, 'Existing keys are: ' . implode(', ', array_keys($parameter)));
         $this->assertSame(SQLSRV_PHPTYPE_STRING(SQLSRV_ENC_BINARY), $parameter[2]);
+        $this->assertArrayHasKey(3, $parameter, 'Existing keys are: ' . implode(', ', array_keys($parameter)));
         $this->assertSame(SQLSRV_SQLTYPE_VARBINARY('max'), $parameter[3]);
         $this->assertSame([["a\0b"]], self::$executions);
 
