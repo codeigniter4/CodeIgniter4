@@ -582,8 +582,8 @@ $validation = service('validation');
 $validation->setRules([
     'title'        => 'required|string',
     'page'         => 'if_exist|valid_integer',
-    'rating'       => 'if_exist|valid_float',
-    'active'       => 'if_exist|valid_boolean',
+    'rating'       => 'permit_null|valid_float',
+    'active'       => 'field_exists|permit_null|valid_boolean',
     'tags'         => 'if_exist|is_array',
     'published_at' => 'if_exist|valid_date[Y-m-d]',
     'status'       => 'if_exist|in_list[draft,published]',
@@ -592,8 +592,8 @@ $validation->setRules([
 $data = [
     'title'        => 'Hello World',
     'page'         => '2',
-    'rating'       => '4.5',
-    'active'       => 'true',
+    'rating'       => null,
+    'active'       => false,
     'tags'         => ['php', 'codeigniter'],
     'published_at' => '2026-05-04',
     'status'       => 'published',
@@ -609,7 +609,7 @@ $input = $validation->getValidatedInput();
 $title       = $input->string('title');
 $page        = $input->integer('page', 1);
 $rating      = $input->float('rating', 0.0);
-$active      = $input->boolean('active', false);
+$active      = $input->boolean('active');
 $tags        = $input->array('tags', []);
 $publishedAt = $input->date('published_at', 'Y-m-d');
 $status      = $input->enum('status', PostStatus::class, PostStatus::DRAFT);
@@ -633,13 +633,13 @@ All methods support dot-array syntax for nested validated data.
 - `date($key, $format = null, $timezone = null, $default = null)` returns `CodeIgniter\I18n\Time` or `null`. If the field is missing, it returns the default value or `null`. Pass a format when the value should be parsed with a specific date format. The default value must be `null` or a `CodeIgniter\I18n\Time` instance.
 - `enum($key, $enumClass, $default = null)` returns an enum instance or `null`. The default value must be `null` or an instance of the requested enum class.
 
-Fields that are present with a `null` value return `null`. This lets you distinguish a missing optional field from a field that was validated as `null`.
+The rules `valid_integer`, `valid_float`, and `valid_boolean` behave identically in [Traditional and Strict Rules](#traditional-and-strict-rules). They use the same parsing logic as the corresponding typed methods. Validation preserves the original value, so `$validation->getValidated()['page']` is the string `"2"` and `$input->integer('page')` returns the integer `2`.
 
-The rules `valid_integer`, `valid_float`, and `valid_boolean` behave identically in [Traditional and Strict Rules](#traditional-and-strict-rules). They use the same parsing logic as `integer()`, `float()`, and `boolean()`, so you can read each accepted value with the corresponding method.
+- `if_exist|valid_integer` allows you to omit `page`. If you supply `null`, validation fails.
+- [`permit_null`](#allowing-null-values) allows you to omit `rating` or set it to `null`. In the example, `$input->float('rating', 0.0)` returns `null`. It returns the default `0.0` only when the key is missing.
+- `field_exists|permit_null|valid_boolean` requires the `active` key and accepts both `null` and `false`. The `required` rule considers `false` empty.
 
-Validation preserves the original value. In the example above, `$validation->getValidated()['page']` is the string `"2"` and `$input->integer('page')` returns the integer `2`.
-
-Use `if_exist` for optional fields so that every supplied value is checked. With `permit_empty`, a value such as `""` can skip validation and then cause `integer()` to throw. To require a boolean field that can contain JSON `false`, use `field_exists|valid_boolean`. The `required` rule considers `false` empty.
+With `permit_empty`, a value such as `""` can skip validation and then cause `integer()` to throw.
 
 The `date()` method only parses the value. Use a rule such as `valid_date[Y-m-d]` to enforce the expected date format.
 
