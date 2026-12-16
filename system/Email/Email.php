@@ -406,6 +406,8 @@ class Email
      * mbstring.func_overload flag
      *
      * @var bool|null
+     *
+     * @deprecated 4.7.8 The `mbstring.func_overload` setting was removed in PHP 8.0.
      */
     protected static $func_overload;
 
@@ -415,8 +417,6 @@ class Email
     public function __construct($config = null)
     {
         $this->initialize($config);
-
-        static::$func_overload ??= extension_loaded('mbstring') && ini_get('mbstring.func_overload');
     }
 
     /**
@@ -976,8 +976,7 @@ class Email
         }
 
         if (function_exists('idn_to_ascii') && defined('INTL_IDNA_VARIANT_UTS46') && $atpos = strpos($email, '@')) {
-            $email = static::substr($email, 0, ++$atpos)
-                . idn_to_ascii(static::substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);
+            $email = substr($email, 0, ++$atpos) . idn_to_ascii(substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);
         }
 
         return (bool) filter_var($email, FILTER_VALIDATE_EMAIL);
@@ -1070,7 +1069,7 @@ class Email
         $output = '';
 
         foreach (explode("\n", $str) as $line) {
-            if (static::strlen($line) <= $charlim) {
+            if (strlen($line) <= $charlim) {
                 $output .= $line . $this->newline;
 
                 continue;
@@ -1083,9 +1082,9 @@ class Email
                     break;
                 }
 
-                $temp .= static::substr($line, 0, $charlim - 1);
-                $line = static::substr($line, $charlim - 1);
-            } while (static::strlen($line) > $charlim);
+                $temp .= substr($line, 0, $charlim - 1);
+                $line = substr($line, $charlim - 1);
+            } while (strlen($line) > $charlim);
 
             if ($temp !== '') {
                 $output .= $temp . $this->newline;
@@ -1256,7 +1255,7 @@ class Email
                     $this->headerStr .= $hdr;
                 }
 
-                if (static::strlen($body) > 0) {
+                if ($body !== '') {
                     $body .= $this->newline . $this->newline;
                 }
 
@@ -1377,7 +1376,7 @@ class Email
         $output = '';
 
         foreach (explode("\n", $str) as $line) {
-            $length  = static::strlen($line);
+            $length  = strlen($line);
             $temp    = '';
             $tempLen = 0;
 
@@ -1423,7 +1422,7 @@ class Email
         }
 
         // get rid of extra CRLF tacked onto the end
-        return static::substr($output, 0, static::strlen($this->CRLF) * -1);
+        return substr($output, 0, strlen($this->CRLF) * -1);
     }
 
     /**
@@ -1457,7 +1456,7 @@ class Email
                     // iconv_mime_encode() will always put a header field name.
                     // We've passed it an empty one, but it still prepends our
                     // encoded string with ': ', so we need to strip it.
-                    return static::substr($output, 2);
+                    return substr($output, 2);
                 }
 
                 $chars = iconv_strlen($str, 'UTF-8');
@@ -1466,20 +1465,20 @@ class Email
             }
         }
 
-        $chars ??= static::strlen($str);
+        $chars ??= strlen($str);
 
         $output = '=?' . $this->charset . '?Q?';
 
-        for ($i = 0, $length = static::strlen($output); $i < $chars; $i++) {
+        for ($i = 0, $length = strlen($output); $i < $chars; $i++) {
             $chr = ($this->charset === 'UTF-8' && extension_loaded('iconv')) ? '=' . implode('=', str_split(strtoupper(bin2hex(iconv_substr($str, $i, 1, $this->charset))), 2)) : '=' . strtoupper(bin2hex($str[$i]));
 
             // RFC 2045 sets a limit of 76 characters per line.
             // We'll append ?= to the end of each line though.
-            if ($length + ($l = static::strlen($chr)) > 74) {
+            if ($length + ($l = strlen($chr)) > 74) {
                 $output .= '?=' . $this->CRLF // EOL
                     . ' =?' . $this->charset . '?Q?' . $chr; // New line
 
-                $length = 6 + static::strlen($this->charset) + $l; // Reset the length for the new line
+                $length = 6 + strlen($this->charset) + $l; // Reset the length for the new line
             } else {
                 $output .= $chr;
                 $length += $l;
@@ -1580,13 +1579,13 @@ class Email
             }
 
             if ($i === $float) {
-                $chunk[] = static::substr($set, 1);
+                $chunk[] = substr($set, 1);
                 $float += $this->BCCBatchSize;
                 $set = '';
             }
 
             if ($i === $c - 1) {
-                $chunk[] = static::substr($set, 1);
+                $chunk[] = substr($set, 1);
             }
         }
 
@@ -1705,8 +1704,7 @@ class Email
         }
 
         if (function_exists('idn_to_ascii') && $atpos = strpos($email, '@')) {
-            $email = static::substr($email, 0, ++$atpos)
-                . idn_to_ascii(static::substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);
+            $email = substr($email, 0, ++$atpos) . idn_to_ascii(substr($email, $atpos), 0, INTL_IDNA_VARIANT_UTS46);
         }
 
         return filter_var($email, FILTER_VALIDATE_EMAIL) === $email && preg_match('#\A[a-z0-9._+-]+@[a-z0-9.-]{1,253}\z#i', $email);
@@ -1972,7 +1970,7 @@ class Email
         $this->debugMessage[]    = '<pre>' . $cmd . ': ' . $reply . '</pre>';
         $this->debugMessageRaw[] = $cmd . ': ' . $reply;
 
-        if ($resp === null || ((int) static::substr($reply, 0, 3) !== $resp)) {
+        if ($resp === null || ((int) substr($reply, 0, 3) !== $resp)) {
             $this->setErrorMessage(lang('Email.SMTPError', [$reply]));
 
             return false;
@@ -2076,8 +2074,8 @@ class Email
 
         $result = null;
 
-        for ($written = $timestamp = 0, $length = static::strlen($data); $written < $length; $written += $result) {
-            if (($result = fwrite($this->SMTPConnect, static::substr($data, $written))) === false) {
+        for ($written = $timestamp = 0, $length = strlen($data); $written < $length; $written += $result) {
+            if (($result = fwrite($this->SMTPConnect, substr($data, $written))) === false) {
                 break;
             }
 
@@ -2240,10 +2238,12 @@ class Email
      * @param string $str
      *
      * @return int
+     *
+     * @deprecated 4.7.8 Use the native `strlen()` function instead.
      */
     protected static function strlen($str)
     {
-        return (static::$func_overload) ? mb_strlen($str, '8bit') : strlen($str);
+        return strlen($str);
     }
 
     /**
@@ -2254,14 +2254,12 @@ class Email
      * @param int|null $length
      *
      * @return string
+     *
+     * @deprecated 4.7.8 Use the native `substr()` function instead.
      */
     protected static function substr($str, $start, $length = null)
     {
-        if (static::$func_overload) {
-            return mb_substr($str, $start, $length, '8bit');
-        }
-
-        return isset($length) ? substr($str, $start, $length) : substr($str, $start);
+        return substr($str, $start, $length);
     }
 
     /**
