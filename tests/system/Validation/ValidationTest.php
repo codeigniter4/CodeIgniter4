@@ -334,7 +334,7 @@ class ValidationTest extends CIUnitTestCase
     {
         $this->validation->setRules([
             'foo' => ['permit_null', static fn (mixed $value): bool => $value === 'abc'],
-            'bar' => [[$this, 'rule1'], 'permit_null'],
+            'bar' => [$this->rule1(...), 'permit_null'],
             'baz' => ['customError', 'permit_null'],
         ], [
             'foo' => [1 => 'Closure failed.'],
