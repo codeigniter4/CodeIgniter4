@@ -45,7 +45,7 @@ class KeyRotationDecorator implements EncrypterInterface
      * Encryption always uses the inner handler's current key.
      */
     #[Override]
-    public function encrypt(#[SensitiveParameter] $data, #[SensitiveParameter] $params = null)
+    public function encrypt(#[SensitiveParameter] $data, #[SensitiveParameter] $params = null): string
     {
         return $this->innerHandler->encrypt($data, $params);
     }
@@ -59,7 +59,7 @@ class KeyRotationDecorator implements EncrypterInterface
      * @throws EncryptionException
      */
     #[Override]
-    public function decrypt($data, #[SensitiveParameter] $params = null)
+    public function decrypt($data, #[SensitiveParameter] $params = null): string
     {
         try {
             return $this->innerHandler->decrypt($data, $params);
