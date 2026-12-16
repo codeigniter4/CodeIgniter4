@@ -49,6 +49,7 @@ final class BinaryCastModelTest extends LiveModelTestCase
 
         $this->assertTrue($model->save($row));
         $saved = $model->find($id);
+        $this->assertArrayHasKey('type_blob', $saved, 'Existing keys are: ' . implode(', ', array_keys($saved)));
         $this->assertSame("changed\0\xff", $saved['type_blob']);
     }
 
@@ -186,6 +187,7 @@ final class BinaryCastModelTest extends LiveModelTestCase
         $row = $model->firstOrInsert(['type_blob' => "match\0"], ['id' => 90021]);
 
         $this->assertIsArray($row);
+        $this->assertArrayHasKey('id', $row, 'Existing keys are: ' . implode(', ', array_keys($row)));
         $this->assertSame(90020, $row['id']);
         $this->dontSeeInDatabase('type_test', ['id' => 90021]);
     }

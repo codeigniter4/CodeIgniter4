@@ -763,6 +763,7 @@ final class UpdateModelTest extends LiveModelTestCase
         $bytes = str_repeat("a\0", 8);
         $row   = $model->firstOrInsert(['id' => $bytes], ['value' => 'original']);
         $this->assertIsArray($row);
+        $this->assertArrayHasKey('id', $row, 'Existing keys are: ' . implode(', ', array_keys($row)));
         $this->assertSame($bytes, $row['id']);
 
         foreach ([['id' => $bytes], (object) ['id' => $bytes], new Entity(['id' => $bytes])] as $attributes) {
@@ -904,6 +905,7 @@ final class UpdateModelTest extends LiveModelTestCase
         $this->assertSame($id->getValue(), $key->getValue());
         $this->assertTrue($model->save($row));
         $saved = $model->asArray()->find($id);
+        $this->assertArrayHasKey('value', $saved, 'Existing keys are: ' . implode(', ', array_keys($saved)));
         $this->assertSame('after', $saved['value']);
     }
 
