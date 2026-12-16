@@ -29,6 +29,7 @@ use CodeIgniter\Test\Mock\MockSession;
 use Config\App;
 use Config\Autoload;
 use Config\Email;
+use Config\Logger as LoggerConfig;
 use Config\Modules;
 use Config\Services;
 use Config\Session;
@@ -241,6 +242,8 @@ abstract class CIUnitTestCase extends TestCase
     {
         parent::setUp();
 
+        $this->injectTestLogger();
+
         if (! $this->app instanceof CodeIgniter) {
             $this->app = $this->createApplication();
         }
@@ -318,6 +321,13 @@ abstract class CIUnitTestCase extends TestCase
     protected function resetServices(bool $initAutoloader = true)
     {
         Services::reset($initAutoloader);
+
+        $this->injectTestLogger();
+    }
+
+    private function injectTestLogger(): void
+    {
+        Services::injectMock('logger', new TestLogger(new LoggerConfig()));
     }
 
     /**
