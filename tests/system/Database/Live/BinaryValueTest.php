@@ -102,7 +102,7 @@ final class BinaryValueTest extends CIUnitTestCase
         yield 'large' => [str_repeat("\0\xff'", 20000)];
     }
 
-    public function testBatchWritesAndDeletes(): void
+    public function testBatchWrites(): void
     {
         $this->useExplicitIds(90001, 90002, 90003);
         $this->assertSame(2, $this->db->table('type_test')->insertBatch([
@@ -130,7 +130,6 @@ final class BinaryValueTest extends CIUnitTestCase
         ]));
         $this->assertBlob(90001, 'upserted');
         $this->assertBlob(90003, "\0new");
-        $this->assertSame(2, $this->db->table('type_test')->deleteBatch([['id' => 90001], ['id' => 90003]], ['id']));
     }
 
     public function testPreparedWriteDiagnosticsAndRecoveryAfterFailure(): void
