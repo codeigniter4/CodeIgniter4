@@ -364,6 +364,8 @@ class Validation implements ValidationInterface
                         : json_encode($value);
                 } elseif (is_object($value)) {
                     $value = json_encode($value);
+                } elseif (is_float($value) && is_nan($value)) {
+                    $value = 'NAN';
                 }
 
                 $fieldForErrors = ($rule === 'field_exists') ? $originalField : $field;
