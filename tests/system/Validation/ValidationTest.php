@@ -296,6 +296,60 @@ class ValidationTest extends CIUnitTestCase
         $this->assertSame('administrator', $input->get('role'));
     }
 
+    public function testPermitNullPreservesExplicitNullAndOmitsMissingFields(): void
+    {
+        $this->validation->setRules([
+            'profile.age'   => 'permit_null|integer',
+            'profile.score' => 'permit_null|integer',
+        ]);
+
+        $data = ['profile' => ['age' => null]];
+        $this->assertTrue($this->validation->run($data));
+        $this->assertSame($data, $this->validation->getValidated());
+
+        $input = $this->validation->getValidatedInput();
+        $this->assertNull($input->integer('profile.age', 18));
+        $this->assertSame(0, $input->integer('profile.score', 0));
+    }
+
+    public function testPermitNullEnforcesConditionalRequirements(): void
+    {
+        $this->validation->setRules([
+            'discount' => 'decimal|permit_null|required_with[coupon]',
+            'email'    => 'permit_null|valid_email|required_without[profile.phone]',
+        ], [
+            'discount' => ['required_with' => 'Discount required.'],
+            'email'    => ['required_without' => 'Email required.'],
+        ]);
+
+        $this->assertTrue($this->validation->run(['discount' => null, 'profile' => ['phone' => '123']]));
+        $this->assertFalse($this->validation->run(['coupon' => 'SALE', 'email' => null]));
+        $this->assertSame([
+            'discount' => 'Discount required.',
+            'email'    => 'Email required.',
+        ], $this->validation->getErrors());
+    }
+
+    public function testPermitNullSkipsCustomRulesAndPreservesCallbackErrorKeys(): void
+    {
+        $this->validation->setRules([
+            'foo' => ['permit_null', static fn (mixed $value): bool => $value === 'abc'],
+            'bar' => [$this->rule1(...), 'permit_null'],
+            'baz' => ['customError', 'permit_null'],
+        ], [
+            'foo' => [1 => 'Closure failed.'],
+            'bar' => [0 => 'Callable failed.'],
+        ]);
+
+        $this->assertTrue($this->validation->run(['foo' => null, 'bar' => null, 'baz' => null]));
+        $this->assertFalse($this->validation->run(['foo' => 'xyz', 'bar' => 'xyz', 'baz' => 'xyz']));
+        $this->assertSame([
+            'foo' => 'Closure failed.',
+            'bar' => 'Callable failed.',
+            'baz' => 'My lovely error',
+        ], $this->validation->getErrors());
+    }
+
     public function testRuleClassesInstantiatedOnce(): void
     {
         $this->validation->setRules([]);
@@ -2429,6 +2483,28 @@ class ValidationTest extends CIUnitTestCase
         $this->validation->setRules(['contacts.friends.*.name' => 'if_exist|required']);
         $this->assertTrue($this->validation->run($data));
         $this->assertSame([], $this->validation->getErrors());
+    }
+
+    public function testWildcardPermitNullChecksEachSuppliedValue(): void
+    {
+        $this->validation->setRules(['users.*.age' => 'permit_null|integer']);
+
+        $users = [['age' => null], [], ['age' => '42']];
+        $this->assertTrue($this->validation->run(['users' => $users]));
+        $this->assertSame(['users' => [0 => ['age' => null], 2 => ['age' => '42']]], $this->validation->getValidated());
+
+        $users[] = ['age' => ''];
+        $this->assertFalse($this->validation->run(['users' => $users]));
+        $this->assertSame(['users.3.age'], array_keys($this->validation->getErrors()));
+    }
+
+    public function testWildcardPermitNullRespectsFieldExists(): void
+    {
+        $this->validation->setRules(['users.*.age' => 'permit_null|field_exists|integer']);
+
+        $this->assertTrue($this->validation->run(['users' => [['age' => null]]]));
+        $this->assertFalse($this->validation->run(['users' => [['age' => null], []]]));
+        $this->assertArrayHasKey('users.*.age', $this->validation->getErrors());
     }
 
     public function testWildcardPermitEmptySkipsMissingElements(): void

@@ -211,6 +211,10 @@ CLI error output and logs now show bounded array previews. Formatted traces disp
 
 ## Breaking Enhancements
 
+### Custom Validation Rules
+
+The validator now handles [`permit_null`](../libraries/validation.md#allowing-null-values) before calling custom rules. If your application uses a custom rule named `permit_null`, rename it and update its references in validation rules and error messages to keep your existing behavior.
+
 ### Log Handler Interface
 
 `CodeIgniter\Log\Handlers\HandlerInterface::handle()` now accepts a third parameter `array $context = []`.

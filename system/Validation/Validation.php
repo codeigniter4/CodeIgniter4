@@ -277,7 +277,7 @@ class Validation implements ValidationInterface
      * the error to $this->errors and moves on to the next,
      * so that we can collect all of the first errors.
      *
-     * @param array<array-key, mixed>|string                                                                     $value
+     * @param mixed                                                                                              $value
      * @param list<(Closure(mixed, array<array-key, mixed>=, string|null=, string|null=): (bool|string))|string> $rules
      * @param array<array-key, mixed>                                                                            $data          The array of data to validate, with `DBGroup`.
      * @param string|null                                                                                        $originalField The original asterisk field name like "foo.*.bar".
@@ -299,12 +299,20 @@ class Validation implements ValidationInterface
             return true;
         }
 
+        $permitNull = $value === null
+            && in_array('permit_null', $rules, true)
+            && ! in_array('permit_empty', $rules, true);
+
         $rules = $this->processPermitEmpty($value, $rules, $data);
         if ($rules === true) {
             return true;
         }
 
         foreach ($rules as $i => $rule) {
+            if ($rule === 'permit_null') {
+                continue;
+            }
+
             $isCallable     = is_callable($rule);
             $stringCallable = $isCallable && is_string($rule);
             $arrayCallable  = $isCallable && is_array($rule);
@@ -316,6 +324,11 @@ class Validation implements ValidationInterface
             if (! $isCallable && preg_match('/(.*?)\[(.*)\]/', $rule, $match)) {
                 $rule  = $match[1];
                 $param = $match[2];
+            }
+
+            // Presence requirements still apply to missing fields and explicit nulls.
+            if ($permitNull && ! in_array($rule, ['field_exists', 'required', 'required_with', 'required_without'], true)) {
+                continue;
             }
 
             // Placeholder for custom errors from the rules.
@@ -432,7 +445,7 @@ class Validation implements ValidationInterface
     }
 
     /**
-     * @param array<array-key, mixed>|string                                                                     $value
+     * @param mixed                                                                                              $value
      * @param list<(Closure(mixed, array<array-key, mixed>=, string|null=, string|null=): (bool|string))|string> $rules
      * @param array<array-key, mixed>                                                                            $data  The array of data to validate, with `DBGroup`.
      *
