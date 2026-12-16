@@ -312,6 +312,8 @@ For a missing or `null` value, `permit_null` skips all rules except `field_exist
 
 Other values, including `false`, empty strings, and empty arrays, go through the remaining rules. For example, an empty string fails the date check above. If you combine `permit_empty` and `permit_null`, the broader `permit_empty` behavior takes precedence.
 
+For optional file uploads, omit the `uploaded` rule. Using `permit_null` can skip validation even when a file was uploaded. See [Rules for File Uploads](#rules-for-file-uploads).
+
 ## Setting Validation Rules
 
 CodeIgniter lets you set as many validation rules as you need for a given field, cascading them in order. To set validation rules, you will use the `setRule()`, `setRules()`, or `withRequest()` methods.
@@ -1444,12 +1446,12 @@ The following is a list of all the native rules that are available to use:
 
 ### Rules for File Uploads
 
-When you validate uploaded files, you must use the rules specifically created for file validation.
+!!! warning "Warning"
+    Use only the file upload rules listed below. General validation rules such as `permit_empty` and `permit_null` can cause all file checks to be skipped, even when a file has been uploaded.
 
-!!! important "Important"
-    Only rules that are listed in the table below can be used to validate files. Therefore, if you add any general rules, like `permit_empty`, to a file validation rules array or string, the file validation will not work correctly.
+    To make a file upload optional, omit the `uploaded` rule.
 
-Since the value of a file upload HTML field doesn't exist, and is stored in the `$_FILES` global, the name of the input field will need to be used twice: once to specify the field name as you would for any other rule, and again as the first parameter of all file-upload-related rules:
+PHP stores information about uploaded files in the `$_FILES` superglobal. File upload rules retrieve the files directly from the Request object. For this reason, specify the input name twice, once as the field to validate and again as the first parameter of each file upload rule.
 
 ```
 // In the HTML
