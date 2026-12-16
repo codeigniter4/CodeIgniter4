@@ -187,12 +187,7 @@ class ShowTableInfo extends BaseCommand
         $this->db->setPrefix($this->DBPrefix);
     }
 
-    /**
-     * Show Data of Table
-     *
-     * @return void
-     */
-    private function showDataOfTable(string $tableName, int $limitRows, int $limitFieldValue)
+    private function showDataOfTable(string $tableName, int $limitRows, int $limitFieldValue): void
     {
         CLI::write("Data of Table \"{$tableName}\":", 'black', 'yellow');
         CLI::newLine();
@@ -212,13 +207,9 @@ class ShowTableInfo extends BaseCommand
     }
 
     /**
-     * Show All Tables
-     *
      * @param list<string> $tables
-     *
-     * @return void
      */
-    private function showAllTables(array $tables)
+    private function showAllTables(array $tables): void
     {
         CLI::write('The following is a list of the names of all database tables:', 'black', 'yellow');
         CLI::newLine();
@@ -331,10 +322,7 @@ class ShowTableInfo extends BaseCommand
         CLI::table($this->tbody, $thead);
     }
 
-    /**
-     * @param bool|int|string|null $fieldValue
-     */
-    private function setYesOrNo($fieldValue): string
+    private function setYesOrNo(bool|int|string|null $fieldValue): string
     {
         if ((bool) $fieldValue) {
             return CLI::color('Yes', 'green');

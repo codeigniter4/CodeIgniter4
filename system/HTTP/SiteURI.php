@@ -415,7 +415,7 @@ class SiteURI extends URI
     /**
      * @param list<string>|string $relativePath URI string or array of URI segments
      */
-    private function stringifyRelativePath($relativePath): string
+    private function stringifyRelativePath(array|string $relativePath): string
     {
         if (is_array($relativePath)) {
             return implode('/', $relativePath);

@@ -154,7 +154,7 @@ class Controller
      * @param array<array-key, mixed>|string              $rules
      * @param array<string, array<string, string>|string> $messages
      */
-    private function setValidator($rules, array $messages): void
+    private function setValidator(array|string $rules, array $messages): void
     {
         $this->validator = service('validation');
 

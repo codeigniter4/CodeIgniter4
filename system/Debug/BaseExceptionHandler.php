@@ -128,7 +128,7 @@ abstract class BaseExceptionHandler
      *
      * @return array<array-key, mixed>|object
      */
-    private function maskData($args, array $keysToMask, string $path = '')
+    private function maskData(mixed $args, array $keysToMask, string $path = ''): mixed
     {
         foreach ($keysToMask as $keyToMask) {
             $explode = explode('/', $keyToMask);

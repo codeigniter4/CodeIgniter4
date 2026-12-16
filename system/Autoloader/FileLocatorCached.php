@@ -21,10 +21,7 @@ use CodeIgniter\Cache\FactoriesCache\FileVarExportHandler;
  */
 final class FileLocatorCached implements FileLocatorInterface
 {
-    /**
-     * @var CacheInterface|FileVarExportHandler
-     */
-    private $cacheHandler;
+    private readonly CacheInterface|FileVarExportHandler $cacheHandler;
 
     /**
      * Cache data

@@ -196,10 +196,8 @@ final class Factories
      *
      * @param array<string, bool|string|null> $options
      * @param array<array-key, mixed>         $arguments
-     *
-     * @return object|null
      */
-    private static function getDefinedInstance(array $options, string $alias, array $arguments)
+    private static function getDefinedInstance(array $options, string $alias, array $arguments): ?object
     {
         // The alias is already defined.
         if (isset(self::$aliases[$options['component']][$alias])) {

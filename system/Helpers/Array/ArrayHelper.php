@@ -67,10 +67,8 @@ final class ArrayHelper
      *
      * @param list<string>            $indexes
      * @param array<array-key, mixed> $array
-     *
-     * @return mixed
      */
-    private static function arraySearchDot(array $indexes, array $array)
+    private static function arraySearchDot(array $indexes, array $array): mixed
     {
         // If index is empty, returns null.
         if ($indexes === []) {
