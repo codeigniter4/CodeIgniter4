@@ -95,12 +95,12 @@ class OpenSSLHandler extends BaseHandler
         }
 
         // derive a secret key
-        $encryptKey = \hash_hkdf($this->digest, $key, 0, $this->encryptKeyInfo);
+        $encryptKey = hash_hkdf($this->digest, $key, 0, $this->encryptKeyInfo);
 
         // basic encryption
-        $iv = ($ivSize = \openssl_cipher_iv_length($this->cipher)) ? random_bytes($ivSize) : null;
+        $iv = ($ivSize = openssl_cipher_iv_length($this->cipher)) ? random_bytes($ivSize) : null;
 
-        $data = \openssl_encrypt($data, $this->cipher, $encryptKey, OPENSSL_RAW_DATA, $iv);
+        $data = openssl_encrypt($data, $this->cipher, $encryptKey, OPENSSL_RAW_DATA, $iv);
 
         if ($data === false) {
             throw EncryptionException::forEncryptionFailed();
@@ -109,9 +109,9 @@ class OpenSSLHandler extends BaseHandler
         $result = $this->rawData ? $iv . $data : base64_encode($iv . $data);
 
         // derive a secret key
-        $authKey = \hash_hkdf($this->digest, $key, 0, $this->authKeyInfo);
+        $authKey = hash_hkdf($this->digest, $key, 0, $this->authKeyInfo);
 
-        $hmacKey = \hash_hmac($this->digest, $result, $authKey, $this->rawData);
+        $hmacKey = hash_hmac($this->digest, $result, $authKey, $this->rawData);
 
         return $hmacKey . $result;
     }
@@ -132,7 +132,7 @@ class OpenSSLHandler extends BaseHandler
         }
 
         // derive a secret key
-        $authKey = \hash_hkdf($this->digest, $key, 0, $this->authKeyInfo);
+        $authKey = hash_hkdf($this->digest, $key, 0, $this->authKeyInfo);
 
         $hmacLength = $this->rawData
             ? $this->digestSize[$this->digest]
@@ -140,7 +140,7 @@ class OpenSSLHandler extends BaseHandler
 
         $hmacKey  = self::substr($data, 0, $hmacLength);
         $data     = self::substr($data, $hmacLength);
-        $hmacCalc = \hash_hmac($this->digest, $data, $authKey, $this->rawData);
+        $hmacCalc = hash_hmac($this->digest, $data, $authKey, $this->rawData);
 
         if (! hash_equals($hmacKey, $hmacCalc)) {
             throw EncryptionException::forAuthenticationFailed();
@@ -148,7 +148,7 @@ class OpenSSLHandler extends BaseHandler
 
         $data = $this->rawData ? $data : base64_decode($data, true);
 
-        if ($ivSize = \openssl_cipher_iv_length($this->cipher)) {
+        if ($ivSize = openssl_cipher_iv_length($this->cipher)) {
             $iv   = self::substr($data, 0, $ivSize);
             $data = self::substr($data, $ivSize);
         } else {
@@ -156,9 +156,9 @@ class OpenSSLHandler extends BaseHandler
         }
 
         // derive a secret key
-        $encryptKey = \hash_hkdf($this->digest, $key, 0, $this->encryptKeyInfo);
+        $encryptKey = hash_hkdf($this->digest, $key, 0, $this->encryptKeyInfo);
 
-        $result = \openssl_decrypt($data, $this->cipher, $encryptKey, OPENSSL_RAW_DATA, $iv);
+        $result = openssl_decrypt($data, $this->cipher, $encryptKey, OPENSSL_RAW_DATA, $iv);
 
         if ($result === false) {
             throw EncryptionException::forAuthenticationFailed();

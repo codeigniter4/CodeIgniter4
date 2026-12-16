@@ -131,7 +131,7 @@ class Encryption
             throw EncryptionException::forNeedsStarterKey();
         }
 
-        $this->hmacKey = bin2hex(\hash_hkdf($this->digest, $this->key));
+        $this->hmacKey = bin2hex(hash_hkdf($this->digest, $this->key));
 
         $handlerName     = 'CodeIgniter\\Encryption\\Handlers\\' . $this->driver . 'Handler';
         $this->encrypter = new $handlerName($config);

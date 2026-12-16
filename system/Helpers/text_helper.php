@@ -619,7 +619,7 @@ if (! function_exists('_from_random')) {
             );
         }
 
-        $poolSize = \strlen($pool);
+        $poolSize = strlen($pool);
         $bits     = (int) ceil(log($poolSize, 2.0));
         if ($bits <= 0 || $bits > 56) {
             throw new InvalidArgumentException(
@@ -637,7 +637,7 @@ if (! function_exists('_from_random')) {
 
             for ($i = 0; $i < $urandomLength && $length > 0; $i++) {
                 // Unpack 8 bits
-                $unpackedData = ($unpackedData << 8) | \ord($data[$i]);
+                $unpackedData = ($unpackedData << 8) | ord($data[$i]);
                 $unpackedBits += 8;
 
                 // While we have enough bits to select a character from the alphabet, keep
