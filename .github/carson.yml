@@ -16,6 +16,7 @@ settings:
     sync_labels: true
     sync_exempt:
       - enhancement
+      - breaking change
     rules:
       - label: '4.8' # @todo change value whenever the next minor version is changed
         base_branch: ['^4\.8$']
@@ -29,11 +30,13 @@ settings:
         files:
           all: ['tests/**']
       - label: bug
-        title: ['^fix(\([^)]*\))?: ']
+        title: ['^fix(\([^)]*\))?!?: ']
       - label: enhancement
-        title: ['^perf(\([^)]*\))?: ']
+        title: ['^perf(\([^)]*\))?!?: ']
       - label: refactor
-        title: ['^refactor(\([^)]*\))?: ']
+        title: ['^refactor(\([^)]*\))?!?: ']
+      - label: breaking change
+        title: ['^(\[\d+\.\d+\] )?\w+(\([^)]*\))?!: ']
   conflicts-notifier:
     label: stale
     sweep: true

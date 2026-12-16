@@ -131,9 +131,21 @@ foreach ($pulls as $pull) {
     $labels   = array_column($pull['labels'], 'name');
     $hasLabel = array_intersect($changelogLabels, $labels) !== [];
     $type     = null;
+    $breaking = false;
 
-    if (preg_match('/\A(\w+)(?:\([^)]*\))?:/', $pull['title'], $matches) === 1) {
-        $type = $matches[1];
+    if (preg_match('/\A(\w+)(?:\([^)]*\))?(!?):/', $pull['title'], $matches) === 1) {
+        $type     = $matches[1];
+        $breaking = $matches[2] === '!';
+    }
+
+    if ($breaking && ! in_array('breaking change', $labels, true)) {
+        $missingLabel[] = [
+            'number' => $pull['number'],
+            'title'  => $pull['title'],
+            'base'   => $pull['baseRefName'],
+            'url'    => $pull['url'],
+            'label'  => 'breaking change',
+        ];
     }
 
     if ($hasLabel || in_array($type, $typesWithoutLabel, true)) {
