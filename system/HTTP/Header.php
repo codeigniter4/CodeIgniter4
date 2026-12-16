@@ -13,13 +13,11 @@ declare(strict_types=1);
 
 namespace CodeIgniter\HTTP;
 
-use InvalidArgumentException;
+use CodeIgniter\Exceptions\InvalidArgumentException;
 use Override;
 use Stringable;
 
 /**
- * Class Header
- *
  * Represents a single HTTP header.
  */
 class Header implements Stringable

@@ -178,6 +178,8 @@ final class ExceptionsTest extends CIUnitTestCase
                 function declaredDuringShutdownTest(): void {}
             }
 
+            Config\\Services::injectMock('logger', new TestLogger(new Config\\Logger()));
+
             \$previous = shutdownPreviousFrame('previous-argument-marker');
             (new ReflectionProperty(Exceptions::class, 'exceptionCaughtByExceptionHandler'))->setValue(service('exceptions'), \$previous);
 
