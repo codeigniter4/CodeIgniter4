@@ -30,21 +30,40 @@ final class CodeIgniterRuleCustomisationPolicy implements RuleCustomisationPolic
 
     public function getRuleCustomisers(): array
     {
-        $normalisedStrEndsWith = static fn (string $haystack, string $needle): bool => str_ends_with(str_replace('\\', '/', $haystack), $needle);
-
         return [
-            'declare_strict_types' => static fn (SplFileInfo $file): bool => ! $normalisedStrEndsWith(
-                $file->getPathname(),
+            'declare_strict_types' => fn (SplFileInfo $file): bool => ! $this->endsWith(
+                $file,
                 '/tests/system/Debug/ExceptionsTest.php',
             ),
-            'native_function_casing' => static fn (SplFileInfo $file): bool => ! $normalisedStrEndsWith(
-                $file->getPathname(),
+            'native_function_casing' => fn (SplFileInfo $file): bool => ! $this->endsWith(
+                $file,
                 '/tests/system/Database/Live/PreparedQueryTest.php',
             ),
-            'ordered_imports' => static fn (SplFileInfo $file): bool => ! $normalisedStrEndsWith(
-                $file->getPathname(),
+            'native_function_invocation' => fn (SplFileInfo $file): bool => ! $this->endsWith(
+                $file,
+                '/tests/system/Security/CheckPhpIniTest.php',
+                '/tests/system/Session/Handlers/BaseHandlerTest.php',
+            ),
+            'ordered_imports' => fn (SplFileInfo $file): bool => ! $this->endsWith(
+                $file,
                 '/tests/_support/Commands/Foobar.php',
             ),
         ];
+    }
+
+    /**
+     * Whether the normalised path of the file ends with any of the suffixes.
+     */
+    private function endsWith(SplFileInfo $file, string ...$suffixes): bool
+    {
+        $path = str_replace('\\', '/', $file->getPathname());
+
+        foreach ($suffixes as $suffix) {
+            if (str_ends_with($path, $suffix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
