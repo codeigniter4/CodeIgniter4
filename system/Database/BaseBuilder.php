@@ -2158,9 +2158,9 @@ class BaseBuilder
      * Explains the select statement based on the other functions called
      * and runs the query.
      *
-     * @return BaseResult|false|Query|string SQL string when test mode is enabled.
+     * When in test mode, this method will return the SQL string instead of executing the query.
      */
-    public function explain(bool $reset = true)
+    public function explain(bool $reset = true): BaseResult|bool|Query|string
     {
         $this->assertExplainSupported();
 

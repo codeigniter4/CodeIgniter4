@@ -1486,34 +1486,8 @@ abstract class BaseConnection implements ConnectionInterface
         return number_format($this->connectDuration, $decimals);
     }
 
-    /**
-     * Protect Identifiers
-     *
-     * This function is used extensively by the Query Builder class, and by
-     * a couple functions in this class.
-     * It takes a column or table name (optionally with an alias) and inserts
-     * the table prefix onto it. Some logic is necessary in order to deal with
-     * column names that include the path. Consider a query like this:
-     *
-     * SELECT hostname.database.table.column AS c FROM hostname.database.table
-     *
-     * Or a query with aliasing:
-     *
-     * SELECT m.member_id, m.member_name FROM members AS m
-     *
-     * Since the column name can include up to four segments (host, DB, table, column)
-     * or also have an alias prefix, we need to do a bit of work to figure this out and
-     * insert the table prefix (if it exists) in the proper position, and escape only
-     * the correct identifiers.
-     *
-     * @param array<array-key, mixed>|int|string|TableName $item
-     * @param bool                                         $prefixSingle       Prefix a table name with no segments?
-     * @param bool                                         $protectIdentifiers Protect table or column names?
-     * @param bool                                         $fieldExists        Supplied $item contains a column name?
-     *
-     * @return ($item is array ? array<array-key, mixed> : string)
-     */
-    public function protectIdentifiers($item, bool $prefixSingle = false, ?bool $protectIdentifiers = null, bool $fieldExists = true)
+    #[Override]
+    public function protectIdentifiers($item, bool $prefixSingle = false, ?bool $protectIdentifiers = null, bool $fieldExists = true): array|string
     {
         if (! is_bool($protectIdentifiers)) {
             $protectIdentifiers = $this->protectIdentifiers;
@@ -2090,12 +2064,8 @@ abstract class BaseConnection implements ConnectionInterface
         return in_array($fieldName, $this->getFieldNames($tableName), true);
     }
 
-    /**
-     * Returns an object with field data
-     *
-     * @return list<stdClass>
-     */
-    public function getFieldData(string $table)
+    #[Override]
+    public function getFieldData(string $table): array
     {
         return $this->_fieldData($this->protectIdentifiers($table, true, false, false));
     }
@@ -2243,12 +2213,7 @@ abstract class BaseConnection implements ConnectionInterface
     #[Override]
     abstract public function error(): array;
 
-    /**
-     * Returns the exception that would have been thrown on the last failed
-     * query if DBDebug were enabled. Returns null if the last query succeeded
-     * or if DBDebug is true (in which case the exception is always thrown
-     * directly and this method will always return null).
-     */
+    #[Override]
     public function getLastException(): ?DatabaseException
     {
         return $this->lastException;
@@ -2349,12 +2314,8 @@ abstract class BaseConnection implements ConnectionInterface
         return new DatabaseException($message, $code, $previous);
     }
 
-    /**
-     * Insert ID
-     *
-     * @return int|string
-     */
-    abstract public function insertID();
+    #[Override]
+    abstract public function insertID(): int|string;
 
     /**
      * Generates the SQL for listing tables in a platform-dependent manner.

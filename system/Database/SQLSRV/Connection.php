@@ -269,9 +269,6 @@ class Connection extends BaseConnection
         return str_replace("'", "''", remove_invisible_characters($str, false));
     }
 
-    /**
-     * Insert ID
-     */
     #[Override]
     public function insertID(): int
     {
