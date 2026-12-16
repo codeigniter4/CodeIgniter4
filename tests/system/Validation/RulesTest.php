@@ -159,6 +159,48 @@ class RulesTest extends CIUnitTestCase
     }
 
     /**
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('providePermitNull')]
+    public function testPermitNull(string $rules, array $data, bool $expected): void
+    {
+        $this->validation->setRules(['foo' => $rules]);
+
+        $this->assertSame($expected, $this->validation->run($data));
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, mixed>, bool}>
+     */
+    public static function providePermitNull(): iterable
+    {
+        yield from [
+            'missing'                 => ['permit_null|is_int', [], true],
+            'null'                    => ['is_int|permit_null', ['foo' => null], true],
+            'empty string'            => ['permit_null|is_int', ['foo' => ''], false],
+            'whitespace'              => ['permit_null|is_int', ['foo' => '   '], false],
+            'empty array'             => ['permit_null|is_int', ['foo' => []], false],
+            'false'                   => ['permit_null|is_int', ['foo' => false], false],
+            'boolean false'           => ['permit_null|is_bool', ['foo' => false], true],
+            'zero'                    => ['permit_null|is_int', ['foo' => 0], true],
+            'valid string'            => ['integer|permit_null', ['foo' => '42'], true],
+            'invalid string'          => ['permit_null|integer', ['foo' => 'abc'], false],
+            'required'                => ['permit_null|required', ['foo' => null], false],
+            'required missing'        => ['required|permit_null', [], false],
+            'present'                 => ['field_exists|permit_null|integer', ['foo' => null], true],
+            'absent'                  => ['permit_null|field_exists|integer', [], false],
+            'if absent'               => ['if_exist|permit_null|required', [], true],
+            'if present'              => ['permit_null|if_exist|required', ['foo' => null], false],
+            'required with'           => ['required_with[bar]|permit_null', ['foo' => null, 'bar' => 1], false],
+            'required without'        => ['permit_null|required_without[bar]', [], false],
+            'both allow null'         => ['permit_empty|permit_null|integer', ['foo' => null], true],
+            'permit empty'            => ['permit_null|permit_empty|integer', ['foo' => ''], true],
+            'permit empty first'      => ['permit_empty|permit_null|integer', ['foo' => false], true],
+            'both with invalid value' => ['permit_empty|permit_null|integer', ['foo' => 'abc'], false],
+        ];
+    }
+
+    /**
      * @param array<array-key, array<array-key, mixed>|string> $rules
      * @param array<array-key, mixed>                          $data
      */

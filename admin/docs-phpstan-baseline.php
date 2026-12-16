@@ -149,7 +149,7 @@ return [
             [
                 'identifier' => 'paramOut.type',
                 'paths'      => [
-                    'docs/libraries/validation.md:1123',
+                    'docs/libraries/validation.md:1143',
                 ],
             ],
 

@@ -292,6 +292,26 @@ This automatically loads the `Config\Validation` file, which contains settings f
 !!! note "Note"
     The `field_exists` rule can be used since v4.5.0.
 
+### Allowing Null Values
+
+!!! success "Available from version 4.8.0"
+
+Use `permit_null` when a field may be missing or explicitly set to `null`. For example, an API can let a client omit a date to leave it unchanged or send `null` to clear it.
+
+```php
+$validation = service('validation');
+$validation->setRules([
+    'published_at' => 'permit_null|valid_date[Y-m-d]',
+    'expires_at'   => 'field_exists|permit_null|valid_date[Y-m-d]',
+]);
+```
+
+Both fields accept a date or `null`. The client must include the `expires_at` key. After successful validation, `getValidated()` preserves explicit `null` values and omits missing keys.
+
+For a missing or `null` value, `permit_null` skips all rules except `field_exists`, `required`, `required_with`, and `required_without`, regardless of rule order. If you also use `if_exist`, a missing field skips validation entirely.
+
+Other values, including `false`, empty strings, and empty arrays, go through the remaining rules. For example, an empty string fails the date check above. If you combine `permit_empty` and `permit_null`, the broader `permit_empty` behavior takes precedence.
+
 ## Setting Validation Rules
 
 CodeIgniter lets you set as many validation rules as you need for a given field, cascading them in order. To set validation rules, you will use the `setRule()`, `setRules()`, or `withRequest()` methods.
@@ -1399,6 +1419,7 @@ The following is a list of all the native rules that are available to use:
 | not_in_list | Yes | Fails if field is within a predetermined list. | `not_in_list[red,blue,green]` |
 | numeric | No | Fails if field contains anything other than numeric characters. |  |
 | permit_empty | No | Allows the field to receive an empty array, empty string, null or false. On success, it skips all other validation rules except for required_with and required_without. |  |
+| permit_null | No | Allows a missing field or `null` while respecting presence requirements. See [Allowing Null Values](#allowing-null-values). | `permit_null\|valid_email` |
 | regex_match | Yes | Fails if field does not match the regular expression. **Note:** Since v4.7.0, if you're using a placeholder with this rule, you must use double braces `{{...}}` instead of single ones `{...}`. | `regex_match[/regex/]` |
 | required | No | Fails if the field is an empty array, empty string, null or false. |  |
 | required_with | Yes | The field is required when any of the other fields is not [empty()](https://www.php.net/manual/en/function.empty.php) in the data. | `required_with[field1,field2]` |
