@@ -94,6 +94,37 @@ if (! function_exists('dot_array_except')) {
     }
 }
 
+if (! function_exists('dot_array_map')) {
+    /**
+     * Applies a callback to existing values selected by dot paths.
+     *
+     * @param array<array-key, mixed> $array
+     * @param list<string>|string     $indexes
+     * @param callable(mixed): mixed  $callback
+     *
+     * @return array<array-key, mixed>
+     */
+    function dot_array_map(array $array, array|string $indexes, callable $callback): array
+    {
+        return ArrayHelper::dotMap($array, $indexes, $callback);
+    }
+}
+
+if (! function_exists('array_empty_strings_to_null')) {
+    /**
+     * Converts empty strings to null at the specified dot paths.
+     *
+     * @param array<array-key, mixed> $array
+     * @param list<string>|string     $indexes
+     *
+     * @return array<array-key, mixed>
+     */
+    function array_empty_strings_to_null(array $array, array|string $indexes): array
+    {
+        return ArrayHelper::emptyStringsToNull($array, $indexes);
+    }
+}
+
 if (! function_exists('array_deep_search')) {
     /**
      * Returns the value of an element at a key in an array of uncertain depth.

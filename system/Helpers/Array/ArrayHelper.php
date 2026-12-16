@@ -50,22 +50,30 @@ final class ArrayHelper
      */
     private static function convertToArray(string $index): array
     {
-        $trimmed = rtrim($index, '* ');
+        return self::parseDotPath(rtrim($index, '* '));
+    }
 
-        if ($trimmed === '') {
+    /**
+     * Splits a dot path into segments, preserving a trailing wildcard.
+     *
+     * @return list<string>
+     */
+    private static function parseDotPath(string $index): array
+    {
+        if ($index === '') {
             return [];
         }
 
         // Fast path: no escaped dots, skip the regex entirely.
-        if (! str_contains($trimmed, '\\.')) {
+        if (! str_contains($index, '\\.')) {
             return array_values(array_filter(
-                explode('.', $trimmed),
+                explode('.', $index),
                 static fn ($s): bool => $s !== '',
             ));
         }
 
         // See https://regex101.com/r/44Ipql/1
-        $segments = preg_split('/(?<!\\\\)\./', $trimmed, 0, PREG_SPLIT_NO_EMPTY);
+        $segments = preg_split('/(?<!\\\\)\./', $index, 0, PREG_SPLIT_NO_EMPTY);
 
         return array_map(
             static fn ($key): string => str_replace('\.', '.', $key),
@@ -320,6 +328,50 @@ final class ArrayHelper
         }
 
         return $result;
+    }
+
+    /**
+     * Maps existing values in the order the paths are supplied.
+     *
+     * @used-by dot_array_map()
+     *
+     * @param array<array-key, mixed> $array
+     * @param list<string>|string     $indexes
+     * @param callable(mixed): mixed  $callback
+     *
+     * @return array<array-key, mixed>
+     */
+    public static function dotMap(array $array, array|string $indexes, callable $callback): array
+    {
+        $indexes = is_string($indexes) ? [$indexes] : $indexes;
+
+        foreach ($indexes as $index) {
+            self::ensureValidWildcardPattern($index, true);
+
+            $segments = self::parseDotPath($index);
+            if ($segments !== []) {
+                self::mapByDotPath($array, $segments, $callback);
+            }
+        }
+
+        return $array;
+    }
+
+    /**
+     * @used-by array_empty_strings_to_null()
+     *
+     * @param array<array-key, mixed> $array
+     * @param list<string>|string     $indexes
+     *
+     * @return array<array-key, mixed>
+     */
+    public static function emptyStringsToNull(array $array, array|string $indexes): array
+    {
+        return self::dotMap(
+            $array,
+            $indexes,
+            static fn (mixed $value): mixed => $value === '' ? null : $value,
+        );
     }
 
     /**
@@ -630,6 +682,30 @@ final class ArrayHelper
             throw new InvalidArgumentException(
                 'You must set key right after "*". Invalid index: "' . $index . '"',
             );
+        }
+    }
+
+    /**
+     * @param array<array-key, mixed> $array
+     * @param non-empty-list<string>  $indexes
+     * @param callable(mixed): mixed  $callback
+     */
+    private static function mapByDotPath(array &$array, array $indexes, callable $callback): void
+    {
+        $index = array_shift($indexes);
+
+        if ($index !== '*' && ! array_key_exists($index, $array)) {
+            return;
+        }
+
+        $keys = $index === '*' ? array_keys($array) : [$index];
+
+        foreach ($keys as $key) {
+            if ($indexes === []) {
+                $array[$key] = $callback($array[$key]);
+            } elseif (is_array($array[$key])) {
+                self::mapByDotPath($array[$key], $indexes, $callback);
+            }
         }
     }
 

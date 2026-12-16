@@ -381,6 +381,137 @@ final class ArrayHelperTest extends CIUnitTestCase
         $this->assertSame(['user' => ['name' => 'Ada']], dot_array_except(['user' => $user], 'user.id'));
     }
 
+    public function testDotArrayMapPreservesKeysAndOriginalValues(): void
+    {
+        $data = [
+            'items' => [
+                2     => ['name' => ' Ada ', 'id' => 1],
+                'x.y' => ['name' => ' Bob '],
+                7     => ['id' => 3],
+            ],
+            'meta.title' => ' Title ',
+        ];
+
+        $result = dot_array_map($data, ['items.*.name', 'meta\.title'], trim(...));
+
+        $this->assertSame([
+            'items' => [
+                2     => ['name' => 'Ada', 'id' => 1],
+                'x.y' => ['name' => 'Bob'],
+                7     => ['id' => 3],
+            ],
+            'meta.title' => 'Title',
+        ], $result);
+        $this->assertSame(' Ada ', $data['items'][2]['name']);
+        $this->assertArrayHasKey('meta.title', $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
+        $this->assertSame(' Title ', $data['meta.title']);
+    }
+
+    public function testDotArrayMapAppliesOverlappingPathsInOrder(): void
+    {
+        $data = ['tags' => [0 => 'a', 3 => 'b']];
+
+        $seen   = [];
+        $result = dot_array_map($data, ['tags.*', 'tags.0'], static function ($value) use (&$seen): string {
+            $seen[] = $value;
+
+            return $value . '!';
+        });
+
+        $this->assertSame(['a', 'b', 'a!'], $seen);
+        $this->assertSame(['tags' => [0 => 'a!!', 3 => 'b!']], $result);
+    }
+
+    public function testDotArrayMapTargetsWholeValuesAtTheSelectedLevel(): void
+    {
+        $data = ['tags' => ['a', 'b'], 'other' => null];
+
+        $this->assertSame(['tags' => 2, 'other' => null], dot_array_map($data, 'tags', count(...)));
+        $this->assertSame(['tags' => 'array', 'other' => 'null'], dot_array_map($data, '*', get_debug_type(...)));
+    }
+
+    public function testDotArrayMapSkipsMissingPathsAndNonArrayParents(): void
+    {
+        $data = ['items' => [['id' => null], [], 'text', (object) ['id' => 2]]];
+        $seen = [];
+
+        $result = dot_array_map($data, ['missing.id', 'items.*.id'], static function ($value) use (&$seen): int {
+            $seen[] = $value;
+
+            return 1;
+        });
+
+        $this->assertSame([null], $seen);
+        $this->assertSame(1, $result['items'][0]['id']);
+        $this->assertArrayNotHasKey('missing', $result);
+        $this->assertSame([], $result['items'][1]);
+        $this->assertSame('text', $result['items'][2]);
+        $this->assertSame($data['items'][3], $result['items'][3]);
+    }
+
+    public function testDotArrayMapSkipsEmptyPathsAndArrays(): void
+    {
+        $data = ['title' => ' test ', 'items' => []];
+
+        $this->assertSame($data, dot_array_map($data, [], trim(...)));
+        $this->assertSame($data, dot_array_map($data, ['', 'items.*'], trim(...)));
+        $this->assertSame([], dot_array_map([], '*', trim(...)));
+    }
+
+    public function testDotArrayMapRejectsConsecutiveWildcards(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('You must set key right after "*". Invalid index: "items.*.*.name"');
+
+        dot_array_map([], 'items.*.*.name', trim(...));
+    }
+
+    public function testDotArrayMapPropagatesCallbackExceptions(): void
+    {
+        $this->expectException(ValueError::class);
+        $this->expectExceptionMessage('Invalid entry');
+
+        dot_array_map(['name' => ''], 'name', static fn (): never => throw new ValueError('Invalid entry'));
+    }
+
+    public function testArrayEmptyStringsToNullOnlyConvertsEmptyStrings(): void
+    {
+        $data = ['values' => ['', ' ', '0', 0, false, null, [], ['']], 'other' => ''];
+
+        $result = array_empty_strings_to_null($data, 'values.*');
+
+        $this->assertSame(['values' => [null, ' ', '0', 0, false, null, [], ['']], 'other' => ''], $result);
+        $this->assertSame('', $data['values'][0]);
+    }
+
+    public function testArrayEmptyStringsToNullWithNestedWildcards(): void
+    {
+        $data = [
+            'age'    => '',
+            'orders' => [
+                ['items' => [['price' => ''], [], ['price' => '10']]],
+                ['items' => [['price' => '']]],
+            ],
+        ];
+
+        $result = array_empty_strings_to_null($data, ['age', 'orders.*.items.*.price']);
+
+        $this->assertSame([
+            'age'    => null,
+            'orders' => [
+                ['items' => [['price' => null], [], ['price' => '10']]],
+                ['items' => [['price' => null]]],
+            ],
+        ], $result);
+    }
+
+    public function testArrayEmptyStringsToNullRejectsConsecutiveWildcards(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        array_empty_strings_to_null([], 'items.*.*');
+    }
+
     public function testArrayDotTooManyLevels(): void
     {
         $data = [
