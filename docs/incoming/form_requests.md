@@ -287,7 +287,7 @@ class StorePostRequest extends FormRequest
 
 ## Preparing Data Before Validation
 
-Override `prepareForValidation(array $data): array` to normalize or derive input values before the validation rules are applied. The method receives the same data array that will be passed to the validator and must return the (possibly modified) array. This is useful for computed fields such as slugs, normalized phone numbers, or trimmed strings.
+Override `prepareForValidation(array $data): array` to normalize or derive input values before the validation rules are applied. The method receives the array from `validationData()` and must return the prepared array. This is useful for computed fields such as slugs, normalized phone numbers, or trimmed strings.
 
 ```php
 namespace App\Requests;
@@ -320,6 +320,45 @@ class StorePostRequest extends FormRequest
 
 !!! note "Note"
     When validation fails and the default redirect response is used, `old()` returns the prepared validation data. Use `getValidated()` to access the processed data after a successful request.
+
+### Converting Empty Strings to Null
+
+HTML forms submit cleared text and number fields as empty strings. The [`permit_null`](../libraries/validation.md#allowing-null-values) rule still applies the remaining validation rules to an empty string, so a cleared field can fail `valid_integer`. List the fields in `$emptyStringsAsNull` to convert `''` to `null` after `prepareForValidation()` and before validation. The list is empty by default.
+
+```php
+namespace App\Requests;
+
+use CodeIgniter\HTTP\FormRequest;
+use Override;
+
+class UpdateOrderRequest extends FormRequest
+{
+    protected array $emptyStringsAsNull = ['discount', 'items.*.quantity'];
+
+    #[Override]
+    public function rules(): array
+    {
+        return [
+            'discount'         => 'permit_null|valid_float',
+            'items.*.quantity' => 'permit_null|valid_integer',
+        ];
+    }
+}
+```
+
+Paths follow the same rules as `array_empty_strings_to_null()` in the [Array Helper](../helpers/array_helper.md). Only `''` is converted. Whitespace and `'0'` keep their values, and missing keys stay absent.
+
+If the user clears `discount` and validation succeeds, `getValidated()` contains `'discount' => null` and `getValidatedInput()->has('discount')` returns `true`. If another field fails validation, the default redirect preserves the empty string so that `old('discount', '10')` displays the cleared field.
+
+The list applies to every data source, including JSON. Override `emptyStringsAsNull()` to choose the paths for each request. Its return value replaces the list for that request. For example, add this method to the class above to preserve empty strings in JSON and use the configured list for other requests.
+
+```php
+#[Override]
+protected function emptyStringsAsNull(): array
+{
+    return $this->request->is('json') ? [] : parent::emptyStringsAsNull();
+}
+```
 
 ## Customizing the Data Source
 
@@ -407,7 +446,7 @@ The default `failedValidation()` returns a 422 JSON response for JSON request bo
 
 If your `prepareForValidation()` transforms visible form fields (for example, trimming strings or canonicalizing values), the default redirect response flashes the prepared validation data as old input.
 
-If you override `failedValidation()` and still need to flash normalized input, use the second `$preparedData` argument. It contains the same data that was passed to validation:
+If you override `failedValidation()` and still need to flash prepared input, use the second `$preparedData` argument. It contains the result of `prepareForValidation()` before any [empty string conversion](#converting-empty-strings-to-null).
 
 ```php
 namespace App\Requests;
@@ -446,8 +485,7 @@ class StorePostRequest extends FormRequest
             return service('response')->setStatusCode(422)->setJSON(['errors' => $errors]);
         }
 
-        // withInput() flashes validation errors. Then we replace old input with
-        // the same prepared values that were passed to validation.
+        // Flash validation errors, then replace old input with the prepared values.
         $redirect = redirect()->back()->withInput();
 
         service('session')->setFlashdata('_ci_old_input', [
@@ -470,9 +508,10 @@ When the router dispatches a controller method or closure route, the framework i
 2.  `isAuthorized()` is called. If it returns `false`, `failedAuthorization()` is called, and its response is returned to the client.
 3.  `validationData()` collects the data to validate.
 4.  `prepareForValidation()` receives that data and may modify it before the rules are applied.
-5.  `run()` executes the validation rules. If it fails, `failedValidation()` is called, and its response is returned to the client.
-6.  The validated data is stored internally and available via `getValidated()` and `getValidatedInput()`.
-7.  The resolved FormRequest object is injected into the controller method or closure.
+5.  `emptyStringsAsNull()` selects the fields where empty strings become `null` in the data sent to the validator.
+6.  `run()` executes the validation rules. If it fails, `failedValidation()` receives the errors and the prepared data from step 4, and its response is returned to the client.
+7.  The validated data is stored internally and available via `getValidated()` and `getValidatedInput()`.
+8.  The resolved FormRequest object is injected into the controller method or closure.
 
 The callable is never invoked if authorization or validation fails. Non-FormRequest parameters consume URI route segments in declaration order; variadic parameters receive all remaining segments.
 

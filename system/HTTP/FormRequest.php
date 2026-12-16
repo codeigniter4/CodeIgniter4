@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\HTTP;
 
 use CodeIgniter\Exceptions\RuntimeException;
+use CodeIgniter\Helpers\Array\ArrayHelper;
 use CodeIgniter\Input\ValidatedInput;
 use ReflectionNamedType;
 use ReflectionParameter;
@@ -24,6 +25,13 @@ abstract class FormRequest
      * The underlying HTTP request instance.
      */
     protected IncomingRequest $request;
+
+    /**
+     * Field paths where empty strings are converted to null before validation.
+     *
+     * @var list<string>
+     */
+    protected array $emptyStringsAsNull = [];
 
     /**
      * Data that passed validation (only the fields covered by rules()).
@@ -128,8 +136,8 @@ abstract class FormRequest
      *      return $data;
      *  }
      *
-     * The $data array is the same payload that will be passed to the
-     * validator. Return the (possibly modified) array.
+     * Return the prepared data. Empty string conversion runs afterwards
+     * on the copy sent to the validator.
      *
      * @param array<string, mixed> $data
      *
@@ -138,6 +146,16 @@ abstract class FormRequest
     protected function prepareForValidation(array $data): array
     {
         return $data;
+    }
+
+    /**
+     * Override to select fields for empty string conversion per request.
+     *
+     * @return list<string>
+     */
+    protected function emptyStringsAsNull(): array
+    {
+        return $this->emptyStringsAsNull;
     }
 
     /**
@@ -150,7 +168,7 @@ abstract class FormRequest
      * returns a 422 JSON response instead.
      *
      * @param array<string, string> $errors
-     * @param array<string, mixed>  $preparedData
+     * @param array<string, mixed>  $preparedData The result of prepareForValidation() before empty string conversion.
      */
     protected function failedValidation(array $errors, array $preparedData): ResponseInterface
     {
@@ -267,13 +285,18 @@ abstract class FormRequest
             return $this->failedAuthorization();
         }
 
-        $data = $this->prepareForValidation($this->validationData());
+        $preparedData = $this->prepareForValidation($this->validationData());
 
         $validation = service('validation')
             ->setRules($this->rules(), $this->messages());
 
-        if (! $validation->run($data)) {
-            return $this->failedValidation($validation->getErrors(), $data);
+        $fields         = $this->emptyStringsAsNull();
+        $validationData = $fields === []
+            ? $preparedData
+            : ArrayHelper::emptyStringsToNull($preparedData, $fields);
+
+        if (! $validation->run($validationData)) {
+            return $this->failedValidation($validation->getErrors(), $preparedData);
         }
 
         $this->validatedData = $validation->getValidated();

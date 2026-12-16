@@ -294,6 +294,168 @@ final class FormRequestTest extends CIUnitTestCase
     }
 
     // -------------------------------------------------------------------------
+    // Empty string conversion
+    // -------------------------------------------------------------------------
+
+    public function testEmptyStringsArePreservedByDefault(): void
+    {
+        service('superglobals')->setPost('note', '');
+
+        $formRequest = new class ($this->makeRequest()) extends FormRequest {
+            #[Override]
+            public function rules(): array
+            {
+                return ['note' => 'permit_null|string'];
+            }
+        };
+
+        $this->assertNull($formRequest->resolveRequest());
+        $this->assertSame(['note' => ''], $formRequest->getValidated());
+    }
+
+    public function testEmptyStringsAsNullConvertsOnlySelectedFieldsAfterPreparation(): void
+    {
+        service('superglobals')->setPostArray(['age' => '  ', 'note' => '']);
+
+        $request     = $this->makeRequest();
+        $formRequest = new class ($request) extends FormRequest {
+            protected array $emptyStringsAsNull = ['age', 'rating'];
+
+            #[Override]
+            public function rules(): array
+            {
+                return [
+                    'age'    => 'field_exists|permit_null|valid_integer',
+                    'rating' => 'permit_null|valid_float',
+                    'note'   => 'permit_null|string',
+                ];
+            }
+
+            #[Override]
+            protected function prepareForValidation(array $data): array
+            {
+                $data['age'] = trim($data['age']);
+
+                return $data;
+            }
+        };
+
+        $this->assertNull($formRequest->resolveRequest());
+        $this->assertSame(['age' => null, 'note' => ''], $formRequest->getValidated());
+        $this->assertSame('  ', $request->getPost('age'));
+
+        $input = $formRequest->getValidatedInput();
+        $this->assertTrue($input->has('age'));
+        $this->assertNull($input->integer('age', 7));
+        $this->assertFalse($input->has('rating'));
+    }
+
+    public function testEmptyStringsAsNullSupportsNestedJsonFields(): void
+    {
+        service('superglobals')->setServer('CONTENT_TYPE', 'application/json');
+        $request = $this->makeRequest('{"items":[{"quantity":""},{},{"quantity":"0"}]}');
+
+        $formRequest = new class ($request) extends FormRequest {
+            protected array $emptyStringsAsNull = ['items.*.quantity'];
+
+            #[Override]
+            public function rules(): array
+            {
+                return ['items.*.quantity' => 'permit_null|valid_integer'];
+            }
+        };
+
+        $this->assertNull($formRequest->resolveRequest());
+        $this->assertSame(
+            ['items' => [0 => ['quantity' => null], 2 => ['quantity' => '0']]],
+            $formRequest->getValidated(),
+        );
+    }
+
+    public function testEmptyStringsAsNullCanExtendConfiguredFieldsForCustomData(): void
+    {
+        $formRequest = new class ($this->makeRequest()) extends FormRequest {
+            protected array $emptyStringsAsNull = ['age'];
+
+            #[Override]
+            protected function validationData(): array
+            {
+                return ['age' => '', 'rating' => ''];
+            }
+
+            #[Override]
+            protected function emptyStringsAsNull(): array
+            {
+                return [...parent::emptyStringsAsNull(), 'rating'];
+            }
+
+            #[Override]
+            public function rules(): array
+            {
+                return [
+                    'age'    => 'permit_null|valid_integer',
+                    'rating' => 'permit_null|valid_float',
+                ];
+            }
+        };
+
+        $this->assertNull($formRequest->resolveRequest());
+        $this->assertSame(['age' => null, 'rating' => null], $formRequest->getValidated());
+    }
+
+    public function testEmptyStringsAsNullCanDisableConversionForJson(): void
+    {
+        service('superglobals')->setServer('CONTENT_TYPE', 'application/json');
+
+        $formRequest = new class ($this->makeRequest('{"age":""}')) extends FormRequest {
+            protected array $emptyStringsAsNull = ['age'];
+
+            #[Override]
+            protected function emptyStringsAsNull(): array
+            {
+                return $this->request->is('json') ? [] : parent::emptyStringsAsNull();
+            }
+
+            #[Override]
+            public function rules(): array
+            {
+                return ['age' => 'permit_null|valid_integer'];
+            }
+        };
+
+        $response = $formRequest->resolveRequest();
+
+        $this->assertInstanceOf(ResponseInterface::class, $response);
+        $this->assertSame(422, $response->getStatusCode());
+        $this->assertArrayHasKey('age', json_decode($response->getBody(), true)['errors']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testEmptyStringsAsNullPreservesClearedFieldsInOldInput(): void
+    {
+        $_SESSION = [];
+        service('superglobals')->setPost('age', '');
+
+        $formRequest = new class ($this->makeRequest()) extends FormRequest {
+            protected array $emptyStringsAsNull = ['age'];
+
+            #[Override]
+            public function rules(): array
+            {
+                return [
+                    'age'   => 'permit_null|valid_integer',
+                    'title' => 'required',
+                ];
+            }
+        };
+
+        $this->assertInstanceOf(RedirectResponse::class, $formRequest->resolveRequest());
+        $this->assertSame(['title'], array_keys($_SESSION['_ci_validation_errors']));
+        $this->assertSame('', old('age', '7', false));
+        $this->assertSame([], $formRequest->getValidated());
+    }
+
+    // -------------------------------------------------------------------------
     // Validation failure
     // -------------------------------------------------------------------------
 
@@ -622,6 +784,14 @@ final class FormRequestTest extends CIUnitTestCase
                 self::$order[] = 'prepare';
 
                 return $data;
+            }
+
+            #[Override]
+            protected function emptyStringsAsNull(): array
+            {
+                self::$order[] = 'convert';
+
+                return ['title'];
             }
         };
 
