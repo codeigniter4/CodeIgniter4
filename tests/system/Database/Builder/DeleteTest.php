@@ -285,6 +285,15 @@ final class DeleteTest extends CIUnitTestCase
         $this->assertStringNotContainsString("'xSELECT 1", $sql[0]);
     }
 
+    public function testDeleteBatchOCI8QuotesDefaultAlias(): void
+    {
+        $db  = new MockConnection(['DBDriver' => 'OCI8']);
+        $sql = (new OCI8Builder('jobs', $db))->testMode()->deleteBatch([['id' => 1]], ['id']);
+
+        $this->assertStringContainsString(') "_u"', $sql[0]);
+        $this->assertStringContainsString('"jobs"."id" = "_u"."id"', $sql[0]);
+    }
+
     public function testDeleteBatchOCI8DoesNotReplaceTablePlaceholderInsideEscapedWhere(): void
     {
         $db = new class (['DBDriver' => 'OCI8']) extends MockConnection {
