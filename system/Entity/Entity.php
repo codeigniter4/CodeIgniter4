@@ -687,9 +687,11 @@ class Entity implements JsonSerializable
      *  $p = $this->my_property
      *  $p = $this->getMyProperty()
      *
+     * @return mixed
+     *
      * @throws Exception
      */
-    public function __get(string $key): mixed
+    public function __get(string $key)
     {
         $dbColumn = $this->mapProperty($key);
 

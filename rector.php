@@ -174,6 +174,12 @@ return RectorConfig::configure()
             __DIR__ . '/system/View/Parser.php',
         ],
 
+        // classes often extended in apps, `mixed` return type on __get() would break child overrides
+        KnownMagicClassMethodTypeRector::class => [
+            __DIR__ . '/system/BaseModel.php',
+            __DIR__ . '/system/Entity/Entity.php',
+        ],
+
         CompactToVariablesRector::class,
 
         // possibly isset() on purpose, on updated Config classes property across versions

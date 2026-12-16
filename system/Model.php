@@ -1056,9 +1056,11 @@ class Model extends BaseModel
 
     /**
      * Provides/instantiates the builder/db connection and model's table/primary key names and return type.
+     *
+     * @return mixed
      */
     #[Override]
-    public function __get(string $name): mixed
+    public function __get(string $name)
     {
         if (parent::__isset($name)) {
             return parent::__get($name);
