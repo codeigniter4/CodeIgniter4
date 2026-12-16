@@ -25,8 +25,9 @@ use IntlDateFormatter;
 use Locale;
 
 /**
- * This trait has properties and methods for Time and TimeLegacy.
- * When TimeLegacy is removed, this will be in Time.
+ * Properties and methods of Time.
+ *
+ * @deprecated 4.8.0 Use Time instead. The members of this trait will move into Time.
  */
 trait TimeTrait
 {
@@ -281,22 +282,6 @@ trait TimeTrait
         $timezone = $dateTime->getTimezone();
 
         return new static($date, $timezone, $locale);
-    }
-
-    /**
-     * Takes an instance of DateTime and returns an instance of Time with it's same values.
-     *
-     * @return static
-     *
-     * @throws Exception
-     *
-     * @deprecated 4.3.0 Use createFromInstance() instead
-     *
-     * @codeCoverageIgnore
-     */
-    public static function instance(DateTime $dateTime, ?string $locale = null)
-    {
-        return static::createFromInstance($dateTime, $locale);
     }
 
     /**

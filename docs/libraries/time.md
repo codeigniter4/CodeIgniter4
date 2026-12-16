@@ -6,7 +6,7 @@ CodeIgniter provides a fully localized, immutable date/time class that is built 
     Since the Time class extends `DateTimeImmutable`, if there are features that you need that this class doesn't provide, you can likely find them within the [DateTimeImmutable](https://www.php.net/manual/en/class.datetimeimmutable.php) class itself.
 
 !!! note "Note"
-    Prior to v4.3.0, the Time class extended `DateTime` and some inherited methods changed the current object state. The bug was fixed in v4.3.0. If you need the old Time class for backward compatibility, you can use the deprecated `TimeLegacy` class for the time being.
+    Prior to v4.3.0, the Time class extended `DateTime` and some inherited methods changed the current object state. The bug was fixed in v4.3.0.
 
 ## Instantiating
 

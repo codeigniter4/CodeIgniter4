@@ -166,6 +166,22 @@ $request = $request->withMethod('PUT');
 
 For the same reason, method spoofing now replaces the shared `request` service with a new instance. If you keep a reference to the request from before `CodeIgniter::run()`, call `service('request')` again to see the spoofed method.
 
+### Removed TimeLegacy and Time::instance()
+
+The deprecated `TimeLegacy` class has been removed. Use `Time`. It is immutable, so assign the result of methods that changed a `TimeLegacy` object in place, such as `modify()`, `add()` and `sub()`:
+
+```php
+// Before
+$time = new TimeLegacy('2025-01-01');
+$time->modify('+1 day'); // $time is 2025-01-02
+
+// After
+$time = new Time('2025-01-01');
+$time = $time->modify('+1 day'); // $time is 2025-01-02
+```
+
+The deprecated `Time::instance()` method has also been removed. Use `Time::createFromInstance()` instead.
+
 ### URI String Casting
 
 Casting a `URI` to a string now returns the URI as it is. Previously, an `http` or `https` URI with the same host as `Config\App::$baseURL` got the `baseURL` subfolder added to its path, and its scheme changed to `https` when `forceGlobalSecureRequests` was enabled.
