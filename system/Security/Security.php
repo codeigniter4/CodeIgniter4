@@ -26,6 +26,7 @@ use Config\Cookie as CookieConfig;
 use Config\Security as SecurityConfig;
 use JsonException;
 use Override;
+use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 
 /**
@@ -90,8 +91,11 @@ class Security implements SecurityInterface
      */
     private ?string $hashInCookie = null;
 
-    public function __construct(protected SecurityConfig $config)
+    private readonly LoggerInterface $logger;
+
+    public function __construct(protected SecurityConfig $config, ?LoggerInterface $logger = null)
     {
+        $this->logger        = $logger ?? service('logger');
         $this->rawCookieName = $config->cookieName;
 
         if ($this->isCsrfCookie()) {
@@ -127,7 +131,7 @@ class Security implements SecurityInterface
         if ($decision === self::FETCH_METADATA_ALLOW) {
             $this->removeTokenInRequest($request);
 
-            log_message('info', 'CSRF Fetch Metadata verified.');
+            $this->logger->info('CSRF Fetch Metadata verified.');
 
             return $this;
         }
@@ -163,7 +167,7 @@ class Security implements SecurityInterface
             $this->generateHash();
         }
 
-        log_message('info', 'CSRF token verified.');
+        $this->logger->info('CSRF token verified.');
     }
 
     #[Override]

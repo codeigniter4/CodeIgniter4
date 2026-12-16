@@ -159,7 +159,7 @@ The `$persistentServices` array controls which services survive between requests
     The `routes` service is **not** persistent by default. `RouteCollection` reads the request host while it loads the route definitions, and drops the routes limited with the `hostname` or `subdomain` options that do not match the current request. A persistent route collection would keep the decision made for the first request the worker served, so the routes restricted to a hostname would be reachable from any host, or not reachable at all, until the worker restarted. The route definitions are therefore loaded again for each request, as in traditional PHP.
 
 !!! warning "Warning"
-    Adding services to `$persistentServices` without understanding their state management can cause data leakage between requests. Only persist services that are truly stateless or manage their own request isolation.
+    Adding services to `$persistentServices` without understanding their state management can cause data leakage between requests. Only persist services that are truly stateless or manage their own request isolation. A persistent service also keeps the dependencies it was created with, such as the logger, even when those services are reset between requests.
 
 ### Reset Event Listeners
 

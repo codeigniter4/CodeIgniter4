@@ -22,6 +22,7 @@ use ErrorException;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\LoggerInterface;
 use ReflectionException;
 use ReflectionMethod;
 
@@ -185,6 +186,23 @@ final class EmailTest extends CIUnitTestCase
         $this->assertSame(['foo@foo.com'], $email->archive['recipients']);
         $this->assertSame('bar@foo.com', $email->archive['fromEmail']);
         $this->assertSame('Archive Test', $email->archive['subject']);
+        $this->assertArrayNotHasKey('logger', $email->archive);
+    }
+
+    public function testSendFailureLogsThroughInjectedLogger(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->exactly(2))->method('error');
+
+        $email = $this->getMockBuilder(Email::class)
+            ->setConstructorArgs([null, $logger])
+            ->onlyMethods(['sendWithMail'])
+            ->getMock();
+        $email->method('sendWithMail')->willReturn(false);
+        $email->setFrom('bar@foo.com');
+        $email->setTo('foo@foo.com');
+
+        $this->assertFalse($email->send());
     }
 
     public function testAutoClearLeavesArchive(): void
@@ -256,7 +274,6 @@ final class EmailTest extends CIUnitTestCase
     public function testDestructDoesNotThrowException(): void
     {
         $email = $this->getMockBuilder(Email::class)
-            ->disableOriginalConstructor()
             ->onlyMethods(['sendCommand'])
             ->getMock();
         $email->expects($this->once())->method('sendCommand')

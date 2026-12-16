@@ -19,6 +19,7 @@ use CodeIgniter\CLI\Input\Option;
 use CodeIgniter\Exceptions\LogicException;
 use Config\Generators;
 use Override;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -58,11 +59,15 @@ abstract class AbstractGeneratorCommand extends AbstractCommand implements Promp
      */
     private ?bool $confirmedCodeIgniterNamespace = null;
 
+    private readonly LoggerInterface $logger;
+
     /**
      * @throws LogicException
      */
-    public function __construct(Commands $commands)
+    public function __construct(Commands $commands, ?LoggerInterface $logger = null)
     {
+        $this->logger = $logger ?? service('logger');
+
         $attribute = $this->resolveClassAttribute(GeneratorCommand::class);
 
         $this->component     = $attribute->component;
@@ -245,7 +250,7 @@ abstract class AbstractGeneratorCommand extends AbstractCommand implements Promp
         try {
             return view($view, $data, ['debug' => false]);
         } catch (Throwable $e) {
-            log_message('error', (string) $e);
+            $this->logger->error((string) $e);
 
             return view($fallback, $data, ['debug' => false]);
         }

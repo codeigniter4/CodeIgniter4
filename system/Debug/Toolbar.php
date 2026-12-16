@@ -27,6 +27,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\I18n\Time;
 use Config\Toolbar as ToolbarConfig;
 use Kint\Kint;
+use Psr\Log\LoggerInterface;
 
 /**
  * Displays a toolbar with bits of stats to aid a developer in debugging.
@@ -49,17 +50,19 @@ class Toolbar
      */
     protected $collectors = [];
 
-    public function __construct(ToolbarConfig $config)
+    private readonly LoggerInterface $logger;
+
+    public function __construct(ToolbarConfig $config, ?LoggerInterface $logger = null)
     {
         $this->config = $config;
+        $this->logger = $logger ?? service('logger');
 
         foreach ($config->collectors as $collector) {
             if (! class_exists($collector)) {
-                log_message(
-                    'critical',
-                    'Toolbar collector does not exist (' . $collector . ').'
-                    . ' Please check $collectors in the app/Config/Toolbar.php file.',
-                );
+                $this->logger->critical(sprintf(
+                    'Toolbar collector does not exist (%s). Please check $collectors in the app/Config/Toolbar.php file.',
+                    $collector,
+                ));
 
                 continue;
             }

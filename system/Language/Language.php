@@ -15,6 +15,7 @@ namespace CodeIgniter\Language;
 
 use IntlException;
 use MessageFormatter;
+use Psr\Log\LoggerInterface;
 
 /**
  * Handle system messages and localization.
@@ -59,7 +60,7 @@ class Language
     /**
      * @param non-empty-string $locale
      */
-    public function __construct(string $locale)
+    public function __construct(string $locale, private readonly ?LoggerInterface $logger = null)
     {
         $this->locale = $locale;
 
@@ -223,7 +224,7 @@ class Language
             $argsAsString   = sprintf('"%s"', implode('", "', $args));
             $urlEncodedArgs = sprintf('"%s"', implode('", "', array_map(rawurlencode(...), $args)));
 
-            log_message('error', sprintf(
+            ($this->logger ?? service('logger'))->error(sprintf(
                 'Invalid message format: $message: "%s", $args: %s (urlencoded: %s), MessageFormatter Error: %s',
                 $message,
                 $argsAsString,

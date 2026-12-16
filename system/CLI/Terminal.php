@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\CLI;
 
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -35,6 +36,10 @@ class Terminal
     private int $width = 0;
 
     private bool $detected = false;
+
+    public function __construct(private readonly ?LoggerInterface $logger = null)
+    {
+    }
 
     /**
      * Returns the number of columns, or the default when the terminal does not report them.
@@ -73,7 +78,7 @@ class Terminal
             $this->height = 0;
             $this->width  = 0;
 
-            log_message('error', (string) $e);
+            ($this->logger ?? service('logger'))->error((string) $e);
         }
     }
 

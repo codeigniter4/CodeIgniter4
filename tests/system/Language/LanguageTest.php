@@ -18,6 +18,7 @@ use CodeIgniter\Test\Mock\MockLanguage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use Psr\Log\LoggerInterface;
 use Tests\Support\Language\SecondMockLanguage;
 
 /**
@@ -181,6 +182,18 @@ final class LanguageTest extends CIUnitTestCase
         $output = $lang->getLine('Auth.errorPasswordPwned', ['password', 'hits', 'wording']);
 
         $this->assertSame($line . "\n【Warning】Also, invalid string(s) was passed to the Language class. See log file for details.", $output);
+    }
+
+    #[RequiresPhpExtension('intl')]
+    public function testInvalidFormatMessageLogsThroughInjectedLogger(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error');
+
+        $lang = new MockLanguage('en', $logger);
+        $lang->setData('Auth', ['broken' => '{0, broken']);
+
+        $lang->getLine('Auth.broken', ['value']);
     }
 
     /**

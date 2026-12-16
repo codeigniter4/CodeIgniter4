@@ -24,6 +24,7 @@ use Config\Feature;
 use Config\Modules;
 use Config\Routing;
 use Override;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionFunction;
 use Throwable;
@@ -336,11 +337,14 @@ class RouteCollection implements RouteCollectionInterface
      */
     protected bool $useSupportedLocalesOnly = false;
 
+    private readonly LoggerInterface $logger;
+
     /**
      * Constructor
      */
-    public function __construct(FileLocatorInterface $locator, Modules $moduleConfig, Routing $routing)
+    public function __construct(FileLocatorInterface $locator, Modules $moduleConfig, Routing $routing, ?LoggerInterface $logger = null)
     {
+        $this->logger       = $logger ?? service('logger');
         $this->fileLocator  = $locator;
         $this->moduleConfig = $moduleConfig;
 
@@ -391,14 +395,14 @@ class RouteCollection implements RouteCollectionInterface
         // so route files can access it.
         $routes = $this;
 
-        foreach ($routeFiles as $routesFile) {
-            if (! is_file($routesFile)) {
-                log_message('warning', sprintf('Routes file not found: "%s"', $routesFile));
+        foreach ($routeFiles as $file) {
+            if (! is_file($file)) {
+                $this->logger->warning(sprintf('Routes file not found: "%s"', $file));
 
                 continue;
             }
 
-            require $routesFile;
+            require $file;
         }
 
         $this->discoverRoutes();

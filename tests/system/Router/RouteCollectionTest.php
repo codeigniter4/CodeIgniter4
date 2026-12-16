@@ -29,6 +29,7 @@ use Config\Routing;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\LoggerInterface;
 use Tests\Support\Controllers\Hello;
 use Tests\Support\Router\Controllers\CallableController;
 use Tests\Support\Router\RouteCollectionSubclass;
@@ -2275,5 +2276,17 @@ final class RouteCollectionTest extends CIUnitTestCase
 
         $this->expectException(PageNotFoundException::class);
         $router->handle('fr/products');
+    }
+
+    public function testMissingRoutesFileLogsThroughInjectedLogger(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->with('Routes file not found: "missing.php"');
+
+        $routing             = new Routing();
+        $routing->routeFiles = [];
+
+        $routes = new RouteCollection(service('locator'), new Modules(), $routing, $logger);
+        $routes->loadRoutes('missing.php');
     }
 }

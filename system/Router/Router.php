@@ -28,6 +28,7 @@ use Config\App;
 use Config\Feature;
 use Config\Routing;
 use Override;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use Throwable;
 
@@ -150,12 +151,16 @@ class Router implements RouterInterface
      */
     protected string $permittedURIChars = '';
 
+    private readonly LoggerInterface $logger;
+
     /**
      * Stores a reference to the RouteCollection object.
      */
     #[Override]
-    public function __construct(RouteCollectionInterface $routes, ?Request $request = null)
+    public function __construct(RouteCollectionInterface $routes, ?Request $request = null, ?LoggerInterface $logger = null)
     {
+        $this->logger = $logger ?? service('logger');
+
         $config = config(App::class);
 
         $this->permittedURIChars = $config->permittedURIChars;
@@ -728,8 +733,7 @@ class Router implements RouterInterface
             $location .= '::' . $method . '()';
         }
 
-        log_message(
-            'error',
+        $this->logger->error(
             'Failed to instantiate route attribute "{attribute}" on "{location}": {message}',
             [
                 'attribute' => $attributeName,

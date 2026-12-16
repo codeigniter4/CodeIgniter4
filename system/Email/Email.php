@@ -17,6 +17,7 @@ use CodeIgniter\Events\Events;
 use CodeIgniter\I18n\Time;
 use Config\Mimes;
 use ErrorException;
+use Psr\Log\LoggerInterface;
 
 /**
  * CodeIgniter Email Class
@@ -38,6 +39,8 @@ class Email
      * @var array<string, list<string>|string>
      */
     protected $tmpArchive = [];
+
+    private readonly LoggerInterface $logger;
 
     /**
      * @var string
@@ -412,8 +415,10 @@ class Email
     /**
      * @param array<string, mixed>|\Config\Email|null $config
      */
-    public function __construct($config = null)
+    public function __construct($config = null, ?LoggerInterface $logger = null)
     {
+        $this->logger = $logger ?? service('logger');
+
         $this->initialize($config);
 
         static::$func_overload ??= extension_loaded('mbstring') && ini_get('mbstring.func_overload');
@@ -1657,14 +1662,14 @@ class Email
             $success = $this->{$method}();
         } catch (ErrorException $e) {
             $success = false;
-            log_message('error', 'Email: ' . $method . ' threw ' . $e);
+            $this->logger->error(sprintf('Email: %s threw %s', $method, $e));
         }
 
         if (! $success) {
             $message = lang('Email.sendFailure' . ($protocol === 'mail' ? 'PHPMail' : $upperFirstProtocol));
 
-            log_message('error', 'Email: ' . $message);
-            log_message('error', $this->printDebuggerRaw());
+            $this->logger->error(sprintf('Email: %s', $message));
+            $this->logger->error($this->printDebuggerRaw());
 
             $this->setErrorMessage($message);
 
@@ -2229,7 +2234,7 @@ class Email
             } catch (ErrorException $e) {
                 $protocol = $this->getProtocol();
                 $method   = 'sendWith' . ucfirst($protocol);
-                log_message('error', 'Email: ' . $method . ' threw ' . $e);
+                $this->logger->error(sprintf('Email: %s threw %s', $method, $e));
             }
         }
     }
@@ -2273,7 +2278,7 @@ class Email
     {
         // Get property values and add anything prepped in tmpArchive
         $this->archive = array_merge(get_object_vars($this), $this->tmpArchive);
-        unset($this->archive['archive']);
+        unset($this->archive['archive'], $this->archive['logger']);
 
         // Clear tmpArchive for next run
         $this->tmpArchive = [];

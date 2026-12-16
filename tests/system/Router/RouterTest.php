@@ -32,6 +32,7 @@ use Config\Routing;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\LoggerInterface;
 use Tests\Support\Controllers\Hello;
 use Tests\Support\Controllers\Newautorouting;
 use Tests\Support\Filters\CustomFilter;
@@ -1432,5 +1433,22 @@ final class RouterTest extends CIUnitTestCase
         $this->assertSame([], $router->getFilters());
         $this->assertLogContains('error', 'Failed to instantiate route attribute "' . Filter::class . '" on "\Tests\Support\Router\Controllers\InvalidAttributeController::invalidMultipleFilters()":');
         $this->assertLogContains('error', 'must be of type string');
+    }
+
+    public function testLogsRouteAttributeInstantiationFailureThroughInjectedLogger(): void
+    {
+        $collection = clone $this->collection;
+        $collection->resetRoutes();
+        $collection->get(
+            'invalid-attribute',
+            'Tests\Support\Router\Controllers\InvalidAttributeController::invalidMultipleFilters',
+        );
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->atLeastOnce())->method('error');
+
+        $router = new Router($collection, $this->request, $logger);
+
+        $router->handle('invalid-attribute');
     }
 }
