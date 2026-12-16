@@ -37,7 +37,12 @@ $finder = Finder::create()
         __DIR__ . '/spark',
     ]);
 
-$overrides = [];
+$overrides = [
+    'native_function_invocation' => [
+        'include' => [],
+        'strict'  => true,
+    ],
+];
 
 $options = [
     'cacheFile' => 'build/.php-cs-fixer.cache',

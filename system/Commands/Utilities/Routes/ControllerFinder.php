@@ -55,7 +55,7 @@ final readonly class ControllerFinder
         $classes = [];
 
         foreach ($files as $file) {
-            if (\is_file($file)) {
+            if (is_file($file)) {
                 $classnameOrEmpty = $this->locator->getClassname($file);
 
                 if ($classnameOrEmpty !== '') {

@@ -358,7 +358,7 @@ class View implements RendererInterface
     public function setData(array $data = [], ?string $context = null): RendererInterface
     {
         if ($context !== null) {
-            $data = \esc($data, $context);
+            $data = esc($data, $context);
         }
 
         $this->tempData ??= $this->data;

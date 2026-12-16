@@ -435,7 +435,7 @@ final class ParserTest extends CIUnitTestCase
     public function testEscHandling($value, $expected = null): void
     {
         $expected ??= $value;
-        $this->assertSame($expected, \esc($value));
+        $this->assertSame($expected, esc($value));
     }
 
     /**
