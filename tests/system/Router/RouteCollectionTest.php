@@ -194,8 +194,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testAddWorksWithCurrentHTTPMethods(): void
     {
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->match(['GET'], 'home', 'controller');
@@ -226,8 +224,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testMatchIgnoresInvalidHTTPMethods(): void
     {
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->match(['PUT'], 'home', 'controller');
@@ -239,8 +235,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testAddWorksWithArrayOfHTTPMethods(): void
     {
-        service('request')->setMethod(Method::POST);
-
         $routes = $this->getCollector();
 
         $routes->add('home', 'controller');
@@ -866,7 +860,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testResourcesWithCustomController(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->resource('photos', ['controller' => 'gallery']);
@@ -883,7 +876,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testPresenterWithCustomController(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->presenter('photos', ['controller' => 'gallery']);
@@ -903,7 +895,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     #[DataProvider('provideGeneratedRouteDoesNotTransformCustomController')]
     public function testGeneratedRouteDoesNotTransformCustomController(string $method): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->{$method}('photos', [
@@ -928,7 +919,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testResourcesWithCustomPlaceholder(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->resource('photos', ['placeholder' => ':num']);
@@ -945,7 +935,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testResourcesWithDefaultPlaceholder(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->setDefaultConstraint('num');
@@ -963,7 +952,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testResourcesWithBogusDefaultPlaceholder(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->setDefaultConstraint(':num');
@@ -981,7 +969,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testResourcesWithOnly(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->resource('photos', ['only' => 'index']);
@@ -995,7 +982,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testResourcesWithExcept(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->resource('photos', ['except' => 'edit,new']);
@@ -1026,28 +1012,19 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testMatchSupportsMultipleMethods(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $expected = ['here' => '\there'];
 
         $routes->match(['GET', 'POST', 'QUERY'], 'here', 'there');
-        $this->assertSame($expected, $routes->getRoutes());
 
-        service('request')->setMethod(Method::POST);
-        $routes = $this->getCollector();
-        $routes->match(['GET', 'POST', 'QUERY'], 'here', 'there');
-        $this->assertSame($expected, $routes->getRoutes());
-
-        service('request')->setMethod(Method::QUERY);
-        $routes = $this->getCollector();
-        $routes->match(['GET', 'POST', 'QUERY'], 'here', 'there');
-        $this->assertSame($expected, $routes->getRoutes());
+        $this->assertSame($expected, $routes->getRoutes(Method::GET));
+        $this->assertSame($expected, $routes->getRoutes(Method::POST));
+        $this->assertSame($expected, $routes->getRoutes(Method::QUERY));
     }
 
     public function testGet(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $expected = ['here' => '\there'];
@@ -1180,7 +1157,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     {
         // ENVIRONMENT should be 'testing'
 
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $expected = ['here' => '\there'];
@@ -1670,7 +1646,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testRouteGroupWithFilterSimple(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->group(
@@ -1689,7 +1664,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testRouteGroupWithFilterWithParams(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->group(
@@ -1707,7 +1681,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function test404OverrideNot(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $this->assertNull($routes->get404Override());
@@ -1715,7 +1688,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function test404OverrideString(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->set404Override('Explode');
@@ -1724,7 +1696,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function test404OverrideCallable(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->set404Override(static function (): void {
@@ -1735,7 +1706,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testOffsetParameters(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
 
         $routes->get('users/(:num)', 'users/show/$1', ['offset' => 1]);
@@ -1751,8 +1721,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithSubdomainMatch(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['subdomain' => 'doc', 'as' => 'doc_item']);
@@ -1763,8 +1731,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithSubdomainMismatch(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'dev.example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['subdomain' => 'doc', 'as' => 'doc_item']);
@@ -1775,8 +1741,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithSubdomainNot(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['subdomain' => 'doc', 'as' => 'doc_item']);
@@ -1787,8 +1751,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithGenericSubdomainMatch(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['subdomain' => '*', 'as' => 'doc_item']);
@@ -1799,8 +1761,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithGenericSubdomainMismatch(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'dev.example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['subdomain' => '*', 'as' => 'doc_item']);
@@ -1811,8 +1771,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithGenericSubdomainNot(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['subdomain' => '*', 'as' => 'doc_item']);
@@ -1823,8 +1781,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithoutSubdomainMatch(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['hostname' => 'example.com', 'as' => 'doc_item']);
@@ -1835,8 +1791,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithoutSubdomainMismatch(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'dev.example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['hostname' => 'example.com', 'as' => 'doc_item']);
@@ -1847,8 +1801,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteToWithoutSubdomainNot(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'example.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
 
         $routes->get('i/(:any)', 'App\Controllers\Site\CDoc::item/$1', ['hostname' => 'example.com', 'as' => 'doc_item']);
@@ -1864,8 +1816,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteOverwritingDifferentSubdomains(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.domain.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -1885,8 +1835,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteOverwritingTwoRules(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.domain.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -1906,8 +1854,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteOverwritingTwoRulesLastApplies(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.domain.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -1926,8 +1872,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteOverwritingMatchingSubdomain(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.domain.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -1946,8 +1890,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteOverwritingMatchingHost(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.domain.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -1966,8 +1908,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteMatchingHostMultipleCorrect(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'two.domain.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -1986,8 +1926,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     public function testRouteMatchingHostMultipleFail(): void
     {
         service('superglobals')->setServer('HTTP_HOST', 'doc.domain.com');
-        service('request')->setMethod(Method::GET);
-
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -2010,7 +1948,6 @@ final class RouteCollectionTest extends CIUnitTestCase
      */
     public function testRouteDefaultNameSpace(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -2024,7 +1961,6 @@ final class RouteCollectionTest extends CIUnitTestCase
 
     public function testZeroAsURIPath(): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
         $router = new Router($routes, service('request'));
 
@@ -2059,7 +1995,6 @@ final class RouteCollectionTest extends CIUnitTestCase
     #[DataProvider('provideRouteDefaultNamespace')]
     public function testRoutesControllerNameReturnsFQCN(string $namespace): void
     {
-        service('request')->setMethod(Method::GET);
         $routes = $this->getCollector();
         $routes->setAutoRoute(false);
         $routes->setDefaultNamespace($namespace);

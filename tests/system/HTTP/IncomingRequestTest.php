@@ -1004,12 +1004,6 @@ final class IncomingRequestTest extends CIUnitTestCase
         $this->assertSame(124, $gotit->getSize());
     }
 
-    public function testSpoofing(): void
-    {
-        $this->request->setMethod('WINK');
-        $this->assertSame('WINK', $this->request->getMethod());
-    }
-
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/2839
      */

@@ -74,18 +74,6 @@ Returns the `$_SERVER['REQUEST_METHOD']`.
 echo $request->getMethod(); // Outputs: POST
 ```
 
-#### setMethod($method)
-
-!!! danger "Deprecated since version 4.0.5"
-    Use `CodeIgniter\HTTP\Request::withMethod()` instead.
-
-- **Parameters**  
-    - **$method** `string` Sets the request method. Used when spoofing the request.
-
-- **Returns**: This request
-
-- **Return type**: `Request`
-
 #### withMethod($method)
 
 !!! success "Available from version 4.0.5"

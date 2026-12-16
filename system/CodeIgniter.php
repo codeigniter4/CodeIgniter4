@@ -954,14 +954,13 @@ class CodeIgniter
     }
 
     /**
-     * Modifies the Request Object to use a different method if a POST
-     * variable called _method is found.
+     * Modifies the Request object to use a different method if a POST
+     * variable called `_method` is found.
      *
      * @return void
      */
     public function spoofRequestMethod()
     {
-        // Only works with POSTED forms
         if ($this->request->getMethod() !== Method::POST) {
             return;
         }
@@ -972,9 +971,9 @@ class CodeIgniter
             return;
         }
 
-        // Only allows PUT, PATCH, DELETE
         if (in_array($method, [Method::PUT, Method::PATCH, Method::DELETE], true)) {
-            $this->request = $this->request->setMethod($method);
+            $this->request = $this->request->withMethod($method);
+            Services::override('request', $this->request);
         }
     }
 

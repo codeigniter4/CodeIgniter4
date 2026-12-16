@@ -513,7 +513,7 @@ The methods provided by the parent classes that are available are:
 - `CodeIgniter\\HTTP\\Request::getIPAddress`
 - `CodeIgniter\\HTTP\\Request::isValidIP`
 - `CodeIgniter\\HTTP\\Request::getMethod`
-- `CodeIgniter\\HTTP\\Request::setMethod`
+- `CodeIgniter\\HTTP\\Request::withMethod`
 - `CodeIgniter\\HTTP\\Request::getServer`
 - `CodeIgniter\\HTTP\\Request::setGlobal`
 - `CodeIgniter\\HTTP\\Request::fetchGlobal`

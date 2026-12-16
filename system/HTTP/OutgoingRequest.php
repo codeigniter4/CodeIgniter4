@@ -78,20 +78,6 @@ class OutgoingRequest extends Message implements OutgoingRequestInterface
     }
 
     /**
-     * Sets the request method. Used when spoofing the request.
-     *
-     * @return $this
-     *
-     * @deprecated 4.3.0 Use withMethod() instead for immutability
-     */
-    public function setMethod(string $method)
-    {
-        $this->method = $method;
-
-        return $this;
-    }
-
-    /**
      * Returns an instance with the specified method.
      *
      * @param string $method

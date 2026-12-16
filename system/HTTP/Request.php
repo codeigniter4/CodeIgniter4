@@ -42,23 +42,6 @@ class Request extends OutgoingRequest implements RequestInterface
     }
 
     /**
-     * Sets the request method. Used when spoofing the request.
-     *
-     * @return $this
-     *
-     * @deprecated 4.0.5 Use withMethod() instead for immutability
-     *
-     * @codeCoverageIgnore
-     */
-    #[Override]
-    public function setMethod(string $method): static
-    {
-        $this->method = $method;
-
-        return $this;
-    }
-
-    /**
      * Returns an instance with the specified method.
      *
      * @param string $method

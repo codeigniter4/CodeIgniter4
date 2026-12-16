@@ -222,8 +222,7 @@ final class FilterTest extends CIUnitTestCase
             ->onlyMethods(['isCLI'])
             ->getMock();
         $request->method('isCLI')->willReturn(false);
-        $request->setMethod($method);
 
-        return $request;
+        return $request->withMethod($method);
     }
 }

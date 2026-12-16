@@ -39,7 +39,7 @@ final class EnvironmentRoutesTest extends CIUnitTestCase
         $this->resetServices();
         parent::setUp();
         config(Feature::class)->autoRoutesImproved = true;
-        service('request')->setMethod(Method::GET);
+
         $modules                   = new Modules();
         $modules->enabled          = false;
         $routing                   = new Routing();

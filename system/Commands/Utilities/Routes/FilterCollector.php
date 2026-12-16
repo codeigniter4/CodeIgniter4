@@ -49,8 +49,7 @@ final readonly class FilterCollector
             return ['before' => [], 'after' => []];
         }
 
-        $request = service('incomingrequest', null, false);
-        $request->setMethod($method);
+        $request = single_service('incomingrequest')->withMethod($method);
 
         $router  = $this->createRouter($request);
         $filters = $this->createFilters($request);
@@ -75,8 +74,7 @@ final readonly class FilterCollector
             return ['before' => [], 'after' => []];
         }
 
-        $request = service('incomingrequest', null, false);
-        $request->setMethod($method);
+        $request = single_service('incomingrequest')->withMethod($method);
 
         $router  = $this->createRouter($request);
         $filters = $this->createFilters($request);
@@ -93,8 +91,7 @@ final readonly class FilterCollector
      */
     public function getRequiredFilters(): array
     {
-        $request = service('incomingrequest', null, false);
-        $request->setMethod(Method::GET);
+        $request = single_service('incomingrequest')->withMethod(Method::GET);
 
         $router  = $this->createRouter($request);
         $filters = $this->createFilters($request);
@@ -111,8 +108,7 @@ final readonly class FilterCollector
      */
     public function getRequiredFilterClasses(): array
     {
-        $request = service('incomingrequest', null, false);
-        $request->setMethod(Method::GET);
+        $request = single_service('incomingrequest')->withMethod(Method::GET);
 
         $router  = $this->createRouter($request);
         $filters = $this->createFilters($request);
