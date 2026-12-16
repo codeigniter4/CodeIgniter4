@@ -336,6 +336,9 @@ Label your PRs with the one of the following [labels](https://github.com/codeign
 And if your PRs have the breaking changes, label the following label:
 - **breaking change** ... PRs that may break existing functionalities
 
+This label is added automatically when the PR title has a `!` before the colon,
+e.g., `refactor!: remove deprecated method`.
+
 ## Updating Your Branch
 
 If you are asked for changes in the review, commit the fix in your branch and
