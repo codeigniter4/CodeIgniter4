@@ -32,6 +32,9 @@ $cache = service('cache');
 $foo = $cache->get('foo');
 ```
 
+!!! warning "Warning"
+    Cached values are restored with PHP's native unserialization, which can load classes and instantiate objects. Anyone able to write to the cache storage (the cache directory, Redis, or Memcached) may therefore be able to execute code in your application. Never share the storage with untrusted parties, and only read values that were written through the Cache library.
+
 ## Configuring the Cache
 
 All configuration for the cache engine is done in **app/Config/Cache.php**. In that file, the following items are available.
