@@ -16,6 +16,8 @@ namespace CodeIgniter\Debug;
 use CodeIgniter\CodeIgniter;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
+use CodeIgniter\EnvironmentDetector;
+use CodeIgniter\HTTP\Exceptions\ResponseException;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -73,6 +75,8 @@ final class ToolbarTest extends CIUnitTestCase
     {
         // Restore is_cli state
         is_cli(true);
+
+        $this->resetServices();
 
         parent::tearDown();
     }
@@ -197,5 +201,45 @@ final class ToolbarTest extends CIUnitTestCase
 
         // Should inject normally
         $this->assertStringContainsString('id="debugbar_loader"', (string) $this->response->getBody());
+    }
+
+    public function testRespondEndsRequestWithLoaderScript(): void
+    {
+        $response = $this->respondTo(['debugbar' => '']);
+
+        $this->assertInstanceOf(ResponseInterface::class, $response);
+        $this->assertStringStartsWith('application/javascript', $response->getHeaderLine('Content-Type'));
+        $this->assertStringContainsString('debugbar', (string) $response->getBody());
+    }
+
+    public function testRespondEndsRequestWithNotFoundForUnknownHistory(): void
+    {
+        $response = $this->respondTo(['debugbar_time' => '1.000000']);
+
+        $this->assertInstanceOf(ResponseInterface::class, $response);
+        $this->assertSame(404, $response->getStatusCode());
+    }
+
+    public function testRespondIgnoresOrdinaryRequests(): void
+    {
+        $this->assertNotInstanceOf(ResponseInterface::class, $this->respondTo([]));
+    }
+
+    /**
+     * @param array<string, string> $query
+     */
+    private function respondTo(array $query): ?ResponseInterface
+    {
+        service('superglobals')->setGetArray($query);
+        Services::injectMock('environment', new EnvironmentDetector('development'));
+        Services::injectMock('request', single_service('incomingrequest'));
+
+        try {
+            (new Toolbar($this->config))->respond();
+        } catch (ResponseException $e) {
+            return $e->getResponse();
+        }
+
+        return null;
     }
 }
