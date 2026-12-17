@@ -1765,11 +1765,11 @@ class RouteCollection implements RouteCollectionInterface
     }
 
     /**
-     * @param Closure|string $handler Handler
+     * @param array<array-key, mixed>|Closure|string $handler Handler
      *
      * @return string|null Controller classname
      */
-    private function getControllerName($handler)
+    private function getControllerName(array|Closure|string $handler): ?string
     {
         // A named method passed as a closure, like `$controller->index(...)`.
         if ($handler instanceof Closure) {
