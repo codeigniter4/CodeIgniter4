@@ -17,6 +17,7 @@ use Closure;
 use CodeIgniter\Cache\LockStoreInterface;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use Override;
+use SensitiveParameter;
 
 final readonly class Lock implements LockInterface
 {
@@ -26,6 +27,7 @@ final readonly class Lock implements LockInterface
         private LockStoreInterface $store,
         private string $key,
         private int $ttl,
+        #[SensitiveParameter]
         private string $owner,
     ) {
         if ($ttl < 1) {

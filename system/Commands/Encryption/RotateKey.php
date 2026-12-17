@@ -18,6 +18,7 @@ use CodeIgniter\CLI\Attributes\Command;
 use CodeIgniter\CLI\Input\Option;
 use Config\Paths;
 use Override;
+use SensitiveParameter;
 
 /**
  * Rotates the encryption key, demoting the current key to `previousKeys`.
@@ -220,7 +221,7 @@ class RotateKey extends AbstractCommand
      *
      * @return list<string>
      */
-    private function mergePreviousKeys(string $currentKey, array $existing, int $keep): array
+    private function mergePreviousKeys(#[SensitiveParameter] string $currentKey, #[SensitiveParameter] array $existing, int $keep): array
     {
         $merged = [$currentKey, ...$existing];
         $seen   = [];
@@ -249,7 +250,7 @@ class RotateKey extends AbstractCommand
      *
      * @param list<string> $previousKeys
      */
-    private function writePreviousKeys(array $previousKeys, string $envFile): bool
+    private function writePreviousKeys(#[SensitiveParameter] array $previousKeys, string $envFile): bool
     {
         $contents = (string) file_get_contents($envFile);
         $value    = implode(',', $previousKeys);

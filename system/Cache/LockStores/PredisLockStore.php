@@ -18,6 +18,7 @@ use CodeIgniter\Cache\LockStoreInterface;
 use Override;
 use Predis\Client;
 use Predis\Response\Status;
+use SensitiveParameter;
 
 class PredisLockStore implements LockStoreInterface
 {
@@ -26,7 +27,7 @@ class PredisLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function acquireLock(string $key, string $owner, int $ttl): bool
+    public function acquireLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         $key    = PredisHandler::validateKey($key);
         $result = $this->redis->set($key, $owner, 'EX', $ttl, 'NX');
@@ -35,7 +36,7 @@ class PredisLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function releaseLock(string $key, string $owner): bool
+    public function releaseLock(string $key, #[SensitiveParameter] string $owner): bool
     {
         $key = PredisHandler::validateKey($key);
 
@@ -60,7 +61,7 @@ class PredisLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function refreshLock(string $key, string $owner, int $ttl): bool
+    public function refreshLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         $key = PredisHandler::validateKey($key);
 

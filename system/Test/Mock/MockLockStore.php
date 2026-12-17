@@ -16,6 +16,7 @@ namespace CodeIgniter\Test\Mock;
 use CodeIgniter\Cache\LockStoreInterface;
 use CodeIgniter\I18n\Time;
 use Override;
+use SensitiveParameter;
 
 class MockLockStore implements LockStoreInterface
 {
@@ -25,7 +26,7 @@ class MockLockStore implements LockStoreInterface
     private array $locks = [];
 
     #[Override]
-    public function acquireLock(string $key, string $owner, int $ttl): bool
+    public function acquireLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         if ($this->getLockOwner($key) !== null) {
             return false;
@@ -40,7 +41,7 @@ class MockLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function releaseLock(string $key, string $owner): bool
+    public function releaseLock(string $key, #[SensitiveParameter] string $owner): bool
     {
         if ($this->getLockOwner($key) !== $owner) {
             return false;
@@ -60,7 +61,7 @@ class MockLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function refreshLock(string $key, string $owner, int $ttl): bool
+    public function refreshLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         if ($this->getLockOwner($key) !== $owner) {
             return false;

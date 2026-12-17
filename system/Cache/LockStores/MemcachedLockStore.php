@@ -17,6 +17,7 @@ use CodeIgniter\Cache\Handlers\MemcachedHandler;
 use CodeIgniter\Cache\LockStoreInterface;
 use Memcached;
 use Override;
+use SensitiveParameter;
 
 class MemcachedLockStore implements LockStoreInterface
 {
@@ -29,7 +30,7 @@ class MemcachedLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function acquireLock(string $key, string $owner, int $ttl): bool
+    public function acquireLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         $key = MemcachedHandler::validateKey($key, $this->prefix);
 
@@ -37,7 +38,7 @@ class MemcachedLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function releaseLock(string $key, string $owner): bool
+    public function releaseLock(string $key, #[SensitiveParameter] string $owner): bool
     {
         $key = MemcachedHandler::validateKey($key, $this->prefix);
 
@@ -69,7 +70,7 @@ class MemcachedLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function refreshLock(string $key, string $owner, int $ttl): bool
+    public function refreshLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         $key = MemcachedHandler::validateKey($key, $this->prefix);
 

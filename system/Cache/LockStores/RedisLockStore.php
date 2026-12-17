@@ -17,6 +17,7 @@ use CodeIgniter\Cache\Handlers\RedisHandler;
 use CodeIgniter\Cache\LockStoreInterface;
 use Override;
 use Redis;
+use SensitiveParameter;
 
 class RedisLockStore implements LockStoreInterface
 {
@@ -27,7 +28,7 @@ class RedisLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function acquireLock(string $key, string $owner, int $ttl): bool
+    public function acquireLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         $key = RedisHandler::validateKey($key, $this->prefix);
 
@@ -35,7 +36,7 @@ class RedisLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function releaseLock(string $key, string $owner): bool
+    public function releaseLock(string $key, #[SensitiveParameter] string $owner): bool
     {
         $key = RedisHandler::validateKey($key, $this->prefix);
 
@@ -60,7 +61,7 @@ class RedisLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function refreshLock(string $key, string $owner, int $ttl): bool
+    public function refreshLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         $key = RedisHandler::validateKey($key, $this->prefix);
 
