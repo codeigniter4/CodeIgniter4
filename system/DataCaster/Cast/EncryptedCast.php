@@ -23,7 +23,7 @@ use SensitiveParameter;
  *
  * @extends BaseCast<string|null, string|null>
  */
-class EncryptedCast extends BaseCast
+final class EncryptedCast extends BaseCast
 {
     #[Override]
     public static function get(

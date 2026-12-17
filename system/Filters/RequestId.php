@@ -17,7 +17,7 @@ use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Override;
 
-class RequestId implements FilterInterface
+final class RequestId implements FilterInterface
 {
     /**
      * Generates a unique request ID for each incoming request and adds it to the request context.

@@ -15,7 +15,7 @@ namespace CodeIgniter\Lock\Exceptions;
 
 use CodeIgniter\Exceptions\FrameworkException;
 
-class LockException extends FrameworkException
+final class LockException extends FrameworkException
 {
     public static function forUnsupportedStore(string $class): self
     {
