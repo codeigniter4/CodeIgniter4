@@ -573,10 +573,7 @@ if (! function_exists('random_string')) {
                 return _from_random($len, $pool);
 
             case 'numeric':
-                $max  = 10 ** $len - 1;
-                $rand = random_int(0, $max);
-
-                return sprintf('%0' . $len . 'd', $rand);
+                return _from_random($len, '0123456789');
 
             case 'crypto':
                 if ($len % 2 !== 0) {
