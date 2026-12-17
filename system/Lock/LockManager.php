@@ -19,6 +19,7 @@ use CodeIgniter\Cache\LockStoreInterface;
 use CodeIgniter\Cache\LockStoreProviderInterface;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Lock\Exceptions\LockException;
+use SensitiveParameter;
 
 final readonly class LockManager
 {
@@ -44,7 +45,7 @@ final readonly class LockManager
         }
     }
 
-    public function create(string $name, int $ttl = 300, ?string $owner = null): LockInterface
+    public function create(string $name, int $ttl = 300, #[SensitiveParameter] ?string $owner = null): LockInterface
     {
         if ($name === '') {
             throw new InvalidArgumentException('Lock name cannot be empty.');
@@ -53,7 +54,7 @@ final readonly class LockManager
         return new Lock($this->store, $this->key($name), $ttl, $owner ?? bin2hex(random_bytes(16)));
     }
 
-    public function restore(string $name, string $owner, int $ttl = 300): LockInterface
+    public function restore(string $name, #[SensitiveParameter] string $owner, int $ttl = 300): LockInterface
     {
         return $this->create($name, $ttl, $owner);
     }

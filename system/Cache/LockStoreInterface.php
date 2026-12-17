@@ -13,17 +13,19 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Cache;
 
+use SensitiveParameter;
+
 interface LockStoreInterface
 {
     /**
      * Attempts to acquire a lock for the given owner and TTL.
      */
-    public function acquireLock(string $key, string $owner, int $ttl): bool;
+    public function acquireLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool;
 
     /**
      * Releases the lock only when it is currently held by the given owner.
      */
-    public function releaseLock(string $key, string $owner): bool;
+    public function releaseLock(string $key, #[SensitiveParameter] string $owner): bool;
 
     /**
      * Releases the lock without checking ownership.
@@ -33,7 +35,7 @@ interface LockStoreInterface
     /**
      * Extends the lock TTL only when it is currently held by the given owner.
      */
-    public function refreshLock(string $key, string $owner, int $ttl): bool;
+    public function refreshLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool;
 
     /**
      * Returns the current owner token, or null when the lock is not held.

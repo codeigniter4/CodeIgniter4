@@ -17,6 +17,7 @@ use CodeIgniter\Cache\Handlers\FileHandler;
 use CodeIgniter\Cache\LockStoreInterface;
 use CodeIgniter\I18n\Time;
 use Override;
+use SensitiveParameter;
 use Throwable;
 
 final readonly class FileLockStore implements LockStoreInterface
@@ -29,7 +30,7 @@ final readonly class FileLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function acquireLock(string $key, string $owner, int $ttl): bool
+    public function acquireLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         return $this->withLockFile($key, static function ($handle) use ($owner, $ttl): bool {
             $data = self::readLockData($handle);
@@ -44,7 +45,7 @@ final readonly class FileLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function releaseLock(string $key, string $owner): bool
+    public function releaseLock(string $key, #[SensitiveParameter] string $owner): bool
     {
         return $this->withLockFile($key, static function ($handle) use ($owner): bool {
             $data = self::readLockData($handle);
@@ -64,7 +65,7 @@ final readonly class FileLockStore implements LockStoreInterface
     }
 
     #[Override]
-    public function refreshLock(string $key, string $owner, int $ttl): bool
+    public function refreshLock(string $key, #[SensitiveParameter] string $owner, int $ttl): bool
     {
         return $this->withLockFile($key, static function ($handle) use ($owner, $ttl): bool {
             $data = self::readLockData($handle);
@@ -167,7 +168,7 @@ final readonly class FileLockStore implements LockStoreInterface
     /**
      * @param resource $handle
      */
-    private static function writeLockData($handle, string $owner, int $expires): bool
+    private static function writeLockData($handle, #[SensitiveParameter] string $owner, int $expires): bool
     {
         rewind($handle);
 
