@@ -179,12 +179,18 @@ class Events
             return [];
         }
 
-        // The list is not sorted
         if (! static::$listeners[$eventName][0]) {
-            // Sort it!
-            array_multisort(static::$listeners[$eventName][1], SORT_NUMERIC, static::$listeners[$eventName][2]);
+            $priorities = static::$listeners[$eventName][1];
+            $callbacks  = static::$listeners[$eventName][2];
 
-            // Mark it as sorted already!
+            asort($priorities, SORT_NUMERIC);
+
+            static::$listeners[$eventName][1] = array_values($priorities);
+            static::$listeners[$eventName][2] = array_map(
+                static fn (int $key): callable => $callbacks[$key],
+                array_keys($priorities),
+            );
+
             static::$listeners[$eventName][0] = true;
         }
 

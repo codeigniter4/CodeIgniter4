@@ -47,7 +47,11 @@ final class EventsTest extends CIUnitTestCase
 
     protected function tearDown(): void
     {
+        parent::tearDown();
+
         Events::simulate(false);
+        Events::cleanupForWorkerMode();
+        Events::removeAllListeners();
     }
 
     #[PreserveGlobalState(false)]
@@ -178,6 +182,68 @@ final class EventsTest extends CIUnitTestCase
 
         Events::trigger('foo');
         $this->assertSame(['c', 'd', 'a', 'b'], $result);
+    }
+
+    public function testSamePriorityRunsInRegistrationOrder(): void
+    {
+        $result = [];
+
+        foreach ([1, 2, 3, 4, 5] as $number) {
+            Events::on('foo', static function () use (&$result, $number): void {
+                $result[] = $number;
+            });
+        }
+
+        Events::trigger('foo');
+
+        $this->assertSame([1, 2, 3, 4, 5], $result);
+    }
+
+    public function testSamePriorityIsNotOrderedByCallable(): void
+    {
+        $closure = static function (): void {};
+        $upper   = strtoupper(...);
+        $lower   = strtolower(...);
+
+        Events::on('foo', $closure);
+        Events::on('foo', $upper);
+        Events::on('foo', $lower);
+
+        $this->assertSame([$closure, $upper, $lower], Events::listeners('foo'));
+    }
+
+    public function testRegistrationOrderIsKeptAfterRemovingAListener(): void
+    {
+        $trim  = trim(...);
+        $upper = strtoupper(...);
+        $lower = strtolower(...);
+        $ltrim = ltrim(...);
+
+        Events::on('foo', $trim);
+        Events::on('foo', $upper);
+        Events::on('foo', $lower, Events::PRIORITY_HIGH);
+        Events::removeListener('foo', $trim);
+        Events::on('foo', $ltrim);
+
+        $this->assertSame([$lower, $upper, $ltrim], Events::listeners('foo'));
+    }
+
+    public function testRegistrationOrderIsKeptWhenAddingAfterASort(): void
+    {
+        $trim  = trim(...);
+        $upper = strtoupper(...);
+        $lower = strtolower(...);
+        $ltrim = ltrim(...);
+
+        Events::on('foo', $trim);
+        Events::on('foo', $upper);
+
+        $this->assertSame([$trim, $upper], Events::listeners('foo'));
+
+        Events::on('foo', $lower);
+        Events::on('foo', $ltrim, Events::PRIORITY_HIGH);
+
+        $this->assertSame([$ltrim, $trim, $upper, $lower], Events::listeners('foo'));
     }
 
     public function testRemoveListener(): void
