@@ -776,6 +776,20 @@ final class TimeLegacyTest extends CIUnitTestCase
         $this->assertSame('2018-02-10 13:20:33', $newTime->toDateTimeString());
     }
 
+    public function testCalendarMonthsDoesNotMutateOriginal(): void
+    {
+        $time = TimeLegacy::parse('January 31, 2024 13:20:33', 'America/Chicago');
+
+        $added      = $time->addCalendarMonths(1);
+        $subtracted = $time->subCalendarMonths(2);
+
+        $this->assertSame('2024-01-31 13:20:33', $time->toDateTimeString());
+        $this->assertSame('2024-02-29 13:20:33', $added->toDateTimeString());
+        $this->assertSame('2023-11-30 13:20:33', $subtracted->toDateTimeString());
+        $this->assertNotSame($time, $added);
+        $this->assertNotSame($time, $subtracted);
+    }
+
     public function testCanAddYears(): void
     {
         $time    = TimeLegacy::parse('January 10, 2017 13:20:33', 'America/Chicago');
