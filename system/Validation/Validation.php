@@ -593,8 +593,6 @@ class Validation implements ValidationInterface
     }
 
     /**
-     * @param string $group
-     *
      * @return list<string> Rule group.
      *
      * @throws ValidationException If group not found.
@@ -613,8 +611,6 @@ class Validation implements ValidationInterface
     }
 
     /**
-     * @param string $group
-     *
      * @return void
      *
      * @throws ValidationException If group not found.

@@ -353,8 +353,6 @@ class RedisHandler extends BaseHandler
     /**
      * Acquires an emulated lock.
      *
-     * @param string $sessionID
-     *
      * @throws RedisException
      */
     protected function lockSession(#[SensitiveParameter] string $sessionID): bool
