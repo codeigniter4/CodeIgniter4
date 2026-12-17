@@ -158,6 +158,28 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertSame(404, response()->getStatusCode());
     }
 
+    public function testRun404HidesMessageOnProductionWebRequest(): void
+    {
+        $superglobals = service('superglobals');
+        $superglobals->setServer('REQUEST_METHOD', 'GET');
+        $superglobals->setServer('REQUEST_URI', '/pages/about');
+        $superglobals->setServer('SCRIPT_NAME', '/index.php');
+
+        Services::injectMock('environment', new EnvironmentDetector('production'));
+
+        $routes = service('routes');
+        $routes->setAutoRoute(false);
+        $router = service('router', $routes, service('incomingrequest'));
+        Services::injectMock('router', $router);
+
+        $this->codeigniter->setContext('web');
+
+        $this->expectException(PageNotFoundException::class);
+        $this->expectExceptionMessage(lang('HTTP.pageNotFound'));
+
+        $this->codeigniter->run($routes);
+    }
+
     public function testRun404OverrideControllerReturnsResponse(): void
     {
         $superglobals = service('superglobals');

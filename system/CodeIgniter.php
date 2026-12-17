@@ -833,7 +833,6 @@ class CodeIgniter
     {
         $this->response->setStatusCode($e->getCode());
 
-        // Is there a 404 Override available?
         $override = $this->router->get404Override();
 
         if ($override !== null) {
@@ -864,9 +863,8 @@ class CodeIgniter
 
         $this->outputBufferingEnd();
 
-        // Throws new PageNotFoundException and remove exception message on production.
         throw PageNotFoundException::forPageNotFound(
-            (ENVIRONMENT !== 'production' || ! $this->isWeb()) ? $e->getMessage() : null,
+            (! service('environment')->isProduction() || ! $this->isWeb()) ? $e->getMessage() : null,
         );
     }
 
