@@ -946,8 +946,6 @@ class MigrationRunner
     }
 
     /**
-     * Release migration lock
-     *
      * @return bool True if successfully released, false on error
      */
     protected function releaseMigrationLock(): bool

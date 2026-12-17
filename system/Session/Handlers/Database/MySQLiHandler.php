@@ -21,9 +21,6 @@ use SensitiveParameter;
  */
 class MySQLiHandler extends DatabaseHandler
 {
-    /**
-     * Lock the session.
-     */
     protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $arg = md5($sessionID . ($this->matchIP ? '_' . $this->ipAddress : ''));

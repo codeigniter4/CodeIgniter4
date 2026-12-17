@@ -164,8 +164,6 @@ if (! function_exists('img_data')) {
 
 if (! function_exists('doctype')) {
     /**
-     * Doctype
-     *
      * Generates a page document type declaration
      *
      * Examples of valid options: html5, xhtml-11, xhtml-strict, xhtml-trans,
@@ -278,8 +276,6 @@ if (! function_exists('link_tag')) {
 
 if (! function_exists('video')) {
     /**
-     * Video
-     *
      * Generates a video element to embed videos. The video element can
      * contain one or more video sources
      *
@@ -327,8 +323,6 @@ if (! function_exists('video')) {
 
 if (! function_exists('audio')) {
     /**
-     * Audio
-     *
      * Generates an audio element to embed sounds
      *
      * @param list<string>|string $src                Either a source string or an array of sources
@@ -409,8 +403,6 @@ if (! function_exists('_media')) {
 
 if (! function_exists('source')) {
     /**
-     * Source
-     *
      * Generates a source element that specifies multiple media resources
      * for either audio or video element
      *
@@ -438,8 +430,6 @@ if (! function_exists('source')) {
 
 if (! function_exists('track')) {
     /**
-     * Track
-     *
      * Generates a track element to specify timed tracks. The tracks are
      * formatted in WebVTT format.
      *
@@ -460,8 +450,6 @@ if (! function_exists('track')) {
 
 if (! function_exists('object')) {
     /**
-     * Object
-     *
      * Generates an object element that represents the media
      * as either image or a resource plugin such as audio, video,
      * Java applets, ActiveX, PDF and Flash
@@ -495,8 +483,6 @@ if (! function_exists('object')) {
 
 if (! function_exists('param')) {
     /**
-     * Param
-     *
      * Generates a param element that defines parameters
      * for the object element.
      *
@@ -516,8 +502,6 @@ if (! function_exists('param')) {
 
 if (! function_exists('embed')) {
     /**
-     * Embed
-     *
      * Generates an embed element
      *
      * @param string $src        The path of the resource to embed

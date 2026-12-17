@@ -174,9 +174,6 @@ class Connection extends BaseConnection
         return str_replace("'", "''", remove_invisible_characters($str, false));
     }
 
-    /**
-     * Insert ID
-     */
     public function insertID(): int
     {
         return (int) ($this->query('SELECT SCOPE_IDENTITY() AS insert_id')->getRow()->insert_id ?? 0);

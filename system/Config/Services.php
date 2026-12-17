@@ -739,8 +739,6 @@ class Services extends BaseService
     }
 
     /**
-     * Superglobals.
-     *
      * @param array<string, mixed>|null $server
      * @param array<string, mixed>|null $get
      * @param array<string, mixed>|null $post

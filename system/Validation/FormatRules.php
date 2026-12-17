@@ -28,8 +28,6 @@ class FormatRules
     private const NUMERIC_DECIMAL_PATTERN = '/\A[-+]?(?:\d*+\.)?+\d++\z/';
 
     /**
-     * Alpha
-     *
      * @param string|null $str
      */
     public function alpha($str = null): bool
@@ -179,8 +177,6 @@ class FormatRules
     }
 
     /**
-     * Integer
-     *
      * @param string|null $str
      */
     public function integer($str = null): bool
@@ -221,8 +217,6 @@ class FormatRules
     }
 
     /**
-     * Numeric
-     *
      * @param string|null $str
      */
     public function numeric($str = null): bool

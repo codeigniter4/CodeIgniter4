@@ -219,9 +219,6 @@ class Forge extends BaseForge
         return $sqls;
     }
 
-    /**
-     * Drop Key
-     */
     public function dropKey(string $table, string $keyName, bool $prefixKeyName = true): bool
     {
         $sql = sprintf(
@@ -233,9 +230,6 @@ class Forge extends BaseForge
         return $this->db->query($sql);
     }
 
-    /**
-     * Drop Primary Key
-     */
     public function dropPrimaryKey(string $table, string $keyName = ''): bool
     {
         $sql = sprintf(

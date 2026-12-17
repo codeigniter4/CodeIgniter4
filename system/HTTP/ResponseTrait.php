@@ -490,8 +490,6 @@ trait ResponseTrait
     }
 
     /**
-     * Set a cookie
-     *
      * Accepts an arbitrary number of binds (up to 7) or an associative
      * array in the first parameter containing all the values.
      *

@@ -21,8 +21,6 @@ use CodeIgniter\Entity\Cast\BaseCast;
 class CastPassParameters extends BaseCast
 {
     /**
-     * Set
-     *
      * @param mixed $value  Data
      * @param array $params Additional param
      */

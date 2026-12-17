@@ -55,8 +55,6 @@ abstract class BaseUtils
     }
 
     /**
-     * List databases
-     *
      * @return bool|list<mixed>
      *
      * @throws DatabaseException
@@ -99,8 +97,6 @@ abstract class BaseUtils
     }
 
     /**
-     * Optimize Table
-     *
      * @return bool
      *
      * @throws DatabaseException
@@ -121,8 +117,6 @@ abstract class BaseUtils
     }
 
     /**
-     * Optimize Database
-     *
      * @return array<string, mixed>|bool
      *
      * @throws DatabaseException
@@ -166,8 +160,6 @@ abstract class BaseUtils
     }
 
     /**
-     * Repair Table
-     *
      * @return array<string, mixed>|bool
      *
      * @throws DatabaseException

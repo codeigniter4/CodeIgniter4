@@ -115,9 +115,6 @@ class UserAgent implements Stringable
         }
     }
 
-    /**
-     * Is Browser
-     */
     public function isBrowser(?string $key = null): bool
     {
         if (! $this->isBrowser) {
@@ -133,9 +130,6 @@ class UserAgent implements Stringable
         return isset($this->config->browsers[$key]) && $this->browser === $this->config->browsers[$key];
     }
 
-    /**
-     * Is Robot
-     */
     public function isRobot(?string $key = null): bool
     {
         if (! $this->isRobot) {
@@ -151,9 +145,6 @@ class UserAgent implements Stringable
         return isset($this->config->robots[$key]) && $this->robot === $this->config->robots[$key];
     }
 
-    /**
-     * Is Mobile
-     */
     public function isMobile(?string $key = null): bool
     {
         if (! $this->isMobile) {
@@ -197,9 +188,6 @@ class UserAgent implements Stringable
         return $this->agent;
     }
 
-    /**
-     * Get Platform
-     */
     public function getPlatform(): string
     {
         return $this->platform;
@@ -237,9 +225,6 @@ class UserAgent implements Stringable
         return $this->mobile;
     }
 
-    /**
-     * Get the referrer
-     */
     public function getReferrer(): string
     {
         $referrer = service('superglobals')->server('HTTP_REFERER');
@@ -287,9 +272,6 @@ class UserAgent implements Stringable
         }
     }
 
-    /**
-     * Set the Platform
-     */
     protected function setPlatform(): bool
     {
         if (is_array($this->config->platforms) && $this->config->platforms !== []) {
@@ -307,9 +289,6 @@ class UserAgent implements Stringable
         return false;
     }
 
-    /**
-     * Set the Browser
-     */
     protected function setBrowser(): bool
     {
         if (is_array($this->config->browsers) && $this->config->browsers !== []) {
@@ -335,9 +314,6 @@ class UserAgent implements Stringable
         return false;
     }
 
-    /**
-     * Set the Robot
-     */
     protected function setRobot(): bool
     {
         if (is_array($this->config->robots) && $this->config->robots !== []) {

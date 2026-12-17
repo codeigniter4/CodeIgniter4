@@ -227,8 +227,6 @@ class Events
     }
 
     /**
-     * Removes all listeners.
-     *
      * If the event_name is specified, only listeners for that event will be
      * removed, otherwise all listeners for all events are removed.
      *

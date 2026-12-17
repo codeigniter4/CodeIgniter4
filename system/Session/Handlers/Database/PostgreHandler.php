@@ -66,9 +66,6 @@ class PostgreHandler extends DatabaseHandler
         return $this->db->table($this->table)->where('timestamp <', "now() - INTERVAL {$interval}", false)->delete() ? 1 : $this->fail();
     }
 
-    /**
-     * Lock the session.
-     */
     protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $arg = 'hashtext(' . $this->db->escape($sessionID) . ')'

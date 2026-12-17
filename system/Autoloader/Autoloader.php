@@ -519,17 +519,11 @@ class Autoloader
         $this->classmap = array_merge($this->classmap, $classes);
     }
 
-    /**
-     * Loads helpers
-     */
     public function loadHelpers(): void
     {
         helper($this->helpers);
     }
 
-    /**
-     * Initializes Kint
-     */
     public function initializeKint(bool $debug = false): void
     {
         if ($debug) {

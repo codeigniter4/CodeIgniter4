@@ -236,8 +236,6 @@ class CodeIgniter
     }
 
     /**
-     * Initializes Kint
-     *
      * @return void
      *
      * @deprecated 4.5.0 Moved to Autoloader.
@@ -390,9 +388,6 @@ class CodeIgniter
         return null;
     }
 
-    /**
-     * Run required before filters.
-     */
     private function runRequiredBeforeFilters(Filters $filters): ?ResponseInterface
     {
         $possibleResponse = $filters->runRequired('before');
@@ -406,9 +401,6 @@ class CodeIgniter
         return null;
     }
 
-    /**
-     * Run required after filters.
-     */
     private function runRequiredAfterFilters(Filters $filters): void
     {
         $filters->setResponse($this->response);
@@ -617,8 +609,6 @@ class CodeIgniter
     }
 
     /**
-     * Start the Benchmark
-     *
      * The timer is used to display total script execution both in the
      * debug toolbar, and potentially on the displayed page.
      *

@@ -224,9 +224,6 @@ class UploadedFile extends File implements UploadedFileInterface
         return $this->error ?? UPLOAD_ERR_OK;
     }
 
-    /**
-     * Get error string
-     */
     public function getErrorString(): string
     {
         $errors = [

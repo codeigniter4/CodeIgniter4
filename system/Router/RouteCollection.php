@@ -1271,8 +1271,6 @@ class RouteCollection implements RouteCollectionInterface
     }
 
     /**
-     * Builds reverse route
-     *
      * @param list<int|string> $params One or more parameters to be passed to the route.
      *                                 The last parameter allows you to set the locale.
      */

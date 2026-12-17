@@ -67,8 +67,6 @@ class Forge extends BaseForge
     }
 
     /**
-     * Drop database
-     *
      * @throws DatabaseException
      */
     public function dropDatabase(string $dbName): bool
@@ -242,9 +240,6 @@ class Forge extends BaseForge
             ->run();
     }
 
-    /**
-     * Drop Primary Key
-     */
     public function dropPrimaryKey(string $table, string $keyName = ''): bool
     {
         $sqlTable = new Table($this->db, $this);

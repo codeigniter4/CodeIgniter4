@@ -256,8 +256,6 @@ class ShowTableInfo extends BaseCommand
     }
 
     /**
-     * Make table rows
-     *
      * @return list<list<int|string>>
      */
     private function makeTableRows(

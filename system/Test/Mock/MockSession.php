@@ -46,7 +46,6 @@ class MockSession extends Session
     }
 
     /**
-     * Starts the session.
      * Extracted for testing reasons.
      *
      * @return void

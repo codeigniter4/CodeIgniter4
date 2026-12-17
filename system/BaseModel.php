@@ -1874,8 +1874,6 @@ abstract class BaseModel
     }
 
     /**
-     * Transform data to array.
-     *
      * @param object|row_array|null $row
      *
      * @return array<array-key, mixed>

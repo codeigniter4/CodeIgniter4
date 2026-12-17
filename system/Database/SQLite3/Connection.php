@@ -421,9 +421,6 @@ class Connection extends BaseConnection
         ];
     }
 
-    /**
-     * Insert ID
-     */
     public function insertID(): int
     {
         return $this->connID->lastInsertRowID();
