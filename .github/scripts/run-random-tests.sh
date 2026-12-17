@@ -482,6 +482,23 @@ create_database() {
             sqlcmd -b -S 127.0.0.1 -U sa -P '1Secure*Password1' -N -C \
                 -Q "IF DB_ID('${name}') IS NULL CREATE DATABASE ${name} COLLATE Latin1_General_100_CS_AS_SC_UTF8"
             ;;
+        OCI8)
+            php -r '
+                $connection = oci_connect("system", "ORACLE", "localhost:1521/FREEPDB1") ?: exit(1);
+                $name       = strtoupper($argv[1]);
+                $query      = oci_parse($connection, "SELECT COUNT(*) FROM ALL_USERS WHERE USERNAME = :name");
+                oci_bind_by_name($query, ":name", $name);
+                oci_execute($query) || exit(1);
+
+                if (oci_fetch_row($query)[0] > 0) {
+                    exit(0);
+                }
+
+                foreach (["CREATE USER $name IDENTIFIED BY ORACLE DEFAULT TABLESPACE USERS QUOTA UNLIMITED ON USERS", "GRANT DB_DEVELOPER_ROLE TO $name"] as $sql) {
+                    oci_execute(oci_parse($connection, $sql)) || exit(1);
+                }
+            ' -- "$name"
+            ;;
     esac
 }
 
@@ -508,6 +525,10 @@ run_component_tests() {
         MySQLi | Postgre | SQLSRV | SQLite3)
             database_tests_database=$(get_database_name "$component")
             export database_tests_database
+            ;;
+        OCI8)
+            database_tests_username=$(get_database_name "$component")
+            export database_tests_username
             ;;
     esac
 
