@@ -95,7 +95,7 @@ final readonly class DataConverter
     /**
      * Converts PHP array to data for DataSource field types.
      *
-     * @param array<string, mixed> $phpData PHP data
+     * @param array<string, mixed> $phpData
      *
      * @return array<string, mixed>
      *

@@ -353,7 +353,7 @@ class RedisHandler extends BaseHandler
     /**
      * Acquires an emulated lock.
      *
-     * @param string $sessionID Session ID.
+     * @param string $sessionID
      *
      * @throws RedisException
      */

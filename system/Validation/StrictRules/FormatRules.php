@@ -42,7 +42,7 @@ class FormatRules
     /**
      * Alpha with spaces.
      *
-     * @param mixed $value Value.
+     * @param mixed $value
      *
      * @return bool True if alpha with spaces, else false.
      */

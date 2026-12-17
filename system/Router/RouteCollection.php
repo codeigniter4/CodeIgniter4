@@ -1787,7 +1787,7 @@ class RouteCollection implements RouteCollectionInterface
     }
 
     /**
-     * @param (Closure(mixed...): (ResponseInterface|string|void))|string $handler Handler
+     * @param (Closure(mixed...): (ResponseInterface|string|void))|string $handler
      *
      * @return string|null Controller classname
      */
