@@ -309,7 +309,7 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
      *
      * @return $this
      */
-    private function sendBodyByFilePath()
+    private function sendBodyByFilePath(): static
     {
         $splFileObject = $this->file->openFile('rb');
 
@@ -327,7 +327,7 @@ class DownloadResponse extends Response implements NonBufferedResponseInterface
      *
      * @return $this
      */
-    private function sendBodyByBinary()
+    private function sendBodyByBinary(): static
     {
         echo $this->binary;
 

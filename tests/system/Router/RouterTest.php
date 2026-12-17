@@ -1418,7 +1418,7 @@ final class RouterTest extends CIUnitTestCase
         $collection->resetRoutes();
         $collection->get(
             'invalid-attribute',
-            'Tests\Support\Router\Controllers\InvalidAttributeController::invalidMultipleFilters',
+            InvalidAttributeController::class . '::invalidMultipleFilters',
         );
 
         $router = new Router($collection, $this->request);
@@ -1441,7 +1441,7 @@ final class RouterTest extends CIUnitTestCase
         $collection->resetRoutes();
         $collection->get(
             'invalid-attribute',
-            'Tests\Support\Router\Controllers\InvalidAttributeController::invalidMultipleFilters',
+            InvalidAttributeController::class . '::invalidMultipleFilters',
         );
 
         $logger = $this->createMock(LoggerInterface::class);

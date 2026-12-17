@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\CodeQuality\Rector\BooleanNot\NegatedAndsToPositiveOrsRector;
-use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\CodeQuality\Rector\FuncCall\CompactToVariablesRector;
 use Rector\CodeQuality\Rector\Isset_\IssetOnPropertyObjectToPropertyExistsRector;
 use Rector\CodingStyle\Rector\ClassMethod\FuncGetArgsToVariadicParamRector;
@@ -22,14 +21,12 @@ use Rector\CodingStyle\Rector\FuncCall\VersionCompareFuncCallToConstantRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector;
-use Rector\DeadCode\Rector\MethodCall\RemoveNullArgOnNullDefaultParamRector;
 use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
-use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddKeysExistsAssertForKeyUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\NoSetupWithParentCallOverrideRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
@@ -84,7 +81,6 @@ return RectorConfig::configure()
         __DIR__ . '/tests/_support/View',
         __DIR__ . '/tests/system/View/Views',
 
-        YieldDataProviderRector::class,
         AddTypeToConstRector::class,
         NoSetupWithParentCallOverrideRector::class,
 
@@ -109,7 +105,12 @@ return RectorConfig::configure()
 
         UnderscoreToCamelCaseVariableNameRector::class => [
             // session handlers have the gc() method with underscored parameter `$max_lifetime`
-            __DIR__ . '/system/Session/Handlers',
+            __DIR__ . '/system/Session/Handlers/ArrayHandler.php',
+            __DIR__ . '/system/Session/Handlers/DatabaseHandler.php',
+            __DIR__ . '/system/Session/Handlers/Database/PostgreHandler.php',
+            __DIR__ . '/system/Session/Handlers/FileHandler.php',
+            __DIR__ . '/system/Session/Handlers/MemcachedHandler.php',
+            __DIR__ . '/system/Session/Handlers/RedisHandler.php',
             __DIR__ . '/tests/_support/Entity/CustomUser.php',
         ],
 
@@ -120,9 +121,13 @@ return RectorConfig::configure()
         // Handler strings with a leading backslash are absolute, `::class` drops the backslash.
         StringClassNameToClassConstantRector::class => [
             __DIR__ . '/tests/system/CodeIgniterTest.php',
-            __DIR__ . '/tests/system/Commands/Utilities/Routes',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/AutoRouteCollectorTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/AutoRouterImproved/AutoRouteCollectorTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/AutoRouterImproved/ControllerMethodReaderTest.php',
+            __DIR__ . '/tests/system/Commands/Utilities/Routes/ControllerMethodReaderTest.php',
             __DIR__ . '/tests/system/HomeTest.php',
-            __DIR__ . '/tests/system/Router',
+            __DIR__ . '/tests/system/Router/DefinedRouteCollectorTest.php',
+            __DIR__ . '/tests/system/Router/RouteCollectionTest.php',
             __DIR__ . '/tests/system/Test/FeatureTestTraitTest.php',
         ],
 
@@ -131,7 +136,6 @@ return RectorConfig::configure()
 
         // CPP of untyped properties may break code of extended classes
         ClassPropertyAssignToConstructorPromotionRector::class => [
-            __DIR__ . '/system/Database/BaseResult.php',
             __DIR__ . '/system/Database/RawSql.php',
             __DIR__ . '/system/Database/Exceptions/DatabaseException.php',
             __DIR__ . '/system/Debug/BaseExceptionHandler.php',
@@ -163,17 +167,9 @@ return RectorConfig::configure()
         // some tests extended by other tests
         FinalizeTestCaseClassRector::class,
 
-        RemoveNullArgOnNullDefaultParamRector::class => [
-            // skip form query usage, easier to read
-            __DIR__ . '/system/Model.php',
-            __DIR__ . '/tests/system/Database',
-            __DIR__ . '/tests/system/Models',
-        ],
-
         // to be applied in separate PRs to ease review
         NegatedAndsToPositiveOrsRector::class,
         SafeDeclareStrictTypesRector::class,
-        LocallyCalledStaticMethodToNonStaticRector::class,
     ])
     ->withImportNames()
     ->withRules([

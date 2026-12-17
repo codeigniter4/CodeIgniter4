@@ -18,6 +18,7 @@ use Config\Cookie as CookieConfig;
 use Config\Session as SessionConfig;
 use Override;
 use Psr\Log\LoggerAwareTrait;
+use SensitiveParameter;
 use SessionHandlerInterface;
 use SessionUpdateTimestampHandlerInterface;
 
@@ -135,7 +136,7 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
     }
 
     #[Override]
-    public function updateTimestamp(string $id, string $data): bool
+    public function updateTimestamp(#[SensitiveParameter] string $id, string $data): bool
     {
         return $this->write($id, $data);
     }
@@ -177,7 +178,7 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
      * (databases other than PostgreSQL and MySQL) to act as if they
      * do acquire a lock.
      */
-    protected function lockSession(string $sessionID): bool
+    protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $this->lock = true;
 

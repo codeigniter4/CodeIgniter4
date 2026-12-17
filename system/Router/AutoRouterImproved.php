@@ -382,10 +382,8 @@ final class AutoRouterImproved implements AutoRouterInterface
 
     /**
      * Get the directory path from the controller and set it to the property.
-     *
-     * @return void
      */
-    private function setDirectory()
+    private function setDirectory(): void
     {
         $segments = explode('\\', trim($this->controller, '\\'));
 

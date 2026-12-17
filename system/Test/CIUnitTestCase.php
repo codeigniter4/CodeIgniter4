@@ -425,17 +425,8 @@ abstract class CIUnitTestCase extends TestCase
      */
     public function assertEventTriggered(string $eventName): bool
     {
-        $found     = false;
-        $eventName = strtolower($eventName);
-
-        foreach (Events::getPerformanceLogs() as $log) {
-            if ($log['event'] !== $eventName) {
-                continue;
-            }
-
-            $found = true;
-            break;
-        }
+        $loggedNames = array_map(strtolower(...), array_column(Events::getPerformanceLogs(), 'event'));
+        $found       = in_array(strtolower($eventName), $loggedNames, true);
 
         $this->assertTrue($found);
 

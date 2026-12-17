@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Session\Handlers;
 
 use Override;
+use SensitiveParameter;
 
 /**
  * Session handler using static array for storage.
@@ -44,7 +45,7 @@ class ArrayHandler extends BaseHandler
      * @param string $id The session ID.
      */
     #[Override]
-    public function read($id): string
+    public function read(#[SensitiveParameter] $id): string
     {
         return '';
     }
@@ -56,13 +57,13 @@ class ArrayHandler extends BaseHandler
      * @param string $data The encoded session data.
      */
     #[Override]
-    public function write($id, $data): bool
+    public function write(#[SensitiveParameter] $id, $data): bool
     {
         return true;
     }
 
     #[Override]
-    public function validateId(string $id): bool
+    public function validateId(#[SensitiveParameter] string $id): bool
     {
         // No session ID persists beyond the current request.
         return false;
@@ -83,7 +84,7 @@ class ArrayHandler extends BaseHandler
      * @param string $id The session ID being destroyed.
      */
     #[Override]
-    public function destroy($id): bool
+    public function destroy(#[SensitiveParameter] $id): bool
     {
         return true;
     }

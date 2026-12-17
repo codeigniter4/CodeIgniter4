@@ -31,10 +31,6 @@ final class CodeIgniterRuleCustomisationPolicy implements RuleCustomisationPolic
     public function getRuleCustomisers(): array
     {
         return [
-            'declare_strict_types' => fn (SplFileInfo $file): bool => ! $this->endsWith(
-                $file,
-                '/tests/system/Debug/ExceptionsTest.php',
-            ),
             'native_function_casing' => fn (SplFileInfo $file): bool => ! $this->endsWith(
                 $file,
                 '/tests/system/Database/Live/PreparedQueryTest.php',

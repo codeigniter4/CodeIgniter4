@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This file is part of CodeIgniter 4 framework.
  *
@@ -69,7 +71,8 @@ final class ExceptionsTest extends CIUnitTestCase
         $this->exception->initialize();
 
         try {
-            $result = str_contains('foobar', null); // @phpstan-ignore argument.type (Needed for testing)
+            // Called via array_map() so that null is coerced despite strict_types (a direct call would throw a TypeError).
+            $result = array_map(str_contains(...), ['foobar'], [null]); // @phpstan-ignore argument.type (Needed for testing)
             $this->assertLogContains('error', '[DEPRECATED] str_contains(): ');
         } catch (ErrorException) {
             $this->fail('The catch block should not be reached.');

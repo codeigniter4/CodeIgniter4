@@ -19,6 +19,7 @@ use CodeIgniter\Session\PersistsConnection;
 use Config\Session as SessionConfig;
 use Memcached;
 use Override;
+use SensitiveParameter;
 
 /**
  * Session handler using Memcached for persistence.
@@ -163,7 +164,7 @@ class MemcachedHandler extends BaseHandler
      * @param string $id The session ID.
      */
     #[Override]
-    public function read($id): false|string
+    public function read(#[SensitiveParameter] $id): false|string
     {
         if (isset($this->memcached) && $this->lockSession($id)) {
             $this->sessionID ??= $id;
@@ -185,7 +186,7 @@ class MemcachedHandler extends BaseHandler
      * @param string $data The encoded session data.
      */
     #[Override]
-    public function write($id, $data): bool
+    public function write(#[SensitiveParameter] $id, $data): bool
     {
         if (! isset($this->memcached)) {
             return false;
@@ -220,7 +221,7 @@ class MemcachedHandler extends BaseHandler
     }
 
     #[Override]
-    public function validateId(string $id): bool
+    public function validateId(#[SensitiveParameter] string $id): bool
     {
         if (! isset($this->memcached)) {
             return false;
@@ -250,7 +251,7 @@ class MemcachedHandler extends BaseHandler
      * @param string $id The session ID being destroyed.
      */
     #[Override]
-    public function destroy($id): bool
+    public function destroy(#[SensitiveParameter] $id): bool
     {
         if (isset($this->memcached, $this->lockKey)) {
             $this->memcached->delete($this->keyPrefix . $id);
@@ -279,7 +280,7 @@ class MemcachedHandler extends BaseHandler
      * @param string $sessionID Session ID.
      */
     #[Override]
-    protected function lockSession(string $sessionID): bool
+    protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $lockKey = $this->keyPrefix . $sessionID . ':lock';
 

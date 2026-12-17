@@ -15,6 +15,7 @@ namespace CodeIgniter\Session\Handlers\Database;
 
 use CodeIgniter\Session\Handlers\DatabaseHandler;
 use Override;
+use SensitiveParameter;
 
 /**
  * Session handler for MySQLi
@@ -25,7 +26,7 @@ class MySQLiHandler extends DatabaseHandler
      * Lock the session.
      */
     #[Override]
-    protected function lockSession(string $sessionID): bool
+    protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $arg = md5($sessionID . ($this->matchIP ? '_' . $this->ipAddress : ''));
         if ($this->db->query("SELECT GET_LOCK('{$arg}', 300) AS ci_session_lock")->getRow()->ci_session_lock) {

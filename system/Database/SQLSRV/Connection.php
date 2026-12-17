@@ -17,6 +17,7 @@ use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\TableName;
 use Override;
+use SensitiveParameter;
 use stdClass;
 
 /**
@@ -176,7 +177,7 @@ class Connection extends BaseConnection
     /**
      * Class constructor
      */
-    public function __construct(array $params)
+    public function __construct(#[SensitiveParameter] array $params)
     {
         parent::__construct($params);
 

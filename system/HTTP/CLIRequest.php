@@ -333,7 +333,7 @@ class CLIRequest extends Request
      *
      * @return ($index is string ? null : array{})
      */
-    private function returnNullOrEmptyArray($index)
+    private function returnNullOrEmptyArray(mixed $index): ?array
     {
         return ($index === null || is_array($index)) ? [] : null;
     }

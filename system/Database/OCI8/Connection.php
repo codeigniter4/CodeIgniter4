@@ -395,9 +395,16 @@ class Connection extends BaseConnection
             $tableName = $this->escape(strtoupper($this->DBPrefix . $table));
         }
 
-        return 'SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS
-			WHERE UPPER(OWNER) = ' . $this->escape(strtoupper($owner)) . '
-				AND UPPER(TABLE_NAME) = ' . $tableName;
+        return sprintf(
+            <<<'SQL'
+                SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS
+                WHERE UPPER(OWNER) = %s
+                    AND UPPER(TABLE_NAME) = %s
+                ORDER BY COLUMN_ID
+                SQL,
+            $this->escape(strtoupper($owner)),
+            $tableName,
+        );
     }
 
     /**
@@ -412,10 +419,17 @@ class Connection extends BaseConnection
             $owner = $this->username;
         }
 
-        $sql = 'SELECT COLUMN_NAME, DATA_TYPE, CHAR_LENGTH, DATA_PRECISION, DATA_LENGTH, DATA_DEFAULT, NULLABLE
-			FROM ALL_TAB_COLUMNS
-			WHERE UPPER(OWNER) = ' . $this->escape(strtoupper($owner)) . '
-				AND UPPER(TABLE_NAME) = ' . $this->escape(strtoupper($table));
+        $sql = sprintf(
+            <<<'SQL'
+                SELECT COLUMN_NAME, DATA_TYPE, CHAR_LENGTH, DATA_PRECISION, DATA_LENGTH, DATA_DEFAULT, NULLABLE
+                FROM ALL_TAB_COLUMNS
+                WHERE UPPER(OWNER) = %s
+                    AND UPPER(TABLE_NAME) = %s
+                ORDER BY COLUMN_ID
+                SQL,
+            $this->escape(strtoupper($owner)),
+            $this->escape(strtoupper($table)),
+        );
 
         if (($query = $this->query($sql)) === false) {
             throw new DatabaseException(lang('Database.failGetFieldData'));

@@ -20,6 +20,7 @@ use CodeIgniter\Config\DotEnv;
 use CodeIgniter\Encryption\Encryption;
 use Config\Paths;
 use Override;
+use SensitiveParameter;
 
 /**
  * Generates a new encryption key and writes it in an `.env` file.
@@ -168,7 +169,7 @@ class GenerateKey extends AbstractCommand
      * Writes the new encryption key to .env file. The caller is responsible
      * for ensuring at least one of `$envFile` or `$baseEnv` exists.
      */
-    private function writeNewEncryptionKeyToFile(string $newKey, string $envFile, string $baseEnv): bool
+    private function writeNewEncryptionKeyToFile(#[SensitiveParameter] string $newKey, string $envFile, string $baseEnv): bool
     {
         if (! is_file($envFile)) {
             copy($baseEnv, $envFile);

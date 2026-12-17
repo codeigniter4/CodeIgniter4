@@ -495,7 +495,7 @@ class Validation implements ValidationInterface
     /**
      * @param Closure(mixed, array<array-key, mixed>=, string|null=, string|null=): (bool|string) $rule
      */
-    private function isClosure($rule): bool
+    private function isClosure(mixed $rule): bool
     {
         return $rule instanceof Closure;
     }

@@ -15,6 +15,7 @@ namespace CodeIgniter\Encryption;
 
 use CodeIgniter\Encryption\Exceptions\EncryptionException;
 use Config\Encryption as EncryptionConfig;
+use SensitiveParameter;
 
 /**
  * CodeIgniter Encryption Manager
@@ -85,7 +86,7 @@ class Encryption
     /**
      * @throws EncryptionException
      */
-    public function __construct(?EncryptionConfig $config = null)
+    public function __construct(#[SensitiveParameter] ?EncryptionConfig $config = null)
     {
         $config ??= new EncryptionConfig();
 
@@ -111,7 +112,7 @@ class Encryption
      *
      * @throws EncryptionException
      */
-    public function initialize(?EncryptionConfig $config = null)
+    public function initialize(#[SensitiveParameter] ?EncryptionConfig $config = null)
     {
         if ($config instanceof EncryptionConfig) {
             $this->key    = $config->key;

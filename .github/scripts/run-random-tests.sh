@@ -452,6 +452,40 @@ read_components() {
 }
 
 ################################################################################
+# DATABASE ISOLATION
+################################################################################
+
+get_database_name() {
+    local name
+    name="test_$(echo "$1" | tr '[:upper:]-' '[:lower:]_')"
+
+    if [[ "${DB:-SQLite3}" == "SQLite3" ]]; then
+        name+=".db"
+    fi
+
+    echo "$name"
+}
+
+create_database() {
+    local name=$1
+
+    case "${DB:-SQLite3}" in
+        MySQLi)
+            mysql --protocol=tcp -h 127.0.0.1 -u root -e "CREATE DATABASE IF NOT EXISTS ${name}"
+            ;;
+        Postgre)
+            local exists
+            exists=$(PGPASSWORD=postgres psql -h localhost -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '${name}'") || return 1
+            [[ "$exists" == "1" ]] || PGPASSWORD=postgres createdb -h localhost -U postgres "$name"
+            ;;
+        SQLSRV)
+            sqlcmd -b -S 127.0.0.1 -U sa -P '1Secure*Password1' -N -C \
+                -Q "IF DB_ID('${name}') IS NULL CREATE DATABASE ${name} COLLATE Latin1_General_100_CS_AS_SC_UTF8"
+            ;;
+    esac
+}
+
+################################################################################
 # TEST EXECUTION
 ################################################################################
 
@@ -469,6 +503,13 @@ run_component_tests() {
     start_time=$(date +%s%N)
 
     print_debug "Running tests for: $component"
+
+    case "${DB:-SQLite3}" in
+        MySQLi | Postgre | SQLSRV | SQLite3)
+            database_tests_database=$(get_database_name "$component")
+            export database_tests_database
+            ;;
+    esac
 
     if [[ ! -d "$test_dir" ]]; then
         local elapsed=$((($(date +%s%N) - $start_time) / 1000000))
@@ -918,6 +959,11 @@ main() {
         fi
 
         for next_component in "${components_array[@]}"; do
+            if ! create_database "$(get_database_name "$next_component")"; then
+                print_error "Could not create the database for component: $next_component"
+                exit 1
+            fi
+
             spawn_limited_job "$next_component"
         done
 

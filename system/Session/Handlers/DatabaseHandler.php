@@ -19,6 +19,7 @@ use CodeIgniter\Session\Exceptions\SessionException;
 use Config\Database;
 use Config\Session as SessionConfig;
 use Override;
+use SensitiveParameter;
 
 /**
  * Base database session handler.
@@ -110,7 +111,7 @@ class DatabaseHandler extends BaseHandler
      * @param string $id The session ID
      */
     #[Override]
-    public function read($id): false|string
+    public function read(#[SensitiveParameter] $id): false|string
     {
         if ($this->lockSession($id) === false) {
             $this->fingerprint = md5('');
@@ -149,7 +150,7 @@ class DatabaseHandler extends BaseHandler
     }
 
     #[Override]
-    public function validateId(string $id): bool
+    public function validateId(#[SensitiveParameter] string $id): bool
     {
         $builder = $this->db->table($this->table)->where('id', $this->idPrefix . $id);
 
@@ -189,7 +190,7 @@ class DatabaseHandler extends BaseHandler
      * @param string $data The encoded session data.
      */
     #[Override]
-    public function write($id, $data): bool
+    public function write(#[SensitiveParameter] $id, $data): bool
     {
         if ($this->lock === false) {
             return $this->fail();
@@ -261,7 +262,7 @@ class DatabaseHandler extends BaseHandler
      * @param string $id The session ID being destroyed.
      */
     #[Override]
-    public function destroy($id): bool
+    public function destroy(#[SensitiveParameter] $id): bool
     {
         if ($this->lock) {
             $builder = $this->db->table($this->table)->where('id', $this->idPrefix . $id);

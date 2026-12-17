@@ -137,7 +137,7 @@ class SodiumHandler extends BaseHandler
      *
      * @deprecated 4.7.0 No longer used.
      */
-    protected function parseParams($params)
+    protected function parseParams(#[SensitiveParameter] $params)
     {
         if ($params === null) {
             return;

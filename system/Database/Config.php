@@ -16,6 +16,7 @@ namespace CodeIgniter\Database;
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use Config\Database as DbConfig;
+use SensitiveParameter;
 use Throwable;
 
 class Config extends BaseConfig
@@ -45,7 +46,7 @@ class Config extends BaseConfig
      *
      * @return BaseConnection
      */
-    public static function connect($group = null, bool $getShared = true)
+    public static function connect(#[SensitiveParameter] $group = null, bool $getShared = true)
     {
         // If a DB connection is passed in, just pass it back
         if ($group instanceof BaseConnection) {

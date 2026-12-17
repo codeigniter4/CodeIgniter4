@@ -17,6 +17,7 @@ use CodeIgniter\I18n\Time;
 use CodeIgniter\Session\Exceptions\SessionException;
 use Config\Session as SessionConfig;
 use Override;
+use SensitiveParameter;
 
 /**
  * Session handler using file system for storage.
@@ -116,7 +117,7 @@ class FileHandler extends BaseHandler
      * @param string $id The session ID.
      */
     #[Override]
-    public function read($id): false|string
+    public function read(#[SensitiveParameter] $id): false|string
     {
         // This might seem weird, but PHP 5.6 introduced session_reset(),
         // which re-reads session data
@@ -170,7 +171,7 @@ class FileHandler extends BaseHandler
      * @param string $data The encoded session data.
      */
     #[Override]
-    public function write($id, $data): bool
+    public function write(#[SensitiveParameter] $id, $data): bool
     {
         // If the two IDs don't match, we have a session_regenerate_id() call
         if ($id !== $this->sessionID) {
@@ -213,7 +214,7 @@ class FileHandler extends BaseHandler
     }
 
     #[Override]
-    public function validateId(string $id): bool
+    public function validateId(#[SensitiveParameter] string $id): bool
     {
         return $this->filePath !== null
             && preg_match('#\A' . $this->sessionIDRegex . '\z#', $id) === 1
@@ -243,7 +244,7 @@ class FileHandler extends BaseHandler
      * @param string $id The session ID being destroyed.
      */
     #[Override]
-    public function destroy($id): bool
+    public function destroy(#[SensitiveParameter] $id): bool
     {
         if ($this->close()) {
             return is_file($this->filePath . $id)

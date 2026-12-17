@@ -20,6 +20,7 @@ use Config\Session as SessionConfig;
 use Override;
 use Redis;
 use RedisException;
+use SensitiveParameter;
 
 /**
  * Session handler using Redis for persistence.
@@ -228,7 +229,7 @@ class RedisHandler extends BaseHandler
      * @throws RedisException
      */
     #[Override]
-    public function read($id): false|string
+    public function read(#[SensitiveParameter] $id): false|string
     {
         if (isset($this->redis) && $this->lockSession($id)) {
             $this->sessionID ??= $id;
@@ -258,7 +259,7 @@ class RedisHandler extends BaseHandler
      * @throws RedisException
      */
     #[Override]
-    public function write($id, $data): bool
+    public function write(#[SensitiveParameter] $id, $data): bool
     {
         if (! isset($this->redis)) {
             return false;
@@ -294,7 +295,7 @@ class RedisHandler extends BaseHandler
     }
 
     #[Override]
-    public function validateId(string $id): bool
+    public function validateId(#[SensitiveParameter] string $id): bool
     {
         return isset($this->redis) && $this->redis->exists($this->keyPrefix . $id) > 0;
     }
@@ -330,7 +331,7 @@ class RedisHandler extends BaseHandler
      * @throws RedisException
      */
     #[Override]
-    public function destroy($id): bool
+    public function destroy(#[SensitiveParameter] $id): bool
     {
         if (isset($this->redis, $this->lockKey)) {
             if (($result = $this->redis->del($this->keyPrefix . $id)) !== 1) {
@@ -365,7 +366,7 @@ class RedisHandler extends BaseHandler
      * @throws RedisException
      */
     #[Override]
-    protected function lockSession(string $sessionID): bool
+    protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $lockKey = $this->keyPrefix . $sessionID . ':lock';
 

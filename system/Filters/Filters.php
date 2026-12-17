@@ -156,10 +156,8 @@ class Filters
 
     /**
      * @param list<array{0: class-string, 1: list<string>}> $filterClassList [[classname, arguments], ...]
-     *
-     * @return RequestInterface|ResponseInterface|string
      */
-    private function runBefore(array $filterClassList)
+    private function runBefore(array $filterClassList): RequestInterface|ResponseInterface|string
     {
         foreach ($filterClassList as $filterClassInfo) {
             $className = $filterClassInfo[0];
@@ -751,7 +749,7 @@ class Filters
      *
      * @return bool True if any of the paths apply to the URI
      */
-    private function pathApplies(string $uri, $paths): bool
+    private function pathApplies(string $uri, array|string $paths): bool
     {
         // empty path matches all
         if ($paths === '' || $paths === []) {
@@ -774,7 +772,7 @@ class Filters
      *
      * @return bool True if the URI matches except paths.
      */
-    private function checkExcept(string $uri, $paths): bool
+    private function checkExcept(string $uri, array|string $paths): bool
     {
         // empty array does not match anything
         if ($paths === []) {
