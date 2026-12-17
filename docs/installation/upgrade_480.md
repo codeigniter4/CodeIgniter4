@@ -211,6 +211,16 @@ CLI error output and logs now show bounded array previews. Formatted traces disp
 
 ## Breaking Enhancements
 
+### ConnectionInterface Methods
+
+`CodeIgniter\Database\ConnectionInterface` now requires the `afterCommit()`, `afterRollback()`, `getFieldData()`, `getLastException()`, `insertID()`, `inTransaction()`, `protectIdentifiers()`, and `transaction()` methods. If your application implements the interface without extending `BaseConnection`, add these methods to your class.
+
+The following methods also have native return types now. A class that implements the interface, or that overrides these methods of `BaseConnection`, must declare compatible types:
+
+- `protectIdentifiers(): array|string`
+- `getFieldData(): array`
+- `insertID(): int|string` (a narrower `int` is also compatible)
+
 ### Custom Validation Rules
 
 The validator now handles [`permit_null`](../libraries/validation.md#allowing-null-values) before calling custom rules. If your application uses a custom rule named `permit_null`, rename it and update its references in validation rules and error messages to keep your existing behavior.

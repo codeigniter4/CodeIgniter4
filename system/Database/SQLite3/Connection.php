@@ -502,9 +502,6 @@ class Connection extends BaseConnection
         ];
     }
 
-    /**
-     * Insert ID
-     */
     #[Override]
     public function insertID(): int
     {

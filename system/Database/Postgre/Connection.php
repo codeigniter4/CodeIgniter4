@@ -647,11 +647,8 @@ class Connection extends BaseConnection
         ];
     }
 
-    /**
-     * @return int|string
-     */
     #[Override]
-    public function insertID()
+    public function insertID(): int|string
     {
         $v = pg_version($this->connID);
         // 'server' key is only available since PostgreSQL 7.4
@@ -675,7 +672,9 @@ class Connection extends BaseConnection
 
             $sql = 'SELECT CURRVAL(' . $this->escape($seq) . ') AS ins_id';
         } else {
-            return pg_last_oid($this->resultID);
+            $oid = pg_last_oid($this->resultID);
+
+            return $oid === false ? 0 : $oid;
         }
 
         $query = $this->query($sql);
