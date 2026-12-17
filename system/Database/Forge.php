@@ -188,8 +188,6 @@ class Forge
     protected $fkAllowActions = ['CASCADE', 'SET NULL', 'NO ACTION', 'RESTRICT', 'SET DEFAULT'];
 
     /**
-     * Constructor.
-     *
      * @param TDb $db
      */
     public function __construct(BaseConnection $db)

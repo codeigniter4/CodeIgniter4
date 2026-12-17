@@ -14,8 +14,6 @@ declare(strict_types=1);
 namespace CodeIgniter\Validation;
 
 /**
- * Class CreditCardRules
- *
  * Provides validation methods for common credit-card inputs.
  *
  * @see http://en.wikipedia.org/wiki/Credit_card_number

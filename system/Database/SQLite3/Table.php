@@ -74,9 +74,6 @@ class Table
      */
     protected $forge;
 
-    /**
-     * Table constructor.
-     */
     public function __construct(Connection $db, Forge $forge)
     {
         $this->db    = $db;

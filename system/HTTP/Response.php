@@ -140,8 +140,6 @@ class Response extends Message implements ResponseInterface
     protected $pretend = false;
 
     /**
-     * Constructor
-     *
      * @param App $config
      *
      * @todo Recommend removing reliance on config injection

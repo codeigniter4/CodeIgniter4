@@ -18,8 +18,6 @@ use Faker\Generator;
 use ReflectionException;
 
 /**
- * FabricatorModel
- *
  * An interface defining the required methods and properties
  * needed for a model to qualify for use with the Fabricator class.
  * While interfaces cannot enforce properties, the following

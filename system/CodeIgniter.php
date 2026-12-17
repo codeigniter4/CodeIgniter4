@@ -165,9 +165,6 @@ class CodeIgniter
      */
     protected ResponseCache $pageCache;
 
-    /**
-     * Constructor.
-     */
     public function __construct(App $config)
     {
         $this->startTime = microtime(true);

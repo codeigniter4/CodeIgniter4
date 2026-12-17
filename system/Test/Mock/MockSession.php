@@ -18,8 +18,6 @@ use CodeIgniter\I18n\Time;
 use CodeIgniter\Session\Session;
 
 /**
- * Class MockSession
- *
  * Provides a safe way to test the Session class itself,
  * that doesn't interact with the session or cookies at all.
  */

@@ -249,8 +249,6 @@ class URI implements Stringable
     }
 
     /**
-     * Constructor.
-     *
      * @param string|null $uri The URI to parse.
      *
      * @throws HTTPException

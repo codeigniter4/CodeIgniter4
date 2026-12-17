@@ -16,8 +16,6 @@ namespace CodeIgniter\Debug;
 use CodeIgniter\Exceptions\RuntimeException;
 
 /**
- * Class Timer
- *
  * Provides a simple way to measure the amount of time
  * that elapses between two points.
  */

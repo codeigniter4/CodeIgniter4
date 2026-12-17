@@ -64,8 +64,6 @@ trait TimeTrait
     // --------------------------------------------------------------------
 
     /**
-     * Time constructor.
-     *
      * @param DateTimeZone|string|null $timezone
      *
      * @throws Exception

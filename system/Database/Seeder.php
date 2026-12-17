@@ -19,9 +19,6 @@ use Config\Database;
 use Faker\Factory;
 use Faker\Generator;
 
-/**
- * Class Seeder
- */
 class Seeder
 {
     /**
@@ -73,9 +70,6 @@ class Seeder
      */
     private static ?Generator $faker = null;
 
-    /**
-     * Seeder constructor.
-     */
     public function __construct(Database $config, ?BaseConnection $db = null)
     {
         $this->seedPath = $config->filesPath;

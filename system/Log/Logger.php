@@ -114,8 +114,6 @@ class Logger implements LoggerInterface
     protected $cacheLogs = false;
 
     /**
-     * Constructor.
-     *
      * @param \Config\Logger $config
      *
      * @throws RuntimeException

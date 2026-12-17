@@ -129,8 +129,6 @@ abstract class BaseHandler implements ImageHandlerInterface
     protected $resource;
 
     /**
-     * Constructor.
-     *
      * @param Images|null $config
      */
     public function __construct($config = null)

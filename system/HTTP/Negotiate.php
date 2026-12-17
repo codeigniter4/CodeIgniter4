@@ -17,8 +17,6 @@ use CodeIgniter\HTTP\Exceptions\HTTPException;
 use Config\Feature;
 
 /**
- * Class Negotiate
- *
  * Provides methods to negotiate with the HTTP headers to determine the best
  * type match between what the application supports and what the requesting
  * server wants.
@@ -34,9 +32,6 @@ class Negotiate
      */
     protected $request;
 
-    /**
-     * Constructor
-     */
     public function __construct(?RequestInterface $request = null)
     {
         if ($request instanceof RequestInterface) {

@@ -15,9 +15,6 @@ namespace CodeIgniter\Events;
 
 use Config\Modules;
 
-/**
- * Events
- */
 class Events
 {
     public const PRIORITY_LOW    = 200;

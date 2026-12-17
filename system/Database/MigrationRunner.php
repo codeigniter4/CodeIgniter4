@@ -23,9 +23,6 @@ use Config\Database;
 use Config\Migrations as MigrationsConfig;
 use stdClass;
 
-/**
- * Class MigrationRunner
- */
 class MigrationRunner
 {
     /**

@@ -21,9 +21,6 @@ use Config\Feature;
 use Config\Filters as FiltersConfig;
 use Config\Modules;
 
-/**
- * Filters
- */
 class Filters
 {
     /**
@@ -143,8 +140,6 @@ class Filters
     protected $argumentsClass = [];
 
     /**
-     * Constructor.
-     *
      * @param FiltersConfig $config
      * @param Modules|null  $modules Deprecated. Only used by the deprecated auto-discovery of Filters.
      */

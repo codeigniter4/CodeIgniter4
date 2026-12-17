@@ -16,9 +16,6 @@ namespace CodeIgniter\Format\Exceptions;
 use CodeIgniter\Exceptions\DebugTraceableTrait;
 use CodeIgniter\Exceptions\RuntimeException;
 
-/**
- * FormatException
- */
 class FormatException extends RuntimeException
 {
     use DebugTraceableTrait;

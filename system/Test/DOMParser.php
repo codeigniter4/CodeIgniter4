@@ -32,8 +32,6 @@ class DOMParser
     protected $dom;
 
     /**
-     * Constructor.
-     *
      * @throws BadMethodCallException
      */
     public function __construct()

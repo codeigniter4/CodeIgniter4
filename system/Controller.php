@@ -69,8 +69,6 @@ class Controller
     protected $validator;
 
     /**
-     * Constructor.
-     *
      * @param CLIRequest|IncomingRequest $request
      *
      * @return void

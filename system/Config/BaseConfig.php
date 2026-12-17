@@ -20,8 +20,6 @@ use ReflectionClass;
 use ReflectionException;
 
 /**
- * Class BaseConfig
- *
  * Not intended to be used on its own, this class will attempt to
  * automatically populate the child class' properties with values
  * from the environment.

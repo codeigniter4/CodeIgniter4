@@ -99,8 +99,6 @@ class UserAgent implements Stringable
     protected $referrer;
 
     /**
-     * Constructor
-     *
      * Sets the User Agent and runs the compilation routine
      */
     public function __construct(?UserAgents $config = null)

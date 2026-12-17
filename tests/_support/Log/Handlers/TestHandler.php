@@ -17,8 +17,6 @@ use CodeIgniter\I18n\Time;
 use CodeIgniter\Log\Handlers\FileHandler;
 
 /**
- * Class TestHandler
- *
  * A simple LogHandler that stores the logs in memory.
  * Only used for testing purposes.
  */

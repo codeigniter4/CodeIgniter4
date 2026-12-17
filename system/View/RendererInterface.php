@@ -14,8 +14,6 @@ declare(strict_types=1);
 namespace CodeIgniter\View;
 
 /**
- * Interface RendererInterface
- *
  * The interface used for displaying Views and/or theme files.
  */
 interface RendererInterface

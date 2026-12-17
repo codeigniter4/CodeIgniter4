@@ -135,8 +135,6 @@ class AutoloadConfig
     protected $coreFiles = [];
 
     /**
-     * Constructor.
-     *
      * Merge the built-in and developer-configured psr4 and classmap,
      * with preference to the developer ones.
      */

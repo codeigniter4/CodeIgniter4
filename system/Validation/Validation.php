@@ -105,8 +105,6 @@ class Validation implements ValidationInterface
     protected $view;
 
     /**
-     * Validation constructor.
-     *
      * @param object{ruleSets: list<class-string>} $config
      */
     public function __construct($config, RendererInterface $view)
