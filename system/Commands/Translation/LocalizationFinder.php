@@ -208,11 +208,9 @@ class LocalizationFinder extends BaseCommand
     }
 
     /**
-     * @param SplFileInfo|string $file
-     *
      * @return array{foundLanguageKeys: array<string, array<string, string>>, badLanguageKeys: array<int, array<int, string>>}
      */
-    private function findTranslationsInFile($file): array
+    private function findTranslationsInFile(SplFileInfo|string $file): array
     {
         $foundLanguageKeys = [];
         $badLanguageKeys   = [];

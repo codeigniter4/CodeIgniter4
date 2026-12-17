@@ -119,10 +119,8 @@ class Connection extends BaseConnection
 
     /**
      * Converts the DSN with semicolon syntax.
-     *
-     * @return void
      */
-    private function convertDSN()
+    private function convertDSN(): void
     {
         // Strip pgsql
         $this->DSN = mb_substr($this->DSN, 6);

@@ -185,7 +185,7 @@ class Rules
      *
      * @return array{0: BaseBuilder, 1: string|null, 2: string|null}
      */
-    private function prepareUniqueQuery($value, string $field, array $data): array
+    private function prepareUniqueQuery(mixed $value, string $field, array $data): array
     {
         if (! is_string($value) && $value !== null) {
             $value = (string) $value;
@@ -478,10 +478,8 @@ class Rules
     /**
      * Whether the value counts as blank for the `required_with` and
      * `required_without` rules.
-     *
-     * @param mixed $value
      */
-    private function isBlank($value): bool
+    private function isBlank(mixed $value): bool
     {
         return in_array($value, [null, false, 0, 0.0, '', '0', []], true);
     }

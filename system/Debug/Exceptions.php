@@ -429,7 +429,7 @@ class Exceptions
      *
      * @deprecated 4.4.0 No longer used. Moved to BaseExceptionHandler.
      */
-    private function maskData($args, array $keysToMask, string $path = '')
+    private function maskData(mixed $args, array $keysToMask, string $path = ''): mixed
     {
         foreach ($keysToMask as $keyToMask) {
             $explode = explode('/', $keyToMask);
