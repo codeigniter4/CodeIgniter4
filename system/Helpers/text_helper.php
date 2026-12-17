@@ -436,6 +436,8 @@ if (! function_exists('ellipsize')) {
         // Strip tags
         $str = trim(strip_tags($str));
 
+        $maxLength = max(0, $maxLength);
+
         // Is the string long enough to ellipsize?
         if (mb_strlen($str) <= $maxLength) {
             return $str;
