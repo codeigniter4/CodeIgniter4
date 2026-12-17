@@ -135,11 +135,9 @@ class Connection extends BaseConnection
 
     /**
      * Connect to the database.
-     *
-     * @return false|PgSqlConnection
      */
     #[Override]
-    public function connect(bool $persistent = false)
+    public function connect(bool $persistent = false): false|PgSqlConnection
     {
         if ($this->DSN === null || $this->DSN === '') {
             $this->buildDSN();
@@ -272,11 +270,9 @@ class Connection extends BaseConnection
 
     /**
      * Executes the query against the database.
-     *
-     * @return false|PgSqlResult
      */
     #[Override]
-    protected function execute(string $sql)
+    protected function execute(string $sql): false|PgSqlResult
     {
         $this->lastFailedResult = null;
 
