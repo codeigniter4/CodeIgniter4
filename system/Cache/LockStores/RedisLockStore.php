@@ -18,11 +18,11 @@ use CodeIgniter\Cache\LockStoreInterface;
 use Override;
 use Redis;
 
-class RedisLockStore implements LockStoreInterface
+final readonly class RedisLockStore implements LockStoreInterface
 {
     public function __construct(
-        private readonly Redis $redis,
-        private readonly string $prefix = '',
+        private Redis $redis,
+        private string $prefix = '',
     ) {
     }
 

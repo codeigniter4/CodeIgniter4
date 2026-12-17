@@ -23,7 +23,7 @@ use stdClass;
  *
  * @extends BaseCast<array<array-key, mixed>|stdClass|null, string|null>
  */
-class EncryptedJsonCast extends BaseCast
+final class EncryptedJsonCast extends BaseCast
 {
     /**
      * @return array<array-key, mixed>|stdClass|null

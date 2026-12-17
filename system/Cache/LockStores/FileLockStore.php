@@ -19,12 +19,12 @@ use CodeIgniter\I18n\Time;
 use Override;
 use Throwable;
 
-class FileLockStore implements LockStoreInterface
+final readonly class FileLockStore implements LockStoreInterface
 {
     public function __construct(
-        private readonly string $path,
-        private readonly int $mode,
-        private readonly string $prefix = '',
+        private string $path,
+        private int $mode,
+        private string $prefix = '',
     ) {
     }
 

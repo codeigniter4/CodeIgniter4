@@ -19,9 +19,9 @@ use Override;
 use Predis\Client;
 use Predis\Response\Status;
 
-class PredisLockStore implements LockStoreInterface
+final readonly class PredisLockStore implements LockStoreInterface
 {
-    public function __construct(private readonly Client $redis)
+    public function __construct(private Client $redis)
     {
     }
 

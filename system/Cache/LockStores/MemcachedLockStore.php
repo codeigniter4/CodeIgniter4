@@ -18,13 +18,13 @@ use CodeIgniter\Cache\LockStoreInterface;
 use Memcached;
 use Override;
 
-class MemcachedLockStore implements LockStoreInterface
+final readonly class MemcachedLockStore implements LockStoreInterface
 {
     private const RELEASE_TTL = 2;
 
     public function __construct(
-        private readonly Memcached $memcached,
-        private readonly string $prefix = '',
+        private Memcached $memcached,
+        private string $prefix = '',
     ) {
     }
 
