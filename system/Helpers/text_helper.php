@@ -93,40 +93,49 @@ if (! function_exists('ascii_to_entities')) {
      */
     function ascii_to_entities(string $str): string
     {
-        $out = '';
+        $out   = '';
+        $count = 1;
+        $temp  = [];
 
-        for ($i = 0, $s = strlen($str) - 1, $count = 1, $temp = []; $i <= $s; $i++) {
+        for ($i = 0, $s = strlen($str); $i < $s; $i++) {
             $ordinal = ord($str[$i]);
 
-            if ($ordinal < 128) {
-                /*
-                  If the $temp array has a value but we have moved on, then it seems only
-                  fair that we output that entity and restart $temp before continuing.
-                 */
-                if (count($temp) === 1) {
-                    $out .= '&#' . array_shift($temp) . ';';
-                    $count = 1;
-                }
-
-                $out .= $str[$i];
-            } else {
-                if ($temp === []) {
-                    $count = ($ordinal < 224) ? 2 : 3;
-                }
-
-                $temp[] = $ordinal;
-
-                if (count($temp) === $count) {
-                    $number = ($count === 3) ? (($temp[0] % 16) * 4096) + (($temp[1] % 64) * 64) + ($temp[2] % 64) : (($temp[0] % 32) * 64) + ($temp[1] % 64);
-                    $out .= '&#' . $number . ';';
-                    $count = 1;
-                    $temp  = [];
-                }
-                // If this is the last iteration, just output whatever we have
-                elseif ($i === $s) {
-                    $out .= '&#' . implode(';', $temp) . ';';
-                }
+            // If the $temp array has values but we have moved on, then it seems only
+            // fair that we output those entities and restart $temp before continuing.
+            if ($temp !== [] && ($ordinal < 128 || $ordinal >= 192)) {
+                $out .= '&#' . implode(';&#', $temp) . ';';
+                $temp = [];
             }
+
+            if ($ordinal < 128) {
+                $out .= $str[$i];
+
+                continue;
+            }
+
+            if ($temp === []) {
+                $count = match (true) {
+                    $ordinal < 224 => 2,
+                    $ordinal < 240 => 3,
+                    default        => 4,
+                };
+            }
+
+            $temp[] = $ordinal;
+
+            if (count($temp) === $count) {
+                $number = match ($count) {
+                    4       => (($temp[0] % 8) * 262144) + (($temp[1] % 64) * 4096) + (($temp[2] % 64) * 64) + ($temp[3] % 64),
+                    3       => (($temp[0] % 16) * 4096) + (($temp[1] % 64) * 64) + ($temp[2] % 64),
+                    default => (($temp[0] % 32) * 64) + ($temp[1] % 64),
+                };
+                $out .= '&#' . $number . ';';
+                $temp = [];
+            }
+        }
+
+        if ($temp !== []) {
+            $out .= '&#' . implode(';&#', $temp) . ';';
         }
 
         return $out;
@@ -143,18 +152,13 @@ if (! function_exists('entities_to_ascii')) {
     {
         if (preg_match_all('/\&#(\d+)\;/', $str, $matches) >= 1) {
             for ($i = 0, $s = count($matches[0]); $i < $s; $i++) {
-                $digits = (int) $matches[1][$i];
-                $out    = '';
-                if ($digits < 128) {
-                    $out .= chr($digits);
-                } elseif ($digits < 2048) {
-                    $out .= chr(192 + (($digits - ($digits % 64)) / 64)) . chr(128 + ($digits % 64));
-                } else {
-                    $out .= chr(224 + (($digits - ($digits % 4096)) / 4096))
-                            . chr(128 + ((($digits % 4096) - ($digits % 64)) / 64))
-                            . chr(128 + ($digits % 64));
+                $character = mb_chr((int) $matches[1][$i], 'UTF-8');
+
+                if ($character === false) {
+                    continue;
                 }
-                $str = str_replace($matches[0][$i], $out, $str);
+
+                $str = str_replace($matches[0][$i], $character, $str);
             }
         }
 

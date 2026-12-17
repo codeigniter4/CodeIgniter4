@@ -205,6 +205,22 @@ final class TextHelperTest extends CIUnitTestCase
         $this->assertSame('Короткий', character_limiter('Короткий', 8));
     }
 
+    public function testAsciiToEntitiesWithFourByteCharacters(): void
+    {
+        $this->assertSame('&#128512;', ascii_to_entities("\u{1F600}"));
+        $this->assertSame('a&#128512;b&#8364;&#233;', ascii_to_entities("a\u{1F600}b\u{20AC}\u{E9}"));
+        $this->assertSame('&#128512;&#128512;', ascii_to_entities("\u{1F600}\u{1F600}"));
+        $this->assertSame('&#240;&#159;&#152;A&#233;', ascii_to_entities("\xF0\x9F\x98A\u{E9}"));
+        $this->assertSame('&#240;&#159;&#152;&#233;', ascii_to_entities("\xF0\x9F\x98\u{E9}"));
+        $this->assertSame('&#240;&#159;', ascii_to_entities("\xF0\x9F"));
+        $this->assertSame('&#195;A', ascii_to_entities("\xC3A"));
+        $this->assertSame("\u{1F600}", entities_to_ascii(ascii_to_entities("\u{1F600}")));
+        $this->assertSame("a\u{1F600}b\u{20AC}\u{E9}", entities_to_ascii(ascii_to_entities("a\u{1F600}b\u{20AC}\u{E9}")));
+        $this->assertSame("\u{10000}", entities_to_ascii('&#65536;'));
+        $this->assertSame("\u{10FFFF}", entities_to_ascii('&#1114111;'));
+        $this->assertSame('A&#1114112;B', entities_to_ascii('A&#1114112;B'));
+    }
+
     public function testAsciiToEntities(): void
     {
         $strs = [
