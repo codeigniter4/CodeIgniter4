@@ -523,16 +523,17 @@ if (! function_exists('force_https')) {
 
         $response ??= service('response');
 
-        if ((ENVIRONMENT !== 'testing' && (is_cli() || $request->isSecure()))
+        if (
+            (! service('environment')->isTesting() && (is_cli() || $request->isSecure()))
             || $request->getServer('HTTPS') === 'test'
         ) {
-            return; // @codeCoverageIgnore
+            return;
         }
 
         // If the session status is active, we should regenerate
         // the session ID for safety sake.
-        if (ENVIRONMENT !== 'testing' && session_status() === PHP_SESSION_ACTIVE) {
-            service('session')->regenerate(); // @codeCoverageIgnore
+        if (! service('environment')->isTesting() && session_status() === PHP_SESSION_ACTIVE) {
+            service('session')->regenerate();
         }
 
         $uri = $request->getUri()->withScheme('https');
@@ -849,8 +850,8 @@ if (! function_exists('old')) {
     function old(string $key, $default = null, $escape = 'html')
     {
         // Ensure the session is loaded
-        if (session_status() === PHP_SESSION_NONE && ENVIRONMENT !== 'testing') {
-            session(); // @codeCoverageIgnore
+        if (session_status() === PHP_SESSION_NONE && ! service('environment')->isTesting()) {
+            session();
         }
 
         $request = service('request');

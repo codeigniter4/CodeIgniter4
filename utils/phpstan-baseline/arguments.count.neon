@@ -1,4 +1,4 @@
-# total 12 errors
+# total 13 errors
 
 parameters:
     ignoreErrors:
@@ -11,6 +11,11 @@ parameters:
             message: '#^Function is_cli invoked with 1 parameter, 0 required\.$#'
             count: 6
             path: ../../tests/system/CLI/OutputTest.php
+
+        -
+            message: '#^Function is_cli invoked with 1 parameter, 0 required\.$#'
+            count: 1
+            path: ../../tests/system/CommonFunctionsTest.php
 
         -
             message: '#^Function is_cli invoked with 1 parameter, 0 required\.$#'

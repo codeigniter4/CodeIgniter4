@@ -100,6 +100,7 @@ return RectorConfig::configure()
         RemoveExtraParametersRector::class => [
             __DIR__ . '/tests/system/CLI/CLITest.php',
             __DIR__ . '/tests/system/CLI/OutputTest.php',
+            __DIR__ . '/tests/system/CommonFunctionsTest.php',
             __DIR__ . '/tests/system/Debug/ToolbarTest.php',
         ],
 

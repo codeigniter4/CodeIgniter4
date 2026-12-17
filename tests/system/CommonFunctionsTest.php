@@ -718,6 +718,45 @@ final class CommonFunctionsTest extends CIUnitTestCase
         force_https();
     }
 
+    public function testForceHttpsSkipsRedirectOnCliOutsideTestingEnvironment(): void
+    {
+        Services::injectMock('environment', new EnvironmentDetector('production'));
+
+        force_https();
+
+        $this->assertNull(service('response')->header('Location'));
+    }
+
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
+    #[WithoutErrorHandler]
+    public function testForceHttpsRegeneratesActiveSessionOutsideTestingEnvironment(): void
+    {
+        session_start();
+        is_cli(false);
+        Services::injectMock('environment', new EnvironmentDetector('production'));
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('regenerate');
+        Services::injectMock('session', $session);
+
+        $this->expectException(RedirectException::class);
+
+        force_https();
+    }
+
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
+    #[WithoutErrorHandler]
+    public function testOldLoadsSessionOutsideTestingEnvironment(): void
+    {
+        Services::resetSingle('session');
+        Services::injectMock('environment', new EnvironmentDetector('production'));
+
+        $this->assertNull(old('foo'));
+        $this->assertLogged('debug', 'Session: Initialization under CLI aborted.');
+    }
+
     public function testForceHttpsWithBaseUrlSubFolder(): void
     {
         $config          = config(App::class);
