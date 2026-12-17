@@ -67,6 +67,18 @@ final class TestCaseTest extends CIUnitTestCase
         $this->assertSame('bar', $result);
     }
 
+    public function testEventTriggeringIgnoresCase(): void
+    {
+        $listener = static function (): void {};
+
+        Events::on('mixedCaseEvent', $listener);
+        Events::trigger('mixedCaseEvent');
+        Events::removeListener('mixedCaseEvent', $listener);
+
+        $this->assertEventTriggered('mixedCaseEvent');
+        $this->assertEventTriggered('mixedcaseevent');
+    }
+
     public function testStreamFilter(): void
     {
         CLI::write('first.');
