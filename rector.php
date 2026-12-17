@@ -19,7 +19,6 @@ use Rector\CodingStyle\Rector\ClassMethod\FuncGetArgsToVariadicParamRector;
 use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
 use Rector\CodingStyle\Rector\FuncCall\VersionCompareFuncCallToConstantRector;
 use Rector\Config\RectorConfig;
-use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPrivateMethodRector;
 use Rector\DeadCode\Rector\Property\RemoveDefaultValueFromAssignedPropertyRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
@@ -29,7 +28,6 @@ use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddKeysExistsAssertForKeyUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\NoSetupWithParentCallOverrideRector;
-use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\Renaming\Rector\ConstFetch\RenameConstantRector;
@@ -89,10 +87,6 @@ return RectorConfig::configure()
             __DIR__ . '/tests/_support/Test/TestForReflectionHelper.php',
         ],
 
-        RemoveUnusedConstructorParamRector::class => [
-            __DIR__ . '/system/HTTP/Response.php',
-        ],
-
         // Keep property defaults for backward compatibility.
         RemoveDefaultValueFromAssignedPropertyRector::class,
 
@@ -112,10 +106,6 @@ return RectorConfig::configure()
             __DIR__ . '/system/Session/Handlers/MemcachedHandler.php',
             __DIR__ . '/system/Session/Handlers/RedisHandler.php',
             __DIR__ . '/tests/_support/Entity/CustomUser.php',
-        ],
-
-        DeclareStrictTypesTestsRector::class => [
-            __DIR__ . '/tests/system/Debug/ExceptionsTest.php',
         ],
 
         // Handler strings with a leading backslash are absolute, `::class` drops the backslash.
@@ -138,25 +128,16 @@ return RectorConfig::configure()
         ClassPropertyAssignToConstructorPromotionRector::class => [
             __DIR__ . '/system/Database/RawSql.php',
             __DIR__ . '/system/Database/Exceptions/DatabaseException.php',
-            __DIR__ . '/system/Debug/BaseExceptionHandler.php',
-            __DIR__ . '/system/Debug/Exceptions.php',
-            __DIR__ . '/system/Filters/Filters.php',
-            __DIR__ . '/system/HTTP/CURLRequest.php',
-            __DIR__ . '/system/HTTP/DownloadResponse.php',
-            __DIR__ . '/system/HTTP/IncomingRequest.php',
-            __DIR__ . '/system/Security/Security.php',
             __DIR__ . '/system/Session/Session.php',
         ],
 
         ReturnNeverTypeRector::class => [
-            __DIR__ . '/system/CodeIgniter.php',
             __DIR__ . '/system/Database/MySQLi/Utils.php',
             __DIR__ . '/system/Database/OCI8/Utils.php',
             __DIR__ . '/system/Database/Postgre/Utils.php',
             __DIR__ . '/system/Database/SQLSRV/Utils.php',
             __DIR__ . '/system/Database/SQLite3/Utils.php',
             __DIR__ . '/system/HTTP/DownloadResponse.php',
-            __DIR__ . '/system/HTTP/SiteURI.php',
         ],
 
         CompactToVariablesRector::class,
