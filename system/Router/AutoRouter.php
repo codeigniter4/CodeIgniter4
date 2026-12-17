@@ -133,7 +133,7 @@ final class AutoRouter implements AutoRouterInterface
         // Load the file so that it's available for CodeIgniter.
         $file = APPPATH . 'Controllers/' . $this->directory . $controllerName . '.php';
 
-        if (! is_file($file)) {
+        if (! $this->isFile($file)) {
             throw PageNotFoundException::forControllerNotFound($this->controller, $this->method);
         }
 
@@ -203,7 +203,7 @@ final class AutoRouter implements AutoRouterInterface
             $test = APPPATH . 'Controllers/' . $this->directory . $segmentConvert;
 
             // as long as each segment is *not* a controller file but does match a directory, add it to $this->directory
-            if (! is_file($test . '.php') && is_dir($test)) {
+            if (! $this->isFile($test . '.php') && $this->isDir($test)) {
                 $this->setDirectory($segmentConvert, true, false);
                 array_shift($segments);
 
@@ -215,6 +215,20 @@ final class AutoRouter implements AutoRouterInterface
 
         // This means that all segments were actually directories
         return $segments;
+    }
+
+    /**
+     * A path longer than PHP_MAXPATHLEN can never exist, and passing it to
+     * is_file()/is_dir() emits a warning when open_basedir is set.
+     */
+    private function isFile(string $path): bool
+    {
+        return strlen($path) < PHP_MAXPATHLEN && is_file($path);
+    }
+
+    private function isDir(string $path): bool
+    {
+        return strlen($path) < PHP_MAXPATHLEN && is_dir($path);
     }
 
     /**
