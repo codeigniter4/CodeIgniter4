@@ -433,7 +433,9 @@ final class FormRequestTest extends CIUnitTestCase
     #[RunInSeparateProcess]
     public function testEmptyStringsAsNullPreservesClearedFieldsInOldInput(): void
     {
+        /** @var array<string, mixed> $_SESSION */
         $_SESSION = [];
+
         service('superglobals')->setPost('age', '');
 
         $formRequest = new class ($this->makeRequest()) extends FormRequest {
