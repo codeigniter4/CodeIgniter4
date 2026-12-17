@@ -508,6 +508,7 @@ final class ArrayHelperTest extends CIUnitTestCase
     public function testArrayEmptyStringsToNullRejectsConsecutiveWildcards(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('You must set key right after "*". Invalid index: "items.*.*"');
 
         array_empty_strings_to_null([], 'items.*.*');
     }

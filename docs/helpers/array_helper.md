@@ -343,9 +343,7 @@ $clearUser:
 
 !!! success "Available from version 4.8.0"
 
-Applies the callback to each existing value at the specified paths, including `null`.
-The helper preserves keys, skips missing paths and only traverses arrays.
-If a path selects an entire array or object, the callback receives that value as a whole.
+Applies the callback to each existing value at the specified paths, including `null`. The helper preserves keys, skips missing paths and only traverses arrays. If a path selects an entire array or object, the callback receives that value as a whole.
 
 ```php
 $data = [
@@ -360,13 +358,20 @@ $result = dot_array_map($data, ['title', 'items.*.name'], 'trim');
 // ['title' => 'Draft', 'items' => [['name' => 'Pen', 'price' => 3], ['price' => 5]]]
 ```
 
-Each `*` matches one array level. Use `*` to map the top-level values or `tags.*` to map
-each element of `tags`. Separate wildcards with a key, as in `orders.*.items.*.price`.
-Consecutive wildcards such as `items.*.*` throw an `InvalidArgumentException`.
-Escape a literal dot in a key with `\.`.
+`dot_array_map()` calls the callback with strict typing enabled. Passing `'trim'` directly throws a `TypeError` if a selected value is `null` or an integer. When values have different types, use `is_string()` to trim only strings.
 
-Paths are processed in the order supplied. If paths overlap, the callback can run
-more than once on the same value.
+```php
+$result = dot_array_map(
+    [' Draft ', null, 0],
+    '*',
+    static fn (mixed $value): mixed => is_string($value) ? trim($value) : $value,
+);
+// ['Draft', null, 0]
+```
+
+Each `*` matches one array level. Use `*` to map the top-level values or `tags.*` to map each element of `tags`. Separate wildcards with a key, as in `orders.*.items.*.price`. Consecutive wildcards such as `items.*.*` throw an `InvalidArgumentException`. Escape a literal dot in a key with `\.`.
+
+Paths are processed in the order supplied. If paths overlap, the callback can run more than once on the same value.
 
 ```php
 $result = dot_array_map(['tags' => ['a', 'b']], ['tags.*', 'tags.0'], static fn ($value) => $value . '!');
@@ -385,9 +390,7 @@ $result = dot_array_map(['tags' => ['a', 'b']], ['tags.*', 'tags.0'], static fn 
 
 !!! success "Available from version 4.8.0"
 
-Use this helper to prepare optional form fields for validation with `permit_null`.
-It converts only the exact empty string (`''`). Whitespace, `'0'`, `0`, `false` and
-empty arrays keep their original values. Missing keys stay absent.
+Use this helper to prepare optional form fields for validation with `permit_null`. It converts only the exact empty string (`''`). Whitespace, `'0'`, `0`, `false` and empty arrays keep their original values. Missing keys stay absent.
 
 ```php
 $data = ['age' => '', 'items' => [['price' => ''], ['price' => '0'], []]];
