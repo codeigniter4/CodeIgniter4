@@ -171,10 +171,12 @@ class Connection extends BaseConnection
     /**
      * Connect to the database.
      *
+     * @return false|mysqli
+     *
      * @throws DatabaseException
      */
     #[Override]
-    public function connect(bool $persistent = false): false|mysqli
+    public function connect(bool $persistent = false)
     {
         // Do we have a socket path?
         if ($this->hostname[0] === '/') {

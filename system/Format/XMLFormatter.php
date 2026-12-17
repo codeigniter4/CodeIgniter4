@@ -32,7 +32,7 @@ class XMLFormatter implements FormatterInterface
      * @return false|non-empty-string
      */
     #[Override]
-    public function format($data)
+    public function format($data): false|string
     {
         $config = new Format();
 

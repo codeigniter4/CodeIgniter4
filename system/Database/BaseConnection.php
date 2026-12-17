@@ -855,7 +855,7 @@ abstract class BaseConnection implements ConnectionInterface
      * @todo BC set $queryClass default as null in 4.1
      */
     #[Override]
-    public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = '')
+    public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = ''): bool|object
     {
         $queryClass = $queryClass !== '' && $queryClass !== '0' ? $queryClass : $this->queryClass;
 

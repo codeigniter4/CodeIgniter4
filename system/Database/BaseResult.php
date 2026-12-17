@@ -399,7 +399,7 @@ abstract class BaseResult implements ResultInterface
      *
      * @return array<string, mixed>|false|null
      */
-    abstract protected function fetchAssoc();
+    abstract protected function fetchAssoc(): array|false|null;
 
     /**
      * Returns the result set as an object.

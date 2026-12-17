@@ -105,7 +105,7 @@ interface ConnectionInterface
      *
      * @return BaseResult<TConnection, TResult>|bool|Query
      */
-    public function query(string $sql, $binds = null);
+    public function query(string $sql, $binds = null): bool|object;
 
     /**
      * Performs a basic query against the database. No binding or caching

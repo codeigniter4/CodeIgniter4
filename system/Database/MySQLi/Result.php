@@ -114,7 +114,7 @@ class Result extends BaseResult
     }
 
     #[Override]
-    protected function fetchAssoc()
+    protected function fetchAssoc(): array|false|null
     {
         return $this->resultID->fetch_assoc();
     }

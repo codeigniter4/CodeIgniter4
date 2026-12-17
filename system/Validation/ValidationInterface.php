@@ -146,7 +146,7 @@ interface ValidationInterface
      *
      * @return list<array<array-key, mixed>>
      */
-    public function loadRuleGroup(?string $group = null);
+    public function loadRuleGroup(?string $group = null): array;
 
     /**
      * Checks to see if an error exists for the given field.

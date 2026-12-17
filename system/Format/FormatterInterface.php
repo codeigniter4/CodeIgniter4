@@ -25,5 +25,5 @@ interface FormatterInterface
      *
      * @return false|non-empty-string
      */
-    public function format($data);
+    public function format($data): false|string;
 }

@@ -175,10 +175,8 @@ class DatabaseHandler extends BaseHandler
      * Decodes column data.
      *
      * @param string $data
-     *
-     * @return false|string
      */
-    protected function decodeData($data)
+    protected function decodeData($data): false|string
     {
         return $data;
     }

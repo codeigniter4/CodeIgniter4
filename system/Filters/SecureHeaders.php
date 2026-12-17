@@ -64,7 +64,7 @@ class SecureHeaders implements FilterInterface
      * @param list<string>|null $arguments
      */
     #[Override]
-    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null): ResponseInterface
+    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
     {
         foreach ($this->headers as $header => $value) {
             $response->setHeader($header, $value);
