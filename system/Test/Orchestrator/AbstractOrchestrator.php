@@ -27,9 +27,9 @@ abstract class AbstractOrchestrator
     /**
      * Seconds that a timed-out process gets to exit on SIGTERM before it is killed.
      */
-    private const KILL_GRACE_PERIOD = 2.0;
+    private const float KILL_GRACE_PERIOD = 2.0;
 
-    private const BUILT_MARKER = '.orchestrator-built';
+    private const string BUILT_MARKER = '.orchestrator-built';
 
     private bool $console = false;
 

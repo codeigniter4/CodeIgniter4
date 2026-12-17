@@ -32,37 +32,37 @@ final class Backtrace
     /**
      * Display text for a masked value.
      */
-    public const REDACTED_TEXT = '[redacted]';
+    public const string REDACTED_TEXT = '[redacted]';
 
     /**
      * Maximum arguments shown per call.
      */
-    private const MAX_ARGUMENTS = 20;
+    private const int MAX_ARGUMENTS = 20;
 
     /**
      * Maximum items shown per array.
      */
-    private const MAX_ARRAY_ITEMS = 8;
+    private const int MAX_ARRAY_ITEMS = 8;
 
     /**
      * Maximum array nesting expanded in an argument.
      */
-    private const MAX_ARRAY_DEPTH = 3;
+    private const int MAX_ARRAY_DEPTH = 3;
 
     /**
      * Total values visited per argument, including nested items.
      */
-    private const MAX_ARGUMENT_VALUES = 32;
+    private const int MAX_ARGUMENT_VALUES = 32;
 
     /**
      * Byte limit for a formatted scalar before the ellipsis.
      */
-    private const MAX_VALUE_BYTES = 500;
+    private const int MAX_VALUE_BYTES = 500;
 
     /**
      * Parameter names and array keys masked by default.
      */
-    private const SENSITIVE_ARGUMENTS = [
+    private const array SENSITIVE_ARGUMENTS = [
         'password',
         'password_confirmation',
         'token',

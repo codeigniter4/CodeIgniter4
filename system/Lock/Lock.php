@@ -20,7 +20,7 @@ use Override;
 
 final readonly class Lock implements LockInterface
 {
-    private const BLOCK_RETRY_MICROSECONDS = 100_000;
+    private const int BLOCK_RETRY_MICROSECONDS = 100_000;
 
     public function __construct(
         private LockStoreInterface $store,

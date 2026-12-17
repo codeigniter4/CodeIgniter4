@@ -22,7 +22,7 @@ use CodeIgniter\Exceptions\LogicException;
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class GeneratorCommand
 {
-    private const NAMESPACE_PATTERN = '/^[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)*$/';
+    private const string NAMESPACE_PATTERN = '/^[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)*$/';
 
     /**
      * @var non-empty-string

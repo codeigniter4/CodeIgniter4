@@ -35,11 +35,11 @@ use SensitiveParameter;
  */
 class Security implements SecurityInterface
 {
-    public const CSRF_PROTECTION_COOKIE   = 'cookie';
-    public const CSRF_PROTECTION_SESSION  = 'session';
-    private const FETCH_METADATA_ALLOW    = 'allow';
-    private const FETCH_METADATA_FALLBACK = 'fallback';
-    private const FETCH_METADATA_REJECT   = 'reject';
+    public const CSRF_PROTECTION_COOKIE          = 'cookie';
+    public const CSRF_PROTECTION_SESSION         = 'session';
+    private const string FETCH_METADATA_ALLOW    = 'allow';
+    private const string FETCH_METADATA_FALLBACK = 'fallback';
+    private const string FETCH_METADATA_REJECT   = 'reject';
 
     /**
      * CSRF hash length in bytes.

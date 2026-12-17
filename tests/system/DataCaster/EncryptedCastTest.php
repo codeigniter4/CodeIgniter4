@@ -33,8 +33,8 @@ use stdClass;
 #[RequiresPhpExtension('openssl')]
 final class EncryptedCastTest extends CIUnitTestCase
 {
-    private const CURRENT_KEY = 'current-encrypted-cast-key';
-    private const OLD_KEY     = 'old-encrypted-cast-key';
+    private const string CURRENT_KEY = 'current-encrypted-cast-key';
+    private const string OLD_KEY     = 'old-encrypted-cast-key';
 
     #[Override]
     protected function setUp(): void

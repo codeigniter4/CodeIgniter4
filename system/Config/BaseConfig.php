@@ -38,7 +38,7 @@ class BaseConfig
      * also in $_SERVER or the getenv() array: the OS environment, plus FastCGI
      * params under FPM and FrankenPHP's own env layers.
      */
-    private const EXACT_ENV_SAPIS = ['cli', 'phpdbg', 'cli-server', 'fpm-fcgi', 'frankenphp'];
+    private const array EXACT_ENV_SAPIS = ['cli', 'phpdbg', 'cli-server', 'fpm-fcgi', 'frankenphp'];
 
     /**
      * An optional array of classes that will act as Registrars

@@ -29,7 +29,7 @@ class Serve extends AbstractCommand
     /**
      * The number of times to retry if the port is already in use.
      */
-    private const RETRIES = 10;
+    private const int RETRIES = 10;
 
     #[Override]
     protected function configure(): void

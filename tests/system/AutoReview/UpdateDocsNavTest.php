@@ -28,7 +28,7 @@ use RecursiveIteratorIterator;
 #[Group('AutoReview')]
 final class UpdateDocsNavTest extends TestCase
 {
-    private const NAV = <<<'YAML'
+    private const string NAV = <<<'YAML'
         nav:
           - Home: index.md
           - "Installation":

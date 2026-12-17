@@ -25,8 +25,8 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('Others')]
 final class PostgreHandlerMockTest extends CIUnitTestCase
 {
-    private const IP_ADDRESS = "192.168.1.1' OR '1'='1";
-    private const SESSION_ID = "sess'id; DROP TABLE users; --";
+    private const string IP_ADDRESS = "192.168.1.1' OR '1'='1";
+    private const string SESSION_ID = "sess'id; DROP TABLE users; --";
 
     private function createHandler(bool $matchIP, MockConnection $mockDb): PostgreHandler
     {

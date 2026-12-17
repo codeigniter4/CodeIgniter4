@@ -32,7 +32,7 @@ class CreateDatabase extends AbstractCommand
     /**
      * @var list<string>
      */
-    private const VALID_EXTENSIONS = ['db', 'sqlite'];
+    private const array VALID_EXTENSIONS = ['db', 'sqlite'];
 
     #[Override]
     protected function configure(): void

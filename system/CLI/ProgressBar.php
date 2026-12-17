@@ -20,7 +20,7 @@ use CodeIgniter\Exceptions\InvalidArgumentException;
  */
 final class ProgressBar
 {
-    private const CELLS = 10;
+    private const int CELLS = 10;
 
     /**
      * The step drawn last, or `null` when no bar is on screen.

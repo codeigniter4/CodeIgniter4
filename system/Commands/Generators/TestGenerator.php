@@ -26,7 +26,7 @@ use Override;
 )]
 class TestGenerator extends AbstractGeneratorCommand
 {
-    private const DEFAULT_NAMESPACE = 'Tests';
+    private const string DEFAULT_NAMESPACE = 'Tests';
 
     #[Override]
     protected function provideGeneratorOptions(): void

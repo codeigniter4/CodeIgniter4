@@ -22,8 +22,8 @@ use CodeIgniter\Validation\ValidationInterface;
  */
 class Prompt
 {
-    private const MAX_LINE_WIDTH = 125;
-    private const VISIBLE_ROWS   = 5;
+    private const int MAX_LINE_WIDTH = 125;
+    private const int VISIBLE_ROWS   = 5;
 
     /**
      * @param resource|null $keys The stream of keypresses read by `select()` and `multiselect()`, or `null` for STDIN

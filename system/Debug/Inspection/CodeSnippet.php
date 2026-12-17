@@ -26,22 +26,22 @@ final class CodeSnippet
     /**
      * Lines of context on each side of the selected line in HTML.
      */
-    private const CONTEXT_LINES = 7;
+    private const int CONTEXT_LINES = 7;
 
     /**
      * Lines of context on each side of the selected line in plain text.
      */
-    private const PLAIN_CONTEXT_LINES = 3;
+    private const int PLAIN_CONTEXT_LINES = 3;
 
     /**
      * Largest source file eligible for a snippet, in bytes.
      */
-    private const MAX_FILE_SIZE = 1_048_576;
+    private const int MAX_FILE_SIZE = 1_048_576;
 
     /**
      * Source bytes shown per line before adding an ellipsis.
      */
-    private const MAX_LINE_BYTES = 1_000;
+    private const int MAX_LINE_BYTES = 1_000;
 
     /**
      * Read a source excerpt around the requested line as escaped HTML or plain text, keyed by one-based line number.

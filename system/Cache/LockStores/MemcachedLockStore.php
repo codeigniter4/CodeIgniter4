@@ -20,7 +20,7 @@ use Override;
 
 class MemcachedLockStore implements LockStoreInterface
 {
-    private const RELEASE_TTL = 2;
+    private const int RELEASE_TTL = 2;
 
     public function __construct(
         private readonly Memcached $memcached,

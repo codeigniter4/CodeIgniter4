@@ -27,7 +27,7 @@ final class HistoryTest extends CIUnitTestCase
 {
     use StreamFilterTrait;
 
-    private const STEP = 0.000001;
+    private const float STEP = 0.000001;
 
     private float $time;
 

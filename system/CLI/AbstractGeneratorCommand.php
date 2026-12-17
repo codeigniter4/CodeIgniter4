@@ -27,7 +27,7 @@ use Throwable;
  */
 abstract class AbstractGeneratorCommand extends AbstractCommand implements PromptsForMissingInputInterface
 {
-    private const CLASS_NAME_PATTERN = '/^[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)*$/';
+    private const string CLASS_NAME_PATTERN = '/^[a-zA-Z_][a-zA-Z0-9_]*(?:\\\\[a-zA-Z_][a-zA-Z0-9_]*)*$/';
 
     /**
      * @var non-empty-string

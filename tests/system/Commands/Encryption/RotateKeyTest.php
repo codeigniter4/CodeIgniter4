@@ -35,7 +35,7 @@ final class RotateKeyTest extends CIUnitTestCase
 {
     use StreamFilterTrait;
 
-    private const SEED_KEY = 'hex2bin:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+    private const string SEED_KEY = 'hex2bin:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
     private string $envPath;
     private string $backupEnvPath;

@@ -38,8 +38,8 @@ use Psr\Log\LoggerInterface;
 #[Group('Others')]
 final class SecurityTest extends CIUnitTestCase
 {
-    private const CORRECT_CSRF_HASH = '8b9218a55906f9dcc1dc263dce7f005a';
-    private const INVALID_CSRF_HASH = '8b9218a55906f9dcc1dc263dce7f005b';
+    private const string CORRECT_CSRF_HASH = '8b9218a55906f9dcc1dc263dce7f005a';
+    private const string INVALID_CSRF_HASH = '8b9218a55906f9dcc1dc263dce7f005b';
 
     #[Override]
     protected function setUp(): void
