@@ -60,6 +60,12 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  NLS_LANG: 'AMERICAN_AMERICA.UTF8'
+  NLS_DATE_FORMAT: 'YYYY-MM-DD HH24:MI:SS'
+  NLS_TIMESTAMP_FORMAT: 'YYYY-MM-DD HH24:MI:SS'
+  NLS_TIMESTAMP_TZ_FORMAT: 'YYYY-MM-DD HH24:MI:SS'
+
 jobs:
   random-tests:
     name: PHP ${{ matrix.php-version }} - ${{ matrix.db-platform }}
@@ -76,7 +82,7 @@ jobs:
           - Postgre
           - SQLSRV
           - SQLite3
-          - Oracle
+          - OCI8
 
     services:
       mysql:
@@ -121,9 +127,9 @@ jobs:
           --health-retries=3
 
       oracle:
-        image: ${{ matrix.db-platform == 'Oracle' && 'gvenzl/oracle-free:latest' || '' }}
+        image: ${{ matrix.db-platform == 'OCI8' && 'gvenzl/oracle-free:latest' || '' }}
         env:
-          ORACLE_RANDOM_PASSWORD: true
+          ORACLE_PASSWORD: ORACLE
           APP_USER: ORACLE
           APP_USER_PASSWORD: ORACLE
         ports:
@@ -178,7 +184,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: gd, curl, iconv, json, mbstring, openssl, sodium
+          extensions: gd, curl, iconv, json, mbstring, oci8, openssl, sodium
           ini-values: opcache.enable_cli=0
           coverage: none
 
