@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\LoggerInterface;
 use Tests\Support\Commands\Modern\GeneratorFixtureCommand;
 use Tests\Support\Commands\Modern\ImportSortingGeneratorCommand;
 use Tests\Support\Commands\Modern\NoImportSortingGeneratorCommand;
@@ -580,6 +581,19 @@ final class AbstractGeneratorCommandTest extends CIUnitTestCase
         $content = file_get_contents(APPPATH . 'Widgets' . DIRECTORY_SEPARATOR . 'Foo.php');
         $this->assertIsString($content);
         $this->assertStringContainsString('class Foo extends BaseConfig', $content);
+    }
+
+    public function testBrokenConfiguredViewLogsThroughInjectedLogger(): void
+    {
+        config(Generators::class)->views['make:testwidget'] = 'App\Missing\widget.tpl.php';
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error');
+
+        $command = new GeneratorFixtureCommand(new Commands(), $logger);
+        $command->setInteractive(false);
+
+        $command->run(['foo'], []);
     }
 
     public function testRenderTemplateUsesConfiguredView(): void

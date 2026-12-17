@@ -255,7 +255,7 @@ class Services extends BaseService
             $config = config(EmailConfig::class);
         }
 
-        return new Email($config);
+        return new Email($config, AppServices::get('logger'));
     }
 
     /**
@@ -467,7 +467,7 @@ class Services extends BaseService
 
         $config ??= config(Migrations::class);
 
-        return new MigrationRunner($config, $db);
+        return new MigrationRunner($config, $db, AppServices::get('logger'));
     }
 
     /**
@@ -662,7 +662,7 @@ class Services extends BaseService
             return static::getSharedInstance('routes');
         }
 
-        return new RouteCollection(AppServices::get('locator'), new Modules(), config(Routing::class));
+        return new RouteCollection(AppServices::get('locator'), new Modules(), config(Routing::class), AppServices::get('logger'));
     }
 
     /**
@@ -680,7 +680,7 @@ class Services extends BaseService
         $routes ??= AppServices::get('routes');
         $request ??= AppServices::get('request');
 
-        return new Router($routes, $request);
+        return new Router($routes, $request, AppServices::get('logger'));
     }
 
     /**
@@ -697,7 +697,7 @@ class Services extends BaseService
 
         $config ??= config(SecurityConfig::class);
 
-        return new Security($config);
+        return new Security($config, AppServices::get('logger'));
     }
 
     /**
@@ -851,7 +851,7 @@ class Services extends BaseService
 
         $config ??= config(ToolbarConfig::class);
 
-        return new Toolbar($config);
+        return new Toolbar($config, AppServices::get('logger'));
     }
 
     /**

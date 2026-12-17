@@ -21,6 +21,7 @@ use CodeIgniter\Exceptions\RuntimeException;
 use CodeIgniter\I18n\Time;
 use Config\Database;
 use Config\Migrations as MigrationsConfig;
+use Psr\Log\LoggerInterface;
 use stdClass;
 
 /**
@@ -134,6 +135,8 @@ class MigrationRunner
      */
     protected $groupSkip = false;
 
+    private readonly LoggerInterface $logger;
+
     /**
      * The migration can manage multiple databases. So it should always use the
      * default DB group so that it creates the `migrations` table in the default
@@ -143,8 +146,9 @@ class MigrationRunner
      *
      * @throws ConfigException
      */
-    public function __construct(MigrationsConfig $config, $db = null)
+    public function __construct(MigrationsConfig $config, $db = null, ?LoggerInterface $logger = null)
     {
+        $this->logger  = $logger ?? service('logger');
         $this->enabled = $config->enabled;
         $this->table   = $config->table;
         $this->lock    = $config->lock ?? false; // @phpstan-ignore nullCoalesce.property
@@ -224,6 +228,7 @@ class MigrationRunner
 
             $data           = get_object_vars($this);
             $data['method'] = 'latest';
+            unset($data['logger']);
             Events::trigger('migrate', $data);
 
             return true;
@@ -337,6 +342,7 @@ class MigrationRunner
 
             $data           = get_object_vars($this);
             $data['method'] = 'regress';
+            unset($data['logger']);
             Events::trigger('migrate', $data);
 
             $this->namespace = $tmpNamespace;
@@ -949,7 +955,7 @@ class MigrationRunner
             ->delete();
 
         if ($result === false) {
-            log_message('warning', 'Failed to release migration lock');
+            $this->logger->warning('Failed to release migration lock');
         }
 
         return $result;

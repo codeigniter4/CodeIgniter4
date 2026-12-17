@@ -209,6 +209,12 @@ The detailed HTML error page masks known credential headers in requests and resp
 
 CLI error output and logs now show bounded array previews. Formatted traces display instance calls as `Class()->method()`. Diagnostic fields and trace arguments use `[redacted]` for masked values. Update any snapshots or scripts that expect the previous call syntax, asterisks for masked values, or `[...]` for every nonempty trace argument array.
 
+### Injected Logger in Framework Classes
+
+`AbstractGeneratorCommand`, `Email`, `Language`, `MigrationRunner`, `RouteCollection`, `Router`, `Security`, `Terminal`, and `Toolbar` now log through an injected PSR-3 logger instead of calling `log_message()`.
+
+If you replaced `log_message()` with your own function, override the `logger` service instead. If you extend one of these classes and override its constructor, call `parent::__construct()`.
+
 ## Breaking Enhancements
 
 ### ConnectionInterface Methods

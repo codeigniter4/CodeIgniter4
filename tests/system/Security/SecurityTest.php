@@ -29,6 +29,7 @@ use Override;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\LoggerInterface;
 
 /**
  * @internal
@@ -681,6 +682,21 @@ final class SecurityTest extends CIUnitTestCase
         yield 'missing_token_in_body' => [self::createIncomingRequest()->setBody('other=value&another=test')];
 
         yield 'invalid_form_data' => [self::createIncomingRequest()->setBody('csrf_test_name[]=invalid')];
+    }
+
+    public function testVerifyLogsThroughInjectedLogger(): void
+    {
+        service('superglobals')
+            ->setServer('REQUEST_METHOD', 'POST')
+            ->setPost('csrf_test_name', self::CORRECT_CSRF_HASH)
+            ->setCookie('csrf_cookie_name', self::CORRECT_CSRF_HASH);
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('info')->with('CSRF token verified.');
+
+        $security = new MockSecurity(new SecurityConfig(), $logger);
+
+        $security->verify($this->createIncomingRequest());
     }
 
     public function testConstructorHandlesArrayCookieWithoutTypeError(): void

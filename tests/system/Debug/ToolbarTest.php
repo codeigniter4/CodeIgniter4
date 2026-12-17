@@ -24,6 +24,7 @@ use Config\Toolbar as ToolbarConfig;
 use Override;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Log\LoggerInterface;
 
 /**
  * @internal
@@ -170,6 +171,16 @@ final class ToolbarTest extends CIUnitTestCase
 
         // Must NOT inject into downloads
         $this->assertStringNotContainsString('id="debugbar_loader"', (string) $this->response->getBody());
+    }
+
+    public function testMissingCollectorLogsThroughInjectedLogger(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('critical');
+
+        $this->config->collectors = ['Tests\Support\MissingCollector']; // @phpstan-ignore assign.propertyType
+
+        new Toolbar($this->config, $logger);
     }
 
     public function testPrepareWorksWithNativeHtmlHeader(): void
