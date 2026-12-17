@@ -397,7 +397,7 @@ if (! function_exists('db_connect')) {
      *
      * @return BaseConnection
      */
-    function db_connect($db = null, bool $getShared = true)
+    function db_connect(#[SensitiveParameter] $db = null, bool $getShared = true)
     {
         return Database::connect($db, $getShared);
     }

@@ -17,6 +17,7 @@ use CodeIgniter\Events\Events;
 use CodeIgniter\I18n\Time;
 use Config\Mimes;
 use ErrorException;
+use SensitiveParameter;
 
 /**
  * CodeIgniter Email Class
@@ -412,7 +413,7 @@ class Email
     /**
      * @param array<string, mixed>|\Config\Email|null $config
      */
-    public function __construct($config = null)
+    public function __construct(#[SensitiveParameter] $config = null)
     {
         $this->initialize($config);
 
@@ -426,7 +427,7 @@ class Email
      *
      * @return $this
      */
-    public function initialize($config)
+    public function initialize(#[SensitiveParameter] $config)
     {
         $this->clear();
 

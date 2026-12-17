@@ -15,6 +15,7 @@ namespace CodeIgniter\Session\Handlers\Database;
 
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Session\Handlers\DatabaseHandler;
+use SensitiveParameter;
 
 /**
  * Session handler for Postgre
@@ -68,7 +69,7 @@ class PostgreHandler extends DatabaseHandler
     /**
      * Lock the session.
      */
-    protected function lockSession(string $sessionID): bool
+    protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $arg = 'hashtext(' . $this->db->escape($sessionID) . ')'
             . ($this->matchIP ? ', hashtext(' . $this->db->escape($this->ipAddress) . ')' : '');

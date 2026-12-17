@@ -16,6 +16,7 @@ namespace CodeIgniter\Database;
 use CodeIgniter\Exceptions\ConfigException;
 use CodeIgniter\Exceptions\CriticalError;
 use CodeIgniter\Exceptions\InvalidArgumentException;
+use SensitiveParameter;
 
 /**
  * Database Connection Factory
@@ -44,7 +45,7 @@ class Database
      *
      * @throws InvalidArgumentException
      */
-    public function load(array $params = [], string $alias = '')
+    public function load(#[SensitiveParameter] array $params = [], string $alias = '')
     {
         if ($alias === '') {
             throw new InvalidArgumentException('You must supply the parameter: alias.');
@@ -102,7 +103,7 @@ class Database
      *
      * @throws InvalidArgumentException
      */
-    protected function parseDSN(array $params): array
+    protected function parseDSN(#[SensitiveParameter] array $params): array
     {
         $dsn = parse_url($params['DSN']);
 

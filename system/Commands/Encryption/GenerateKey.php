@@ -18,6 +18,7 @@ use CodeIgniter\CLI\CLI;
 use CodeIgniter\Config\DotEnv;
 use CodeIgniter\Encryption\Encryption;
 use Config\Paths;
+use SensitiveParameter;
 
 /**
  * Generates a new encryption key.
@@ -129,7 +130,7 @@ class GenerateKey extends BaseCommand
      *
      * @param array<array-key, string|null> $params
      */
-    protected function setNewEncryptionKey(string $key, array $params): bool
+    protected function setNewEncryptionKey(#[SensitiveParameter] string $key, array $params): bool
     {
         $currentKey = env('encryption.key', '');
 
@@ -154,7 +155,7 @@ class GenerateKey extends BaseCommand
     /**
      * Writes the new encryption key to .env file.
      */
-    protected function writeNewEncryptionKeyToFile(string $oldKey, string $newKey): bool
+    protected function writeNewEncryptionKeyToFile(#[SensitiveParameter] string $oldKey, #[SensitiveParameter] string $newKey): bool
     {
         $baseEnv = ROOTPATH . 'env';
         $envFile = ((new Paths())->envDirectory ?? ROOTPATH) . '.env'; // @phpstan-ignore nullCoalesce.property
@@ -205,7 +206,7 @@ class GenerateKey extends BaseCommand
      * The `$oldKey` parameter is retained for backward compatibility with subclasses that
      * override this method; it is no longer consulted because the pattern matches any value.
      */
-    protected function keyPattern(string $oldKey): string
+    protected function keyPattern(#[SensitiveParameter] string $oldKey): string
     {
         return '/^(\h*(?:export\h+)?encryption\.key\h*=\h*)[^\r\n]*$/m';
     }

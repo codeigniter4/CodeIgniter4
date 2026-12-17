@@ -20,6 +20,7 @@ use ReflectionClass;
 use ReflectionNamedType;
 use ReflectionType;
 use ReflectionUnionType;
+use SensitiveParameter;
 use stdClass;
 use Stringable;
 use Throwable;
@@ -372,7 +373,7 @@ abstract class BaseConnection implements ConnectionInterface
     /**
      * @param array<string, mixed> $params
      */
-    public function __construct(array $params)
+    public function __construct(#[SensitiveParameter] array $params)
     {
         if (isset($params['dateFormat'])) {
             $this->dateFormat = array_merge($this->dateFormat, $params['dateFormat']);

@@ -17,6 +17,7 @@ use CodeIgniter\Cookie\Cookie;
 use Config\Cookie as CookieConfig;
 use Config\Session as SessionConfig;
 use Psr\Log\LoggerAwareTrait;
+use SensitiveParameter;
 use SessionHandlerInterface;
 use SessionUpdateTimestampHandlerInterface;
 
@@ -134,12 +135,12 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
     }
 
     // Preserve the previous behavior for custom handlers.
-    public function validateId(string $id): bool
+    public function validateId(#[SensitiveParameter] string $id): bool
     {
         return true;
     }
 
-    public function updateTimestamp(string $id, string $data): bool
+    public function updateTimestamp(#[SensitiveParameter] string $id, string $data): bool
     {
         return $this->write($id, $data);
     }
@@ -173,7 +174,7 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
      * (databases other than PostgreSQL and MySQL) to act as if they
      * do acquire a lock.
      */
-    protected function lockSession(string $sessionID): bool
+    protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {
         $this->lock = true;
 
