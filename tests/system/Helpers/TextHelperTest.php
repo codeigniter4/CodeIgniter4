@@ -386,6 +386,26 @@ final class TextHelperTest extends CIUnitTestCase
         yield 'negative float' => [-0.5, '&hellip; my string'];
     }
 
+    #[DataProvider('provideEllipsizeNonPositiveMaxLength')]
+    public function testEllipsizeNonPositiveMaxLength(int $maxLength): void
+    {
+        $this->assertSame('&hellip;', ellipsize('this is my string', $maxLength));
+        $this->assertSame('&hellip;', ellipsize('this is my string', $maxLength, 0.5));
+        $this->assertSame('&hellip;', ellipsize('this is my string', $maxLength, 0));
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function provideEllipsizeNonPositiveMaxLength(): iterable
+    {
+        yield 'zero' => [0];
+
+        yield 'negative' => [-5];
+
+        yield 'large negative' => [PHP_INT_MIN];
+    }
+
     public function testEllipsizeInvalidPositionThrowsTypeError(): void
     {
         $this->expectException(TypeError::class);
