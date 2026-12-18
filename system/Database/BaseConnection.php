@@ -855,7 +855,7 @@ abstract class BaseConnection implements ConnectionInterface
      * @todo BC set $queryClass default as null in 4.1
      */
     #[Override]
-    public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = '')
+    public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = ''): bool|object
     {
         $queryClass = $queryClass !== '' && $queryClass !== '0' ? $queryClass : $this->queryClass;
 
@@ -2459,10 +2459,8 @@ abstract class BaseConnection implements ConnectionInterface
 
     /**
      * Accessor for properties if they exist.
-     *
-     * @return mixed
      */
-    public function __get(string $key)
+    public function __get(string $key): mixed
     {
         if (property_exists($this, $key)) {
             return $this->{$key};

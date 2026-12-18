@@ -270,7 +270,7 @@ final class TimeDifferenceTest extends CIUnitTestCase
         $current = Time::parse('March 10, 2017', 'America/Chicago');
         $diff    = $current->difference('March 18, 2017', 'America/Chicago');
 
-        $this->assertTrue(isset($diff->days)); // @phpstan-ignore isset.property
+        $this->assertTrue(isset($diff->days)); // @phpstan-ignore isset.property, method.alreadyNarrowedType
         $this->assertFalse(isset($diff->nonsense)); // @phpstan-ignore property.notFound
     }
 

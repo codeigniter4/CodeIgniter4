@@ -816,7 +816,7 @@ final class BaseConnectionTest extends CIUnitTestCase
             public int $queries = 0;
 
             #[Override]
-            public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = '')
+            public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = ''): bool|object
             {
                 return BaseConnection::query($sql, $binds, $setEscapeFlags, $queryClass);
             }

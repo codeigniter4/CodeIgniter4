@@ -234,7 +234,7 @@ interface RouteCollectionInterface
      *
      * @return false|string The route (URI path relative to baseURL) or false if not found.
      */
-    public function reverseRoute(string $search, ...$params);
+    public function reverseRoute(string $search, ...$params): false|string;
 
     /**
      * Determines if the route is a redirecting route.

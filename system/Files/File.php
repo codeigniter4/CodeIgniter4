@@ -136,10 +136,8 @@ class File extends SplFileInfo
 
     /**
      * Moves a file to a new location.
-     *
-     * @return File
      */
-    public function move(string $targetPath, ?string $name = null, bool $overwrite = false)
+    public function move(string $targetPath, ?string $name = null, bool $overwrite = false): self
     {
         $targetPath = rtrim($targetPath, '/') . '/';
         $name ??= $this->getBasename();

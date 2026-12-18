@@ -27,7 +27,7 @@ trait ConfigFromArrayTrait
      *
      * @return T
      */
-    private function createConfigFromArray(string $classname, array $config)
+    private function createConfigFromArray(string $classname, array $config): object
     {
         $configObj = new $classname();
 

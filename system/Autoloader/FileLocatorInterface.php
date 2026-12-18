@@ -34,7 +34,7 @@ interface FileLocatorInterface
      *
      * @return false|non-empty-string The path to the file, or false if not found.
      */
-    public function locateFile(string $file, ?string $folder = null, string $ext = 'php');
+    public function locateFile(string $file, ?string $folder = null, string $ext = 'php'): false|string;
 
     /**
      * Examines a file and returns the fully qualified class name.
@@ -66,7 +66,7 @@ interface FileLocatorInterface
      *
      * @return class-string|false The qualified name or false if the path is not found
      */
-    public function findQualifiedNameFromPath(string $path);
+    public function findQualifiedNameFromPath(string $path): false|string;
 
     /**
      * Scans the defined namespaces, returning a list of all files

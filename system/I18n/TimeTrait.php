@@ -108,11 +108,9 @@ trait TimeTrait
      *
      * @param DateTimeZone|string|null $timezone
      *
-     * @return static
-     *
      * @throws Exception
      */
-    public static function now($timezone = null, ?string $locale = null)
+    public static function now($timezone = null, ?string $locale = null): static
     {
         return new static(null, $timezone, $locale);
     }
@@ -125,11 +123,9 @@ trait TimeTrait
      *
      * @param DateTimeZone|string|null $timezone
      *
-     * @return static
-     *
      * @throws Exception
      */
-    public static function parse(string $datetime, $timezone = null, ?string $locale = null)
+    public static function parse(string $datetime, $timezone = null, ?string $locale = null): static
     {
         return new static($datetime, $timezone, $locale);
     }
@@ -210,8 +206,6 @@ trait TimeTrait
      *
      * @param DateTimeZone|string|null $timezone
      *
-     * @return static
-     *
      * @throws Exception
      */
     public static function create(
@@ -223,7 +217,7 @@ trait TimeTrait
         ?int $seconds = null,
         $timezone = null,
         ?string $locale = null,
-    ) {
+    ): static {
         $year ??= date('Y');
         $month ??= date('m');
         $day ??= date('d');
@@ -272,11 +266,9 @@ trait TimeTrait
     /**
      * Takes an instance of DateTimeInterface and returns an instance of Time with it's same values.
      *
-     * @return static
-     *
      * @throws Exception
      */
-    public static function createFromInstance(DateTimeInterface $dateTime, ?string $locale = null)
+    public static function createFromInstance(DateTimeInterface $dateTime, ?string $locale = null): static
     {
         $date     = $dateTime->format('Y-m-d H:i:s.u');
         $timezone = $dateTime->getTimezone();
@@ -904,11 +896,9 @@ trait TimeTrait
     /**
      * Returns the localized value of this instance in $format.
      *
-     * @return false|string
-     *
      * @throws Exception
      */
-    public function toLocalizedString(?string $format = null)
+    public function toLocalizedString(?string $format = null): false|string
     {
         $format ??= $this->toStringFormat;
 
@@ -1141,11 +1131,9 @@ trait TimeTrait
     /**
      * @param DateTimeInterface|self|string $testTime
      *
-     * @return TimeDifference
-     *
      * @throws Exception
      */
-    public function difference($testTime, ?string $timezone = null)
+    public function difference($testTime, ?string $timezone = null): TimeDifference
     {
         $testTime = $this->normalizeTime($testTime, $timezone)->toDateTime();
 

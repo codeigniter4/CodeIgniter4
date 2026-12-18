@@ -118,7 +118,7 @@ class Cell
      *
      * @return array<array-key, mixed>
      */
-    public function prepareParams($params)
+    public function prepareParams($params): array
     {
         if (
             in_array($params, [null, '', []], true)

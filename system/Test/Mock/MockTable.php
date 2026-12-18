@@ -21,12 +21,11 @@ class MockTable extends Table
     /**
      * Override inaccessible protected method
      *
-     * @param string      $method
      * @param list<mixed> $params
      *
      * @return mixed
      */
-    public function __call($method, $params)
+    public function __call(string $method, array $params)
     {
         if (is_callable([$this, '_' . $method])) {
             return call_user_func_array([$this, '_' . $method], $params);

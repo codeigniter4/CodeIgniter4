@@ -617,10 +617,8 @@ class Entity implements JsonSerializable
 
     /**
      * Change the value of the private $_cast property.
-     *
-     * @return bool|Entity
      */
-    public function cast(?bool $cast = null)
+    public function cast(?bool $cast = null): bool|static
     {
         if ($cast === null) {
             return $this->_cast;
@@ -640,13 +638,11 @@ class Entity implements JsonSerializable
      *  $this->my_property = $p;
      *  $this->setMyProperty() = $p;
      *
-     * @param mixed $value
-     *
      * @return void
      *
      * @throws Exception
      */
-    public function __set(string $key, $value = null)
+    public function __set(string $key, mixed $value = null)
     {
         $dbColumn = $this->mapProperty($key);
 

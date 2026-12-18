@@ -153,10 +153,8 @@ class TimeDifference
 
     /**
      * Returns the number of weeks difference between the two dates.
-     *
-     * @return float|int
      */
-    public function getWeeks(bool $raw = false)
+    public function getWeeks(bool $raw = false): float|int
     {
         if ($raw) {
             return $this->difference / WEEK;
@@ -277,11 +275,9 @@ class TimeDifference
     /**
      * Allow property-like access to our calculated values.
      *
-     * @param string $name
-     *
      * @return float|int|null
      */
-    public function __get($name)
+    public function __get(string $name): mixed
     {
         $name   = ucfirst(strtolower($name));
         $method = "get{$name}";
@@ -296,11 +292,9 @@ class TimeDifference
     /**
      * Allow property-like checking for our calculated values.
      *
-     * @param string $name
-     *
      * @return bool
      */
-    public function __isset($name)
+    public function __isset(string $name)
     {
         $name   = ucfirst(strtolower($name));
         $method = "get{$name}";

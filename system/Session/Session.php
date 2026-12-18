@@ -375,11 +375,9 @@ class Session implements SessionInterface
      * Magic method to set variables in the session by simply calling
      *  $session->foo = 'bar';
      *
-     * @param mixed $value
-     *
      * @return void
      */
-    public function __set(string $key, $value)
+    public function __set(string $key, mixed $value)
     {
         $_SESSION[$key] = $value;
     }
@@ -387,10 +385,8 @@ class Session implements SessionInterface
     /**
      * Magic method to get session variables by simply calling
      *  $foo = $session->foo;
-     *
-     * @return mixed
      */
-    public function __get(string $key)
+    public function __get(string $key): mixed
     {
         // Note: Keep this order the same, just in case somebody wants to
         // use 'session_id' as a session data key, for whatever reason

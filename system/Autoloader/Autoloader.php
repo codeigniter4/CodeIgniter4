@@ -302,7 +302,7 @@ class Autoloader
      *
      * @return false|non-empty-string The mapped file name on success, or boolean false on fail
      */
-    protected function loadInNamespace(string $class)
+    protected function loadInNamespace(string $class): false|string
     {
         if (! str_contains($class, '\\')) {
             return false;
@@ -333,7 +333,7 @@ class Autoloader
      *
      * @return false|non-empty-string The filename on success, false if the file is not loaded
      */
-    protected function includeFile(string $file)
+    protected function includeFile(string $file): false|string
     {
         if (is_file($file)) {
             include_once $file;

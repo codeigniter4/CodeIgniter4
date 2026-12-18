@@ -156,7 +156,7 @@ class Table
      *
      * @return array<int, mixed>|false
      */
-    public function makeColumns($array = [], $columnLimit = 0)
+    public function makeColumns($array = [], $columnLimit = 0): array|false
     {
         if (! is_array($array) || $array === [] || ! is_int($columnLimit)) {
             return false;
@@ -498,7 +498,7 @@ class Table
      *
      * @return array<string, string>
      */
-    protected function _defaultTemplate()
+    protected function _defaultTemplate(): array
     {
         return [
             'table_open'         => '<table border="0" cellpadding="4" cellspacing="0">',

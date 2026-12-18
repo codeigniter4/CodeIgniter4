@@ -38,11 +38,9 @@ class PostgreHandler extends DatabaseHandler
      * Decodes column data
      *
      * @param string $data
-     *
-     * @return false|string
      */
     #[Override]
-    protected function decodeData($data)
+    protected function decodeData($data): false|string
     {
         return base64_decode(rtrim($data), true);
     }

@@ -505,7 +505,7 @@ class Model extends BaseModel
      * This method works only with dbCalls.
      */
     #[Override]
-    protected function doErrors()
+    protected function doErrors(): array
     {
         // $error is always ['code' => string|int, 'message' => string]
         $error = $this->db->error();

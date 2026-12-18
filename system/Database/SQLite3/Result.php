@@ -101,7 +101,7 @@ class Result extends BaseResult
      * @return array<string, mixed>|false
      */
     #[Override]
-    protected function fetchAssoc()
+    protected function fetchAssoc(): array|false
     {
         return $this->resultID->fetchArray(SQLITE3_ASSOC);
     }

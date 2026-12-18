@@ -341,7 +341,7 @@ class GDHandler extends BaseHandler
      *
      * @throws ImageException
      */
-    protected function getImageResource(string $path, int $imageType)
+    protected function getImageResource(string $path, int $imageType): false|GdImage
     {
         switch ($imageType) {
             case IMAGETYPE_GIF:

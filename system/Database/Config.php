@@ -128,10 +128,8 @@ class Config extends BaseConfig
      * Returns a new instance of the Database Seeder.
      *
      * @param non-empty-string|null $group
-     *
-     * @return Seeder
      */
-    public static function seeder(?string $group = null)
+    public static function seeder(?string $group = null): Seeder
     {
         $config = config(DbConfig::class);
 

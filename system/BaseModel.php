@@ -562,7 +562,7 @@ abstract class BaseModel
      *
      * @return array<string, string>
      */
-    abstract protected function doErrors();
+    abstract protected function doErrors(): array;
 
     /**
      * Public getter to return the ID value for the data array or object.

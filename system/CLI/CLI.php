@@ -615,10 +615,8 @@ class CLI
      * * If the option was passed without a value, this will return `true`.
      * * If the option was not passed at all, this will return `null`.
      * * If the option was an array of values, this will return the last value passed for that option.
-     *
-     * @return string|true|null
      */
-    public static function getOption(string $name)
+    public static function getOption(string $name): string|true|null
     {
         if (! array_key_exists($name, static::$options)) {
             return null;

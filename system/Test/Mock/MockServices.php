@@ -38,7 +38,7 @@ class MockServices extends BaseService
     }
 
     #[Override]
-    public static function locator(bool $getShared = true)
+    public static function locator(bool $getShared = true): FileLocator
     {
         return new FileLocator(static::autoloader());
     }

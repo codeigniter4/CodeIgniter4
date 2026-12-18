@@ -122,10 +122,8 @@ if (! function_exists('command')) {
      * be used on the command line itself:
      *
      *  > command('migrate:create SomeMigration');
-     *
-     * @return false|string
      */
-    function command(string $command)
+    function command(string $command): false|string
     {
         $regexString = '([^\s]+?)(?:\s|(?<!\\\\)"|(?<!\\\\)\'|$)';
         $regexQuoted = '(?:"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[^\'\\\\]*)*)\')';
@@ -1305,7 +1303,7 @@ if (! function_exists('trait_uses_recursive')) {
      *
      * @codeCoverageIgnore
      */
-    function trait_uses_recursive($trait)
+    function trait_uses_recursive($trait): array
     {
         $traits = class_uses($trait);
 

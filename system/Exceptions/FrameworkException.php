@@ -28,10 +28,7 @@ class FrameworkException extends RuntimeException
         return new static(lang('Core.enabledZlibOutputCompression'));
     }
 
-    /**
-     * @return static
-     */
-    public static function forInvalidFile(string $path)
+    public static function forInvalidFile(string $path): static
     {
         return new static(lang('Core.invalidFile', [$path]));
     }

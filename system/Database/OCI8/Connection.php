@@ -629,7 +629,7 @@ class Connection extends BaseConnection
      *
      * @return bool|Query|Result
      */
-    public function storedProcedure(string $procedureName, array $params)
+    public function storedProcedure(string $procedureName, array $params): bool|object
     {
         if ($procedureName === '') {
             throw new DatabaseException(lang('Database.invalidArgument', [$procedureName]));

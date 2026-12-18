@@ -128,7 +128,7 @@ class Forge extends BaseForge
     }
 
     #[Override]
-    protected function _alterTable(string $alterType, string $table, $processedFields)
+    protected function _alterTable(string $alterType, string $table, $processedFields): array|false|string|null
     {
         if ($alterType === 'DROP') {
             return parent::_alterTable($alterType, $table, $processedFields);

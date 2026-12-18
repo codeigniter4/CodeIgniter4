@@ -93,7 +93,7 @@ final class BaseResultTest extends CIUnitTestCase
              * @return array<string, mixed>|false|null
              */
             #[Override]
-            protected function fetchAssoc(): array|bool|null
+            protected function fetchAssoc(): array|false|null
             {
                 return false;
             }

@@ -169,7 +169,7 @@ class Encryption
      *
      * @return list<string>|string|null
      */
-    public function __get($key)
+    public function __get(string $key): mixed
     {
         if ($this->__isset($key)) {
             return $this->{$key};
@@ -183,7 +183,7 @@ class Encryption
      *
      * @param string $key Property name
      */
-    public function __isset($key): bool
+    public function __isset(string $key): bool
     {
         return in_array($key, ['key', 'digest', 'driver', 'drivers'], true);
     }

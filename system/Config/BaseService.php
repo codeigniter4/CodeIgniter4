@@ -285,10 +285,8 @@ abstract class BaseService
      * The file locator provides utility methods for looking for non-classes
      * within namespaced folders, as well as convenience methods for
      * loading 'helpers', and 'libraries'.
-     *
-     * @return FileLocatorInterface
      */
-    public static function locator(bool $getShared = true)
+    public static function locator(bool $getShared = true): FileLocatorInterface
     {
         if ($getShared) {
             if (! isset(static::$instances['locator'])) {

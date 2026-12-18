@@ -1163,7 +1163,7 @@ class RouteCollection implements RouteCollectionInterface
     }
 
     #[Override]
-    public function reverseRoute(string $search, ...$params)
+    public function reverseRoute(string $search, ...$params): false|string
     {
         if ($search === '') {
             return false;

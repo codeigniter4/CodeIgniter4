@@ -138,11 +138,9 @@ class Filters
      * @param string           $uri      URI path relative to baseURL
      * @param 'after'|'before' $position
      *
-     * @return RequestInterface|ResponseInterface|string|null
-     *
      * @throws FilterException
      */
-    public function run(string $uri, string $position = 'before')
+    public function run(string $uri, string $position = 'before'): RequestInterface|ResponseInterface|string
     {
         $this->initialize(strtolower($uri));
 

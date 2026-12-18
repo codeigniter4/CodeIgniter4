@@ -22,20 +22,16 @@ class Plugins
 {
     /**
      * Wrap helper function to use as view plugin.
-     *
-     * @return string|URI
      */
-    public static function currentURL()
+    public static function currentURL(): string|URI
     {
         return current_url();
     }
 
     /**
      * Wrap helper function to use as view plugin.
-     *
-     * @return string|URI
      */
-    public static function previousURL()
+    public static function previousURL(): string|URI
     {
         return previous_url();
     }
