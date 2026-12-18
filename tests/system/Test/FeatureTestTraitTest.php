@@ -796,7 +796,7 @@ final class FeatureTestTraitTest extends CIUnitTestCase
 
     public function testSetupRequestBodyWithParamsIgnoresPollutedFiles(): void
     {
-        $_FILES = [
+        service('superglobals')->setFilesArray([
             'document' => [
                 'name'     => 'x.txt',
                 'type'     => 'text/plain',
@@ -804,7 +804,7 @@ final class FeatureTestTraitTest extends CIUnitTestCase
                 'error'    => UPLOAD_ERR_OK,
                 'size'     => 10,
             ],
-        ];
+        ]);
 
         $request = $this->setupRequest('post', 'home');
         $request = $this->withBodyFormat('json')->setRequestBody($request, ['foo1' => 'bar1']);

@@ -249,9 +249,15 @@ class Connection extends BaseConnection
             return 'The required PHP extension "sqlsrv" is not loaded.';
         }
 
+        $sqlsrvErrors = sqlsrv_errors();
+
+        if (! is_array($sqlsrvErrors)) {
+            return '';
+        }
+
         $errors = [];
 
-        foreach (sqlsrv_errors() ?: [] as $error) {
+        foreach ($sqlsrvErrors as $error) {
             $errors[] = sprintf(
                 '%s SQLSTATE: %s, code: %s',
                 $error['message'],
