@@ -22,7 +22,7 @@ use CodeIgniter\Exceptions\LogicException;
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class Command
 {
-    private const NAME_PATTERN = '/^[^\s\:]++(\:[^\s\:]++)*$/';
+    private const string NAME_PATTERN = '/^[^\s\:]++(\:[^\s\:]++)*$/';
 
     /**
      * @var non-empty-string

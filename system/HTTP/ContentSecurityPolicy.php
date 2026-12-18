@@ -28,7 +28,7 @@ use Config\ContentSecurityPolicy as ContentSecurityPolicyConfig;
  */
 class ContentSecurityPolicy
 {
-    private const DIRECTIVES_ALLOWING_SOURCE_LISTS = [
+    private const array DIRECTIVES_ALLOWING_SOURCE_LISTS = [
         'base-uri'        => 'baseURI',
         'child-src'       => 'childSrc',
         'connect-src'     => 'connectSrc',

@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('Others')]
 final class TerminalTest extends CIUnitTestCase
 {
-    private const COLOR_HINTS = [
+    private const array COLOR_HINTS = [
         'NO_COLOR',
         'FORCE_COLOR',
         'MSYSTEM',

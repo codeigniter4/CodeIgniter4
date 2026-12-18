@@ -20,7 +20,7 @@ use CodeIgniter\CLI\Exceptions\CLIException;
  */
 final class Color
 {
-    private const FOREGROUND = [
+    private const array FOREGROUND = [
         'black'        => '0;30',
         'dark_gray'    => '1;30',
         'blue'         => '0;34',
@@ -39,7 +39,7 @@ final class Color
         'light_gray'   => '0;37',
         'white'        => '1;37',
     ];
-    private const BACKGROUND = [
+    private const array BACKGROUND = [
         'black'      => '40',
         'red'        => '41',
         'green'      => '42',
@@ -49,13 +49,13 @@ final class Color
         'cyan'       => '46',
         'light_gray' => '47',
     ];
-    private const RESET     = "\033[0m";
-    private const UNDERLINE = "\033[4m";
+    private const string RESET     = "\033[0m";
+    private const string UNDERLINE = "\033[4m";
 
     /**
      * Text already coloured by an earlier `apply()`, which keeps its own codes.
      */
-    private const COLORED_SEGMENT = '/(\033\[[0-9;]*m.+?\033\[0m)/su';
+    private const string COLORED_SEGMENT = '/(\033\[[0-9;]*m.+?\033\[0m)/su';
 
     /**
      * Wraps the text in the codes for the given colours, leaving already coloured segments as they are.

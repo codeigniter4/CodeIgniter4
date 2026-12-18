@@ -44,7 +44,7 @@ class PredisHandler extends BaseHandler implements LockStoreProviderInterface
      * TTL, exactly as with the previous sequential implementation (Redis does
      * not roll back script effects).
      */
-    private const SAVE_SCRIPT = <<<'LUA'
+    private const string SAVE_SCRIPT = <<<'LUA'
         local res = redis.pcall('HMSET', KEYS[1], '__ci_type', ARGV[2], '__ci_value', ARGV[3])
         if type(res) == 'table' and res.err then
             return res

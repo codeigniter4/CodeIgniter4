@@ -27,32 +27,32 @@ final readonly class Merge
     /**
      * Discard the existing value and use the new one.
      */
-    public const REPLACE = 'replace';
+    public const string REPLACE = 'replace';
 
     /**
      * Add absent list items to the end of the existing value.
      */
-    public const APPEND = 'append';
+    public const string APPEND = 'append';
 
     /**
      * Add absent list items to the front of the existing value.
      */
-    public const PREPEND = 'prepend';
+    public const string PREPEND = 'prepend';
 
     /**
      * Insert list items immediately before the anchor element.
      */
-    public const BEFORE = 'before';
+    public const string BEFORE = 'before';
 
     /**
      * Insert list items immediately after the anchor element.
      */
-    public const AFTER = 'after';
+    public const string AFTER = 'after';
 
     /**
      * Deep-merge by key: string keys recurse, integer keys append, scalars replace.
      */
-    public const BY_KEY = 'byKey';
+    public const string BY_KEY = 'byKey';
 
     /**
      * @param self::AFTER|self::APPEND|self::BEFORE|self::BY_KEY|self::PREPEND|self::REPLACE $strategy

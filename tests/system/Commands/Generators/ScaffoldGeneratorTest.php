@@ -28,7 +28,7 @@ final class ScaffoldGeneratorTest extends CIUnitTestCase
 {
     use StreamFilterTrait;
 
-    private const TIMESTAMP = '\d{4}-\d{2}-\d{2}-\d{6}';
+    private const string TIMESTAMP = '\d{4}-\d{2}-\d{2}-\d{6}';
 
     #[Override]
     protected function setUp(): void

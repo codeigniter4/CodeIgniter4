@@ -37,7 +37,7 @@ class RouteCollection implements RouteCollectionInterface
     /**
      * Settings restored after collecting a callback for another environment.
      */
-    private const ENVIRONMENT_SETTINGS = [
+    private const array ENVIRONMENT_SETTINGS = [
         'group',
         'currentOptions',
         'defaultNamespace',

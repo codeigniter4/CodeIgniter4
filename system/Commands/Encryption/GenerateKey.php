@@ -31,7 +31,7 @@ class GenerateKey extends AbstractCommand
     /**
      * @var list<string>
      */
-    private const VALID_PREFIXES = ['hex2bin', 'base64'];
+    private const array VALID_PREFIXES = ['hex2bin', 'base64'];
 
     #[Override]
     protected function configure(): void

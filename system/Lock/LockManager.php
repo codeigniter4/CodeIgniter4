@@ -23,7 +23,7 @@ use SensitiveParameter;
 
 final readonly class LockManager
 {
-    private const KEY_PREFIX = 'lock_';
+    private const string KEY_PREFIX = 'lock_';
 
     private LockStoreInterface $store;
 

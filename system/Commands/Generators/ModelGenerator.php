@@ -28,7 +28,7 @@ use Override;
 )]
 class ModelGenerator extends AbstractGeneratorCommand
 {
-    private const RETURN_TYPES = ['array', 'object', 'entity'];
+    private const array RETURN_TYPES = ['array', 'object', 'entity'];
 
     #[Override]
     protected function configure(): void

@@ -26,7 +26,7 @@ class FormatRules
      *
      * @see https://regex101.com/r/seEthe/2
      */
-    private const NUMERIC_DECIMAL_PATTERN = '/\A[-+]?(?:\d*+\.)?+\d++\z/';
+    private const string NUMERIC_DECIMAL_PATTERN = '/\A[-+]?(?:\d*+\.)?+\d++\z/';
 
     /**
      * Alpha

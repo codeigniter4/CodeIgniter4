@@ -35,7 +35,7 @@ final class SignalWindowsTest extends CIUnitTestCase
 {
     use StreamFilterTrait;
 
-    private const SIGINT_NUMBER = 2;
+    private const int SIGINT_NUMBER = 2;
 
     private SignalCommandWindows $command;
 

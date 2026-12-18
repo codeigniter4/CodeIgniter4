@@ -27,7 +27,7 @@ final class SampleURIGenerator
      * resolved. The resulting URI matches no route, so the ``spark routes``
      * command reports that route's filters as ``<unknown>``.
      */
-    public const UNKNOWN_SAMPLE = '::unknown::';
+    public const string UNKNOWN_SAMPLE = '::unknown::';
 
     private readonly RouteCollection $routes;
     private readonly Routing $config;

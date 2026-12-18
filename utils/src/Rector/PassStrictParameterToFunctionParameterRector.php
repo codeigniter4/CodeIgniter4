@@ -27,7 +27,7 @@ use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
  */
 final class PassStrictParameterToFunctionParameterRector extends AbstractRector
 {
-    private const FUNCTION_WITH_ARG_POSITION = [
+    private const array FUNCTION_WITH_ARG_POSITION = [
         // position start from 0
         'array_search'  => 2,
         'base64_decode' => 1,

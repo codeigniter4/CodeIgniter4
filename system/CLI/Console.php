@@ -20,7 +20,7 @@ use Throwable;
 
 class Console
 {
-    private const DEFAULT_COMMAND = 'list';
+    private const string DEFAULT_COMMAND = 'list';
 
     private string $command = '';
 

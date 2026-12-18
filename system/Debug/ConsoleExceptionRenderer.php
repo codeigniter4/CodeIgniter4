@@ -30,12 +30,12 @@ final class ConsoleExceptionRenderer
     /**
      * Snippet prefix width excluding the line number digits.
      */
-    private const SNIPPET_PREFIX_WIDTH = 7;
+    private const int SNIPPET_PREFIX_WIDTH = 7;
 
     /**
      * Maximum indent for calls below their numbered locations.
      */
-    private const BACKTRACE_CALL_INDENT = 7;
+    private const int BACKTRACE_CALL_INDENT = 7;
 
     /**
      * Render the exception, source excerpt, causes, and enabled backtrace.

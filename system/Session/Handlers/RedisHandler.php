@@ -29,8 +29,8 @@ class RedisHandler extends BaseHandler
 {
     use PersistsConnection;
 
-    private const DEFAULT_PORT     = 6379;
-    private const DEFAULT_PROTOCOL = 'tcp';
+    private const int DEFAULT_PORT        = 6379;
+    private const string DEFAULT_PROTOCOL = 'tcp';
 
     /**
      * phpRedis instance.
