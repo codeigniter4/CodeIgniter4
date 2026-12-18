@@ -449,6 +449,27 @@ final class AutoRouterImprovedTest extends CIUnitTestCase
         yield 'long invalid class name' => ['1' . str_repeat('a', PHP_MAXPATHLEN)];
     }
 
+    /**
+     * Without open_basedir, the length limit does not apply and a long
+     * controller class name that exists is still routed.
+     */
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
+    public function testAutoRouteFindsLongControllerWithoutOpenBasedir(): void
+    {
+        $this->assertSame('', ini_get('open_basedir'));
+
+        $name = 'Long' . str_repeat('a', intdiv(PHP_MAXPATHLEN, 2));
+        eval('namespace CodeIgniter\\Router\\Controllers; class ' . $name . ' extends Mycontroller {}');
+
+        $router = $this->createNewAutoRouter();
+
+        [, $controller, $method] = $router->getRoute(lcfirst($name), Method::GET);
+
+        $this->assertSame('\\CodeIgniter\\Router\\Controllers\\' . $name, $controller);
+        $this->assertSame('getIndex', $method);
+    }
+
     public function testAutoRouteRejectsSingleDot(): void
     {
         $this->expectException(PageNotFoundException::class);

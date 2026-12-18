@@ -547,13 +547,21 @@ final class AutoRouterImproved implements AutoRouterInterface
     }
 
     /**
-     * An over-long class name cannot map to an existing file, and autoloading it
-     * emits a warning when open_basedir is set. Half of the limit is left
-     * for the base directory, which is unknown here.
+     * When open_basedir is set, autoloading an over-long class name emits
+     * a warning, so such a name is treated as not found. Half of the limit
+     * is left for the base directory, which is unknown here. This limit only
+     * applies when open_basedir is set; otherwise class_exists() decides.
+     *
+     * open_basedir is checked on every call because it can be tightened at
+     * runtime with ini_set().
      */
     private function controllerExists(string $class): bool
     {
-        return strlen($class) < intdiv(PHP_MAXPATHLEN, 2) && class_exists($class);
+        if (ini_get('open_basedir') !== '' && strlen($class) >= intdiv(PHP_MAXPATHLEN, 2)) {
+            return false;
+        }
+
+        return class_exists($class);
     }
 
     /**
