@@ -63,8 +63,6 @@ class Typography
     public $protectBracedQuotes = false;
 
     /**
-     * Auto Typography
-     *
      * This function converts text, making it typographically correct:
      *     - Converts double spaces into paragraphs.
      *     - Converts single line breaks into <br> tags
@@ -224,8 +222,6 @@ class Typography
     }
 
     /**
-     * Format Characters
-     *
      * This function mainly converts double and single quotes
      * to curly entities, but it also converts em-dashes,
      * double spaces, and ampersands
@@ -275,8 +271,6 @@ class Typography
     }
 
     /**
-     * Format Newlines
-     *
      * Converts newline characters into either <p> tags or <br>
      */
     protected function formatNewLines(string $str): string
@@ -306,8 +300,6 @@ class Typography
     }
 
     /**
-     * Protect Characters
-     *
      * Protects special characters from being formatted later
      * We don't want quotes converted within tags so we'll temporarily convert them to {@DQ} and {@SQ}
      * and we don't want double dashes converted to emdash entities, so they are marked with {@DD}

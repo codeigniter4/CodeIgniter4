@@ -562,9 +562,6 @@ class Connection extends BaseConnection
         $this->DSN = rtrim($this->DSN);
     }
 
-    /**
-     * Set client encoding
-     */
     protected function setClientEncoding(string $charset): bool
     {
         return pg_set_client_encoding($this->connID, $charset) === 0;

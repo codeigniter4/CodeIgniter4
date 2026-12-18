@@ -378,8 +378,6 @@ class BaseBuilder
     }
 
     /**
-     * Ignore
-     *
      * Set ignore Flag for next insert,
      * update or delete query.
      *
@@ -719,8 +717,6 @@ class BaseBuilder
     }
 
     /**
-     * OR WHERE
-     *
      * Generates the WHERE portion of the query.
      * Separates multiple calls with 'OR'.
      *

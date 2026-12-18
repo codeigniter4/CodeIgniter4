@@ -341,8 +341,6 @@ class IncomingRequest extends Request
     }
 
     /**
-     * Set the valid locales.
-     *
      * @param list<string> $locales
      *
      * @return $this

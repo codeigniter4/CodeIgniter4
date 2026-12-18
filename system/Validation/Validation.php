@@ -593,8 +593,6 @@ class Validation implements ValidationInterface
     }
 
     /**
-     * Get rule group.
-     *
      * @param string $group Group.
      *
      * @return list<string> Rule group.
@@ -615,8 +613,6 @@ class Validation implements ValidationInterface
     }
 
     /**
-     * Set rule group.
-     *
      * @param string $group Group.
      *
      * @return void

@@ -242,9 +242,6 @@ final class Factories
         self::$updated[$component]           = true;
     }
 
-    /**
-     * Sets alias
-     */
     private static function setAlias(string $component, string $alias, string $class): void
     {
         self::$aliases[$component][$alias] = $class;

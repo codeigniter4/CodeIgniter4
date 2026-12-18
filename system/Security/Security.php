@@ -454,8 +454,6 @@ class Security implements SecurityInterface
     }
 
     /**
-     * Sanitize Filename
-     *
      * Tries to sanitize filenames in order to prevent directory traversal attempts
      * and other security threats, which is particularly useful for files that
      * were supplied via user input.

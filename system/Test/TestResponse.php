@@ -62,8 +62,6 @@ class TestResponse
     // --------------------------------------------------------------------
 
     /**
-     * Sets the request.
-     *
      * @return $this
      */
     public function setRequest(RequestInterface $request)

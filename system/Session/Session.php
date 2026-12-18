@@ -613,7 +613,6 @@ class Session implements SessionInterface
     }
 
     /**
-     * Starts the session.
      * Extracted for testing reasons.
      *
      * @return void

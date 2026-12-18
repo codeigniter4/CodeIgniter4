@@ -113,9 +113,6 @@ class DownloadResponse extends Response
         return $this;
     }
 
-    /**
-     * get content length.
-     */
     public function getContentLength(): int
     {
         if (is_string($this->binary)) {
@@ -151,9 +148,6 @@ class DownloadResponse extends Response
         $this->setContentType($mime, $charset);
     }
 
-    /**
-     * get download filename.
-     */
     private function getDownloadFileName(): string
     {
         $filename  = $this->filename;

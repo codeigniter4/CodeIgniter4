@@ -192,9 +192,6 @@ class Table
         return $this;
     }
 
-    /**
-     * Drops the primary key
-     */
     public function dropPrimaryKey(): Table
     {
         $primaryIndexes = array_filter($this->keys, static fn (array $index): bool => strtolower($index['type']) === 'primary');
@@ -226,8 +223,6 @@ class Table
     }
 
     /**
-     * Adds primary key
-     *
      * @param array{fields?: list<string>} $fields
      */
     public function addPrimaryKey(array $fields): Table
@@ -251,8 +246,6 @@ class Table
     }
 
     /**
-     * Add a foreign key
-     *
      * @param list<array{field: list<string>, referenceTable: string, referenceField: list<string>, onDelete: string, onUpdate: string, fkName: string}> $foreignKeys
      *
      * @return $this
