@@ -150,7 +150,7 @@ class Response extends Message implements ResponseInterface
     /**
      * {@inheritDoc}
      *
-     * Responses do not lazy populate headers from the PHP environment.
+     * Responses do not lazily populate headers from the PHP environment.
      *
      * @return array<string, Header|list<Header>>
      */
