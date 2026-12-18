@@ -604,6 +604,9 @@ class SomeHandler extends BaseCast
 
 Several functions are provided for doing basic CRUD work on your tables, including `find()`, `insert()`, `update()`, `delete()` and more.
 
+If a database read fails, `find()`, `findAll()`, and `first()` throw a `CodeIgniter\Database\Exceptions\DatabaseException`.
+When the database layer reports a failed query inside a transaction, the model leaves the transaction open for the caller to roll back.
+
 #### find()
 
 Returns a single row where the primary key matches the value passed in as the first parameter:

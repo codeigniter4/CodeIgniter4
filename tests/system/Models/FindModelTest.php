@@ -13,8 +13,11 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Models;
 
+use Closure;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\Exceptions\DataException;
 use CodeIgniter\Exceptions\ModelException;
+use CodeIgniter\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use stdClass;
@@ -30,6 +33,49 @@ use Tests\Support\Models\UserModel;
 #[Group('DatabaseLive')]
 final class FindModelTest extends LiveModelTestCase
 {
+    /**
+     * @param Closure(Model): mixed $read
+     * @param array{}|null          $emptyResult
+     */
+    #[DataProvider('provideReadReportsQueryFailureInTransaction')]
+    public function testReadReportsQueryFailureInTransaction(Closure $read, ?array $emptyResult): void
+    {
+        $model = $this->createModel(JobModel::class);
+        $this->assertTrue($this->db->transBegin());
+
+        try {
+            $read($model->select('job.missing_model_read_column'));
+            $this->fail('A failed model read must throw a database exception.');
+        } catch (DatabaseException $e) {
+            $error   = $this->db->error();
+            $message = $error['message'] === '' ? 'The database query failed.' : $error['message'];
+
+            $this->assertSame($message, $e->getMessage());
+            $this->assertSame((int) $error['code'], $e->getCode());
+            $this->assertFalse($this->db->transStatus());
+            $this->assertSame(1, $this->db->transDepth);
+        } finally {
+            $this->db->transRollback();
+            $this->db->resetTransStatus();
+        }
+
+        $this->assertSame($emptyResult, $read($model->where('id', 0)));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Model): mixed, array{}|null}>
+     */
+    public static function provideReadReportsQueryFailureInTransaction(): iterable
+    {
+        return [
+            'first'         => [static fn (Model $model) => $model->first(), null],
+            'find by ID'    => [static fn (Model $model) => $model->find(1), null],
+            'find by IDs'   => [static fn (Model $model) => $model->find([1, 2]), []],
+            'find all rows' => [static fn (Model $model) => $model->find(), []],
+            'findAll'       => [static fn (Model $model) => $model->findAll(), []],
+        ];
+    }
+
     public function testFindReturnsRow(): void
     {
         $this->createModel(JobModel::class);
