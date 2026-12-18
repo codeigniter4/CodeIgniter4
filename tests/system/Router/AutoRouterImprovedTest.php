@@ -26,6 +26,8 @@ use Config\Modules;
 use Config\Routing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
  * @internal
@@ -413,6 +415,38 @@ final class AutoRouterImprovedTest extends CIUnitTestCase
             'method'     => null,
             'params'     => null,
         ], $router->getPos());
+    }
+
+    /**
+     * With open_basedir set, autoloading a class name too long for the
+     * filesystem emits a warning, which must not surface as an ErrorException (500).
+     */
+    #[DataProvider('provideAutoRouteTreatsTooLongControllerAsNotFound')]
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
+    public function testAutoRouteTreatsTooLongControllerAsNotFound(string $uri): void
+    {
+        $router = $this->createNewAutoRouter();
+
+        ini_set('open_basedir', ROOTPATH . PATH_SEPARATOR . sys_get_temp_dir());
+
+        $this->expectException(PageNotFoundException::class);
+
+        $router->getRoute($uri, Method::GET);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAutoRouteTreatsTooLongControllerAsNotFound(): iterable
+    {
+        yield 'one long segment' => [str_repeat('a', PHP_MAXPATHLEN)];
+
+        yield 'one long multibyte segment' => [str_repeat('ё', intdiv(PHP_MAXPATHLEN, 2))];
+
+        yield 'many short segments' => [implode('/', array_fill(0, 600, 'abcdefgh'))];
+
+        yield 'long invalid class name' => ['1' . str_repeat('a', PHP_MAXPATHLEN)];
     }
 
     public function testAutoRouteRejectsSingleDot(): void

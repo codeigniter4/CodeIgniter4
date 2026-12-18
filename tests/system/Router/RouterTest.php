@@ -755,9 +755,10 @@ final class RouterTest extends CIUnitTestCase
      * With open_basedir set, PHP emits a warning for a path longer than
      * PHP_MAXPATHLEN, which must not surface as an ErrorException (500).
      */
+    #[DataProvider('provideAutoRouteTreatsTooLongControllerPathAsNotFound')]
     #[PreserveGlobalState(false)]
     #[RunInSeparateProcess]
-    public function testAutoRouteTreatsTooLongControllerPathAsNotFound(): void
+    public function testAutoRouteTreatsTooLongControllerPathAsNotFound(string $uri): void
     {
         $this->collection->setAutoRoute(true);
         $router = new Router($this->collection, $this->request);
@@ -766,7 +767,17 @@ final class RouterTest extends CIUnitTestCase
 
         $this->expectException(PageNotFoundException::class);
 
-        $router->autoRoute(str_repeat('a', PHP_MAXPATHLEN));
+        $router->autoRoute($uri);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAutoRouteTreatsTooLongControllerPathAsNotFound(): iterable
+    {
+        yield 'ascii' => [str_repeat('a', PHP_MAXPATHLEN)];
+
+        yield 'multibyte' => [str_repeat('ё', intdiv(PHP_MAXPATHLEN, 2))];
     }
 
     public function testAutoRouteRejectsSingleDot(): void
