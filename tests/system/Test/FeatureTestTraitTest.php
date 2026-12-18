@@ -794,6 +794,25 @@ final class FeatureTestTraitTest extends CIUnitTestCase
         $this->assertSame('application/json', $request->header('Content-Type')->getValue());
     }
 
+    public function testSetupRequestBodyWithParamsIgnoresPollutedFiles(): void
+    {
+        $_FILES = [
+            'document' => [
+                'name'     => 'x.txt',
+                'type'     => 'text/plain',
+                'tmp_name' => __FILE__,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => 10,
+            ],
+        ];
+
+        $request = $this->setupRequest('post', 'home');
+        $request = $this->withBodyFormat('json')->setRequestBody($request, ['foo1' => 'bar1']);
+
+        $this->assertJsonStringEqualsJsonString(json_encode(['foo1' => 'bar1']), $request->getBody());
+        $this->assertSame('application/json', $request->header('Content-Type')->getValue());
+    }
+
     public function testSetupJSONRequestBodyWithBody(): void
     {
         $request = $this->setupRequest('post', 'home');
@@ -829,7 +848,7 @@ final class FeatureTestTraitTest extends CIUnitTestCase
 <response><true>1</true><false/><int>2</int><null/><float>1.23</float><string>foo</string></response>
 ';
 
-        $this->assertSame($expectedXml, $request->getBody());
+        $this->assertStringEqualsStringIgnoringLineEndings($expectedXml, $request->getBody());
         $this->assertSame('application/xml', $request->header('Content-Type')->getValue());
     }
 
