@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Events;
 
+use CodeIgniter\Debug\Toolbar\Collectors\Database;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockEvents;
 use Config\Modules;
@@ -409,5 +410,28 @@ final class EventsTest extends CIUnitTestCase
 
         $performanceLog = Events::getPerformanceLogs();
         $this->assertEmpty($performanceLog);
+    }
+
+    public function testCleanupForWorkerModeKeepsDBQueryListeners(): void
+    {
+        $calls = 0;
+        Events::on('DBQuery', static function () use (&$calls): void {
+            $calls++;
+        });
+
+        Events::trigger('DBQuery');
+        Events::cleanupForWorkerMode();
+        Events::trigger('DBQuery');
+
+        $this->assertSame(2, $calls);
+    }
+
+    public function testCleanupForWorkerModeRemovesToolbarQueryCollector(): void
+    {
+        Events::on('DBQuery', Database::class . '::collect');
+
+        Events::cleanupForWorkerMode();
+
+        $this->assertSame([], Events::listeners('DBQuery'));
     }
 }

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Events;
 
+use CodeIgniter\Debug\Toolbar\Collectors\Database;
 use Config\Modules;
 
 class Events
@@ -295,7 +296,7 @@ class Events
     {
         if (CI_DEBUG) {
             static::$performanceLog = [];
-            static::removeAllListeners('DBQuery');
+            static::removeListener('DBQuery', Database::class . '::collect');
         }
 
         foreach ($resetEventListeners as $event) {
