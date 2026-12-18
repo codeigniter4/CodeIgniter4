@@ -197,6 +197,7 @@ trait FeatureTestTrait
     {
         // Simulate having a blank session
         $_SESSION = [];
+        $_FILES   = [];
         service('superglobals')->setServer('REQUEST_METHOD', $method);
 
         $request = $this->setupRequest($method, $path);
@@ -454,7 +455,9 @@ trait FeatureTestTrait
             $request->setBody($this->requestBody);
         }
 
-        if ($this->bodyFormat !== '' && $request->getFiles() === []) {
+        if ($this->bodyFormat !== ''
+            && ! str_starts_with($request->getHeaderLine('Content-Type'), 'multipart/form-data')
+        ) {
             $formatMime = '';
             if ($this->bodyFormat === 'json') {
                 $formatMime = 'application/json';
