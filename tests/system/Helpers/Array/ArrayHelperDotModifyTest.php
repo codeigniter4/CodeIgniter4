@@ -250,7 +250,7 @@ final class ArrayHelperDotModifyTest extends CIUnitTestCase
         $message = 'You must set key right after "*". Invalid index: "' . $index . '"';
 
         $calls = [
-            'dotHas' => static fn () => ArrayHelper::dotHas($index, $array),
+            'dotHas' => static fn (): bool => ArrayHelper::dotHas($index, $array),
             'dotSet' => static function () use ($index, $array): void {
                 ArrayHelper::dotSet($array, $index, 1);
             },
@@ -261,9 +261,9 @@ final class ArrayHelperDotModifyTest extends CIUnitTestCase
                 'dotUnset' => static function () use ($index, $array): void {
                     ArrayHelper::dotUnset($array, $index);
                 },
-                'dotOnly'   => static fn () => ArrayHelper::dotOnly($array, $index),
-                'dotExcept' => static fn () => ArrayHelper::dotExcept($array, $index),
-                'dotMap'    => static fn () => ArrayHelper::dotMap($array, $index, static fn ($value) => $value),
+                'dotOnly'   => static fn (): array => ArrayHelper::dotOnly($array, $index),
+                'dotExcept' => static fn (): array => ArrayHelper::dotExcept($array, $index),
+                'dotMap'    => static fn (): array => ArrayHelper::dotMap($array, $index, static fn ($value) => $value),
             ];
         }
 
