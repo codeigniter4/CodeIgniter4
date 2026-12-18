@@ -56,11 +56,12 @@ final class ShowTableInfoTest extends CIUnitTestCase
 
     public function testDbTable(): void
     {
-        command('db:table db_migrations');
+        $migrations = $this->db->prefixTable('migrations');
+        command('db:table ' . $migrations);
 
         $result = $this->getNormalizedResult();
 
-        $expected = 'Data of Table "db_migrations":';
+        $expected = 'Data of Table "' . $migrations . '":';
         $this->assertStringContainsString($expected, $result);
 
         $expectedPattern = '/\| id[[:blank:]]+\| version[[:blank:]]+\| class[[:blank:]]+\| group[[:blank:]]+\| namespace[[:blank:]]+\| time[[:blank:]]+\| batch \|/';
@@ -96,21 +97,20 @@ final class ShowTableInfoTest extends CIUnitTestCase
         $expected = 'The following is a list of the names of all database tables:';
         $this->assertStringContainsString($expected, $result);
 
-        $expected = <<<'EOL'
-            +----+---------------------------+-------------+---------------+
-            | ID | Table Name                | Num of Rows | Num of Fields |
-            +----+---------------------------+-------------+---------------+
-            EOL;
-        $this->assertStringContainsString($expected, $result);
+        $this->assertMatchesRegularExpression(
+            '/\| ID\s+\| Table Name\s+\| Num of Rows\s+\| Num of Fields\s+\|/',
+            $result,
+        );
     }
 
     public function testDbTableMetadata(): void
     {
-        command('db:table db_migrations --metadata');
+        $migrations = $this->db->prefixTable('migrations');
+        command('db:table ' . $migrations . ' --metadata');
 
         $result = $this->getNormalizedResult();
 
-        $expected = 'List of Metadata Information in Table "db_migrations":';
+        $expected = 'List of Metadata Information in Table "' . $migrations . '":';
         $this->assertStringContainsString($expected, $result);
 
         $result   = preg_replace('/\s+/', ' ', $result);
@@ -122,11 +122,12 @@ final class ShowTableInfoTest extends CIUnitTestCase
 
     public function testDbTableDesc(): void
     {
-        command('db:table db_user --desc');
+        $user = $this->db->prefixTable('user');
+        command('db:table ' . $user . ' --desc');
 
         $result = $this->getNormalizedResult();
 
-        $expected = 'Data of Table "db_user":';
+        $expected = 'Data of Table "' . $user . '":';
         $this->assertStringContainsString($expected, $result);
 
         $expected = <<<'EOL'
@@ -144,11 +145,12 @@ final class ShowTableInfoTest extends CIUnitTestCase
 
     public function testDbTableLimitFieldValueLength(): void
     {
-        command('db:table db_user --limit-field-value 5');
+        $user = $this->db->prefixTable('user');
+        command('db:table ' . $user . ' --limit-field-value 5');
 
         $result = $this->getNormalizedResult();
 
-        $expected = 'Data of Table "db_user":';
+        $expected = 'Data of Table "' . $user . '":';
         $this->assertStringContainsString($expected, $result);
 
         $expected = <<<'EOL'
@@ -166,11 +168,12 @@ final class ShowTableInfoTest extends CIUnitTestCase
 
     public function testDbTableLimitRows(): void
     {
-        command('db:table db_user --limit-rows 2');
+        $user = $this->db->prefixTable('user');
+        command('db:table ' . $user . ' --limit-rows 2');
 
         $result = $this->getNormalizedResult();
 
-        $expected = 'Data of Table "db_user":';
+        $expected = 'Data of Table "' . $user . '":';
         $this->assertStringContainsString($expected, $result);
 
         $expected = <<<'EOL'
@@ -186,11 +189,12 @@ final class ShowTableInfoTest extends CIUnitTestCase
 
     public function testDbTableAllOptions(): void
     {
-        command('db:table db_user --limit-rows 2 --limit-field-value 5 --desc');
+        $user = $this->db->prefixTable('user');
+        command('db:table ' . $user . ' --limit-rows 2 --limit-field-value 5 --desc');
 
         $result = $this->getNormalizedResult();
 
-        $expected = 'Data of Table "db_user":';
+        $expected = 'Data of Table "' . $user . '":';
         $this->assertStringContainsString($expected, $result);
 
         $expected = <<<'EOL'

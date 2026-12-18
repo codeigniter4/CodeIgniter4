@@ -54,7 +54,8 @@ final class ShowTableInfoMockIOTest extends CIUnitTestCase
 
     public function testDbTableWithInputs(): void
     {
-        $tableIndex = array_search('db_migrations', Database::connect()->listTables(), true);
+        $migrations = Database::connect()->prefixTable('migrations');
+        $tableIndex = array_search($migrations, Database::connect()->listTables(), true);
 
         $this->assertIsInt($tableIndex);
 
@@ -62,7 +63,7 @@ final class ShowTableInfoMockIOTest extends CIUnitTestCase
         $io = new MockInputOutput();
         CLI::setInputOutput($io);
 
-        // User will input "a" (invalid value) and then select db_migrations.
+        // User will input "a" (invalid value) and then select the migrations table.
         $io->setInputs(['a', (string) $tableIndex]);
 
         command('db:table');
@@ -82,7 +83,7 @@ final class ShowTableInfoMockIOTest extends CIUnitTestCase
             $result,
         );
         $this->assertMatchesRegularExpression(
-            '/Data of Table "db_migrations"\:/',
+            '/Data of Table "' . preg_quote($migrations, '/') . '"\:/',
             $result,
         );
         $this->assertMatchesRegularExpression(
