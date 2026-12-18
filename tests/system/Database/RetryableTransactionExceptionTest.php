@@ -56,13 +56,11 @@ final class RetryableTransactionExceptionTest extends CIUnitTestCase
 
         yield 'SQLite busy' => [self::connection(SQLite3Connection::class, 'SQLite3'), 5];
 
-        if (extension_loaded('sqlsrv')) {
-            yield 'SQLSRV deadlock' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '40001/1205'];
+        yield 'SQLSRV deadlock' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '40001/1205'];
 
-            yield 'SQLSRV vendor deadlock' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), 1205];
+        yield 'SQLSRV vendor deadlock' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), 1205];
 
-            yield 'SQLSRV snapshot isolation conflict' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), 'HY000/3960'];
-        }
+        yield 'SQLSRV snapshot isolation conflict' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), 'HY000/3960'];
 
         if (defined('OCI_COMMIT_ON_SUCCESS')) {
             yield 'OCI8 deadlock' => [self::connection(OCI8Connection::class, 'OCI8'), 60];
@@ -104,15 +102,13 @@ final class RetryableTransactionExceptionTest extends CIUnitTestCase
 
         yield 'SQLite constraint' => [self::connection(SQLite3Connection::class, 'SQLite3'), 19];
 
-        if (extension_loaded('sqlsrv')) {
-            yield 'SQLSRV lock timeout' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), 'HYT00/1222'];
+        yield 'SQLSRV lock timeout' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), 'HYT00/1222'];
 
-            yield 'SQLSRV SQLSTATE without vendor code' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '40001'];
+        yield 'SQLSRV SQLSTATE without vendor code' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '40001'];
 
-            yield 'SQLSRV unique constraint' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '23000/2627'];
+        yield 'SQLSRV unique constraint' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '23000/2627'];
 
-            yield 'SQLSRV unique index' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '23000/2601'];
-        }
+        yield 'SQLSRV unique index' => [self::connection(SQLSRVConnection::class, 'SQLSRV'), '23000/2601'];
 
         if (defined('OCI_COMMIT_ON_SUCCESS')) {
             yield 'OCI8 resource busy' => [self::connection(OCI8Connection::class, 'OCI8'), 54];

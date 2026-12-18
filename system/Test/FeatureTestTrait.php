@@ -453,9 +453,7 @@ trait FeatureTestTrait
             $request->setBody($this->requestBody);
         }
 
-        if ($this->bodyFormat !== ''
-            && ! str_starts_with($request->getHeaderLine('Content-Type'), 'multipart/form-data')
-        ) {
+        if ($this->bodyFormat !== '' && $request->getFiles() === []) {
             $formatMime = '';
             if ($this->bodyFormat === 'json') {
                 $formatMime = 'application/json';

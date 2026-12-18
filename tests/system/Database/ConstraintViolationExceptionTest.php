@@ -29,7 +29,6 @@ use CodeIgniter\Test\Mock\MockConnection;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 /**
  * @internal
@@ -207,42 +206,40 @@ final class ConstraintViolationExceptionTest extends CIUnitTestCase
             ConstraintViolationException::class,
         ];
 
-        if (extension_loaded('sqlsrv')) {
-            yield 'SQLSRV not null' => [
-                self::connection(SQLSRVConnection::class, 'SQLSRV'),
-                '23000/515',
-                'Cannot insert the value NULL into column.',
-                NotNullConstraintViolationException::class,
-            ];
+        yield 'SQLSRV not null' => [
+            self::connection(SQLSRVConnection::class, 'SQLSRV'),
+            '23000/515',
+            'Cannot insert the value NULL into column.',
+            NotNullConstraintViolationException::class,
+        ];
 
-            yield 'SQLSRV unique constraint' => [
-                self::connection(SQLSRVConnection::class, 'SQLSRV'),
-                '23000/2627',
-                'Violation of UNIQUE KEY constraint.',
-                UniqueConstraintViolationException::class,
-            ];
+        yield 'SQLSRV unique constraint' => [
+            self::connection(SQLSRVConnection::class, 'SQLSRV'),
+            '23000/2627',
+            'Violation of UNIQUE KEY constraint.',
+            UniqueConstraintViolationException::class,
+        ];
 
-            yield 'SQLSRV unique index' => [
-                self::connection(SQLSRVConnection::class, 'SQLSRV'),
-                '23000/2601',
-                'Cannot insert duplicate key row.',
-                UniqueConstraintViolationException::class,
-            ];
+        yield 'SQLSRV unique index' => [
+            self::connection(SQLSRVConnection::class, 'SQLSRV'),
+            '23000/2601',
+            'Cannot insert duplicate key row.',
+            UniqueConstraintViolationException::class,
+        ];
 
-            yield 'SQLSRV generic constraint' => [
-                self::connection(SQLSRVConnection::class, 'SQLSRV'),
-                '23000/547',
-                'The INSERT statement conflicted with the constraint.',
-                ConstraintViolationException::class,
-            ];
+        yield 'SQLSRV generic constraint' => [
+            self::connection(SQLSRVConnection::class, 'SQLSRV'),
+            '23000/547',
+            'The INSERT statement conflicted with the constraint.',
+            ConstraintViolationException::class,
+        ];
 
-            yield 'SQLSRV generic constraint SQLSTATE' => [
-                self::connection(SQLSRVConnection::class, 'SQLSRV'),
-                '23000',
-                'Integrity constraint violation.',
-                ConstraintViolationException::class,
-            ];
-        }
+        yield 'SQLSRV generic constraint SQLSTATE' => [
+            self::connection(SQLSRVConnection::class, 'SQLSRV'),
+            '23000',
+            'Integrity constraint violation.',
+            ConstraintViolationException::class,
+        ];
 
         if (defined('OCI_COMMIT_ON_SUCCESS')) {
             yield 'OCI8 unique constraint' => [
@@ -315,7 +312,6 @@ final class ConstraintViolationExceptionTest extends CIUnitTestCase
     }
 
     #[DataProvider('provideCreatesBaseDatabaseExceptionForSqlsrvConstraintVendorCodeWithNonConstraintSqlstate')]
-    #[RequiresPhpExtension('sqlsrv')]
     public function testCreatesBaseDatabaseExceptionForSqlsrvConstraintVendorCodeWithNonConstraintSqlstate(string $code): void
     {
         $exception = self::connection(SQLSRVConnection::class, 'SQLSRV')
