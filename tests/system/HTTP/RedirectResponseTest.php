@@ -280,8 +280,8 @@ final class RedirectResponseTest extends CIUnitTestCase
     {
         $_SESSION = [];
 
-        $_SERVER['CONTENT_TYPE'] = 'application/json';
-        $_SERVER['HTTP_ACCEPT']  = 'application/json';
+        service('superglobals')->setServer('CONTENT_TYPE', 'application/json');
+        service('superglobals')->setServer('HTTP_ACCEPT', 'application/json');
 
         $baseResponse = service('response');
 
