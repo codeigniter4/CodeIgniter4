@@ -16,8 +16,6 @@ namespace Tests\Support\View;
 use CodeIgniter\View\ViewDecoratorInterface;
 
 /**
- * Class WorldDecorator
- *
  * This class is only used to provide a reference point
  * during tests to make sure that things work as expected.
  */

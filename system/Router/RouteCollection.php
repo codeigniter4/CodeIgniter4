@@ -328,9 +328,6 @@ class RouteCollection implements RouteCollectionInterface
      */
     protected bool $useSupportedLocalesOnly = false;
 
-    /**
-     * Constructor
-     */
     public function __construct(FileLocatorInterface $locator, Modules $moduleConfig, Routing $routing)
     {
         $this->fileLocator  = $locator;

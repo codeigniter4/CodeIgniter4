@@ -30,8 +30,6 @@ use Exception;
 use ReflectionException;
 
 /**
- * Trait FeatureTestTrait
- *
  * Provides additional utilities for doing full HTTP testing
  * against your application in trait format.
  *

@@ -29,8 +29,6 @@ use JsonException;
 use SensitiveParameter;
 
 /**
- * Class Security
- *
  * Provides methods that help protect your site against
  * Cross-Site Request Forgery attacks.
  */
@@ -185,8 +183,6 @@ class Security implements SecurityInterface
     protected SecurityConfig $config;
 
     /**
-     * Constructor.
-     *
      * Stores our configuration and fires off the init() method to setup
      * initial state.
      */

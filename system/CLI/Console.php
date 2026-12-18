@@ -18,9 +18,6 @@ use Config\App;
 use Config\Services;
 use Exception;
 
-/**
- * Console
- */
 class Console
 {
     /**

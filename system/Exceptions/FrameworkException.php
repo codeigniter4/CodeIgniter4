@@ -14,8 +14,6 @@ declare(strict_types=1);
 namespace CodeIgniter\Exceptions;
 
 /**
- * Class FrameworkException
- *
  * A collection of exceptions thrown by the framework
  * that can only be determined at run time.
  */

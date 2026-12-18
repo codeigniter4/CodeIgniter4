@@ -41,8 +41,6 @@ class ErrorlogHandler extends BaseHandler
     protected $messageType = 0;
 
     /**
-     * Constructor.
-     *
      * @param array{handles?: list<string>, messageType?: int} $config
      */
     public function __construct(array $config = [])

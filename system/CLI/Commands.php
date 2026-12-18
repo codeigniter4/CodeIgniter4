@@ -41,8 +41,6 @@ class Commands
     protected $logger;
 
     /**
-     * Constructor
-     *
      * @param Logger|null $logger
      */
     public function __construct($logger = null)

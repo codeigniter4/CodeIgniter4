@@ -47,9 +47,6 @@ class Forge extends BaseForge
      */
     protected $null = 'NULL';
 
-    /**
-     * Constructor.
-     */
     public function __construct(BaseConnection $db)
     {
         parent::__construct($db);

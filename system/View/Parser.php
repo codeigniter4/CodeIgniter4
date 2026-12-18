@@ -122,8 +122,6 @@ class Parser extends View
     private bool $restrictConditionals = false;
 
     /**
-     * Constructor
-     *
      * @param FileLocatorInterface|null $loader
      */
     public function __construct(

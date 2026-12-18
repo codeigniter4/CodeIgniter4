@@ -22,9 +22,6 @@ use Config\Toolbar;
 use Config\View as ViewConfig;
 use Psr\Log\LoggerInterface;
 
-/**
- * Class View
- */
 class View implements RendererInterface
 {
     use ViewDecoratorTrait;

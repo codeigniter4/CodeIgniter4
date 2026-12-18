@@ -15,9 +15,6 @@ namespace CodeIgniter\I18n\Exceptions;
 
 use CodeIgniter\Exceptions\FrameworkException;
 
-/**
- * I18nException
- */
 class I18nException extends FrameworkException
 {
     /**

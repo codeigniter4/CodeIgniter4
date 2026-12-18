@@ -15,9 +15,6 @@ namespace CodeIgniter\Database;
 
 use Config\Database;
 
-/**
- * Class Migration
- */
 abstract class Migration
 {
     /**

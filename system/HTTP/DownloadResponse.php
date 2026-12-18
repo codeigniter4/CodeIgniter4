@@ -62,9 +62,6 @@ class DownloadResponse extends Response
      */
     protected $statusCode = 200;
 
-    /**
-     * Constructor.
-     */
     public function __construct(string $filename, bool $setMime)
     {
         parent::__construct(config(App::class));
