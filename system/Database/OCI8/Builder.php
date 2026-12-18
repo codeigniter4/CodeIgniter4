@@ -479,7 +479,7 @@ class Builder extends BaseBuilder
                 return ''; // @codeCoverageIgnore
             }
 
-            $alias = $this->QBOptions['alias'] ?? '_u';
+            $alias = $this->QBOptions['alias'] ?? '"_u"';
 
             $sql = 'DELETE ' . $table . "\n";
 
