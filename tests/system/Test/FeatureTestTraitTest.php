@@ -794,7 +794,7 @@ final class FeatureTestTraitTest extends CIUnitTestCase
         $this->assertSame('application/json', $request->header('Content-Type')->getValue());
     }
 
-    public function testSetupRequestBodyWithParamsIgnoresPollutedFiles(): void
+    public function testJsonBodyFormatIgnoresPollutedFiles(): void
     {
         service('superglobals')->setFilesArray([
             'document' => [
@@ -806,11 +806,25 @@ final class FeatureTestTraitTest extends CIUnitTestCase
             ],
         ]);
 
-        $request = $this->setupRequest('post', 'home');
-        $request = $this->withBodyFormat('json')->setRequestBody($request, ['foo1' => 'bar1']);
+        $this->withRoutes([
+            [
+                'POST',
+                'home',
+                '\Tests\Support\Controllers\Popcorn::echoJson',
+            ],
+        ]);
+        $data = [
+            'true'   => true,
+            'false'  => false,
+            'int'    => 2,
+            'null'   => null,
+            'float'  => 1.23,
+            'string' => 'foo',
+        ];
+        $response = $this->withBodyFormat('json')->post('home', $data);
 
-        $this->assertJsonStringEqualsJsonString(json_encode(['foo1' => 'bar1']), $request->getBody());
-        $this->assertSame('application/json', $request->header('Content-Type')->getValue());
+        $response->assertOK();
+        $response->assertJSONExact($data);
     }
 
     public function testSetupJSONRequestBodyWithBody(): void
