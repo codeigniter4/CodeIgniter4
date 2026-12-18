@@ -675,10 +675,33 @@ final class ArrayHelper
 
     /**
      * Throws exception for invalid wildcard patterns.
+     *
+     * The path is checked as parsed segments, so the validation and the
+     * traversal agree on what a wildcard is: only a segment that is exactly
+     * `*`. Empty segments are skipped and keys such as `*name` are literal.
      */
     private static function ensureValidWildcardPattern(string $index, bool $allowTrailingWildcard = false): void
     {
-        if ((! $allowTrailingWildcard && str_ends_with($index, '*')) || str_contains($index, '*.*')) {
+        if (! str_contains($index, '*')) {
+            return;
+        }
+
+        // A raw trailing "*" is also rejected, because convertToArray()
+        // would strip it from the last key.
+        $invalid = ! $allowTrailingWildcard && str_ends_with($index, '*');
+
+        $previous = null;
+
+        foreach (self::parseDotPath($index) as $segment) {
+            if ($segment === '*' && $previous === '*') {
+                $invalid = true;
+                break;
+            }
+
+            $previous = $segment;
+        }
+
+        if ($invalid || (! $allowTrailingWildcard && $previous === '*')) {
             throw new InvalidArgumentException(
                 'You must set key right after "*". Invalid index: "' . $index . '"',
             );

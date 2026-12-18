@@ -371,6 +371,8 @@ $result = dot_array_map(
 
 Each `*` matches one array level. Use `*` to map the top-level values or `tags.*` to map each element of `tags`. Separate wildcards with a key, as in `orders.*.items.*.price`. Consecutive wildcards such as `items.*.*` throw an `InvalidArgumentException`. Escape a literal dot in a key with `\.`.
 
+Only a segment that is exactly `*` is a wildcard, so a key such as `*name` is matched literally. Empty segments are ignored, which means `items.*..*` is the same path as `items.*.*` and is rejected as well.
+
 Paths are processed in the order supplied. If paths overlap, the callback can run more than once on the same value.
 
 ```php

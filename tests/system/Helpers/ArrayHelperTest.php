@@ -466,6 +466,23 @@ final class ArrayHelperTest extends CIUnitTestCase
         dot_array_map([], 'items.*.*.name', trim(...));
     }
 
+    public function testDotArrayMapRejectsConsecutiveWildcardsSeparatedByEmptySegment(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('You must set key right after "*". Invalid index: "items.*..*.name"');
+
+        dot_array_map([], 'items.*..*.name', trim(...));
+    }
+
+    public function testDotArrayMapTreatsKeyStartingWithAsteriskAsLiteral(): void
+    {
+        $data = ['items' => [['*name' => ' Pen ', 'name' => ' Ink '], ['*name' => ' Cap ']]];
+
+        $result = dot_array_map($data, ['items.*.*name', 'items.*\.*'], trim(...));
+
+        $this->assertSame(['items' => [['*name' => 'Pen', 'name' => ' Ink '], ['*name' => 'Cap']]], $result);
+    }
+
     public function testDotArrayMapPropagatesCallbackExceptions(): void
     {
         $this->expectException(ValueError::class);
@@ -511,6 +528,14 @@ final class ArrayHelperTest extends CIUnitTestCase
         $this->expectExceptionMessage('You must set key right after "*". Invalid index: "items.*.*"');
 
         array_empty_strings_to_null([], 'items.*.*');
+    }
+
+    public function testArrayEmptyStringsToNullRejectsConsecutiveWildcardsSeparatedByEmptySegment(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('You must set key right after "*". Invalid index: "items.*..*"');
+
+        array_empty_strings_to_null([], 'items.*..*');
     }
 
     public function testArrayDotTooManyLevels(): void
