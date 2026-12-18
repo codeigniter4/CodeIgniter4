@@ -380,6 +380,9 @@ $result = dot_array_map(['tags' => ['a', 'b']], ['tags.*', 'tags.0'], static fn 
 // ['tags' => ['a!!', 'b!']]
 ```
 
+!!! note "Note"
+    The returned array is a copy, but PHP keeps references when it copies an array. If a selected value is held by reference in the source array (for example `['age' => &$age]`), the callback result is written to the referenced variable and is visible in the source array too.
+
 #### array_empty_strings_to_null(array $array, array|string $indexes): array
 
 - **Parameters**
@@ -401,7 +404,7 @@ $result = array_empty_strings_to_null($data, ['age', 'items.*.price']);
 // ['age' => null, 'items' => [['price' => null], ['price' => '0'], []]]
 ```
 
-The same path and wildcard rules as `dot_array_map()` apply.
+The same path and wildcard rules as `dot_array_map()` apply, including the note about values held by reference.
 
 #### array_deep_search($key, array $array)
 
