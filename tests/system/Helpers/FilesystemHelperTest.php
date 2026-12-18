@@ -404,31 +404,38 @@ final class FilesystemHelperTest extends CIUnitTestCase
 
     public function testGetFilenamesWithSymlinks(): void
     {
-        $targetDir = APPPATH . 'Language';
-        $linkDir   = APPPATH . 'Controllers/Language';
-        if (file_exists($linkDir)) {
-            unlink($linkDir);
+        $root   = sys_get_temp_dir() . DIRECTORY_SEPARATOR . uniqid('symlinks_', true);
+        $source = $root . '/source';
+        $target = $root . '/target';
+
+        mkdir($source, 0777, true);
+        mkdir($target . '/Language/en', 0777, true);
+        touch($source . '/Home.php');
+        touch($target . '/Common.php');
+        touch($target . '/Language/en/Validation.php');
+        symlink($target . '/Language', $source . '/Language');
+        symlink($target . '/Common.php', $source . '/Common.php');
+
+        try {
+            $this->assertSame([
+                'Common.php',
+                'Home.php',
+                'Language',
+                'Validation.php',
+                'en',
+            ], get_filenames($source));
+        } finally {
+            unlink($source . '/Language');
+            unlink($source . '/Common.php');
+            unlink($source . '/Home.php');
+            unlink($target . '/Language/en/Validation.php');
+            unlink($target . '/Common.php');
+            rmdir($target . '/Language/en');
+            rmdir($target . '/Language');
+            rmdir($target);
+            rmdir($source);
+            rmdir($root);
         }
-        symlink($targetDir, $linkDir);
-
-        $targetFile = APPPATH . 'Common.php';
-        $linkFile   = APPPATH . 'Controllers/Common.php';
-        if (file_exists($linkFile)) {
-            unlink($linkFile);
-        }
-        symlink($targetFile, $linkFile);
-
-        $this->assertSame([
-            0 => 'BaseController.php',
-            1 => 'Common.php',
-            2 => 'Home.php',
-            3 => 'Language',
-            4 => 'Validation.php',
-            5 => 'en',
-        ], get_filenames(APPPATH . 'Controllers'));
-
-        unlink($linkDir);
-        unlink($linkFile);
     }
 
     public function testGetDirFileInfo(): void
