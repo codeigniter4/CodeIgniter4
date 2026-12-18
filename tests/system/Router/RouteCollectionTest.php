@@ -2226,6 +2226,15 @@ final class RouteCollectionTest extends CIUnitTestCase
         $this->assertSame($expects, $routes);
     }
 
+    public function testGetRegisteredControllersSkipsNamedRedirectHandlers(): void
+    {
+        $collection = $this->getCollector();
+        $collection->get('feed', 'Feed::index');
+        $collection->addRedirect('old-feed', 'feed');
+
+        $this->assertSame(['\Feed'], $collection->getRegisteredControllers(Method::GET));
+    }
+
     /**
      * @param Closure(): mixed $handler
      * @param list<string>     $expected

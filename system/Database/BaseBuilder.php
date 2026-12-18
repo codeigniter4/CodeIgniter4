@@ -4393,7 +4393,7 @@ class BaseBuilder
      *
      * @return false|list<string>
      */
-    private function getOperatorFromWhereKey(string $whereKey)
+    private function getOperatorFromWhereKey(string $whereKey): array|false
     {
         $whereKey = trim($whereKey);
 
