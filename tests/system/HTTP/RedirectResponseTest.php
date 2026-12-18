@@ -280,6 +280,9 @@ final class RedirectResponseTest extends CIUnitTestCase
     {
         $_SESSION = [];
 
+        $_SERVER['CONTENT_TYPE'] = 'application/json';
+        $_SERVER['HTTP_ACCEPT']  = 'application/json';
+
         $baseResponse = service('response');
 
         foreach (array_keys($baseResponse->headers()) as $key) {
@@ -290,5 +293,6 @@ final class RedirectResponseTest extends CIUnitTestCase
         $response->withHeaders();
 
         $this->assertEmpty($baseResponse->headers());
+        $this->assertSame(['Cache-Control', 'Content-Type'], array_keys($response->headers()));
     }
 }
