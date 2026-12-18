@@ -24,6 +24,7 @@ use IntlDateFormatter;
 use Locale;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use ValueError;
 
 /**
  * @internal
@@ -897,6 +898,14 @@ final class TimeTest extends CIUnitTestCase
         $newTime = $time->addCalendarMonths(13);
         $this->assertSame('2017-01-31 13:20:33', $time->toDateTimeString());
         $this->assertSame('2018-02-28 13:20:33', $newTime->toDateTimeString());
+    }
+
+    public function testAddCalendarMonthsThrowsWithNonLatinLocale(): void
+    {
+        $this->expectException(ValueError::class);
+        $this->expectExceptionMessage('Invalid date');
+
+        Time::parse('2024-01-31 13:20:33', 'UTC', 'ar_EG')->addCalendarMonths(1);
     }
 
     public function testCanAddYears(): void
