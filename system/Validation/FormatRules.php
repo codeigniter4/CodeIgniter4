@@ -42,7 +42,7 @@ class FormatRules
     /**
      * Alpha with spaces.
      *
-     * @param string|null $value Value.
+     * @param string|null $value
      *
      * @return bool True if alpha with spaces, else false.
      */

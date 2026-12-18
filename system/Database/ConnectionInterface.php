@@ -118,7 +118,7 @@ interface ConnectionInterface
     /**
      * Returns an instance of the query builder for this connection.
      *
-     * @param array<array-key, string>|string $tableName Table name.
+     * @param array<array-key, string>|string $tableName
      *
      * @return BaseBuilder Builder.
      */

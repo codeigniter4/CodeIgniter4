@@ -268,8 +268,6 @@ class MemcachedHandler extends BaseHandler
 
     /**
      * Acquires an emulated lock.
-     *
-     * @param string $sessionID Session ID.
      */
     protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {

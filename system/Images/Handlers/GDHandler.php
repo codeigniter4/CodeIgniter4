@@ -310,9 +310,6 @@ class GDHandler extends BaseHandler
     /**
      * Check if image type is supported and return image resource
      *
-     * @param string $path      Image path
-     * @param int    $imageType Image type
-     *
      * @return GdImage
      *
      * @throws ImageException

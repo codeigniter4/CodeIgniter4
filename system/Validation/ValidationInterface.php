@@ -87,15 +87,11 @@ interface ValidationInterface
     public function hasRule(string $field): bool;
 
     /**
-     * @param string $group Group.
-     *
      * @return list<string> Rule group.
      */
     public function getRuleGroup(string $group): array;
 
     /**
-     * @param string $group Group.
-     *
      * @return void
      */
     public function setRuleGroup(string $group);
