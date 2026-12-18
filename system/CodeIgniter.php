@@ -21,6 +21,7 @@ use CodeIgniter\Filters\Filters;
 use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\Exceptions\FormRequestException;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
+use CodeIgniter\HTTP\Exceptions\ResponseException;
 use CodeIgniter\HTTP\FormRequest;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\Method;
@@ -259,7 +260,19 @@ class CodeIgniter
         $this->getRequestObject();
         $this->getResponseObject();
 
-        Events::trigger('pre_system');
+        try {
+            Events::trigger('pre_system');
+        } catch (ResponseException $e) {
+            $this->response = $e->getResponse();
+
+            if ($returnResponse) {
+                return $this->response;
+            }
+
+            $this->sendResponse();
+
+            return null;
+        }
 
         $this->benchmark->stop('bootstrap');
 

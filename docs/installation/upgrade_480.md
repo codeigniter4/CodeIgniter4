@@ -215,6 +215,10 @@ CLI error output and logs now show bounded array previews. Formatted traces disp
 
 If you replaced `log_message()` with your own function, override the `logger` service instead. If you extend one of these classes and override its constructor, call `parent::__construct()`.
 
+### Debug Toolbar Responses
+
+`CodeIgniter\Debug\Toolbar::respond()` now throws `CodeIgniter\HTTP\Exceptions\ResponseException` for the toolbar's own requests instead of calling `exit`. The `pre_system` listener in **app/Config/Events.php** needs no change. If you call `respond()` anywhere else, catch the exception and send its `getResponse()`.
+
 ## Breaking Enhancements
 
 ### ConnectionInterface Methods

@@ -17,8 +17,10 @@ use App\Controllers\Home;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Debug\Timer;
+use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Exceptions\RuntimeException;
+use CodeIgniter\HTTP\Exceptions\ResponseException;
 use CodeIgniter\HTTP\Method;
 use CodeIgniter\HTTP\Response;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -134,6 +136,23 @@ final class CodeIgniterTest extends CIUnitTestCase
         $output = ob_get_clean();
 
         $this->assertStringContainsString('You want to see "about" page.', (string) $output);
+    }
+
+    public function testRunSendsResponseThrownByPreSystemListener(): void
+    {
+        $response = service('response', null, false)->setBody('ended early');
+
+        Events::on('pre_system', static function () use ($response): void {
+            throw new ResponseException($response);
+        });
+
+        ob_start();
+        $this->codeigniter->run();
+        $output = ob_get_clean();
+
+        Events::removeAllListeners('pre_system');
+
+        $this->assertSame('ended early', $output);
     }
 
     public function testRun404Override(): void

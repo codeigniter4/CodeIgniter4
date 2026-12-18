@@ -19,6 +19,7 @@ use CodeIgniter\Debug\Toolbar\Collectors\Config;
 use CodeIgniter\Debug\Toolbar\Collectors\History;
 use CodeIgniter\Format\JSONFormatter;
 use CodeIgniter\Format\XMLFormatter;
+use CodeIgniter\HTTP\Exceptions\ResponseException;
 use CodeIgniter\HTTP\Header;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\NonBufferedResponseInterface;
@@ -470,7 +471,7 @@ class Toolbar
     /**
      * Inject debug toolbar into the response.
      *
-     * @codeCoverageIgnore
+     * @throws ResponseException When the request is for the toolbar itself.
      */
     public function respond(): void
     {
@@ -483,15 +484,14 @@ class Toolbar
         // If the request contains '?debugbar then we're
         // simply returning the loading script
         if ($request->getGet('debugbar') !== null) {
-            header('Content-Type: application/javascript');
-
             ob_start();
             include $this->config->viewsPath . 'toolbarloader.js';
             $output = ob_get_clean();
             $output = str_replace('{url}', rtrim(site_url(), '/'), $output);
-            echo $output;
 
-            exit;
+            throw new ResponseException(
+                service('response')->setContentType('application/javascript')->setBody($output),
+            );
         }
 
         // Otherwise, if it includes ?debugbar_time, then
@@ -507,16 +507,12 @@ class Toolbar
             $filename = WRITEPATH . 'debugbar/' . $filename . '.json';
 
             if (is_file($filename)) {
-                // Show the toolbar if it exists
-                echo $this->format(file_get_contents($filename), $format);
+                $output = $this->format(file_get_contents($filename), $format);
 
-                exit;
+                throw new ResponseException(service('response')->setBody($output));
             }
 
-            // Filename not found
-            http_response_code(404);
-
-            exit; // Exit here is needed to avoid loading the index page
+            throw new ResponseException(service('response')->setStatusCode(404));
         }
     }
 
