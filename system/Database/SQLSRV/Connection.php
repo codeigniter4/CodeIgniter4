@@ -103,6 +103,10 @@ class Connection extends BaseConnection
             return $this->hasSQLState($code, '23000');
         }
 
+        if (! function_exists('sqlsrv_errors')) {
+            return false;
+        }
+
         $errors = sqlsrv_errors(SQLSRV_ERR_ERRORS);
         if (! is_array($errors)) {
             return false;
@@ -241,9 +245,19 @@ class Connection extends BaseConnection
      */
     public function getAllErrorMessages(): string
     {
+        if (! function_exists('sqlsrv_errors')) {
+            return 'The required PHP extension "sqlsrv" is not loaded.';
+        }
+
+        $sqlsrvErrors = sqlsrv_errors();
+
+        if (! is_array($sqlsrvErrors)) {
+            return '';
+        }
+
         $errors = [];
 
-        foreach (sqlsrv_errors() as $error) {
+        foreach ($sqlsrvErrors as $error) {
             $errors[] = sprintf(
                 '%s SQLSTATE: %s, code: %s',
                 $error['message'],
@@ -520,6 +534,10 @@ class Connection extends BaseConnection
             'code'    => '00000',
             'message' => '',
         ];
+
+        if (! function_exists('sqlsrv_errors')) {
+            return $error;
+        }
 
         $sqlsrvErrors = sqlsrv_errors(SQLSRV_ERR_ERRORS);
 
