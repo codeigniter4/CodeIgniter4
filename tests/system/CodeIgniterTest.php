@@ -1343,6 +1343,9 @@ final class CodeIgniterTest extends CIUnitTestCase
         Locale::setDefault('id');
         date_default_timezone_set('Asia/Jakarta');
 
+        $this->assertSame('id', Locale::getDefault());
+        $this->assertSame('Asia/Jakarta', date_default_timezone_get());
+
         $codeigniter->resetForWorkerMode();
 
         $this->assertSame('en', Locale::getDefault());
