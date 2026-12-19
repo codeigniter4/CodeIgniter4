@@ -26,8 +26,10 @@ use CodeIgniter\Entity\Cast\CastInterface;
 use CodeIgniter\Entity\Cast\URICast;
 use CodeIgniter\Entity\Entity;
 use CodeIgniter\Entity\Exceptions\CastException;
+use CodeIgniter\Helpers\Array\ArrayHelper;
 use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\DownloadResponse;
+use CodeIgniter\HTTP\FormRequest;
 use CodeIgniter\HTTP\Header;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -150,6 +152,9 @@ return Architecture::define()
     ])
     ->skipClassViolation(URICast::class, [
         URI::class,
+    ])
+    ->skipClassViolation(FormRequest::class, [
+        ArrayHelper::class,
     ])
     ->skipClassViolation(ChromeLoggerHandler::class, [
         ResponseInterface::class,
