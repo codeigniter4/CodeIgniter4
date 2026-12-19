@@ -43,6 +43,7 @@ $overrides = [
         'include' => [],
         'strict'  => true,
     ],
+    'self_accessor' => true,
 ];
 
 $options = [
