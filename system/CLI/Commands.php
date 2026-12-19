@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace CodeIgniter\CLI;
 
-use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Log\Logger;
 use ReflectionClass;
@@ -96,7 +95,6 @@ class Commands
             return;
         }
 
-        /** @var FileLocatorInterface */
         $locator = service('locator');
         $files   = $locator->listFiles('Commands/');
 

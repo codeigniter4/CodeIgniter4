@@ -383,7 +383,7 @@ class Security implements SecurityInterface
     /**
      * Randomize hash to avoid BREACH attacks.
      *
-     * @params string $hash CSRF hash
+     * @param string $hash CSRF hash
      *
      * @return string CSRF token
      */
@@ -402,7 +402,7 @@ class Security implements SecurityInterface
     /**
      * Derandomize the token.
      *
-     * @params string $token CSRF token
+     * @param string $token CSRF token
      *
      * @return string CSRF hash
      *
