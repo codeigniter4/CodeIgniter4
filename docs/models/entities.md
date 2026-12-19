@@ -115,7 +115,7 @@ You may have noticed that the `User` class has not set any properties for the co
 When the User is passed to the model's `save()` method, it automatically takes care of reading the properties and saving any changes to columns listed in the model's `$allowedFields` property. It also knows whether to create a new row, or update an existing one.
 
 !!! note "Note"
-    When we call the `insert()` method, all the values from the Entity are passed to the method, but when we call the `update()` method, only the values that have changed are passed.
+    When we call the `insert()` method, all the values from the Entity are passed to the method, but when we call the `update()` method, only the values that have changed are passed. See [Change Tracking After Saving](#change-tracking-after-saving) if you save the same Entity more than once.
 
 ### Filling Properties Quickly
 
@@ -722,6 +722,31 @@ Or, to check the whole entity for changed values, omit the parameter:
 
 $user->hasChanged(); // true
 ```
+
+### Change Tracking After Saving
+
+The model only reads from the Entity and never modifies it, so saving does not reset the change tracking. The Entity keeps comparing its values against the ones it had when it was created or pulled from the database. If you save the same instance more than once, call `syncOriginal()` after a successful save to make the current values the new starting point:
+
+```php
+<?php
+
+$order = $orderModel->find(1); // status is 'failed'
+
+$order->status = 'processing';
+
+if ($orderModel->save($order)) {
+    $order->syncOriginal();
+}
+
+$order->status = 'failed';
+$order->hasChanged('status'); // true
+$orderModel->save($order); // status is updated
+```
+
+Without the `syncOriginal()` call, `hasChanged('status')` would return `false` here, because `'failed'` is the value the Entity was loaded with. With [$updateOnlyChanged](model.md#updateonlychanged) enabled, which is the default, the second `save()` would then leave `status` out of the update.
+
+!!! note "Note"
+    If the save is part of a transaction, call `syncOriginal()` only after the transaction has been committed. Otherwise, a rollback would leave the Entity out of sync with the database.
 
 ### Deep Change Tracking
 
