@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Publisher;
 
-use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\Exceptions\RuntimeException;
 use CodeIgniter\Files\FileCollection;
 use CodeIgniter\HTTP\URI;
@@ -109,7 +108,6 @@ class Publisher extends FileCollection
 
         self::$discovered[$key] = [];
 
-        /** @var FileLocatorInterface */
         $locator = service('locator');
 
         $files = $namespace === ''
