@@ -886,32 +886,6 @@ final class TableTest extends CIUnitTestCase
         ];
     }
 
-    public function testGenerateFromDBResultWithSyncAndAutoHeading(): void
-    {
-        $dummy           = new stdClass();
-        $dummy->connID   = null;
-        $dummy->resultID = null;
-        $result        = new DBResultDummy($dummy->connID, $dummy->resultID); // @phpstan-ignore argument.type, argument.type (deliberately null, exercising the fallback path)
-
-        $this->table->autoHeading = true;
-        $this->table->setSyncRowsWithHeading(true);
-
-        $generated = $this->table->generate($result);
-
-        $this->assertStringContainsString(
-            '<th>name</th><th>email</th>',
-            $generated,
-        );
-        $this->assertStringNotContainsString(
-            '<td>John Doe</td><td>john@doe.com</td>',
-            $generated,
-        );
-        $this->assertStringNotContainsString(
-            '<td>Foo Bar</td><td>foo@bar.com</td>',
-            $generated,
-        );
-    }
-
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/8051
      */
@@ -1009,5 +983,81 @@ final class TableTest extends CIUnitTestCase
                 HTML,
             $generated,
         );
+    }
+
+    public function testSyncRowsWithHeadingFalseAndAutoHeadingTrue(): void
+    {
+        $this->table->autoHeading = true;
+        $this->table->setSyncRowsWithHeading(false);
+
+        $generatedDefault = $this->table->generate([
+            ['Id', 'Name', 'Age'],
+            ['name' => 'Fred', 'age' => 30, 'id' => 5],
+        ]);
+        $expectedDefault = <<<'HTML'
+            <table border="0" cellpadding="4" cellspacing="0">
+            <thead>
+            <tr>
+            <th>Id</th><th>Name</th><th>Age</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+            <td>Fred</td><td>30</td><td>5</td></tr>
+            </tbody>
+            </table>
+            HTML;
+        $this->assertSame($expectedDefault, $generatedDefault);
+    }
+
+    public function testGenerateFromDBResultWithSyncAndAutoHeading(): void
+    {
+        $dummy           = new stdClass();
+        $dummy->connID   = null;
+        $dummy->resultID = null;
+        $result          = new DBResultDummy($dummy->connID, $dummy->resultID); // @phpstan-ignore argument.type, argument.type (deliberately null, exercising the fallback path)
+
+        $this->table->autoHeading = true;
+        $this->table->setSyncRowsWithHeading(true);
+
+        $generated = $this->table->generate($result);
+        $expected  = <<<'HTML'
+            <table border="0" cellpadding="4" cellspacing="0">
+            <thead>
+            <tr>
+            <th>name</th><th>email</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+            <td></td><td></td></tr>
+            <tr>
+            <td></td><td></td></tr>
+            </tbody>
+            </table>
+            HTML;
+        $this->assertSame($expected, $generated);
+    }
+
+    public function testUnexpectedIfSyncRowsWithHeadingTrueAndAutoHeadingTrue(): void
+    {
+        $this->table->autoHeading = true;
+        $this->table->setSyncRowsWithHeading(true);
+
+        $generatedSynced = $this->table->generate([
+            ['name' => 'Fred', 'age' => 30, 'id' => 5],
+            ['age' => 25, 'name' => 'John', 'id' => 7],
+        ]);
+        $expectedSynced = <<<'HTML'
+            <table border="0" cellpadding="4" cellspacing="0">
+            <thead>
+            <tr>
+            <th>Fred</th><th>30</th><th>5</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+            <td>John</td><td>25</td><td>7</td></tr>
+            </tbody>
+            </table>
+            HTML;
+        $this->assertSame($expectedSynced, $generatedSynced);
     }
 }
