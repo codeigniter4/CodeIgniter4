@@ -186,7 +186,7 @@ class Table
         return $this;
     }
 
-    public function dropPrimaryKey(): Table
+    public function dropPrimaryKey(): self
     {
         $primaryIndexes = array_filter($this->keys, static fn (array $index): bool => strtolower($index['type']) === 'primary');
 
@@ -217,7 +217,7 @@ class Table
     /**
      * @param array{fields?: list<string>} $fields
      */
-    public function addPrimaryKey(array $fields): Table
+    public function addPrimaryKey(array $fields): self
     {
         $primaryIndexes = array_filter($this->keys, static fn (array $index): bool => strtolower($index['type']) === 'primary');
 
