@@ -183,6 +183,15 @@ final class NumberHelperTest extends CIUnitTestCase
     public function testNumbersThatArent(): void
     {
         $this->assertFalse(number_to_size('1232x'));
+        $this->assertFalse(number_to_size('abc'));
+        $this->assertFalse(number_to_size(''));
+        $this->assertFalse(number_to_size('   '));
+        $this->assertFalse(number_to_size(',,,'));
+
         $this->assertFalse(number_to_amount('1232x'));
+        $this->assertFalse(number_to_amount('abc'));
+        $this->assertFalse(number_to_amount(''));
+        $this->assertFalse(number_to_amount('   '));
+        $this->assertFalse(number_to_amount(',,,'));
     }
 }

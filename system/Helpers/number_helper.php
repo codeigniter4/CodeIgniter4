@@ -24,14 +24,14 @@ if (! function_exists('number_to_size')) {
      */
     function number_to_size($num, int $precision = 1, ?string $locale = null): bool|string
     {
-        try {
-            // Strip any formatting & ensure numeric input
-            // @phpstan-ignore binaryOp.invalid
-            $num = 0 + str_replace(',', '', (string) $num);
-        } catch (ErrorException) {
-            // Catch "Warning:  A non-numeric value encountered"
+        // Strip any formatting & ensure numeric input
+        $num = str_replace(',', '', (string) $num);
+
+        if (! is_numeric($num)) {
             return false;
         }
+
+        $num = (float) $num;
 
         // ignore sub part
         $generalLocale = $locale;
@@ -78,13 +78,13 @@ if (! function_exists('number_to_amount')) {
     function number_to_amount($num, int $precision = 0, ?string $locale = null): bool|string
     {
         // Strip any formatting & ensure numeric input
-        try {
-            // @phpstan-ignore-next-line
-            $num = 0 + str_replace(',', '', (string) $num);
-        } catch (ErrorException) {
-            // Catch "Warning:  A non-numeric value encountered"
+        $num = str_replace(',', '', (string) $num);
+
+        if (! is_numeric($num)) {
             return false;
         }
+
+        $num = (float) $num;
 
         $suffix = '';
 
