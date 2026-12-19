@@ -1327,7 +1327,7 @@ class FormatRulesTest extends CIUnitTestCase
         ];
 
         $this->validation->setRules([
-            'foo' => "valid_date[{$format}]",
+            'foo' => $format === null ? 'valid_date' : "valid_date[{$format}]",
         ]);
 
         $this->assertSame($expected, $this->validation->run($data));
@@ -1343,6 +1343,36 @@ class FormatRulesTest extends CIUnitTestCase
                 null,
                 'Y-m-d',
                 false,
+            ],
+            [
+                "\0",
+                null,
+                false,
+            ],
+            [
+                "\0January 3, 2025",
+                null,
+                false,
+            ],
+            [
+                "2025-01-03\0",
+                null,
+                false,
+            ],
+            [
+                "2025-01-03\0",
+                'Y-m-d',
+                false,
+            ],
+            [
+                "2025-01-03\0 12:00:00",
+                'Y-m-d H:i:s',
+                false,
+            ],
+            [
+                '2025-01-03',
+                '',
+                true,
             ],
             [
                 'Sun',
