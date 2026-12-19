@@ -619,6 +619,63 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertInstanceOf(ResponseInterface::class, $response);
     }
 
+    public function testValidationDataCanStopProcessingBeforePreparationAndRules(): void
+    {
+        $formRequest = new class ($this->makeRequest()) extends FormRequest {
+            #[Override]
+            protected function validationData(): ResponseInterface
+            {
+                return service('response')->setStatusCode(415);
+            }
+
+            #[Override]
+            protected function prepareForValidation(array $data): array
+            {
+                throw new RuntimeException('Unexpected input preparation.');
+            }
+
+            #[Override]
+            public function rules(): array
+            {
+                throw new RuntimeException('Unexpected validation.');
+            }
+        };
+
+        $response = $formRequest->resolveRequest();
+
+        $this->assertSame(service('response'), $response);
+        $this->assertSame(415, $response->getStatusCode());
+        $this->assertSame([], $formRequest->getValidated());
+    }
+
+    public function testValidationRedirectPreservesResponseCookies(): void
+    {
+        service('response')->setCookie('test_cookie', 'updated');
+
+        $response = $this->makeFormRequest($this->makeRequest())->resolveRequest();
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertTrue($response->hasCookie('test_cookie', 'updated'));
+    }
+
+    public function testValidationRedirectKeepsOwnCookiesWhenSharedResponseHasNone(): void
+    {
+        redirect()->setCookie('redirect_cookie', 'original');
+
+        $response = $this->makeFormRequest($this->makeRequest())->resolveRequest();
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertTrue($response->hasCookie('redirect_cookie', 'original'));
+    }
+
+    public function testValidationRedirectDoesNotInitializeAnEmptyCookieStore(): void
+    {
+        $response = $this->makeFormRequest($this->makeRequest())->resolveRequest();
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertNull($this->getPrivateProperty($response, 'cookieStore'));
+    }
+
     public function testFailedValidationResponseContainsErrors(): void
     {
         service('superglobals')->setServer('CONTENT_TYPE', 'application/json');
@@ -643,13 +700,17 @@ final class FormRequestTest extends CIUnitTestCase
     public function testResolveRequestReturns422ForJsonRequest(): void
     {
         service('superglobals')->setServer('CONTENT_TYPE', 'application/json');
+        $original = service('response');
+        $original->setCookie('test_cookie', 'updated');
         // Body is an empty JSON object - no fields provided.
         $formRequest = $this->makeFormRequest($this->makeRequest('{}'));
 
         $response = $formRequest->resolveRequest();
 
+        $this->assertSame($original, $response);
         $this->assertInstanceOf(ResponseInterface::class, $response);
         $this->assertSame(422, $response->getStatusCode());
+        $this->assertTrue($response->hasCookie('test_cookie', 'updated'));
     }
 
     public function testResolveRequestUsesQueryRawBody(): void
