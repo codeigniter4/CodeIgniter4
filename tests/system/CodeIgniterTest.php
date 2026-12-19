@@ -32,6 +32,7 @@ use Config\Filters as FiltersConfig;
 use Config\Modules;
 use Config\Routing;
 use Kint\Renderer\RichRenderer;
+use Locale;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -1325,6 +1326,27 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertNull($this->getPrivateProperty($exceptions, 'exceptionCaughtByExceptionHandler'));
         $this->assertNull($this->getPrivateProperty($exceptions, 'request'));
         $this->assertNull($this->getPrivateProperty($exceptions, 'response'));
+    }
+
+    public function testResetForWorkerModeRestoresDefaultLocaleAndTimezone(): void
+    {
+        $this->resetServices();
+
+        $config                = new App();
+        $config->defaultLocale = 'en';
+        $config->appTimezone   = 'UTC';
+
+        $codeigniter = new MockCodeIgniter($config);
+        $codeigniter->initialize();
+
+        // A request changes the server-wide default locale and timezone.
+        Locale::setDefault('id');
+        date_default_timezone_set('Asia/Jakarta');
+
+        $codeigniter->resetForWorkerMode();
+
+        $this->assertSame('en', Locale::getDefault());
+        $this->assertSame('UTC', date_default_timezone_get());
     }
 
     public function testGatherOutputCalledOnceWhenControllerReturnsResponse(): void
