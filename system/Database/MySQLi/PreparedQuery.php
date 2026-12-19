@@ -11,6 +11,8 @@ declare(strict_types=1);
  * the LICENSE file that was distributed with this source code.
  */
 
+// @php-cs-fixer-ignore self_accessor
+
 namespace CodeIgniter\Database\MySQLi;
 
 use CodeIgniter\Database\BasePreparedQuery;
@@ -28,7 +30,7 @@ use mysqli_stmt;
  */
 class PreparedQuery extends BasePreparedQuery
 {
-    public function _prepare(string $sql, array $options = []): self
+    public function _prepare(string $sql, array $options = []): PreparedQuery
     {
         // Mysqli driver doesn't like statements
         // with terminating semicolons.
