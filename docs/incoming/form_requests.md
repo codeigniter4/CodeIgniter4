@@ -399,6 +399,52 @@ class SearchRequest extends FormRequest
 }
 ```
 
+If `validationData()` returns a `ResponseInterface`, the framework returns that response without calling `prepareForValidation()`, running validation rules or invoking the controller method.
+
+For example, an endpoint that expects a JSON object can reject an unsupported content type (415), an empty or malformed body (400), or a valid JSON value of the wrong type (422). Decode the body with `getJSON()` so you can distinguish an object from an array before passing its fields to the validator.
+
+```php
+namespace App\Requests;
+
+use CodeIgniter\HTTP\Exceptions\HTTPException;
+use CodeIgniter\HTTP\FormRequest;
+use CodeIgniter\HTTP\ResponseInterface;
+use Override;
+
+class JsonPostRequest extends FormRequest
+{
+    #[Override]
+    public function rules(): array
+    {
+        return ['title' => 'required|string'];
+    }
+
+    #[Override]
+    protected function validationData(): array|ResponseInterface
+    {
+        if (! $this->request->is('json')) {
+            return response()->setStatusCode(415)->setJSON(['errors' => ['body' => 'Expected application/json.']]);
+        }
+
+        if ($this->request->getBody() === null) {
+            return response()->setStatusCode(400)->setJSON(['errors' => ['body' => 'Expected a request body.']]);
+        }
+
+        try {
+            $json = $this->request->getJSON();
+        } catch (HTTPException) {
+            return response()->setStatusCode(400)->setJSON(['errors' => ['body' => 'Malformed JSON.']]);
+        }
+
+        if (! is_object($json)) {
+            return response()->setStatusCode(422)->setJSON(['errors' => ['body' => 'Expected a JSON object.']]);
+        }
+
+        return (array) $json;
+    }
+}
+```
+
 ## Customizing Failure Behavior
 
 Override `failedValidation()` and `failedAuthorization()` to take full control of what happens when a request is rejected. Both methods return a `ResponseInterface` that the framework sends to the client:
@@ -437,7 +483,7 @@ class StorePostRequest extends FormRequest
 }
 ```
 
-The default `failedValidation()` returns a 422 JSON response for JSON request bodies or requests that prefer `application/json` through the `Accept` header. Otherwise, it redirects back with input and validation errors.
+The default `failedValidation()` returns a 422 JSON response for JSON request bodies or requests that prefer `application/json` through the `Accept` header. Otherwise, it redirects back with input and validation errors. The redirect copies cookies from the shared response, including a regenerated CSRF cookie.
 
 !!! note "Note"
     The `X-Requested-With: XMLHttpRequest` header alone does not select a JSON response. If an AJAX client expects JSON validation errors, send an `Accept: application/json` header. If your application needs HTML fragments for AJAX form failures, override `failedValidation()`.
@@ -506,7 +552,7 @@ When the router dispatches a controller method or closure route, the framework i
 
 1.  A new instance is created with the current request injected via the constructor.
 2.  `isAuthorized()` is called. If it returns `false`, `failedAuthorization()` is called, and its response is returned to the client.
-3.  `validationData()` collects the data to validate.
+3.  `validationData()` collects the data to validate. If it returns a response, the framework sends that response and skips the remaining steps.
 4.  `prepareForValidation()` receives that data and may modify it before the rules are applied.
 5.  `emptyStringsAsNull()` selects the fields where empty strings become `null` in the data sent to the validator.
 6.  `run()` executes the validation rules. If it fails, `failedValidation()` receives the errors and the prepared data from step 4, and its response is returned to the client.
