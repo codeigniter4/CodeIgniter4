@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Validation;
 
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Test\CIUnitTestCase;
 use ErrorException;
 use Override;
@@ -630,6 +631,64 @@ class RulesTest extends CIUnitTestCase
             'greater'     => ['bars', false],
             'greater_int' => [1234, false],
         ];
+    }
+
+    public function testConditionalRequiredRulesCheckTheNumberOfBytes(): void
+    {
+        foreach (['', '0', "\0", ' '] as $bytes) {
+            $data = ['payload' => new BinaryValue($bytes)];
+            $this->validation->reset()->setRules(['name' => 'required_with[payload]']);
+            $this->assertSame($bytes === '', $this->validation->run($data));
+
+            $this->validation->reset()->setRules(['name' => 'required_without[payload]']);
+            $this->assertSame($bytes !== '', $this->validation->run($data));
+
+            $this->validation->reset()->setRules(['name' => 'required_without[document.payload]']);
+            $this->assertSame($bytes !== '', $this->validation->run(['document' => $data]));
+        }
+    }
+
+    #[DataProvider('provideBinaryValue')]
+    public function testBinaryValue(string $rules, string $bytes, bool $expected): void
+    {
+        $this->validation->setRules(['foo' => $rules]);
+
+        $this->assertSame($expected, $this->validation->run(['foo' => new BinaryValue($bytes)]));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, bool}>
+     */
+    public static function provideBinaryValue(): iterable
+    {
+        // Two bytes that form a single UTF-8 character.
+        $twoBytes = "\xc3\xa9";
+
+        yield 'required with bytes' => ['required', "\0", true];
+
+        yield 'required with whitespace bytes' => ['required', ' ', true];
+
+        yield 'required with no bytes' => ['required', '', false];
+
+        yield 'exact_length counts bytes' => ['exact_length[2]', $twoBytes, true];
+
+        yield 'exact_length rejects character count' => ['exact_length[1]', $twoBytes, false];
+
+        yield 'exact_length with several lengths' => ['exact_length[16,32]', str_repeat("\0", 16), true];
+
+        yield 'min_length passes' => ['min_length[2]', $twoBytes, true];
+
+        yield 'min_length fails' => ['min_length[3]', $twoBytes, false];
+
+        yield 'max_length passes' => ['max_length[2]', $twoBytes, true];
+
+        yield 'max_length fails' => ['max_length[1]', $twoBytes, false];
+
+        yield 'permit_empty with no bytes skips other rules' => ['permit_empty|exact_length[16]', '', true];
+
+        yield 'permit_empty with bytes runs other rules' => ['permit_empty|exact_length[16]', "\0", false];
+
+        yield 'permit_empty with valid bytes' => ['permit_empty|exact_length[1]', ' ', true];
     }
 
     public function testExactLengthDetectsBadLength(): void

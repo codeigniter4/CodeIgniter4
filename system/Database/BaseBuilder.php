@@ -2063,7 +2063,7 @@ class BaseBuilder
         $escape = is_bool($escape) ? $escape : $this->db->protectIdentifiers;
 
         foreach ($key as $k => $v) {
-            if ($escape) {
+            if ($escape || $v instanceof BinaryValue) {
                 $bind = $this->setBind($k, $v, $escape);
 
                 $this->QBSet[$this->db->protectIdentifiers($k, false)] = ":{$bind}:";
@@ -2521,7 +2521,7 @@ class BaseBuilder
         $this->setAlias($alias);
 
         // this allows to set just one row at a time
-        if (is_object($set) || (! is_array(current($set)) && ! is_object(current($set)))) {
+        if (is_object($set) || (! is_array(current($set)) && (! is_object(current($set)) || current($set) instanceof BinaryValue))) {
             $set = [$set];
         }
 
@@ -2546,7 +2546,7 @@ class BaseBuilder
             $clean = [];
 
             foreach ($row as $rowValue) {
-                $clean[] = $escape ? $this->db->escape($rowValue) : $rowValue;
+                $clean[] = ($escape || $rowValue instanceof BinaryValue) ? $this->db->escape($rowValue) : $rowValue;
             }
 
             $row = $clean;
@@ -4195,7 +4195,7 @@ class BaseBuilder
         $array = [];
 
         foreach (get_object_vars($object) as $key => $val) {
-            if (($val instanceof BackedEnum || ! is_object($val) || $val instanceof RawSql) && ! is_array($val)) {
+            if (($val instanceof BackedEnum || ! is_object($val) || $val instanceof RawSql || $val instanceof BinaryValue) && ! is_array($val)) {
                 $array[$key] = $val;
             }
         }

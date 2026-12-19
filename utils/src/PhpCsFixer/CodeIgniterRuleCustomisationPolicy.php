@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Utils\PhpCsFixer;
 
+use Override;
 use PhpCsFixer\Config\RuleCustomisationPolicyInterface;
 use SplFileInfo;
 
@@ -21,22 +22,41 @@ use SplFileInfo;
  *
  * @internal
  */
-final class CodeIgniterRuleCustomisationPolicy implements RuleCustomisationPolicyInterface
+final readonly class CodeIgniterRuleCustomisationPolicy implements RuleCustomisationPolicyInterface
 {
-    public function getPolicyVersionForCache(): string
+    public function __construct(private bool $forTests = true)
     {
-        return hash_file('sha256', __FILE__);
     }
 
+    #[Override]
+    public function getPolicyVersionForCache(): string
+    {
+        return hash_file('sha256', __FILE__) . ($this->forTests ? '-tests' : '-source');
+    }
+
+    #[Override]
     public function getRuleCustomisers(): array
     {
+        // SQLSRV declares its type functions in uppercase, but get_defined_functions() lists them in lowercase.
+        if (! $this->forTests) {
+            return [
+                'native_function_casing' => fn (SplFileInfo $file): bool => ! $this->endsWith(
+                    $file,
+                    '/system/Database/SQLSRV/PreparedQuery.php',
+                ),
+            ];
+        }
+
         return [
             'native_function_casing' => fn (SplFileInfo $file): bool => ! $this->endsWith(
                 $file,
                 '/tests/system/Database/Live/PreparedQueryTest.php',
+                '/tests/system/Database/SQLSRV/BinaryPreparedQueryTest.php',
             ),
             'native_function_invocation' => fn (SplFileInfo $file): bool => ! $this->endsWith(
                 $file,
+                '/tests/system/Database/OCI8/BinaryPreparedQueryTest.php',
+                '/tests/system/Database/SQLSRV/BinaryPreparedQueryTest.php',
                 '/tests/system/Security/CheckPhpIniTest.php',
                 '/tests/system/Session/Handlers/BaseHandlerTest.php',
             ),

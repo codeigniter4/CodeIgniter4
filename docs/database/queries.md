@@ -147,6 +147,51 @@ $sql    = "SELECT id FROM table WHERE column LIKE '%" . $db->escapeLikeString($s
 !!! important "Important"
     The `escapeLikeString()` method uses `'!'` (exclamation mark) to escape special characters for `LIKE` conditions. Because this method escapes partial strings that you would wrap in quotes yourself, it cannot automatically add the `ESCAPE '!'` condition for you, and so you'll have to manually do that.
 
+## Binary Values
+
+Since v4.8.0, use `CodeIgniter\Database\BinaryValue` to explicitly mark a string as binary data. The string can contain any bytes, including NUL, or no bytes at all. Binary data does not have to contain NUL or invalid UTF-8. Ordinary strings keep their existing behavior.
+
+```php
+<?php
+
+use CodeIgniter\Database\BinaryValue;
+
+$bytes = file_get_contents('document.bin');
+
+$db->table('documents')->insert(['payload' => new BinaryValue($bytes)]);
+$db->query('INSERT INTO documents (payload) VALUES (?)', [new BinaryValue($bytes)]);
+$db->query('INSERT INTO documents (payload) VALUES (:payload:)', ['payload' => new BinaryValue($bytes)]);
+
+$statement = $db->prepare(static fn ($db) => $db->table('documents')->insert(['payload' => 'placeholder']));
+
+try {
+    $statement->execute(new BinaryValue($bytes));
+} finally {
+    $statement->close();
+}
+```
+
+`BinaryValue` tells the driver to encode the bytes as a SQL expression or bind them as a parameter, even when an escaping flag is set to `false`. You can use it in Query Builder inserts, updates, batch operations, subqueries, and supported binary comparisons. Wrap the bytes explicitly in Query Builder conditions, for example `$builder->where('id', new BinaryValue($id))`. A Model whose primary key uses the [`binary` field cast](../models/model.md#binary) wraps the IDs passed to `find()`, `update()`, or `delete()` for you.
+
+The `escape()` method also accepts `BinaryValue`. When building SQL manually, `$db->escape(new BinaryValue($bytes))` returns a complete driver-specific expression; do not surround that expression with quotes. `escapeString()` and `escapeLikeString()` remain text APIs.
+
+When you call `json_encode()`, each `BinaryValue` becomes a Base64 string, even inside an Entity. For example, `json_encode(new BinaryValue("\0\xff"))` returns `"AP8="`. PHP's `serialize()` preserves the original bytes. Use `getValue()` to access them.
+
+The [Model's `binary` cast](../models/model.md#binary) returns raw bytes as a PHP string when reading from the database. If you need Base64 in a JSON response, call `base64_encode()` on that string before encoding the response.
+
+Use a suitable database column type: `BLOB`/`VARBINARY` for MySQL, `bytea` for PostgreSQL, `BLOB` for SQLite, `varbinary` for SQL Server, and `RAW` or `BLOB` for Oracle. Database restrictions still apply, such as a fixed-length column's size or Oracle's requirement to use `DBMS_LOB.COMPARE` instead of ordinary equality for LOB values.
+
+On Oracle, `query()` and the Query Builder's `insert()`, `update()`, `delete()`, and `where()` conditions bind `BinaryValue` parameters natively, including large and empty BLOBs. Batch data, subqueries, `escape()`, and `getCompiled*()` embed the value as a SQL literal instead, which Oracle limits to a non-empty `RAW` value of 2000 bytes. Write larger or empty Oracle binary values with a regular `insert()` or `update()`, or with a prepared query.
+
+Query Builder and direct queries return binary results in the driver's native format. Use `decodeBinary($value)` to obtain the original bytes. For example, PostgreSQL returns `bytea` in its configured output format, which can be decoded with `pg_unescape_bytea()`, and Oracle may return an `OCILob`, whose contents can be read with `load()`. Models can automate both directions with the [`binary` field cast](../models/model.md#binary), including when returning Entities. Keep Entity casts focused on the PHP representation, such as formatting a binary UUID.
+
+!!! warning "Warning"
+    When a driver embeds binary data in the SQL as hexadecimal text, each byte takes two characters. Prefer a [prepared query](#prepared-queries) for large values to keep the data out of the SQL text. Limit the size of binary data that comes from user input.
+
+    Every query, prepared or not, is passed to the `DBQuery` event. Anything that renders it, such as the Debug Toolbar or a query logger, shows the value as a hexadecimal literal, so binary secrets such as tokens or keys appear there.
+
+Custom drivers extending `BaseConnection` can override the protected `_escapeBinary()` method to add binary literal support, and `decodeBinary()` if their binary results are not plain strings. The default `_escapeBinary()` reports that binary values are unsupported; the default `decodeBinary()` accepts plain strings. No new method is required on existing `ConnectionInterface` implementations.
+
 ## Query Bindings
 
 Bindings enable you to simplify your query syntax by letting the system put the queries together for you. Consider the following example:
@@ -370,6 +415,30 @@ $results = $pQuery->execute($name, $email, $country);
 
 !!! success "Available from version 4.8.0"
     Prepared query values accept PHP `BackedEnum` values and pass their backing values to the database driver.
+
+Pass binary data as a [`BinaryValue`](#binary-values) when calling `execute()`. The driver supplies the parameter in the format expected by the database. For example, the PostgreSQL driver encodes the bytes in the hexadecimal input format for `bytea`.
+
+```php
+<?php
+
+use CodeIgniter\Database\BinaryValue;
+
+$pQuery = $db->prepare(static fn ($db) => $db->table('documents')->insert([
+    'name'    => 'x',
+    'payload' => 'y',
+]));
+
+try {
+    $pQuery->execute('example.bin', new BinaryValue("a\0b"));
+} finally {
+    $pQuery->close();
+}
+```
+
+!!! note "Note"
+    For backward compatibility, MySQLi, Postgre, SQLite3, and OCI8 still treat a plain string as binary when it is not valid UTF-8. This detection cannot recognize an empty value or bytes that happen to be valid UTF-8, such as ASCII data. Do not rely on it for new code.
+
+    SQLSRV has no such detection: a plain string is binary only when you set the parameter's type in the options passed to `prepare()`. A `BinaryValue` needs no options.
 
 For queries of type "write", it returns true or false, indicating the success or failure of the query. For queries of type "read", it returns a standard [result set](results.md).
 

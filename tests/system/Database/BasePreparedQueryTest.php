@@ -32,6 +32,15 @@ use Tests\Support\Mock\MockPreparedQuery;
 #[Group('Others')]
 final class BasePreparedQueryTest extends CIUnitTestCase
 {
+    public function testExecuteClassifiesWriteWithoutRenderingBinaryParameters(): void
+    {
+        // MockConnection cannot render binary literals. A native write does not need one.
+        $query = $this->createPreparedQuery();
+        $query->prepare('INSERT INTO documents (payload) VALUES (?)');
+
+        $this->assertTrue($query->execute(new BinaryValue("a\0\xff")));
+    }
+
     public function testPrepareConvertsNamedPlaceholdersToPositionalPlaceholders(): void
     {
         $query = $this->createPreparedQuery();

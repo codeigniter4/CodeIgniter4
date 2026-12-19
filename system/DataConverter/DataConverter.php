@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\DataConverter;
 
 use Closure;
+use CodeIgniter\DataCaster\Cast\BinaryCast;
 use CodeIgniter\DataCaster\DataCaster;
 use CodeIgniter\Entity\Entity;
 
@@ -35,6 +36,11 @@ final readonly class DataConverter
      * @var list<string>
      */
     private array $typeFields;
+
+    /**
+     * @var array<string, string>
+     */
+    private array $binaryFields;
 
     /**
      * @param array<string, class-string> $castHandlers Custom convert handlers
@@ -70,6 +76,43 @@ final readonly class DataConverter
     ) {
         $this->dataCaster = new DataCaster($castHandlers, $types, $this->helper);
         $this->typeFields = array_keys($types);
+
+        // Applications could already register their own handler named "binary".
+        $this->binaryFields = ($castHandlers['binary'] ?? BinaryCast::class) === BinaryCast::class
+            ? array_filter($types, static fn (string $type): bool => $type === 'binary' || $type === '?binary')
+            : [];
+    }
+
+    /**
+     * Fields using the built-in binary cast, including nullable ones.
+     *
+     * @return array<string, string>
+     *
+     * @internal
+     */
+    public function getBinaryFields(): array
+    {
+        return $this->binaryFields;
+    }
+
+    /**
+     * Applies only binary casts where other field casts do not normally run.
+     *
+     * @param array<array-key, mixed> $row
+     *
+     * @return array<array-key, mixed>
+     *
+     * @internal
+     */
+    public function castBinaryFields(array $row): array
+    {
+        foreach ($this->binaryFields as $field => $type) {
+            if (array_key_exists($field, $row)) {
+                $row[$field] = $this->dataCaster->castAs($row[$field], $field, 'set');
+            }
+        }
+
+        return $row;
     }
 
     /**
