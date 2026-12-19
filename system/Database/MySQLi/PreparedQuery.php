@@ -28,7 +28,7 @@ use mysqli_stmt;
  */
 class PreparedQuery extends BasePreparedQuery
 {
-    public function _prepare(string $sql, array $options = []): PreparedQuery
+    public function _prepare(string $sql, array $options = []): self
     {
         // Mysqli driver doesn't like statements
         // with terminating semicolons.
