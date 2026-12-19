@@ -243,6 +243,70 @@ final class ArrayHelperDotModifyTest extends CIUnitTestCase
         ArrayHelper::dotSet($array, 'users.*', 1);
     }
 
+    #[DataProvider('provideInvalidWildcardPatternsAreRejectedAfterParsing')]
+    public function testInvalidWildcardPatternsAreRejectedAfterParsing(string $index, bool $trailingAllowed): void
+    {
+        $array   = ['users' => [[['id' => 1]]]];
+        $message = 'You must set key right after "*". Invalid index: "' . $index . '"';
+
+        $calls = [
+            'dotHas' => static fn (): bool => ArrayHelper::dotHas($index, $array),
+            'dotSet' => static function () use ($index, $array): void {
+                ArrayHelper::dotSet($array, $index, 1);
+            },
+        ];
+
+        if (! $trailingAllowed) {
+            $calls += [
+                'dotUnset' => static function () use ($index, $array): void {
+                    ArrayHelper::dotUnset($array, $index);
+                },
+                'dotOnly'   => static fn (): array => ArrayHelper::dotOnly($array, $index),
+                'dotExcept' => static fn (): array => ArrayHelper::dotExcept($array, $index),
+                'dotMap'    => static fn (): array => ArrayHelper::dotMap($array, $index, static fn ($value) => $value),
+            ];
+        }
+
+        foreach ($calls as $method => $call) {
+            try {
+                $call();
+                $this->fail($method . '() accepted the index "' . $index . '"');
+            } catch (InvalidArgumentException $e) {
+                $this->assertSame($message, $e->getMessage(), $method);
+            }
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideInvalidWildcardPatternsAreRejectedAfterParsing(): iterable
+    {
+        yield 'consecutive wildcards' => ['users.*.*.id', false];
+
+        yield 'consecutive wildcards split by an empty segment' => ['users.*..*.id', false];
+
+        yield 'consecutive wildcards split by empty segments' => ['users.*...*.id', false];
+
+        yield 'trailing wildcard followed by an empty segment' => ['users.*.', true];
+    }
+
+    public function testKeyStartingWithAsteriskIsLiteralAfterWildcard(): void
+    {
+        $array = ['users' => [['*id' => 1, 'id' => 2], ['*id' => 3, 'id' => 4]]];
+
+        $this->assertTrue(ArrayHelper::dotHas('users.*.*id', $array));
+        $this->assertFalse(ArrayHelper::dotHas('users.*.*missing', $array));
+        $this->assertSame(['users' => [['*id' => 1], ['*id' => 3]]], ArrayHelper::dotOnly($array, 'users.*.*id'));
+        $this->assertSame(['users' => [['id' => 2], ['id' => 4]]], ArrayHelper::dotExcept($array, 'users.*.*id'));
+
+        ArrayHelper::dotSet($array, 'users.*.*id', 9);
+        $this->assertSame(['users' => [['*id' => 9, 'id' => 2], ['*id' => 9, 'id' => 4]]], $array);
+
+        $this->assertTrue(ArrayHelper::dotUnset($array, 'users.*.*id'));
+        $this->assertSame(['users' => [['id' => 2], ['id' => 4]]], $array);
+    }
+
     public function testDotHasThrowsExceptionForInvalidWildcardPattern(): void
     {
         $this->expectException(InvalidArgumentException::class);

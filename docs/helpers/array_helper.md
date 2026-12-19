@@ -330,6 +330,82 @@ $clearUser:
 */
 ```
 
+#### dot_array_map(array $array, array|string $indexes, callable $callback): array
+
+- **Parameters**
+    - **$array** `array` The source array
+    - **$indexes** `array|string` One path or a list of paths using dot notation
+    - **$callback** `callable` A function that receives a single value and returns its replacement
+
+- **Returns**: A copy of the array with the selected values replaced
+
+- **Return type**: `array`
+
+!!! success "Available from version 4.8.0"
+
+Applies the callback to each existing value at the specified paths, including `null`. The helper preserves keys, skips missing paths and only traverses arrays. If a path selects an entire array or object, the callback receives that value as a whole.
+
+```php
+$data = [
+    'title' => ' Draft ',
+    'items' => [
+        ['name' => ' Pen ', 'price' => 3],
+        ['price' => 5],
+    ],
+];
+
+$result = dot_array_map($data, ['title', 'items.*.name'], 'trim');
+// ['title' => 'Draft', 'items' => [['name' => 'Pen', 'price' => 3], ['price' => 5]]]
+```
+
+`dot_array_map()` calls the callback with strict typing enabled. Passing `'trim'` directly throws a `TypeError` if a selected value is `null` or an integer. When values have different types, use `is_string()` to trim only strings.
+
+```php
+$result = dot_array_map(
+    [' Draft ', null, 0],
+    '*',
+    static fn (mixed $value): mixed => is_string($value) ? trim($value) : $value,
+);
+// ['Draft', null, 0]
+```
+
+Each `*` matches one array level. Use `*` to map the top-level values or `tags.*` to map each element of `tags`. Separate wildcards with a key, as in `orders.*.items.*.price`. Consecutive wildcards such as `items.*.*` throw an `InvalidArgumentException`. Escape a literal dot in a key with `\.`.
+
+Only a segment that is exactly `*` is a wildcard, so a key such as `*name` is matched literally. Empty segments are ignored, which means `items.*..*` is the same path as `items.*.*` and is rejected as well.
+
+Paths are processed in the order supplied. If paths overlap, the callback can run more than once on the same value.
+
+```php
+$result = dot_array_map(['tags' => ['a', 'b']], ['tags.*', 'tags.0'], static fn ($value) => $value . '!');
+// ['tags' => ['a!!', 'b!']]
+```
+
+!!! note "Note"
+    The returned array is a copy, but PHP keeps references when it copies an array. If a selected value is held by reference in the source array (for example `['age' => &$age]`), the callback result is written to the referenced variable and is visible in the source array too.
+
+#### array_empty_strings_to_null(array $array, array|string $indexes): array
+
+- **Parameters**
+    - **$array** `array` The source array
+    - **$indexes** `array|string` One path or a list of paths using dot notation
+
+- **Returns**: A copy of the array with empty strings at the selected paths converted to `null`
+
+- **Return type**: `array`
+
+!!! success "Available from version 4.8.0"
+
+Use this helper to prepare optional form fields for validation with `permit_null`. It converts only the exact empty string (`''`). Whitespace, `'0'`, `0`, `false` and empty arrays keep their original values. Missing keys stay absent.
+
+```php
+$data = ['age' => '', 'items' => [['price' => ''], ['price' => '0'], []]];
+
+$result = array_empty_strings_to_null($data, ['age', 'items.*.price']);
+// ['age' => null, 'items' => [['price' => null], ['price' => '0'], []]]
+```
+
+The same path and wildcard rules as `dot_array_map()` apply, including the note about values held by reference.
+
 #### array_deep_search($key, array $array)
 
 - **Parameters**  
