@@ -290,13 +290,13 @@ class CLI
             throw new InvalidArgumentException('$text can only be of type string|array');
         }
 
-        CLI::isZeroOptions($options);
+        self::isZeroOptions($options);
 
         if (($line = array_shift($text)) !== null) {
-            CLI::write($line);
+            self::write($line);
         }
 
-        CLI::printKeysAndValues($options);
+        self::printKeysAndValues($options);
 
         return static::prompt(PHP_EOL . array_shift($text), array_keys($options), $validation);
     }
@@ -312,7 +312,7 @@ class CLI
      */
     public static function promptByMultipleKeys(string $text, array $options): array
     {
-        CLI::isZeroOptions($options);
+        self::isZeroOptions($options);
 
         $default = (string) array_key_first($options);
         $others  = $options;
@@ -329,9 +329,9 @@ class CLI
             );
         }
 
-        CLI::write($text);
-        CLI::printKeysAndValues($options);
-        CLI::newLine();
+        self::write($text);
+        self::printKeysAndValues($options);
+        self::newLine();
 
         while (true) {
             $input = static::prompt($field);
@@ -348,7 +348,7 @@ class CLI
                 throw CLIException::forInputEnded();
             }
 
-            CLI::newLine();
+            self::newLine();
         }
     }
 
@@ -380,7 +380,7 @@ class CLI
 
         foreach ($options as $key => $description) {
             $name = str_pad('  [' . $key . ']  ', $keyMaxLength + 4, ' ');
-            CLI::write(CLI::color($name, 'green') . CLI::wrap($description, 125, $keyMaxLength + 4));
+            self::write(self::color($name, 'green') . self::wrap($description, 125, $keyMaxLength + 4));
         }
     }
 
