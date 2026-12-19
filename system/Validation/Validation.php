@@ -737,7 +737,7 @@ class Validation implements ValidationInterface
 
                     foreach ($placeholderFields as $field) {
                         $validator ??= service('validation', null, false);
-                        assert($validator instanceof Validation);
+                        assert($validator instanceof self);
 
                         $placeholderRules = $rules[$field]['rules'] ?? null;
 

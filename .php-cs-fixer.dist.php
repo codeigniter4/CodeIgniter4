@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 use CodeIgniter\CodingStandard\CodeIgniter4;
 use Nexus\CsConfig\Factory;
+use PhpCsFixer\Config;
 use PhpCsFixer\Finder;
+use Utils\PhpCsFixer\CodeIgniterRuleCustomisationPolicy;
 
 $finder = Finder::create()
     ->files()
@@ -42,6 +44,7 @@ $overrides = [
         'include' => [],
         'strict'  => true,
     ],
+    'self_accessor' => true,
 ];
 
 $options = [
@@ -49,8 +52,11 @@ $options = [
     'finder'    => $finder,
 ];
 
-return Factory::create(new CodeIgniter4(), $overrides, $options)->forLibrary(
+/** @var Config $config */
+$config = Factory::create(new CodeIgniter4(), $overrides, $options)->forLibrary(
     'CodeIgniter 4 framework',
     'CodeIgniter Foundation',
     'admin@codeigniter.com',
 );
+
+return $config->setRuleCustomisationPolicy(new CodeIgniterRuleCustomisationPolicy());

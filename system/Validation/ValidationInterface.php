@@ -48,7 +48,7 @@ interface ValidationInterface
      * Takes a Request object and grabs the input data to use from its
      * array values.
      */
-    public function withRequest(RequestInterface $request): ValidationInterface;
+    public function withRequest(RequestInterface $request): self;
 
     /**
      * Sets an individual rule and custom error messages for a single field.
@@ -72,7 +72,7 @@ interface ValidationInterface
      * @param array<array-key, array<array-key, mixed>|string> $rules
      * @param array<array-key, array<array-key, string>>       $messages
      */
-    public function setRules(array $rules, array $messages = []): ValidationInterface;
+    public function setRules(array $rules, array $messages = []): self;
 
     /**
      * Returns all of the rules currently defined.
@@ -117,13 +117,13 @@ interface ValidationInterface
     /**
      * Sets the error for a specific field. Used by custom validation methods.
      */
-    public function setError(string $alias, string $error): ValidationInterface;
+    public function setError(string $alias, string $error): self;
 
     /**
      * Resets the class to a blank slate. Should be called whenever
      * you need to process more than one array.
      */
-    public function reset(): ValidationInterface;
+    public function reset(): self;
 
     /**
      * Loads custom rule groups (if set) into the current rules.
