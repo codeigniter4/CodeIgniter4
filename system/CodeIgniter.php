@@ -209,6 +209,9 @@ class CodeIgniter
         if (Services::has('exceptions')) {
             Services::exceptions()->resetForWorkerMode();
         }
+
+        // Restore the default locale and timezone the previous request may have changed.
+        $this->initialize();
     }
 
     /**
