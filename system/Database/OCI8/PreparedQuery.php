@@ -31,7 +31,7 @@ class PreparedQuery extends BasePreparedQuery
      */
     private ?string $lastInsertTableName = null;
 
-    public function _prepare(string $sql, array $options = []): self
+    public function _prepare(string $sql, array $options = []): PreparedQuery
     {
         if (! $this->statement = oci_parse($this->db->connID, $this->parameterize($sql))) {
             $error             = oci_error($this->db->connID);

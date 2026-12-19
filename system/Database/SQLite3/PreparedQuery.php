@@ -35,7 +35,7 @@ class PreparedQuery extends BasePreparedQuery
      */
     protected $result;
 
-    public function _prepare(string $sql, array $options = []): self
+    public function _prepare(string $sql, array $options = []): PreparedQuery
     {
         if (! ($this->statement = $this->db->connID->prepare($sql))) {
             $this->errorCode   = $this->db->connID->lastErrorCode();

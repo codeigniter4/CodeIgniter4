@@ -42,7 +42,7 @@ class PreparedQuery extends BasePreparedQuery
      *
      * @throws DatabaseException
      */
-    public function _prepare(string $sql, array $options = []): self
+    public function _prepare(string $sql, array $options = []): PreparedQuery
     {
         // Prepare parameters for the query
         $queryString = $this->getQueryString();
