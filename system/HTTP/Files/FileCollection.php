@@ -17,8 +17,6 @@ use RecursiveArrayIterator;
 use RecursiveIteratorIterator;
 
 /**
- * Class FileCollection
- *
  * Provides easy access to uploaded files for a request.
  */
 class FileCollection

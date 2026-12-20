@@ -107,8 +107,6 @@ class Validation implements ValidationInterface
     protected $view;
 
     /**
-     * Validation constructor.
-     *
      * @param object{ruleSets: list<class-string>} $config
      */
     public function __construct($config, RendererInterface $view)
@@ -629,10 +627,6 @@ class Validation implements ValidationInterface
     }
 
     /**
-     * Get rule group.
-     *
-     * @param string $group Group.
-     *
      * @return list<string> Rule group.
      *
      * @throws ValidationException If group not found.
@@ -652,10 +646,6 @@ class Validation implements ValidationInterface
     }
 
     /**
-     * Set rule group.
-     *
-     * @param string $group Group.
-     *
      * @return void
      *
      * @throws ValidationException If group not found.

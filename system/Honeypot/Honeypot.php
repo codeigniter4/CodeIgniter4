@@ -19,9 +19,6 @@ use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Honeypot as HoneypotConfig;
 
-/**
- * class Honeypot
- */
 class Honeypot
 {
     /**
@@ -32,8 +29,6 @@ class Honeypot
     protected $config;
 
     /**
-     * Constructor.
-     *
      * @throws HoneypotException
      */
     public function __construct(HoneypotConfig $config)

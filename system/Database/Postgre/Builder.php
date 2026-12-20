@@ -87,8 +87,6 @@ class Builder extends BaseBuilder
     }
 
     /**
-     * ORDER BY
-     *
      * @param string $direction ASC, DESC or RANDOM
      *
      * @return $this

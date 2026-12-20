@@ -40,8 +40,6 @@ class SeeInDatabase extends Constraint
     protected $data;
 
     /**
-     * SeeInDatabase constructor.
-     *
      * @param array<string, mixed> $data
      */
     public function __construct(ConnectionInterface $db, array $data)

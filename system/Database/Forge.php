@@ -179,8 +179,6 @@ class Forge
     protected $fkAllowActions = ['CASCADE', 'SET NULL', 'NO ACTION', 'RESTRICT', 'SET DEFAULT'];
 
     /**
-     * Constructor.
-     *
      * @param TDb $db
      */
     public function __construct(BaseConnection $db)
@@ -199,8 +197,6 @@ class Forge
     }
 
     /**
-     * Create database
-     *
      * @param bool $ifNotExists Whether to add IF NOT EXISTS condition
      *
      * @throws DatabaseException
@@ -274,8 +270,6 @@ class Forge
     }
 
     /**
-     * Drop database
-     *
      * @throws DatabaseException
      */
     public function dropDatabase(string $dbName): bool
@@ -313,8 +307,6 @@ class Forge
     }
 
     /**
-     * Add Key
-     *
      * @param list<string>|string $key
      */
     public function addKey($key, bool $primary = false, bool $unique = false, string $keyName = ''): static
@@ -333,8 +325,6 @@ class Forge
     }
 
     /**
-     * Add Primary Key
-     *
      * @param list<string>|string $key
      *
      * @return Forge
@@ -345,8 +335,6 @@ class Forge
     }
 
     /**
-     * Add Unique Key
-     *
      * @param list<string>|string $key
      *
      * @return Forge
@@ -357,8 +345,6 @@ class Forge
     }
 
     /**
-     * Add Field
-     *
      * @param array<array-key, array<string, mixed>|string>|string $fields Field array or Field string
      */
     public function addField($fields): static
@@ -403,8 +389,6 @@ class Forge
     }
 
     /**
-     * Add Foreign Key
-     *
      * @param list<string>|string $fieldName
      * @param list<string>|string $tableField
      *
@@ -434,8 +418,6 @@ class Forge
     }
 
     /**
-     * Drop Key
-     *
      * @throws DatabaseException
      */
     public function dropKey(string $table, string $keyName, bool $prefixKeyName = true): bool
@@ -492,9 +474,6 @@ class Forge
         return '';
     }
 
-    /**
-     * Drop Primary Key
-     */
     public function dropPrimaryKey(string $table, string $keyName = ''): bool
     {
         $sql = sprintf(

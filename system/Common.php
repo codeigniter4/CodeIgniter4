@@ -11,8 +11,13 @@ declare(strict_types=1);
  * the LICENSE file that was distributed with this source code.
  */
 
+use CodeIgniter\Autoloader\Autoloader;
+use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\Cache\CacheInterface;
+use CodeIgniter\Cache\ResponseCache;
+use CodeIgniter\CLI\Commands;
 use CodeIgniter\CLI\Console;
+use CodeIgniter\CodeIgniter;
 use CodeIgniter\Config\BaseConfig;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Context\Context;
@@ -21,22 +26,48 @@ use CodeIgniter\Cookie\CookieStore;
 use CodeIgniter\Cookie\Exceptions\CookieException;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Database\ConnectionInterface;
+use CodeIgniter\Database\MigrationRunner;
 use CodeIgniter\Debug\Backtrace;
+use CodeIgniter\Debug\Exceptions;
 use CodeIgniter\Debug\Inspection\Frames;
+use CodeIgniter\Debug\Iterator;
 use CodeIgniter\Debug\Timer;
+use CodeIgniter\Debug\Toolbar;
+use CodeIgniter\Email\Email;
+use CodeIgniter\Encryption\EncrypterInterface;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Exceptions\RuntimeException;
 use CodeIgniter\Files\Exceptions\FileNotFoundException;
+use CodeIgniter\Filters\Filters;
+use CodeIgniter\Format\Format;
+use CodeIgniter\Honeypot\Honeypot;
 use CodeIgniter\HTTP\CLIRequest;
+use CodeIgniter\HTTP\ContentSecurityPolicy;
+use CodeIgniter\HTTP\CURLRequest;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
 use CodeIgniter\HTTP\Exceptions\RedirectException;
 use CodeIgniter\HTTP\IncomingRequest;
+use CodeIgniter\HTTP\Negotiate;
 use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use CodeIgniter\HTTP\SiteURIFactory;
+use CodeIgniter\HTTP\URI;
+use CodeIgniter\Images\Handlers\BaseHandler;
 use CodeIgniter\Language\Language;
+use CodeIgniter\Log\Logger;
 use CodeIgniter\Model;
+use CodeIgniter\Pager\Pager;
+use CodeIgniter\Router\RouteCollection;
+use CodeIgniter\Router\Router;
+use CodeIgniter\Security\Security;
 use CodeIgniter\Session\Session;
+use CodeIgniter\Superglobals;
+use CodeIgniter\Throttle\Throttler;
+use CodeIgniter\Typography\Typography;
+use CodeIgniter\Validation\ValidationInterface;
+use CodeIgniter\View\Cell;
+use CodeIgniter\View\Parser;
 use Config\App;
 use Config\Database;
 use Config\DocTypes;
@@ -1046,6 +1077,51 @@ if (! function_exists('service')) {
      *  - $timer = \CodeIgniter\Config\Services::timer();
      *
      * @param mixed ...$params
+     *
+     * @return (
+     *         $name is 'autoloader' ? Autoloader :
+     *         $name is 'cache' ? CacheInterface :
+     *         $name is 'clirequest' ? CLIRequest :
+     *         $name is 'codeigniter' ? CodeIgniter :
+     *         $name is 'commands' ? Commands :
+     *         $name is 'csp' ? ContentSecurityPolicy :
+     *         $name is 'curlrequest' ? CURLRequest :
+     *         $name is 'email' ? Email :
+     *         $name is 'encrypter' ? EncrypterInterface :
+     *         $name is 'exceptions' ? Exceptions :
+     *         $name is 'filters' ? Filters :
+     *         $name is 'format' ? Format :
+     *         $name is 'honeypot' ? Honeypot :
+     *         $name is 'image' ? BaseHandler :
+     *         $name is 'incomingrequest' ? IncomingRequest :
+     *         $name is 'iterator' ? Iterator :
+     *         $name is 'language' ? Language :
+     *         $name is 'locator' ? FileLocatorInterface :
+     *         $name is 'logger' ? Logger :
+     *         $name is 'migrations' ? MigrationRunner :
+     *         $name is 'negotiator' ? Negotiate :
+     *         $name is 'pager' ? Pager :
+     *         $name is 'parser' ? Parser :
+     *         $name is 'redirectresponse' ? RedirectResponse :
+     *         $name is 'renderer' ? \CodeIgniter\View\View :
+     *         $name is 'request' ? CLIRequest|IncomingRequest :
+     *         $name is 'response' ? ResponseInterface :
+     *         $name is 'responsecache' ? ResponseCache :
+     *         $name is 'router' ? Router :
+     *         $name is 'routes' ? RouteCollection :
+     *         $name is 'security' ? Security :
+     *         $name is 'session' ? Session :
+     *         $name is 'siteurifactory' ? SiteURIFactory :
+     *         $name is 'superglobals' ? Superglobals :
+     *         $name is 'throttler' ? Throttler :
+     *         $name is 'timer' ? Timer :
+     *         $name is 'toolbar' ? Toolbar :
+     *         $name is 'typography' ? Typography :
+     *         $name is 'uri' ? URI :
+     *         $name is 'validation' ? ValidationInterface :
+     *         $name is 'viewcell' ? Cell :
+     *         object|null
+     *         )
      */
     function service(string $name, ...$params): ?object
     {

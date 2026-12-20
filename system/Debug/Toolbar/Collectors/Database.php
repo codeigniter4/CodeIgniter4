@@ -67,9 +67,6 @@ class Database extends BaseCollector
      */
     protected static $queries = [];
 
-    /**
-     * Constructor
-     */
     public function __construct()
     {
         $this->getConnections();

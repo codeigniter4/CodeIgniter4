@@ -22,9 +22,6 @@ use CodeIgniter\HTTP\ResponseInterface;
 use Override;
 use Throwable;
 
-/**
- * RedirectException
- */
 class RedirectException extends RuntimeException implements ExceptionInterface, ResponsableInterface, HTTPExceptionInterface
 {
     private const int DEFAULT_STATUS_CODE = 302;

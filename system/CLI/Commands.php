@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace CodeIgniter\CLI;
 
-use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\CLI\Attributes\Command;
 use CodeIgniter\CLI\Attributes\GeneratorCommand;
 use CodeIgniter\CLI\Exceptions\CommandNotFoundException;
@@ -293,7 +292,6 @@ class Commands
 
         $this->discovered = true;
 
-        /** @var FileLocatorInterface $locator */
         $locator = service('locator');
 
         foreach ($locator->listFiles('Commands/') as $file) {

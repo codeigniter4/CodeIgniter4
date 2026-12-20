@@ -24,9 +24,6 @@ use Config\Migrations as MigrationsConfig;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
-/**
- * Class MigrationRunner
- */
 class MigrationRunner
 {
     /**
@@ -360,8 +357,8 @@ class MigrationRunner
      * Method "up" or "down" determined by presence in history.
      * NOTE: This is not recommended and provided mostly for testing.
      *
-     * @param string $path Full path to a valid migration file
-     * @param string $path Namespace of the target migration
+     * @param string $path      Full path to a valid migration file
+     * @param string $namespace Namespace of the target migration
      *
      * @return bool
      */
@@ -942,8 +939,6 @@ class MigrationRunner
     }
 
     /**
-     * Release migration lock
-     *
      * @return bool True if successfully released, false on error
      */
     protected function releaseMigrationLock(): bool

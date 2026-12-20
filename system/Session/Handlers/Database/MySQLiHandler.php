@@ -22,9 +22,6 @@ use SensitiveParameter;
  */
 class MySQLiHandler extends DatabaseHandler
 {
-    /**
-     * Lock the session.
-     */
     #[Override]
     protected function lockSession(#[SensitiveParameter] string $sessionID): bool
     {

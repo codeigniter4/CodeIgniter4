@@ -1678,8 +1678,6 @@ class Email
     }
 
     /**
-     * Validate email for shell
-     *
      * Applies stricter, shell-safe validation to email addresses.
      * Introduced to prevent RCE via sendmail's -f option.
      *
@@ -2205,8 +2203,6 @@ class Email
     }
 
     /**
-     * Mime Types
-     *
      * @param string $ext
      *
      * @return string

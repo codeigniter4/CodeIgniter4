@@ -436,6 +436,8 @@ if (! function_exists('ellipsize')) {
         // Strip tags
         $str = trim(strip_tags($str));
 
+        $maxLength = max(0, $maxLength);
+
         // Is the string long enough to ellipsize?
         if (mb_strlen($str) <= $maxLength) {
             return $str;
@@ -678,8 +680,6 @@ if (! function_exists('increment_string')) {
 
 if (! function_exists('alternator')) {
     /**
-     * Alternator
-     *
      * Allows strings to be alternated. See docs...
      *
      * @param string ...$args (as many parameters as needed)
@@ -700,8 +700,6 @@ if (! function_exists('alternator')) {
 
 if (! function_exists('excerpt')) {
     /**
-     * Excerpt.
-     *
      * Allows to extract a piece of text surrounding a word or phrase.
      *
      * @param string $text     String to search the phrase

@@ -21,8 +21,6 @@ use Config\Pager as PagerConfig;
 use Override;
 
 /**
- * Class Pager
- *
  * The Pager class provides semi-automatic and manual methods for creating
  * pagination links and reading the current url's query variable, "page"
  * to determine the current page. This class can support multiple
@@ -74,9 +72,6 @@ class Pager implements PagerInterface
      */
     protected $only;
 
-    /**
-     * Constructor.
-     */
     public function __construct(PagerConfig $config, RendererInterface $view)
     {
         $this->config = $config;

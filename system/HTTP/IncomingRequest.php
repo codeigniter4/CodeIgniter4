@@ -23,8 +23,6 @@ use Locale;
 use stdClass;
 
 /**
- * Class IncomingRequest
- *
  * Represents an incoming, server-side HTTP request.
  *
  * Per the HTTP specification, this interface includes properties for
@@ -125,8 +123,6 @@ class IncomingRequest extends Request
     protected ?RequestInput $input = null;
 
     /**
-     * Constructor
-     *
      * @param App         $config
      * @param string|null $body
      */
@@ -351,8 +347,6 @@ class IncomingRequest extends Request
     }
 
     /**
-     * Set the valid locales.
-     *
      * @param list<string> $locales
      *
      * @return $this

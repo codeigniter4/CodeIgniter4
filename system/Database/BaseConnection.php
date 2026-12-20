@@ -1812,8 +1812,6 @@ abstract class BaseConnection implements ConnectionInterface
     }
 
     /**
-     * Escape String
-     *
      * @param list<string|Stringable>|string|Stringable $str  Input string
      * @param bool                                      $like Whether the string will be used in a LIKE condition
      *
@@ -1860,8 +1858,6 @@ abstract class BaseConnection implements ConnectionInterface
     }
 
     /**
-     * Escape LIKE String
-     *
      * Calls the individual driver for platform
      * specific escaping for LIKE conditions
      *

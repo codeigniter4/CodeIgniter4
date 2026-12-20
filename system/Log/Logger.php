@@ -143,8 +143,6 @@ class Logger implements LoggerInterface
     protected bool $logContextUsedKeys = false;
 
     /**
-     * Constructor.
-     *
      * @param \Config\Logger $config
      *
      * @throws RuntimeException

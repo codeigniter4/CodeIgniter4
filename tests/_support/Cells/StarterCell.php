@@ -14,8 +14,6 @@ declare(strict_types=1);
 namespace Tests\Support\Cells;
 
 /**
- * Class StarterCell
- *
  * This class is only used to provide a reference point
  * during tests to make sure that things work as expected.
  */

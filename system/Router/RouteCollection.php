@@ -339,9 +339,6 @@ class RouteCollection implements RouteCollectionInterface
 
     private readonly LoggerInterface $logger;
 
-    /**
-     * Constructor
-     */
     public function __construct(FileLocatorInterface $locator, Modules $moduleConfig, Routing $routing, ?LoggerInterface $logger = null)
     {
         $this->logger       = $logger ?? service('logger');
@@ -1251,8 +1248,6 @@ class RouteCollection implements RouteCollectionInterface
     }
 
     /**
-     * Builds reverse route
-     *
      * @param list<int|string> $params One or more parameters to be passed to the route.
      *                                 The last parameter allows you to set the locale.
      */
@@ -1765,7 +1760,7 @@ class RouteCollection implements RouteCollectionInterface
     }
 
     /**
-     * @param array<array-key, mixed>|Closure|string $handler Handler
+     * @param array<array-key, mixed>|Closure|string $handler
      *
      * @return string|null Controller classname
      */

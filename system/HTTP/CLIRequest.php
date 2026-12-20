@@ -59,9 +59,6 @@ class CLIRequest extends Request
      */
     protected $method = 'CLI';
 
-    /**
-     * Constructor
-     */
     public function __construct(App $config)
     {
         if (! is_cli()) {

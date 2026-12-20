@@ -735,8 +735,6 @@ class CURLRequest extends OutgoingRequest
     }
 
     /**
-     * Apply method
-     *
      * @param array<int, mixed> $curlOptions
      *
      * @return array<int, mixed>
@@ -766,8 +764,6 @@ class CURLRequest extends OutgoingRequest
     }
 
     /**
-     * Apply body
-     *
      * @param array<int, mixed> $curlOptions
      *
      * @return array<int, mixed>
@@ -816,8 +812,6 @@ class CURLRequest extends OutgoingRequest
     }
 
     /**
-     * Set CURL options
-     *
      * @param array<int, mixed>    $curlOptions
      * @param array<string, mixed> $config
      *

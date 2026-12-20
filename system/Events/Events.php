@@ -13,11 +13,9 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Events;
 
+use CodeIgniter\Debug\Toolbar\Collectors\Database;
 use Config\Modules;
 
-/**
- * Events
- */
 class Events
 {
     public const PRIORITY_LOW    = 200;
@@ -179,12 +177,18 @@ class Events
             return [];
         }
 
-        // The list is not sorted
         if (! static::$listeners[$eventName][0]) {
-            // Sort it!
-            array_multisort(static::$listeners[$eventName][1], SORT_NUMERIC, static::$listeners[$eventName][2]);
+            $priorities = static::$listeners[$eventName][1];
+            $callbacks  = static::$listeners[$eventName][2];
 
-            // Mark it as sorted already!
+            asort($priorities, SORT_NUMERIC);
+
+            static::$listeners[$eventName][1] = array_values($priorities);
+            static::$listeners[$eventName][2] = array_map(
+                static fn (int $key): callable => $callbacks[$key],
+                array_keys($priorities),
+            );
+
             static::$listeners[$eventName][0] = true;
         }
 
@@ -221,8 +225,6 @@ class Events
     }
 
     /**
-     * Removes all listeners.
-     *
      * If the event_name is specified, only listeners for that event will be
      * removed, otherwise all listeners for all events are removed.
      *
@@ -294,7 +296,7 @@ class Events
     {
         if (CI_DEBUG) {
             static::$performanceLog = [];
-            static::removeAllListeners('DBQuery');
+            static::removeListener('DBQuery', Database::class . '::collect');
         }
 
         foreach ($resetEventListeners as $event) {

@@ -15,8 +15,6 @@ declare(strict_types=1);
 
 if (! function_exists('singular')) {
     /**
-     * Singular
-     *
      * Takes a plural word and makes it singular
      *
      * @param string $string Input string
@@ -74,8 +72,6 @@ if (! function_exists('singular')) {
 
 if (! function_exists('plural')) {
     /**
-     * Plural
-     *
      * Takes a singular word and makes it plural
      *
      * @param string $string Input string
@@ -125,8 +121,6 @@ if (! function_exists('plural')) {
 
 if (! function_exists('counted')) {
     /**
-     * Counted
-     *
      * Takes a number and a word to return the plural or not
      * E.g. 0 cats, 1 cat, 2 cats, ...
      *
@@ -143,8 +137,6 @@ if (! function_exists('counted')) {
 
 if (! function_exists('camelize')) {
     /**
-     * Camelize
-     *
      * Takes multiple words separated by spaces or
      * underscores and converts them to camel case.
      *
@@ -158,8 +150,6 @@ if (! function_exists('camelize')) {
 
 if (! function_exists('pascalize')) {
     /**
-     * Pascalize
-     *
      * Takes multiple words separated by spaces or
      * underscores and converts them to Pascal case,
      * which is camel case with an uppercase first letter.
@@ -174,8 +164,6 @@ if (! function_exists('pascalize')) {
 
 if (! function_exists('underscore')) {
     /**
-     * Underscore
-     *
      * Takes multiple words separated by spaces and underscores them
      *
      * @param string $string Input string
@@ -190,8 +178,6 @@ if (! function_exists('underscore')) {
 
 if (! function_exists('decamelize')) {
     /**
-     * Decamelize
-     *
      * Takes multiple words separated by camel case and
      * underscores them.
      *
@@ -205,8 +191,6 @@ if (! function_exists('decamelize')) {
 
 if (! function_exists('humanize')) {
     /**
-     * Humanize
-     *
      * Takes multiple words separated by the separator,
      * camelizes and changes them to spaces
      *

@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Config;
 
-use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\Database\ConnectionInterface;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Model;
@@ -242,9 +241,6 @@ final class Factories
         self::$updated[$component]           = true;
     }
 
-    /**
-     * Sets alias
-     */
     private static function setAlias(string $component, string $alias, string $class): void
     {
         self::$aliases[$component][$alias] = $class;
@@ -305,7 +301,6 @@ final class Factories
         }
 
         // Have to do this the hard way...
-        /** @var FileLocatorInterface */
         $locator = service('locator');
 
         // Check if the class alias was namespaced

@@ -23,6 +23,7 @@ use Exception;
 use IntlCalendar;
 use IntlDateFormatter;
 use Locale;
+use ValueError;
 
 /**
  * Properties and methods of Time.
@@ -65,8 +66,6 @@ trait TimeTrait
     // --------------------------------------------------------------------
 
     /**
-     * Time constructor.
-     *
      * @param DateTimeZone|string|null $timezone
      *
      * @throws Exception
@@ -739,7 +738,11 @@ trait TimeTrait
         $newMonth = $totalMonths % 12 + 1;
 
         // Get last day of new month
-        $lastDayOfMonth = cal_days_in_month(CAL_GREGORIAN, $newMonth, $newYear);
+        if ($newYear === 0 || $newMonth < 1) {
+            throw new ValueError('Invalid date');
+        }
+
+        $lastDayOfMonth = (int) $time->setDate($newYear, $newMonth, 1)->format('t');
         $correctedDay   = min($day, $lastDayOfMonth);
 
         return static::create($newYear, $newMonth, $correctedDay, (int) $this->getHour(), (int) $this->getMinute(), (int) $this->getSecond(), $this->getTimezone(), $this->locale);

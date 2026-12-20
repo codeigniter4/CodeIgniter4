@@ -154,9 +154,6 @@ class CodeIgniter
      */
     protected ResponseCache $pageCache;
 
-    /**
-     * Constructor.
-     */
     public function __construct(App $config)
     {
         $this->startTime = microtime(true);
@@ -488,8 +485,6 @@ class CodeIgniter
     }
 
     /**
-     * Start the Benchmark
-     *
      * The timer is used to display total script execution both in the
      * debug toolbar, and potentially on the displayed page.
      *

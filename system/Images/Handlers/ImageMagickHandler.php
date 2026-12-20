@@ -32,8 +32,6 @@ use Override;
 class ImageMagickHandler extends BaseHandler
 {
     /**
-     * Constructor.
-     *
      * @param Images $config
      *
      * @throws ImageException

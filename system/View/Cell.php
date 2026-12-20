@@ -21,8 +21,6 @@ use ReflectionException;
 use ReflectionMethod;
 
 /**
- * Class Cell
- *
  * A simple class that can call any other class that can be loaded,
  * and echo out it's result. Intended for displaying small blocks of
  * content within views that can be managed by other libraries and
@@ -54,9 +52,6 @@ class Cell
      */
     protected $cache;
 
-    /**
-     * Cell constructor.
-     */
     public function __construct(CacheInterface $cache)
     {
         $this->cache = $cache;

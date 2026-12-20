@@ -439,17 +439,11 @@ class Autoloader
         $this->addNamespace($newPaths);
     }
 
-    /**
-     * Loads helpers
-     */
     public function loadHelpers(): void
     {
         helper($this->helpers);
     }
 
-    /**
-     * Initializes Kint
-     */
     public function initializeKint(bool $debug = false): void
     {
         if ($debug) {

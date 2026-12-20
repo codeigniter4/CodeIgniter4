@@ -24,8 +24,6 @@ use Config\Migrations;
 use PHPUnit\Framework\Attributes\AfterClass;
 
 /**
- * DatabaseTestTrait
- *
  * Provides functionality for refreshing/seeding
  * the database during testing.
  *

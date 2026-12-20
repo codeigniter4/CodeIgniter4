@@ -18,8 +18,6 @@ use ReflectionClass;
 use ReflectionProperty;
 
 /**
- * Trait PropertiesTrait
- *
  * Provides utilities for reading and writing
  * class properties, primarily for limiting access
  * to public properties.

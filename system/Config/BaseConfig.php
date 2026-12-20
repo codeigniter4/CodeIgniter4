@@ -11,7 +11,6 @@
 
 namespace CodeIgniter\Config;
 
-use CodeIgniter\Autoloader\FileLocatorInterface;
 use CodeIgniter\Exceptions\ConfigException;
 use CodeIgniter\Exceptions\RuntimeException;
 use Config\Encryption;
@@ -21,8 +20,6 @@ use ReflectionException;
 use ReflectionMethod;
 
 /**
- * Class BaseConfig
- *
  * Not intended to be used on its own, this class will attempt to
  * automatically populate the child class' properties with values
  * from the environment.
@@ -523,7 +520,6 @@ class BaseConfig
 
             static::$discovering = true;
 
-            /** @var FileLocatorInterface */
             $locator         = service('locator');
             $registrarsFiles = $locator->search('Config/Registrar.php');
 

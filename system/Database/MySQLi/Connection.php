@@ -458,7 +458,6 @@ class Connection extends BaseConnection
     }
 
     /**
-     * Escape Like String Direct
      * There are a few instances where MySQLi queries cannot take the
      * additional "ESCAPE x" parameter for specifying the escape character
      * in "LIKE" strings, and this handles those directly with a backslash.

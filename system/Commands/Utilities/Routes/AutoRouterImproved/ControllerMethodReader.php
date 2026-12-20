@@ -204,8 +204,6 @@ final readonly class ControllerMethodReader
     }
 
     /**
-     * Gets a route for the default controller.
-     *
      * @return list<array>
      */
     private function getRouteForDefaultController(

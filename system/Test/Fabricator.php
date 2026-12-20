@@ -25,8 +25,6 @@ use Faker\Generator;
 use InvalidArgumentException as BaseInvalidArgumentException;
 
 /**
- * Fabricator
- *
  * Bridge class for using Faker to create example data based on
  * model specifications.
  */

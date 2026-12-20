@@ -21,8 +21,6 @@ use CodeIgniter\Entity\Cast\BaseCast;
 class CastBase64 extends BaseCast
 {
     /**
-     * Get
-     *
      * @param string $value  Data
      * @param array  $params Additional param
      */
@@ -32,8 +30,6 @@ class CastBase64 extends BaseCast
     }
 
     /**
-     * Set
-     *
      * @param string $value  Data
      * @param array  $params Additional param
      */

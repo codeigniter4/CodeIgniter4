@@ -61,11 +61,9 @@ trait ReflectionHelper
     }
 
     /**
-     * Set a private property.
-     *
      * @param object|string $obj      object or class name
      * @param string        $property property name
-     * @param mixed         $value    value
+     * @param mixed         $value
      *
      * @throws ReflectionException
      */

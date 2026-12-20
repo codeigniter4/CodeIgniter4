@@ -41,8 +41,6 @@ abstract class BaseResource extends Controller
     protected $model;
 
     /**
-     * Constructor.
-     *
      * @param CLIRequest|IncomingRequest $request
      *
      * @return void

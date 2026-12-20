@@ -16,8 +16,6 @@ namespace CodeIgniter\Validation\StrictRules;
 use CodeIgniter\Validation\CreditCardRules as NonStrictCreditCardRules;
 
 /**
- * Class CreditCardRules
- *
  * Provides validation methods for common credit-card inputs.
  *
  * @see http://en.wikipedia.org/wiki/Credit_card_number

@@ -18,8 +18,6 @@ use CodeIgniter\I18n\Time;
 use Override;
 
 /**
- * Class Throttler
- *
  * Uses an implementation of the Token Bucket algorithm to implement a
  * "rolling window" type of throttling that can be used for rate limiting
  * an API or any other request.
@@ -60,9 +58,6 @@ class Throttler implements ThrottlerInterface
      */
     protected $testTime;
 
-    /**
-     * Constructor.
-     */
     public function __construct(CacheInterface $cache)
     {
         $this->cache = $cache;

@@ -15,9 +15,6 @@ namespace CodeIgniter\Filters\Exceptions;
 
 use CodeIgniter\Exceptions\ConfigException;
 
-/**
- * FilterException
- */
 class FilterException extends ConfigException
 {
     /**

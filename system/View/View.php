@@ -23,9 +23,6 @@ use Config\View as ViewConfig;
 use Override;
 use Psr\Log\LoggerInterface;
 
-/**
- * Class View
- */
 class View implements RendererInterface
 {
     use ViewDecoratorTrait;

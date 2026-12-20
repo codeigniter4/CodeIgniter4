@@ -32,6 +32,8 @@ use Config\Routing;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Psr\Log\LoggerInterface;
 use Tests\Support\Controllers\Hello;
 use Tests\Support\Controllers\Newautorouting;
@@ -744,6 +746,35 @@ final class RouterTest extends CIUnitTestCase
 
         $this->assertSame('Φ', $router->controllerName());
         $this->assertSame('index', $router->methodName());
+    }
+
+    /**
+     * With open_basedir set, PHP emits a warning for a path longer than
+     * PHP_MAXPATHLEN, which must not surface as an ErrorException (500).
+     */
+    #[DataProvider('provideAutoRouteTreatsTooLongControllerPathAsNotFound')]
+    #[PreserveGlobalState(false)]
+    #[RunInSeparateProcess]
+    public function testAutoRouteTreatsTooLongControllerPathAsNotFound(string $uri): void
+    {
+        $this->collection->setAutoRoute(true);
+        $router = new Router($this->collection, $this->request);
+
+        ini_set('open_basedir', ROOTPATH . PATH_SEPARATOR . sys_get_temp_dir());
+
+        $this->expectException(PageNotFoundException::class);
+
+        $router->autoRoute($uri);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideAutoRouteTreatsTooLongControllerPathAsNotFound(): iterable
+    {
+        yield 'ascii' => [str_repeat('a', PHP_MAXPATHLEN)];
+
+        yield 'multibyte' => [str_repeat('ё', intdiv(PHP_MAXPATHLEN, 2))];
     }
 
     public function testAutoRouteRejectsSingleDot(): void

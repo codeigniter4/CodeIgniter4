@@ -174,9 +174,6 @@ class Connection extends BaseConnection
             || $this->getSQLState($code) === $sqlstate;
     }
 
-    /**
-     * Class constructor
-     */
     public function __construct(#[SensitiveParameter] array $params)
     {
         parent::__construct($params);

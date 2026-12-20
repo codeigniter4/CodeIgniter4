@@ -17,8 +17,6 @@ use CodeIgniter\Autoloader\FileLocator;
 use CodeIgniter\Exceptions\RuntimeException;
 
 /**
- * Class FatalLocator
- *
  * A locator replacement designed to throw
  * exceptions when used to indicate when
  * a lookup actually happens.

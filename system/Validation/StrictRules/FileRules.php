@@ -32,9 +32,6 @@ class FileRules
      */
     protected $request;
 
-    /**
-     * Constructor.
-     */
     public function __construct(?RequestInterface $request = null)
     {
         if (! $request instanceof RequestInterface) {

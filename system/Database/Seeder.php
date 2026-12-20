@@ -17,9 +17,6 @@ use CodeIgniter\CLI\CLI;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use Config\Database;
 
-/**
- * Class Seeder
- */
 class Seeder
 {
     /**
@@ -64,9 +61,6 @@ class Seeder
      */
     protected $silent = false;
 
-    /**
-     * Seeder constructor.
-     */
     public function __construct(Database $config, ?BaseConnection $db = null)
     {
         $this->seedPath = $config->filesPath;

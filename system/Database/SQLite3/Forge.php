@@ -48,9 +48,6 @@ class Forge extends BaseForge
      */
     protected $null = 'NULL';
 
-    /**
-     * Constructor.
-     */
     public function __construct(BaseConnection $db)
     {
         parent::__construct($db);
@@ -69,8 +66,6 @@ class Forge extends BaseForge
     }
 
     /**
-     * Drop database
-     *
      * @throws DatabaseException
      */
     #[Override]
@@ -251,9 +246,6 @@ class Forge extends BaseForge
             ->run();
     }
 
-    /**
-     * Drop Primary Key
-     */
     #[Override]
     public function dropPrimaryKey(string $table, string $keyName = ''): bool
     {

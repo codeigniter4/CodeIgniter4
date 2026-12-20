@@ -24,8 +24,6 @@ class Request extends OutgoingRequest implements RequestInterface
     use RequestTrait;
 
     /**
-     * Constructor.
-     *
      * @param App $config
      */
     public function __construct($config = null)

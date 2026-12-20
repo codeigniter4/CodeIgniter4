@@ -22,9 +22,6 @@ use SensitiveParameter;
  */
 abstract class BaseHandler implements EncrypterInterface
 {
-    /**
-     * Constructor
-     */
     public function __construct(#[SensitiveParameter] ?Encryption $config = null)
     {
         $config ??= config(Encryption::class);

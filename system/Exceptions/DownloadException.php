@@ -13,9 +13,6 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Exceptions;
 
-/**
- * Class DownloadException
- */
 class DownloadException extends RuntimeException
 {
     use DebugTraceableTrait;

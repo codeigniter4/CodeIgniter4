@@ -21,8 +21,6 @@ use CodeIgniter\Entity\Cast\BaseCast;
 class CastBinaryUUID extends BaseCast
 {
     /**
-     * Get
-     *
      * @param string $binary Binary UUID
      *
      * @return string String UUID
@@ -35,8 +33,6 @@ class CastBinaryUUID extends BaseCast
     }
 
     /**
-     * Set
-     *
      * @param string $string String UUID
      *
      * @return string Binary UUID

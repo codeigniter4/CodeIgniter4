@@ -28,8 +28,6 @@ class FormatRules
     }
 
     /**
-     * Alpha
-     *
      * @param mixed $str
      */
     public function alpha($str = null): bool
@@ -44,7 +42,7 @@ class FormatRules
     /**
      * Alpha with spaces.
      *
-     * @param mixed $value Value.
+     * @param mixed $value
      *
      * @return bool True if alpha with spaces, else false.
      */
@@ -182,8 +180,6 @@ class FormatRules
     }
 
     /**
-     * Integer
-     *
      * @param mixed $str
      */
     public function integer($str = null): bool
@@ -236,8 +232,6 @@ class FormatRules
     }
 
     /**
-     * Numeric
-     *
      * @param mixed $str
      */
     public function numeric($str = null): bool

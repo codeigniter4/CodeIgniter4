@@ -23,8 +23,6 @@ use Config\Feature;
 use TypeError;
 
 /**
- * Class BaseBuilder
- *
  * Provides the core Query Builder methods.
  * Database-specific Builders might need to override
  * certain methods to make them work.
@@ -321,8 +319,6 @@ class BaseBuilder
     protected $pregOperators = [];
 
     /**
-     * Constructor
-     *
      * @param array<array-key, string>|string|TableName $tableName tablename or tablenames with or without aliases
      * @param array<string, mixed>|null                 $options
      *
@@ -404,8 +400,6 @@ class BaseBuilder
     }
 
     /**
-     * Ignore
-     *
      * Set ignore Flag for next insert,
      * update or delete query.
      *
@@ -776,8 +770,6 @@ class BaseBuilder
     }
 
     /**
-     * OR WHERE
-     *
      * Generates the WHERE portion of the query.
      * Separates multiple calls with 'OR'.
      *
