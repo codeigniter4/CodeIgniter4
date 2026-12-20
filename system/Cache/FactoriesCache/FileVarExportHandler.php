@@ -53,6 +53,15 @@ final readonly class FileVarExportHandler
             log_message('warning', 'FactoriesCache: failed to commit cache file for key: ' . $key);
 
             @unlink($tmp);
+
+            return;
+        }
+
+        // The file is read back with `include`, so OPcache may hold a compiled
+        // copy of the previous version. With `opcache.validate_timestamps=0`
+        // that copy is never refreshed, and every later get() returns stale data.
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($this->path . "/{$key}", true);
         }
     }
 
