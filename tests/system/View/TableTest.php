@@ -1020,7 +1020,8 @@ final class TableTest extends CIUnitTestCase
         $this->table->setSyncRowsWithHeading(true);
 
         $generated = $this->table->generate($result);
-        $expected  = <<<'HTML'
+
+        $expected = <<<'HTML'
             <table border="0" cellpadding="4" cellspacing="0">
             <thead>
             <tr>
@@ -1028,9 +1029,9 @@ final class TableTest extends CIUnitTestCase
             </thead>
             <tbody>
             <tr>
-            <td></td><td></td></tr>
+            <td>John Doe</td><td>john@doe.com</td></tr>
             <tr>
-            <td></td><td></td></tr>
+            <td>Foo Bar</td><td>foo@bar.com</td></tr>
             </tbody>
             </table>
             HTML;
