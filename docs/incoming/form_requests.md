@@ -442,6 +442,50 @@ The default `failedValidation()` returns a 422 JSON response for JSON request bo
 !!! note "Note"
     The `X-Requested-With: XMLHttpRequest` header alone does not select a JSON response. If an AJAX client expects JSON validation errors, send an `Accept: application/json` header. If your application needs HTML fragments for AJAX form failures, override `failedValidation()`.
 
+### Customizing the Validation Redirect
+
+By default, browsers are redirected back to the previous URL when validation fails. For a GET request, that URL may contain the same invalid query parameters and cause a redirect loop. Set `$redirectTo` to a path that can display the form without those parameters.
+
+```php
+namespace App\Requests;
+
+use CodeIgniter\HTTP\FormRequest;
+use Override;
+
+class SearchRequest extends FormRequest
+{
+    protected ?string $redirectTo = '/search';
+
+    #[Override]
+    public function rules(): array
+    {
+        return ['page' => 'if_exist|valid_integer|greater_than[0]'];
+    }
+}
+```
+
+For example, a request to `/search?page=abc` redirects to `/search`. The `if_exist` rule allows the request without `page` to pass validation. The view can use `old('page')` and `validation_show_error('page')` to display the submitted value and its error.
+
+For a [named route](routing.md#named-routes) or a dynamic destination, override `validationRedirect()`. The default implementation uses `redirect()->to($this->redirectTo)` when the property is set and `redirect()->back()` otherwise.
+
+For example, name the route that displays the search form in **app/Config/Routes.php**.
+
+```php
+$routes->get('search', 'Search::index', ['as' => 'search_form']);
+```
+
+In `SearchRequest`, import `CodeIgniter\HTTP\RedirectResponse` and replace the `$redirectTo` property with the following method.
+
+```php
+#[Override]
+protected function validationRedirect(): RedirectResponse
+{
+    return redirect()->route('search_form');
+}
+```
+
+The default `failedValidation()` automatically flashes validation errors and prepared input for both approaches. It returns a 422 JSON response before calling `validationRedirect()` when the request body is JSON or the client prefers JSON.
+
 ### Flashing Normalized Input
 
 If your `prepareForValidation()` transforms visible form fields (for example, trimming strings or canonicalizing values), the default redirect response flashes the prepared validation data as old input.
