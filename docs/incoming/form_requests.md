@@ -58,6 +58,8 @@ class Posts extends BaseController
 
 ## Accessing Validated Data
 
+Each FormRequest uses its own validator. Errors from earlier calls to the shared `service('validation')` cannot cause the FormRequest to fail, and the FormRequest leaves the shared validator's rules, errors, and validated data unchanged.
+
 `getValidated()` returns an array containing only the fields that were declared in `rules()`. Fields submitted by the client that are not covered by a rule are silently discarded, protecting against mass-assignment.
 
 ```php
@@ -490,7 +492,9 @@ The default `failedValidation()` automatically flashes validation errors and pre
 
 If your `prepareForValidation()` transforms visible form fields (for example, trimming strings or canonicalizing values), the default redirect response flashes the prepared validation data as old input.
 
-If you override `failedValidation()` and still need to flash prepared input, use the second `$preparedData` argument. It contains the result of `prepareForValidation()` before any [empty string conversion](#converting-empty-strings-to-null).
+If you override `failedValidation()` to return a custom redirect, flash the `$errors` argument explicitly so that `validation_errors()` can read it after the redirect. Calling `withInput()` alone would flash errors from the shared validator. Build the redirect with `validationRedirect()` to keep honoring `$redirectTo`.
+
+Use the second argument, `$preparedData`, to preserve the result of `prepareForValidation()` before any [empty string conversion](#converting-empty-strings-to-null).
 
 ```php
 namespace App\Requests;
@@ -529,15 +533,12 @@ class StorePostRequest extends FormRequest
             return service('response')->setStatusCode(422)->setJSON(['errors' => $errors]);
         }
 
-        // Flash validation errors, then replace old input with the prepared values.
-        $redirect = redirect()->back()->withInput();
-
-        service('session')->setFlashdata('_ci_old_input', [
-            'get'  => [],
-            'post' => $preparedData,
-        ]);
-
-        return $redirect;
+        return $this->validationRedirect()
+            ->with('_ci_validation_errors', $errors)
+            ->with('_ci_old_input', [
+                'get'  => [],
+                'post' => $preparedData,
+            ]);
     }
 }
 ```
