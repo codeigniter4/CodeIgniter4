@@ -41,7 +41,7 @@ class Rules
     /**
      * Equals the static value provided.
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function equals($str, string $val): bool
     {
@@ -56,7 +56,7 @@ class Rules
      * Returns true if $str is $val characters long.
      * $val = "5" (one) | "5,8,12" (multiple values)
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function exact_length($str, string $val): bool
     {
@@ -78,7 +78,7 @@ class Rules
     /**
      * Greater than
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function greater_than($str, string $min): bool
     {
@@ -92,7 +92,7 @@ class Rules
     /**
      * Equal to or Greater than
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function greater_than_equal_to($str, string $min): bool
     {
@@ -135,7 +135,7 @@ class Rules
     /**
      * Value should be within an array of values
      *
-     * @param string|null $value
+     * @param bool|float|int|string|null $value
      */
     public function in_list($value, string $list): bool
     {
@@ -220,7 +220,7 @@ class Rules
     /**
      * Less than
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function less_than($str, string $max): bool
     {
@@ -234,7 +234,7 @@ class Rules
     /**
      * Equal to or Less than
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function less_than_equal_to($str, string $max): bool
     {
@@ -263,7 +263,7 @@ class Rules
     /**
      * Returns true if $str is $val or fewer characters in length.
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function max_length($str, string $val): bool
     {
@@ -277,7 +277,7 @@ class Rules
     /**
      * Returns true if $str is at least $val length.
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function min_length($str, string $val): bool
     {
@@ -291,7 +291,7 @@ class Rules
     /**
      * Does not equal the static value provided.
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function not_equals($str, string $val): bool
     {
@@ -305,7 +305,7 @@ class Rules
     /**
      * Value should not be within an array of values.
      *
-     * @param string|null $value
+     * @param bool|float|int|string|null $value
      */
     public function not_in_list($value, string $list): bool
     {

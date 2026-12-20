@@ -28,7 +28,7 @@ class FormatRules
     private const NUMERIC_DECIMAL_PATTERN = '/\A[-+]?(?:\d*+\.)?+\d++\z/';
 
     /**
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function alpha($str = null): bool
     {
@@ -42,7 +42,7 @@ class FormatRules
     /**
      * Alpha with spaces.
      *
-     * @param string|null $value
+     * @param bool|float|int|string|null $value
      *
      * @return bool True if alpha with spaces, else false.
      */
@@ -65,7 +65,7 @@ class FormatRules
      *
      * @see https://regex101.com/r/XfVY3d/1
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function alpha_dash($str = null): bool
     {
@@ -87,7 +87,7 @@ class FormatRules
      * _ underscore, + plus, = equals, | vertical bar, : colon, . period
      * ~ ! # $ % & * - _ + = | : .
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      *
      * @return bool
      *
@@ -109,7 +109,7 @@ class FormatRules
     /**
      * Alphanumeric
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function alpha_numeric($str = null): bool
     {
@@ -123,7 +123,7 @@ class FormatRules
     /**
      * Alphanumeric w/ spaces
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function alpha_numeric_space($str = null): bool
     {
@@ -151,7 +151,7 @@ class FormatRules
     /**
      * Decimal number
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function decimal($str = null): bool
     {
@@ -165,7 +165,7 @@ class FormatRules
     /**
      * String of hexidecimal characters
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function hex($str = null): bool
     {
@@ -177,7 +177,7 @@ class FormatRules
     }
 
     /**
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function integer($str = null): bool
     {
@@ -191,7 +191,7 @@ class FormatRules
     /**
      * Is a Natural number  (0,1,2,3, etc.)
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function is_natural($str = null): bool
     {
@@ -205,7 +205,7 @@ class FormatRules
     /**
      * Is a Natural number, but not a zero  (1,2,3, etc.)
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function is_natural_no_zero($str = null): bool
     {
@@ -217,7 +217,7 @@ class FormatRules
     }
 
     /**
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function numeric($str = null): bool
     {
@@ -231,7 +231,7 @@ class FormatRules
     /**
      * Compares value against a regular expression pattern.
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function regex_match($str, string $pattern): bool
     {
@@ -252,7 +252,7 @@ class FormatRules
      *
      * @see http://php.net/manual/en/datetimezone.listidentifiers.php
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function timezone($str = null): bool
     {
@@ -269,7 +269,7 @@ class FormatRules
      * Tests a string for characters outside of the Base64 alphabet
      * as defined by RFC 2045 http://www.faqs.org/rfcs/rfc2045
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function valid_base64($str = null): bool
     {
@@ -293,7 +293,7 @@ class FormatRules
     /**
      * Valid JSON
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function valid_json($str = null): bool
     {
@@ -309,7 +309,7 @@ class FormatRules
     /**
      * Checks for a correctly formatted email address
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function valid_email($str = null): bool
     {
@@ -340,7 +340,7 @@ class FormatRules
      * Example:
      *     valid_emails[one@example.com,two@example.com]
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function valid_emails($str = null): bool
     {
@@ -366,8 +366,8 @@ class FormatRules
     /**
      * Validate an IP address (human readable format or binary string - inet_pton)
      *
-     * @param string|null $ip
-     * @param string|null $which IP protocol: 'ipv4' or 'ipv6'
+     * @param bool|float|int|string|null $ip
+     * @param string|null                $which IP protocol: 'ipv4' or 'ipv6'
      */
     public function valid_ip($ip = null, ?string $which = null): bool
     {
@@ -395,7 +395,7 @@ class FormatRules
      * Warning: this rule will pass basic strings like
      * "banana"; use valid_url_strict for a stricter rule.
      *
-     * @param string|null $str
+     * @param bool|float|int|string|null $str
      */
     public function valid_url($str = null): bool
     {
@@ -423,8 +423,8 @@ class FormatRules
     /**
      * Checks a URL to ensure it's formed correctly.
      *
-     * @param string|null $str
-     * @param string|null $validSchemes comma separated list of allowed schemes
+     * @param bool|float|int|string|null $str
+     * @param string|null                $validSchemes comma separated list of allowed schemes
      */
     public function valid_url_strict($str = null, ?string $validSchemes = null): bool
     {
@@ -450,8 +450,8 @@ class FormatRules
     /**
      * Checks for a valid date and matches a given date format
      *
-     * @param string|null           $str
-     * @param non-empty-string|null $format
+     * @param bool|float|int|string|null $str
+     * @param non-empty-string|null      $format
      */
     public function valid_date($str = null, ?string $format = null): bool
     {
