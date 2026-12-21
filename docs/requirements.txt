@@ -1,2 +1,2 @@
-mkdocs-material==9.8.2
+mkdocs-material==9.8.3
 pygments==2.21.0
