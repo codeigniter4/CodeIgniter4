@@ -134,6 +134,33 @@ final class TextHelperTest extends CIUnitTestCase
         $this->assertSame(16, strlen(random_string('crypto', 16)));
     }
 
+    public function testRandomStringNumericLongLength(): void
+    {
+        $result = random_string('numeric', 32);
+
+        $this->assertSame(32, strlen($result));
+        $this->assertMatchesRegularExpression('/^\d{32}$/', $result);
+    }
+
+    #[DataProvider('provideRandomStringNumericNonPositiveLength')]
+    public function testRandomStringNumericNonPositiveLength(int $length): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A strictly positive length is expected');
+
+        random_string('numeric', $length);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function provideRandomStringNumericNonPositiveLength(): iterable
+    {
+        yield 'zero' => [0];
+
+        yield 'negative' => [-1];
+    }
+
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/6330
      */
