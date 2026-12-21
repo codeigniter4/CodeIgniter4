@@ -81,7 +81,7 @@ final class FactoriesCacheFileVarExportHandlerTest extends AbstractFactoriesCach
         }
     }
 
-    public function testSaveInvalidatesTheCopyHeldByOpcache(): void
+    public function testSaveAndDeleteInvalidateTheCopyHeldByOpcache(): void
     {
         if (! function_exists('opcache_get_status') || opcache_get_status(false) === false) {
             $this->markTestSkipped('OPcache is not enabled for the CLI (opcache.enable_cli=1).');
@@ -102,6 +102,10 @@ final class FactoriesCacheFileVarExportHandlerTest extends AbstractFactoriesCach
 
             $handler->save('test_key', ['version' => 2]);
             $this->assertSame(['version' => 2], $handler->get('test_key'));
+            $this->assertTrue(opcache_is_script_cached($dir . '/test_key'));
+
+            $handler->delete('test_key');
+            $this->assertFalse($handler->get('test_key'));
         } finally {
             foreach ($oldInis as $name => $value) {
                 if ($value !== false) {

@@ -67,7 +67,13 @@ final readonly class FileVarExportHandler
 
     public function delete(string $key): void
     {
-        @unlink($this->path . "/{$key}");
+        $file = $this->path . "/{$key}";
+
+        @unlink($file);
+
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($file, true);
+        }
     }
 
     public function get(string $key): mixed
