@@ -725,7 +725,7 @@ $user->hasChanged(); // true
 
 ### Change Tracking After Saving
 
-The model only reads from the Entity and never modifies it, so saving does not reset the change tracking. The Entity keeps comparing its values against the ones it had when it was created or pulled from the database. If you save the same instance more than once, call `syncOriginal()` after a successful save to make the current values the new starting point:
+The model only reads from the Entity and never modifies it, so saving does not reset the change tracking. The Entity keeps comparing its current values against its original values, which are recorded when it is pulled from the database and stay the same until `syncOriginal()` is called. If you save the same instance more than once, call `syncOriginal()` after a successful save to make the current values the new starting point:
 
 ```php
 <?php
@@ -743,7 +743,7 @@ $order->hasChanged('status'); // true
 $orderModel->save($order); // status is updated
 ```
 
-Without the `syncOriginal()` call, `hasChanged('status')` would return `false` here, because `'failed'` is the value the Entity was loaded with. With [$updateOnlyChanged](model.md#updateonlychanged) enabled, which is the default, the second `save()` would then leave `status` out of the update.
+Without the `syncOriginal()` call, `hasChanged('status')` would return `false` here, because `'failed'` is the value the Entity was loaded with. With [$updateOnlyChanged](model.md#updateonlychanged) enabled, which is the default, the model would then leave `status` out of the update. Since `status` is the only property changed in this example, there would be nothing left to update, and the second `save()` would throw a `DataException` with the message "There is no data to update." If other properties had changed as well, the update would run without `status`.
 
 !!! note "Note"
     If the save is part of a transaction, call `syncOriginal()` only after the transaction has been committed. Otherwise, a rollback would leave the Entity out of sync with the database.
