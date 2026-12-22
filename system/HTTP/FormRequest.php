@@ -34,6 +34,11 @@ abstract class FormRequest
     protected array $emptyStringsAsNull = [];
 
     /**
+     * URI to redirect to on validation failure. Defaults to the previous URL.
+     */
+    protected ?string $redirectTo = null;
+
+    /**
      * Data that passed validation (only the fields covered by rules()).
      *
      * @var array<string, mixed>
@@ -159,9 +164,20 @@ abstract class FormRequest
     }
 
     /**
+     * Override to choose a redirect for non-JSON validation failures.
+     * The framework adds validation errors and prepared input to the redirect.
+     */
+    protected function validationRedirect(): RedirectResponse
+    {
+        return $this->redirectTo === null
+            ? redirect()->back()
+            : redirect()->to($this->redirectTo);
+    }
+
+    /**
      * Called when validation fails. Override to customize the failure response.
      *
-     * The default implementation redirects back with input and flashes validation
+     * The default implementation redirects with input and flashes validation
      * errors via the standard ``_ci_validation_errors`` channel (the same channel
      * used by controller-level validation and readable by ``validation_errors()``
      * helpers). For JSON requests or requests that prefer JSON responses, it
@@ -176,7 +192,7 @@ abstract class FormRequest
             return service('response')->setStatusCode(422)->setJSON(['errors' => $errors]);
         }
 
-        $redirect = redirect()->back()->withInput();
+        $redirect = $this->validationRedirect()->withInput();
 
         $key = in_array($this->request->getMethod(), [Method::GET, Method::HEAD], true)
             ? 'get'

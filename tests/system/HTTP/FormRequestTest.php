@@ -477,6 +477,90 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertArrayHasKey('body', $_SESSION['_ci_validation_errors']);
     }
 
+    #[RunInSeparateProcess]
+    public function testValidationRedirectUsesConfiguredPathForInvalidQuery(): void
+    {
+        $_SESSION = [];
+        helper('form');
+        service('superglobals')->setServer('REQUEST_METHOD', Method::GET)->setGet('page', ' invalid ');
+        service('session')->set('_ci_previous_url', site_url('search?page=invalid'));
+
+        $formRequest = new class ($this->makeRequest()) extends FormRequest {
+            protected ?string $redirectTo = '/search';
+
+            #[Override]
+            public function rules(): array
+            {
+                return ['page' => 'if_exist|integer'];
+            }
+
+            #[Override]
+            protected function prepareForValidation(array $data): array
+            {
+                $data['page'] = trim($data['page']);
+
+                return $data;
+            }
+        };
+
+        $response = $formRequest->resolveRequest();
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame(site_url('search'), $response->getHeaderLine('Location'));
+        $this->assertArrayHasKey('page', validation_errors());
+        $this->assertSame('invalid', old('page'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testValidationRedirectCanTargetANamedRoute(): void
+    {
+        $_SESSION = [];
+        helper('form');
+        service('routes')->get('posts/(:num)/edit', 'Posts::edit/$1', ['as' => 'edit_post']);
+        service('superglobals')->setPost('title', 'Hello World');
+
+        $formRequest = new class ($this->makeRequest()) extends ValidPostFormRequest {
+            protected ?string $redirectTo = '/posts';
+
+            #[Override]
+            protected function validationRedirect(): RedirectResponse
+            {
+                return redirect()->route('edit_post', [42]);
+            }
+        };
+
+        $response = $formRequest->resolveRequest();
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame(303, $response->getStatusCode());
+        $this->assertSame(site_url('posts/42/edit'), $response->getHeaderLine('Location'));
+        $this->assertArrayHasKey('body', validation_errors());
+        $this->assertSame('Hello World', old('title'));
+    }
+
+    public function testValidationRedirectIsSkippedWhenJsonIsPreferred(): void
+    {
+        service('superglobals')
+            ->setServer('REQUEST_METHOD', Method::GET)
+            ->setServer('HTTP_ACCEPT', 'application/json');
+
+        $formRequest = new class ($this->makeRequest()) extends ValidPostFormRequest {
+            #[Override]
+            protected function validationRedirect(): RedirectResponse
+            {
+                throw new RuntimeException('Unexpected validation redirect.');
+            }
+        };
+
+        $response = $formRequest->resolveRequest();
+
+        $this->assertInstanceOf(ResponseInterface::class, $response);
+        $this->assertSame(422, $response->getStatusCode());
+        $this->assertFalse($response->hasHeader('Location'));
+        $this->assertArrayHasKey('title', json_decode($response->getBody(), true)['errors']);
+    }
+
     public function testResolveRequestReturnsResponseOnInvalidData(): void
     {
         // No POST data - both required rules will fail.
@@ -671,6 +755,7 @@ final class FormRequestTest extends CIUnitTestCase
 
         service('superglobals')->setServer('REQUEST_METHOD', 'GET');
         service('superglobals')->setGet('title', ' Hello World ');
+        service('session')->set('_ci_previous_url', site_url('posts'));
 
         $formRequest = new class ($this->makeRequest()) extends FormRequest {
             #[Override]
@@ -691,8 +776,10 @@ final class FormRequestTest extends CIUnitTestCase
             }
         };
 
-        $formRequest->resolveRequest();
+        $response = $formRequest->resolveRequest();
 
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame(site_url('posts'), $response->getHeaderLine('Location'));
         $this->assertSame(['title' => 'Hello World'], $_SESSION['_ci_old_input']['get']);
         $this->assertSame([], $_SESSION['_ci_old_input']['post']);
     }
