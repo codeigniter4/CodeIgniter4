@@ -230,7 +230,7 @@ Since the PHP process persists across requests, careful attention to state manag
 - **Clean up resources** like file handles and database cursors after each request
 - **Don't store user data** in class properties that persist across requests
 
-PHP's default locale and default timezone are restored to the values in **Config\App** between requests, so a request that changes either of them does not affect the next one.
+PHP's default locale and default timezone are restored to the values in `Config\App` between requests, so a request that changes either of them does not affect the next one.
 
 ### Registrars
 
