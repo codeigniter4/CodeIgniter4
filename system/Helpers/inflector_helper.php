@@ -201,7 +201,11 @@ if (! function_exists('humanize')) {
     {
         $replacement = trim($string);
 
-        return ucwords(preg_replace('/[' . $separator . ']+/', ' ', $replacement));
+        if ($separator === '') {
+            return ucwords($replacement);
+        }
+
+        return ucwords(preg_replace('/[' . preg_quote($separator, '/') . ']+/', ' ', $replacement));
     }
 }
 

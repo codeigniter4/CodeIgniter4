@@ -243,6 +243,12 @@ final class InflectorHelperTest extends CIUnitTestCase
         $this->assertSame($humanizedUnderscore, $underscored[1]);
         $this->assertArrayHasKey(1, $dashed, 'Existing keys are: ' . implode(', ', array_keys($dashed)));
         $this->assertSame($humanizedDash, $dashed[1]);
+
+        $this->assertSame('Hello World', humanize('hello/world', '/'));
+        $this->assertSame('Hello World', humanize('hello]world', ']'));
+        $this->assertSame('Hello World', humanize('hello^world', '^'));
+        $this->assertSame('Hello World', humanize('hello\\world', '\\'));
+        $this->assertSame('Hello_world', humanize('hello_world', ''));
     }
 
     public function testIsCountable(): void
