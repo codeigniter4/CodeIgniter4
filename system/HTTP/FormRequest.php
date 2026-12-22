@@ -192,6 +192,14 @@ abstract class FormRequest
             return service('response')->setStatusCode(422)->setJSON(['errors' => $errors]);
         }
 
+        $redirect = $this->validationRedirect();
+
+        // Merge instead of calling withCookies(), which would replace
+        // any cookies already set on the redirect.
+        foreach (service('response')->getCookies() as $cookie) {
+            $redirect->setCookie($cookie);
+        }
+
         $key = in_array($this->request->getMethod(), [Method::GET, Method::HEAD], true)
             ? 'get'
             : 'post';
@@ -202,7 +210,7 @@ abstract class FormRequest
         ];
         $oldInput[$key] = $preparedData;
 
-        return $this->validationRedirect()
+        return $redirect
             ->with('_ci_validation_errors', $errors)
             ->with('_ci_old_input', $oldInput);
     }
@@ -257,9 +265,11 @@ abstract class FormRequest
      * - GET / HEAD                     - query-string parameters
      * - Everything else (POST)         - POST body
      *
-     * @return array<string, mixed>
+     * Return a response to stop processing when the request body cannot be used.
+     *
+     * @return array<string, mixed>|ResponseInterface
      */
-    protected function validationData(): array
+    protected function validationData(): array|ResponseInterface
     {
         $contentType = $this->request->getHeaderLine('Content-Type');
 
@@ -286,7 +296,7 @@ abstract class FormRequest
      * injecting the FormRequest into the controller method.
      *
      * Returns null on success, or a ResponseInterface to short-circuit the
-     * request when authorization or validation fails.
+     * request when authorization, input collection or validation fails.
      *
      * Do not call this method directly unless you are inside a ``_remap()``
      * method, where automatic injection is not available.
@@ -299,7 +309,13 @@ abstract class FormRequest
             return $this->failedAuthorization();
         }
 
-        $preparedData = $this->prepareForValidation($this->validationData());
+        $data = $this->validationData();
+
+        if ($data instanceof ResponseInterface) {
+            return $data;
+        }
+
+        $preparedData = $this->prepareForValidation($data);
 
         $validation = service('validation', null, false)
             ->setRules($this->rules(), $this->messages());
