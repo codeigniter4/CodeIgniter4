@@ -10,6 +10,10 @@ Please refer to the upgrade instructions corresponding to your installation meth
 
 ## Breaking Changes
 
+### Null Bytes in Dates
+
+The `valid_date` rule now rejects strings containing a null byte (`\0`) with or without a date format. Without a format, values such as `"2025-01-03\0"` could previously pass validation and retain the null byte in `getValidated()`. If your application imports dates from null-padded fields, remove the padding before validation.
+
 ## Breaking Enhancements
 
 ## Project Files

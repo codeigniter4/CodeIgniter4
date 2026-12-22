@@ -459,7 +459,7 @@ class FormatRules
             $str = (string) $str;
         }
 
-        if ($str === '') {
+        if ($str === '' || str_contains($str, "\0")) {
             return false;
         }
 
