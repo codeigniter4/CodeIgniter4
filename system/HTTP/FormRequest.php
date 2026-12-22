@@ -192,8 +192,6 @@ abstract class FormRequest
             return service('response')->setStatusCode(422)->setJSON(['errors' => $errors]);
         }
 
-        $redirect = $this->validationRedirect()->withInput();
-
         $key = in_array($this->request->getMethod(), [Method::GET, Method::HEAD], true)
             ? 'get'
             : 'post';
@@ -204,9 +202,9 @@ abstract class FormRequest
         ];
         $oldInput[$key] = $preparedData;
 
-        service('session')->setFlashdata('_ci_old_input', $oldInput);
-
-        return $redirect;
+        return $this->validationRedirect()
+            ->with('_ci_validation_errors', $errors)
+            ->with('_ci_old_input', $oldInput);
     }
 
     /**
@@ -303,7 +301,7 @@ abstract class FormRequest
 
         $preparedData = $this->prepareForValidation($this->validationData());
 
-        $validation = service('validation')
+        $validation = service('validation', null, false)
             ->setRules($this->rules(), $this->messages());
 
         $fields         = $this->emptyStringsAsNull();

@@ -176,6 +176,36 @@ final class FormRequestTest extends CIUnitTestCase
         );
     }
 
+    public function testResolveRequestIgnoresExistingValidationErrors(): void
+    {
+        $validation = service('validation');
+        $validation->setError('email', 'Invalid email.');
+
+        service('superglobals')->setPost('title', 'Hello World');
+        service('superglobals')->setPost('body', 'Some body text');
+
+        $formRequest = $this->makeFormRequest($this->makeRequest());
+
+        $this->assertNull($formRequest->resolveRequest());
+        $this->assertSame(['email' => 'Invalid email.'], $validation->getErrors());
+    }
+
+    public function testResolveRequestPreservesSharedValidationRulesAndData(): void
+    {
+        $validation = service('validation')->setRules(['page' => 'required|integer']);
+        $this->assertTrue($validation->run(['page' => '2']));
+        $rules = $validation->getRules();
+
+        service('superglobals')->setPost('title', 'Hello World');
+        service('superglobals')->setPost('body', 'Some body text');
+
+        $formRequest = $this->makeFormRequest($this->makeRequest());
+
+        $this->assertNull($formRequest->resolveRequest());
+        $this->assertSame($rules, $validation->getRules());
+        $this->assertSame(['page' => '2'], $validation->getValidated());
+    }
+
     public function testGetValidatedReturnsOnlyFieldsCoveredByRules(): void
     {
         service('superglobals')->setPost('title', 'Hello World');
@@ -559,6 +589,24 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertSame(422, $response->getStatusCode());
         $this->assertFalse($response->hasHeader('Location'));
         $this->assertArrayHasKey('title', json_decode($response->getBody(), true)['errors']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testFailedValidationFlashesOnlyFormRequestErrors(): void
+    {
+        $_SESSION = [];
+        helper('form');
+
+        $validation = service('validation');
+        $validation->setError('email', 'Invalid email.');
+
+        service('superglobals')->setPost('title', 'Hello World');
+        $formRequest = $this->makeFormRequest($this->makeRequest());
+
+        $this->assertInstanceOf(RedirectResponse::class, $formRequest->resolveRequest());
+        $this->assertSame(['body'], array_keys(validation_errors()));
+        $this->assertSame('Hello World', old('title'));
+        $this->assertSame(['email' => 'Invalid email.'], $validation->getErrors());
     }
 
     public function testResolveRequestReturnsResponseOnInvalidData(): void
