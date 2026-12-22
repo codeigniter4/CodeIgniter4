@@ -485,7 +485,7 @@ class StorePostRequest extends FormRequest
 }
 ```
 
-The default `failedValidation()` returns a 422 JSON response for JSON request bodies or requests that prefer `application/json` through the `Accept` header. Otherwise, it redirects back with input and validation errors. The redirect copies cookies from the shared response, including a regenerated CSRF cookie.
+The default `failedValidation()` returns a 422 JSON response for JSON request bodies or requests that prefer `application/json` through the `Accept` header. Otherwise, it redirects back with input and validation errors. The redirect also receives the cookies set on the shared response, including a regenerated CSRF cookie. Cookies already set on the redirect are kept; when both have the same cookie, the one from the shared response is used.
 
 !!! note "Note"
     The `X-Requested-With: XMLHttpRequest` header alone does not select a JSON response. If an AJAX client expects JSON validation errors, send an `Accept: application/json` header. If your application needs HTML fragments for AJAX form failures, override `failedValidation()`.

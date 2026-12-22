@@ -194,8 +194,10 @@ abstract class FormRequest
 
         $redirect = $this->validationRedirect();
 
-        if (service('response')->getCookies() !== []) {
-            $redirect->withCookies();
+        // Merge instead of calling withCookies(), which would replace
+        // any cookies already set on the redirect.
+        foreach (service('response')->getCookies() as $cookie) {
+            $redirect->setCookie($cookie);
         }
 
         $key = in_array($this->request->getMethod(), [Method::GET, Method::HEAD], true)

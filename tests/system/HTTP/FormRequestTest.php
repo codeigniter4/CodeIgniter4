@@ -668,6 +668,30 @@ final class FormRequestTest extends CIUnitTestCase
         $this->assertTrue($response->hasCookie('redirect_cookie', 'original'));
     }
 
+    public function testValidationRedirectMergesOwnAndResponseCookies(): void
+    {
+        redirect()->setCookie('own', 'one');
+        service('response')->setCookie('shared', 'two');
+
+        $response = $this->makeFormRequest($this->makeRequest())->resolveRequest();
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertTrue($response->hasCookie('own', 'one'));
+        $this->assertTrue($response->hasCookie('shared', 'two'));
+    }
+
+    public function testValidationRedirectPrefersResponseCookieOnCollision(): void
+    {
+        redirect()->setCookie('test_cookie', 'stale');
+        service('response')->setCookie('test_cookie', 'updated');
+
+        $response = $this->makeFormRequest($this->makeRequest())->resolveRequest();
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertTrue($response->hasCookie('test_cookie', 'updated'));
+        $this->assertFalse($response->hasCookie('test_cookie', 'stale'));
+    }
+
     public function testValidationRedirectDoesNotInitializeAnEmptyCookieStore(): void
     {
         $response = $this->makeFormRequest($this->makeRequest())->resolveRequest();
