@@ -462,8 +462,18 @@ class Table
             $this->heading = $this->_prepArgs($object->getFieldNames());
         }
 
+        // Rows from a result set are keyed by field names, so they can be
+        // synced only with a heading that is keyed as well.
+        if (array_is_list($this->heading)) {
+            foreach ($object->getResultArray() as $row) {
+                $this->rows[] = $this->_prepArgs($row);
+            }
+
+            return;
+        }
+
         foreach ($object->getResultArray() as $row) {
-            $this->rows[] = $this->_prepArgs($row);
+            $this->addRow($row);
         }
     }
 
@@ -480,7 +490,7 @@ class Table
             $this->heading = $this->_prepArgs(array_shift($data));
         }
 
-        foreach ($data as &$row) {
+        foreach ($data as $row) {
             $this->addRow($row);
         }
     }
