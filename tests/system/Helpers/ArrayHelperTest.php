@@ -1350,4 +1350,75 @@ final class ArrayHelperTest extends CIUnitTestCase
             ],
         ];
     }
+
+    public function testArrayGroupByFloatKey(): void
+    {
+        $originalPrecision          = ini_get('precision');
+        $originalSerializePrecision = ini_get('serialize_precision');
+
+        ini_set('precision', '14');
+        ini_set('serialize_precision', '14');
+
+        try {
+            $data = [
+                ['id' => 1, 'score' => 1.5],
+                ['id' => 2, 'score' => 1.9],
+                ['id' => 3, 'score' => 1.5],
+                ['id' => 4, 'score' => 100_000_000_000_001.0],
+                ['id' => 5, 'score' => 100_000_000_000_002.0],
+                ['id' => 6, 'score' => 100_000_000_000_000.5],
+                ['id' => 10, 'score' => 100_000_000_000_001.5],
+                ['id' => 7, 'score' => INF],
+                ['id' => 8, 'score' => -INF],
+                ['id' => 9, 'score' => NAN],
+            ];
+
+            $expected = [
+                '1.5' => [
+                    ['id' => 1, 'score' => 1.5],
+                    ['id' => 3, 'score' => 1.5],
+                ],
+                '1.9' => [
+                    ['id' => 2, 'score' => 1.9],
+                ],
+                100_000_000_000_001 => [
+                    ['id' => 4, 'score' => 100_000_000_000_001.0],
+                ],
+                100_000_000_000_002 => [
+                    ['id' => 5, 'score' => 100_000_000_000_002.0],
+                ],
+                '100000000000000.5' => [
+                    ['id' => 6, 'score' => 100_000_000_000_000.5],
+                ],
+                '100000000000001.5' => [
+                    ['id' => 10, 'score' => 100_000_000_000_001.5],
+                ],
+                'INF' => [
+                    ['id' => 7, 'score' => INF],
+                ],
+                '-INF' => [
+                    ['id' => 8, 'score' => -INF],
+                ],
+                'NAN' => [
+                    ['id' => 9, 'score' => NAN],
+                ],
+            ];
+
+            $actual = array_group_by($data, ['score']);
+
+            $this->assertSame(array_keys($expected), array_keys($actual));
+            $this->assertSame(array_slice($expected, 0, -1, true), array_slice($actual, 0, -1, true));
+            $this->assertCount(1, $actual['NAN']);
+            $this->assertSame(9, $actual['NAN'][0]['id']);
+            $this->assertNan($actual['NAN'][0]['score']);
+        } finally {
+            if ($originalPrecision !== false) {
+                ini_set('precision', $originalPrecision);
+            }
+
+            if ($originalSerializePrecision !== false) {
+                ini_set('serialize_precision', $originalSerializePrecision);
+            }
+        }
+    }
 }
