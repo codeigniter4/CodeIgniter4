@@ -252,6 +252,8 @@ final class ArrayHelper
 
         if (is_bool($value)) {
             $value = (int) $value;
+        } elseif (is_float($value)) {
+            $value = self::normalizeFloatKey($value);
         }
 
         if (! $includeEmpty && $value === '') {
@@ -265,6 +267,34 @@ final class ArrayHelper
         $result[$value] = self::arrayAttachIndexedValue($result[$value], $row, $indexes, $includeEmpty);
 
         return $result;
+    }
+
+    /**
+     * Converts a float group key into an array key without losing precision.
+     */
+    private static function normalizeFloatKey(float $value): int|string
+    {
+        if (is_nan($value)) {
+            return 'NAN';
+        }
+
+        if (! is_finite($value)) {
+            return (string) $value;
+        }
+
+        if ($value >= (float) PHP_INT_MIN && $value < (float) PHP_INT_MAX && (float) (int) $value === $value) {
+            return (int) $value;
+        }
+
+        foreach (['%.15h', '%.16h'] as $format) {
+            $formatted = sprintf($format, $value);
+
+            if ((float) $formatted === $value) {
+                return $formatted;
+            }
+        }
+
+        return sprintf('%.17h', $value);
     }
 
     /**
