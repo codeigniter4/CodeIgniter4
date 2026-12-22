@@ -160,7 +160,7 @@ class Table
      */
     public function makeColumns($array = [], $columnLimit = 0)
     {
-        if (! is_array($array) || $array === [] || ! is_int($columnLimit)) {
+        if (! is_array($array) || $array === [] || ! is_int($columnLimit) || $columnLimit < 0) {
             return false;
         }
 

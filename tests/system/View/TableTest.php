@@ -270,6 +270,8 @@ final class TableTest extends CIUnitTestCase
         $this->assertFalse($this->table->makeColumns('invalid_junk')); // @phpstan-ignore argument.type (deliberately wrong type)
         $this->assertFalse($this->table->makeColumns([]));
         $this->assertFalse($this->table->makeColumns(['one', 'two'], '2.5')); // @phpstan-ignore argument.type (deliberately wrong type)
+        $this->assertFalse($this->table->makeColumns(['one', 'two', 'three'], -1));
+        $this->assertFalse($this->table->makeColumns(['one', 'two'], -5));
 
         // Now on to the actual column creation
 
