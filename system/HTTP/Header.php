@@ -125,7 +125,7 @@ class Header implements Stringable
             return $this;
         }
 
-        $this->validateValue($value);
+        $this->validateValue($value, 1);
 
         if (! is_array($this->value)) {
             $this->value = [$this->value];
@@ -154,7 +154,7 @@ class Header implements Stringable
             return $this;
         }
 
-        $this->validateValue($value);
+        $this->validateValue($value, 1);
 
         if (! is_array($this->value)) {
             $this->value = [$this->value];
@@ -232,19 +232,27 @@ class Header implements Stringable
      * @see https://datatracker.ietf.org/doc/html/rfc7230#section-3.2
      *
      * @param array<array-key, array<string, string>|int|string>|int|string $value
+     * @param int<0, 2>                                                     $depth Nesting depth:
+     *                                                                             0 = whole value from setValue(),
+     *                                                                             1 = a single list item from appendValue()/prependValue(),
+     *                                                                             2 = keys and values inside an item
      *
      * @throws InvalidArgumentException
      */
-    private function validateValue(array|int|string $value): void
+    private function validateValue(array|int|string $value, int $depth = 0): void
     {
         if (is_int($value)) {
             return;
         }
 
         if (is_array($value)) {
+            if ($depth > 1 || ($depth === 1 && $value === [])) {
+                throw new InvalidArgumentException('The header value is not valid: nested arrays must not be empty or contain other arrays.');
+            }
+
             foreach ($value as $key => $val) {
-                $this->validateValue($key);
-                $this->validateValue($val);
+                $this->validateValue($key, $depth + 1);
+                $this->validateValue($val, $depth + 1);
             }
 
             return;
