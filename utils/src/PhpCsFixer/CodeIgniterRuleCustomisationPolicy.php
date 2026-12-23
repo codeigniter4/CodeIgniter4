@@ -44,14 +44,6 @@ final class CodeIgniterRuleCustomisationPolicy implements RuleCustomisationPolic
                 $file,
                 '/tests/_support/Commands/Legacy/Foobar.php',
             ),
-            'self_accessor' => fn (SplFileInfo $file): bool => ! $this->endsWith(
-                $file,
-                '/system/Database/MySQLi/PreparedQuery.php',
-                '/system/Database/OCI8/PreparedQuery.php',
-                '/system/Database/Postgre/PreparedQuery.php',
-                '/system/Database/SQLSRV/PreparedQuery.php',
-                '/system/Database/SQLite3/PreparedQuery.php',
-            ),
         ];
     }
 

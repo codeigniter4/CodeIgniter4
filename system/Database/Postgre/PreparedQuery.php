@@ -48,7 +48,7 @@ class PreparedQuery extends BasePreparedQuery
      * @throws Exception
      */
     #[Override]
-    public function _prepare(string $sql, array $options = []): PreparedQuery
+    public function _prepare(string $sql, array $options = []): self
     {
         $this->name = (string) random_int(1, 10_000_000_000_000_000);
 
