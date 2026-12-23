@@ -1190,7 +1190,7 @@ class URI implements Stringable
 
         $params = array_map(static fn (string $chunk): ?string => preg_replace_callback(
             '/^(?<key>[^&=]+?)(?:\[[^&=]*\])?=(?<value>[^&=]+)/',
-            static fn (array $match): string => str_replace($match['key'], bin2hex($match['key']), $match[0]),
+            static fn (array $match): string => substr_replace($match[0], bin2hex($match['key']), 0, strlen($match['key'])),
             urldecode($chunk),
         ), $query);
 
