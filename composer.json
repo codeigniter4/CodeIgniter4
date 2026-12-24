@@ -93,7 +93,7 @@
             "CodeIgniter\\ComposerScripts::postUpdate"
         ],
         "post-autoload-dump": [
-            "CodeIgniter\\ComposerScripts::postUtils"
+            "@composer update --ansi --working-dir=utils"
         ],
         "analyze": [
             "Composer\\Config::disableProcessTimeout",
