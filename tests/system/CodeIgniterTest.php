@@ -17,6 +17,7 @@ use App\Controllers\Home;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Debug\Timer;
+use CodeIgniter\Debug\Toolbar\Collectors\Database as DatabaseCollector;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Exceptions\RuntimeException;
@@ -25,6 +26,7 @@ use CodeIgniter\HTTP\Method;
 use CodeIgniter\HTTP\Response;
 use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Router\RouteCollection;
+use CodeIgniter\Session\Session;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Filters\CITestStreamFilter;
 use CodeIgniter\Test\Mock\MockCodeIgniter;
@@ -1464,7 +1466,7 @@ final class CodeIgniterTest extends CIUnitTestCase
         $_GET                   = ['page' => '2']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
         $_POST                  = ['title' => 'Hello']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
         $_COOKIE                = ['theme' => 'dark']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
-        $_FILES                 = []; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
+        $_FILES                 = ['avatar' => ['name' => 'me.png', 'type' => 'image/png', 'tmp_name' => '/tmp/php1', 'error' => UPLOAD_ERR_OK, 'size' => 1]]; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
         $_REQUEST               = ['page' => '2', 'title' => 'Hello']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
 
         $codeigniter->prepareForWorkerRequest();
@@ -1478,6 +1480,7 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertSame('Hello', $superglobals->post('title'));
         $this->assertSame('dark', $superglobals->cookie('theme'));
         $this->assertSame('Hello', $superglobals->request('title'));
+        $this->assertSame('me.png', $superglobals->getFilesArray()['avatar']['name']);
     }
 
     public function testCleanupAfterWorkerRequestResetsServicesFactoriesAndEvents(): void
@@ -1491,14 +1494,21 @@ final class CodeIgniterTest extends CIUnitTestCase
         service('typography');
         config(App::class)->baseURL = 'http://changed.example.com/';
         Events::on('worker-test', static fn (): bool => true);
+        $this->setPrivateProperty(DatabaseCollector::class, 'queries', [['query' => 'SELECT 1']]);
+
+        $session = $this->createMock(Session::class);
+        $session->expects($this->once())->method('close');
+        Services::injectMock('session', $session);
 
         $codeigniter = new MockCodeIgniter(new App());
         $codeigniter->cleanupAfterWorkerRequest($workerConfig);
 
         $this->assertFalse(Services::has('typography'));
+        $this->assertFalse(Services::has('session'));
         $this->assertSame($superglobals, service('superglobals'));
         $this->assertNotSame('http://changed.example.com/', config(App::class)->baseURL);
         $this->assertSame([], Events::listeners('worker-test'));
+        $this->assertSame([], $this->getPrivateProperty(DatabaseCollector::class, 'queries'));
     }
 
     public function testGatherOutputCalledOnceWhenControllerReturnsResponse(): void
