@@ -636,8 +636,6 @@ class Cookie implements ArrayAccess, CloneableCookieInterface
     }
 
     /**
-     * Offset to set.
-     *
      * @param string|null     $offset
      * @param bool|int|string $value
      *
@@ -649,8 +647,6 @@ class Cookie implements ArrayAccess, CloneableCookieInterface
     }
 
     /**
-     * Offset to unset.
-     *
      * @param string $offset
      *
      * @throws LogicException

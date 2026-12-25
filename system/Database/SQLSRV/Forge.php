@@ -345,9 +345,6 @@ class Forge extends BaseForge
         return $sqls;
     }
 
-    /**
-     * Process column
-     */
     protected function _processColumn(array $processedField): string
     {
         return $this->db->escapeIdentifiers($processedField['name'])

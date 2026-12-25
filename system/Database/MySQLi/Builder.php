@@ -44,8 +44,6 @@ class Builder extends BaseBuilder
     ];
 
     /**
-     * FROM tables
-     *
      * Groups tables in FROM clauses if needed, so there is no confusion
      * about operator precedence.
      *

@@ -107,8 +107,6 @@ class FormatRules
     }
 
     /**
-     * Alphanumeric
-     *
      * @param bool|float|int|string|null $str
      */
     public function alpha_numeric($str = null): bool
@@ -264,8 +262,6 @@ class FormatRules
     }
 
     /**
-     * Valid Base64
-     *
      * Tests a string for characters outside of the Base64 alphabet
      * as defined by RFC 2045 http://www.faqs.org/rfcs/rfc2045
      *
@@ -291,8 +287,6 @@ class FormatRules
     }
 
     /**
-     * Valid JSON
-     *
      * @param bool|float|int|string|null $str
      */
     public function valid_json($str = null): bool

@@ -157,9 +157,6 @@ class Forge extends BaseForge
         }
     }
 
-    /**
-     * Process column
-     */
     protected function _processColumn(array $processedField): string
     {
         if ($processedField['type'] === 'TEXT' && str_starts_with($processedField['length'], "('")) {

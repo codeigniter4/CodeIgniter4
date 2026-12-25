@@ -68,8 +68,6 @@ class Forge extends BaseForge
     protected $null = 'NULL';
 
     /**
-     * CREATE TABLE attributes
-     *
      * @param array<string, mixed> $attributes Associative array of table attributes
      */
     protected function _createTableAttributes(array $attributes): string
@@ -123,9 +121,6 @@ class Forge extends BaseForge
         return $sqls;
     }
 
-    /**
-     * Process column
-     */
     protected function _processColumn(array $processedField): string
     {
         return $this->db->escapeIdentifiers($processedField['name'])

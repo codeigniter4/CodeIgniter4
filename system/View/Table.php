@@ -252,8 +252,6 @@ class Table
     }
 
     /**
-     * Prep Args
-     *
      * Ensures a standard associative array format for all cell data
      *
      * @param array<array-key, mixed> $args
@@ -496,8 +494,6 @@ class Table
     }
 
     /**
-     * Compile Template
-     *
      * @return void
      */
     protected function _compileTemplate()
@@ -514,8 +510,6 @@ class Table
     }
 
     /**
-     * Default Template
-     *
      * @return array<string, string>
      */
     protected function _defaultTemplate()

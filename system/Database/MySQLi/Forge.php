@@ -94,8 +94,6 @@ class Forge extends BaseForge
     protected $null = 'NULL';
 
     /**
-     * CREATE TABLE attributes
-     *
      * @param array<string, mixed> $attributes Associative array of table attributes
      */
     protected function _createTableAttributes(array $attributes): string
@@ -150,9 +148,6 @@ class Forge extends BaseForge
         return [$sql . implode(',', $processedFields)];
     }
 
-    /**
-     * Process column
-     */
     protected function _processColumn(array $processedField): string
     {
         $extraClause = isset($processedField['after']) ? ' AFTER ' . $this->db->escapeIdentifiers($processedField['after']) : '';
