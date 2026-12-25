@@ -13,8 +13,11 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Models;
 
+use Closure;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\Exceptions\DataException;
 use CodeIgniter\Exceptions\ModelException;
+use CodeIgniter\Model;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use stdClass;
@@ -30,6 +33,77 @@ use Tests\Support\Models\UserModel;
 #[Group('DatabaseLive')]
 final class FindModelTest extends LiveModelTestCase
 {
+    /**
+     * @param Closure(Model): mixed $read
+     * @param array{}|null          $emptyResult
+     */
+    #[DataProvider('provideReadReportsQueryFailure')]
+    public function testReadReportsQueryFailureInTransaction(Closure $read, ?array $emptyResult): void
+    {
+        $model = $this->createModel(JobModel::class);
+        $this->assertTrue($this->db->transBegin());
+
+        try {
+            $read($model->select('job.missing_model_read_column'));
+            $this->fail('A failed model read must throw a database exception.');
+        } catch (DatabaseException $e) {
+            $this->assertDatabaseErrorReported($e);
+            $this->assertFalse($this->db->transStatus());
+            $this->assertSame(1, $this->db->transDepth);
+        } finally {
+            $this->db->transRollback();
+            $this->db->resetTransStatus();
+        }
+
+        $this->assertSame($emptyResult, $read($model->where('id', 0)));
+    }
+
+    /**
+     * @param Closure(Model): mixed $read
+     * @param array{}|null          $emptyResult
+     */
+    #[DataProvider('provideReadReportsQueryFailure')]
+    public function testReadReportsQueryFailureWithDBDebugDisabled(Closure $read, ?array $emptyResult): void
+    {
+        $model = $this->createModel(JobModel::class);
+        $this->disableDBDebug();
+
+        try {
+            $read($model->select('job.missing_model_read_column'));
+            $this->fail('A failed model read must throw a database exception.');
+        } catch (DatabaseException $e) {
+            $this->assertDatabaseErrorReported($e);
+            $this->assertSame(0, $this->db->transDepth);
+        } finally {
+            $this->enableDBDebug();
+        }
+
+        $this->assertSame($emptyResult, $read($model->where('id', 0)));
+    }
+
+    /**
+     * @return iterable<string, array{Closure(Model): mixed, array{}|null}>
+     */
+    public static function provideReadReportsQueryFailure(): iterable
+    {
+        return [
+            'first'         => [static fn (Model $model) => $model->first(), null],
+            'find by ID'    => [static fn (Model $model) => $model->find(1), null],
+            'find by IDs'   => [static fn (Model $model) => $model->find([1, 2]), []],
+            'find all rows' => [static fn (Model $model) => $model->find(), []],
+            'findAll'       => [static fn (Model $model) => $model->findAll(), []],
+        ];
+    }
+
+    private function assertDatabaseErrorReported(DatabaseException $exception): void
+    {
+        $error   = $this->db->error();
+        $message = $error['message'] === '' ? 'The database query failed.' : $error['message'];
+
+        $this->assertSame($message, $exception->getMessage());
+        $this->assertSame(is_int($error['code']) ? $error['code'] : 0, $exception->getCode());
+    }
+
     public function testFindReturnsRow(): void
     {
         $this->createModel(JobModel::class);
