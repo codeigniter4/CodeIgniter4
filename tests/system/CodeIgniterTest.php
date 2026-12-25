@@ -33,6 +33,7 @@ use Config\Cache;
 use Config\Filters as FiltersConfig;
 use Config\Modules;
 use Config\Routing;
+use Config\WorkerMode;
 use Kint\Renderer\RichRenderer;
 use Locale;
 use Override;
@@ -1449,6 +1450,55 @@ final class CodeIgniterTest extends CIUnitTestCase
 
         $this->assertSame('en', Locale::getDefault());
         $this->assertSame('UTC', date_default_timezone_get());
+    }
+
+    public function testPrepareForWorkerRequestReadsTheRequestFromTheSuperglobals(): void
+    {
+        $this->resetServices();
+
+        $codeigniter = new MockCodeIgniter(new App());
+        $this->setPrivateProperty($codeigniter, 'request', service('request'));
+        $this->setPrivateProperty($codeigniter, 'output', 'previous request');
+
+        $_SERVER['REQUEST_URI'] = '/posts?page=2'; // @phpstan-ignore codeigniter.superglobalsOffsetAssign (a worker server fills the live superglobals for each request)
+        $_GET                   = ['page' => '2']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
+        $_POST                  = ['title' => 'Hello']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
+        $_COOKIE                = ['theme' => 'dark']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
+        $_FILES                 = []; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
+        $_REQUEST               = ['page' => '2', 'title' => 'Hello']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
+
+        $codeigniter->prepareForWorkerRequest();
+
+        $this->assertNull($this->getPrivateProperty($codeigniter, 'request'));
+        $this->assertNull($this->getPrivateProperty($codeigniter, 'output'));
+
+        $superglobals = service('superglobals');
+        $this->assertSame('/posts?page=2', $superglobals->server('REQUEST_URI'));
+        $this->assertSame('2', $superglobals->get('page'));
+        $this->assertSame('Hello', $superglobals->post('title'));
+        $this->assertSame('dark', $superglobals->cookie('theme'));
+        $this->assertSame('Hello', $superglobals->request('title'));
+    }
+
+    public function testCleanupAfterWorkerRequestResetsServicesFactoriesAndEvents(): void
+    {
+        $this->resetServices();
+
+        $workerConfig                      = new WorkerMode();
+        $workerConfig->resetEventListeners = ['worker-test'];
+
+        $superglobals = service('superglobals');
+        service('typography');
+        config(App::class)->baseURL = 'http://changed.example.com/';
+        Events::on('worker-test', static fn (): bool => true);
+
+        $codeigniter = new MockCodeIgniter(new App());
+        $codeigniter->cleanupAfterWorkerRequest($workerConfig);
+
+        $this->assertFalse(Services::has('typography'));
+        $this->assertSame($superglobals, service('superglobals'));
+        $this->assertNotSame('http://changed.example.com/', config(App::class)->baseURL);
+        $this->assertSame([], Events::listeners('worker-test'));
     }
 
     public function testGatherOutputCalledOnceWhenControllerReturnsResponse(): void
