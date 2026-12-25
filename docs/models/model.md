@@ -607,6 +607,8 @@ Several functions are provided for doing basic CRUD work on your tables, includi
 If a database read fails, `find()`, `findAll()`, and `first()` throw a `CodeIgniter\Database\Exceptions\DatabaseException`, even when `DBDebug` is `false`.
 If Query Builder returns `false` inside a transaction, the model leaves the transaction open for the caller to roll back.
 
+If `find()`, `findAll()`, or `first()` throws, the model restores its configured return type, soft-delete behavior, and callback setting. Apply temporary overrides such as `asArray()`, `withDeleted()`, and `allowCallbacks(false)` again for the next read.
+
 #### find()
 
 Returns a single row where the primary key matches the value passed in as the first parameter:
