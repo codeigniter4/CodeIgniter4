@@ -166,9 +166,6 @@ class Forge extends BaseForge
         }
     }
 
-    /**
-     * Process column
-     */
     protected function _processColumn(array $processedField): string
     {
         $constraint = '';

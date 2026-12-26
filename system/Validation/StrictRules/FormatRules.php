@@ -98,8 +98,6 @@ class FormatRules
     }
 
     /**
-     * Alphanumeric
-     *
      * @param mixed $str
      */
     public function alpha_numeric($str = null): bool
@@ -279,8 +277,6 @@ class FormatRules
     }
 
     /**
-     * Valid Base64
-     *
      * Tests a string for characters outside of the Base64 alphabet
      * as defined by RFC 2045 http://www.faqs.org/rfcs/rfc2045
      *
@@ -296,8 +292,6 @@ class FormatRules
     }
 
     /**
-     * Valid JSON
-     *
      * @param mixed $str
      */
     public function valid_json($str = null): bool
