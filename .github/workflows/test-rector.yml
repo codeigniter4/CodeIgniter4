@@ -48,9 +48,7 @@ jobs:
       matrix:
         php-version:
           - '8.3'
-        include:
-          - php-version: '8.5'
-            composer-option: '--ignore-platform-req=php'
+          - '8.6'
 
     steps:
       - name: Checkout
@@ -81,7 +79,6 @@ jobs:
         uses: ./.github/actions/composer-update
         with:
           php-version: ${{ matrix.php-version }}
-          options: ${{ matrix.composer-option }}
 
       - name: Run static analysis
         run: vendor/bin/rector process --dry-run --no-progress-bar
