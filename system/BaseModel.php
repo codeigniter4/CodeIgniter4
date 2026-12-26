@@ -34,6 +34,7 @@ use ReflectionClass;
 use ReflectionException;
 use ReflectionProperty;
 use stdClass;
+use Throwable;
 
 /**
  * The BaseModel class provides a number of convenient features that
@@ -597,33 +598,37 @@ abstract class BaseModel
     {
         $singleton = is_numeric($id) || is_string($id);
 
-        if ($this->tempAllowCallbacks) {
-            // Call the before event and check for a return
-            $eventData = $this->trigger('beforeFind', [
+        try {
+            if ($this->tempAllowCallbacks) {
+                // Call the before event and check for a return
+                $eventData = $this->trigger('beforeFind', [
+                    'id'        => $id,
+                    'method'    => 'find',
+                    'singleton' => $singleton,
+                ]);
+
+                if (isset($eventData['returnData']) && $eventData['returnData'] === true) {
+                    return $eventData['data'];
+                }
+            }
+
+            $eventData = [
                 'id'        => $id,
+                'data'      => $this->doFind($singleton, $id),
                 'method'    => 'find',
                 'singleton' => $singleton,
-            ]);
+            ];
 
-            if (isset($eventData['returnData']) && $eventData['returnData'] === true) {
-                return $eventData['data'];
+            if ($this->tempAllowCallbacks) {
+                $eventData = $this->trigger('afterFind', $eventData);
             }
+        } catch (Throwable $e) {
+            $this->resetTemporaryFindSettings();
+
+            throw $e;
         }
 
-        $eventData = [
-            'id'        => $id,
-            'data'      => $this->doFind($singleton, $id),
-            'method'    => 'find',
-            'singleton' => $singleton,
-        ];
-
-        if ($this->tempAllowCallbacks) {
-            $eventData = $this->trigger('afterFind', $eventData);
-        }
-
-        $this->tempReturnType     = $this->returnType;
-        $this->tempUseSoftDeletes = $this->useSoftDeletes;
-        $this->tempAllowCallbacks = $this->allowCallbacks;
+        $this->resetTemporaryFindSettings();
 
         return $eventData['data'];
     }
@@ -653,40 +658,44 @@ abstract class BaseModel
      */
     public function findAll(?int $limit = null, int $offset = 0)
     {
-        $limitZeroAsAll = config(Feature::class)->limitZeroAsAll ?? true; // @phpstan-ignore nullCoalesce.property
-        if ($limitZeroAsAll) {
-            $limit ??= 0;
-        }
+        try {
+            $limitZeroAsAll = config(Feature::class)->limitZeroAsAll ?? true; // @phpstan-ignore nullCoalesce.property
+            if ($limitZeroAsAll) {
+                $limit ??= 0;
+            }
 
-        if ($this->tempAllowCallbacks) {
-            // Call the before event and check for a return
-            $eventData = $this->trigger('beforeFind', [
-                'method'    => 'findAll',
+            if ($this->tempAllowCallbacks) {
+                // Call the before event and check for a return
+                $eventData = $this->trigger('beforeFind', [
+                    'method'    => 'findAll',
+                    'limit'     => $limit,
+                    'offset'    => $offset,
+                    'singleton' => false,
+                ]);
+
+                if (isset($eventData['returnData']) && $eventData['returnData'] === true) {
+                    return $eventData['data'];
+                }
+            }
+
+            $eventData = [
+                'data'      => $this->doFindAll($limit, $offset),
                 'limit'     => $limit,
                 'offset'    => $offset,
+                'method'    => 'findAll',
                 'singleton' => false,
-            ]);
+            ];
 
-            if (isset($eventData['returnData']) && $eventData['returnData'] === true) {
-                return $eventData['data'];
+            if ($this->tempAllowCallbacks) {
+                $eventData = $this->trigger('afterFind', $eventData);
             }
+        } catch (Throwable $e) {
+            $this->resetTemporaryFindSettings();
+
+            throw $e;
         }
 
-        $eventData = [
-            'data'      => $this->doFindAll($limit, $offset),
-            'limit'     => $limit,
-            'offset'    => $offset,
-            'method'    => 'findAll',
-            'singleton' => false,
-        ];
-
-        if ($this->tempAllowCallbacks) {
-            $eventData = $this->trigger('afterFind', $eventData);
-        }
-
-        $this->tempReturnType     = $this->returnType;
-        $this->tempUseSoftDeletes = $this->useSoftDeletes;
-        $this->tempAllowCallbacks = $this->allowCallbacks;
+        $this->resetTemporaryFindSettings();
 
         return $eventData['data'];
     }
@@ -698,33 +707,44 @@ abstract class BaseModel
      */
     public function first()
     {
-        if ($this->tempAllowCallbacks) {
-            // Call the before event and check for a return
-            $eventData = $this->trigger('beforeFind', [
+        try {
+            if ($this->tempAllowCallbacks) {
+                // Call the before event and check for a return
+                $eventData = $this->trigger('beforeFind', [
+                    'method'    => 'first',
+                    'singleton' => true,
+                ]);
+
+                if (isset($eventData['returnData']) && $eventData['returnData'] === true) {
+                    return $eventData['data'];
+                }
+            }
+
+            $eventData = [
+                'data'      => $this->doFirst(),
                 'method'    => 'first',
                 'singleton' => true,
-            ]);
+            ];
 
-            if (isset($eventData['returnData']) && $eventData['returnData'] === true) {
-                return $eventData['data'];
+            if ($this->tempAllowCallbacks) {
+                $eventData = $this->trigger('afterFind', $eventData);
             }
+        } catch (Throwable $e) {
+            $this->resetTemporaryFindSettings();
+
+            throw $e;
         }
 
-        $eventData = [
-            'data'      => $this->doFirst(),
-            'method'    => 'first',
-            'singleton' => true,
-        ];
+        $this->resetTemporaryFindSettings();
 
-        if ($this->tempAllowCallbacks) {
-            $eventData = $this->trigger('afterFind', $eventData);
-        }
+        return $eventData['data'];
+    }
 
+    private function resetTemporaryFindSettings(): void
+    {
         $this->tempReturnType     = $this->returnType;
         $this->tempUseSoftDeletes = $this->useSoftDeletes;
         $this->tempAllowCallbacks = $this->allowCallbacks;
-
-        return $eventData['data'];
     }
 
     /**
