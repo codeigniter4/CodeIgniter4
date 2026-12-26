@@ -493,14 +493,22 @@ class Toolbar
 
         // Otherwise, if it includes ?debugbar_time, then
         // we should return the entire debugbar.
-        if ($request->getGet('debugbar_time') !== null) {
+        $time = $request->getGet('debugbar_time');
+
+        if ($time !== null) {
+            if (! $this->isValidDebugbarTime($time)) {
+                http_response_code(400);
+
+                exit; // Exit here is needed to avoid loading the index page
+            }
+
             helper('security');
 
             // Negotiate the content-type to format the output
             $format = $request->negotiate('media', ['text/html', 'application/json', 'application/xml']);
             $format = explode('/', $format)[1];
 
-            $filename = sanitize_filename('debugbar_' . $request->getGet('debugbar_time'));
+            $filename = sanitize_filename('debugbar_' . $time);
             $filename = WRITEPATH . 'debugbar/' . $filename . '.json';
 
             if (is_file($filename)) {
@@ -524,7 +532,9 @@ class Toolbar
     {
         $data = json_decode($data, true);
 
-        if (preg_match('/\d+\.\d{6}/s', (string) service('request')->getGet('debugbar_time'), $debugbarTime)) {
+        $time = service('request')->getGet('debugbar_time');
+
+        if ($this->isValidDebugbarTime($time) && preg_match('/\d+\.\d{6}/s', $time, $debugbarTime)) {
             $history = new History();
             $history->setFiles(
                 $debugbarTime[0],
@@ -584,6 +594,16 @@ class Toolbar
         }
 
         return false;
+    }
+
+    /**
+     * Checks that the debugbar_time query parameter is a non-empty string.
+     *
+     * @phpstan-assert-if-true non-empty-string $time
+     */
+    private function isValidDebugbarTime(mixed $time): bool
+    {
+        return is_string($time) && $time !== '';
     }
 
     /**
