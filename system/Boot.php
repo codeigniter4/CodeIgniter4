@@ -113,7 +113,7 @@ class Boot
 
         static::autoloadHelpers();
 
-        return Boot::initializeCodeIgniter();
+        return self::initializeCodeIgniter();
     }
 
     /**

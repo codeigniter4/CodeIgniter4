@@ -401,7 +401,7 @@ class Forge
         string $onUpdate = '',
         string $onDelete = '',
         string $fkName = '',
-    ): Forge {
+    ): self {
         $fieldName  = (array) $fieldName;
         $tableField = (array) $tableField;
 
