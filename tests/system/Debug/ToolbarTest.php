@@ -22,6 +22,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Utilities\NativeHeadersStack;
 use Config\Toolbar as ToolbarConfig;
 use PHPUnit\Framework\Attributes\BackupGlobals;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -68,6 +69,8 @@ final class ToolbarTest extends CIUnitTestCase
     {
         // Restore is_cli state
         is_cli(true);
+
+        Services::superglobals()->setGetArray([]);
 
         parent::tearDown();
     }
@@ -182,5 +185,56 @@ final class ToolbarTest extends CIUnitTestCase
 
         // Should inject normally
         $this->assertStringContainsString('id="debugbar_loader"', (string) $this->response->getBody());
+    }
+
+    public function testIsValidDebugbarTimeReturnsTrueForNonEmptyString(): void
+    {
+        $toolbar = new Toolbar($this->config);
+        $isValid = self::getPrivateMethodInvoker($toolbar, 'isValidDebugbarTime');
+
+        $this->assertTrue($isValid('1700000000.123456'));
+    }
+
+    /**
+     * @return array<string, array{0: mixed}>
+     */
+    public static function invalidDebugbarTimeProvider(): array
+    {
+        return [
+            'empty string' => [''],
+            'array'        => [['1700000000.123456']],
+            'nested array' => [[['1700000000.123456']]],
+            'integer'      => [1700000000],
+            'null'         => [null],
+        ];
+    }
+
+    #[DataProvider('invalidDebugbarTimeProvider')]
+    public function testIsValidDebugbarTimeReturnsFalseForInvalidValues(mixed $time): void
+    {
+        $toolbar = new Toolbar($this->config);
+        $isValid = self::getPrivateMethodInvoker($toolbar, 'isValidDebugbarTime');
+
+        $this->assertFalse($isValid($time));
+    }
+
+    #[DataProvider('invalidDebugbarTimeProvider')]
+    public function testFormatIgnoresInvalidDebugbarTimeQueryParameter(mixed $debugbarTime): void
+    {
+        Services::superglobals()->setGetArray(['debugbar_time' => $debugbarTime]);
+
+        $toolbar = new class ($this->config) extends Toolbar {
+            public function formatForTest(string $data, string $format = 'json'): string
+            {
+                return $this->format($data, $format);
+            }
+        };
+
+        $output = $toolbar->formatForTest('{"collectors":[]}', 'json');
+
+        $decoded = json_decode($output, true);
+
+        $this->assertIsArray($decoded);
+        $this->assertSame([], $decoded['collectors']);
     }
 }
