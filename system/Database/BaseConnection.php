@@ -891,7 +891,7 @@ abstract class BaseConnection implements ConnectionInterface
         try {
             $exception           = null;
             $this->lastException = null;
-            $this->resultID      = $this->simpleQuery($query->getQuery());
+            $this->resultID      = $this->executeQuery($query);
         } catch (DatabaseException $exception) {
             $this->resultID = false;
         }
@@ -972,6 +972,16 @@ abstract class BaseConnection implements ConnectionInterface
         }
 
         return $this->execute($sql);
+    }
+
+    /**
+     * Executes a query, allowing drivers to bind binary values natively.
+     *
+     * @return bool|TResult
+     */
+    protected function executeQuery(QueryInterface $query)
+    {
+        return $this->simpleQuery($query->getQuery());
     }
 
     /**
@@ -1788,6 +1798,10 @@ abstract class BaseConnection implements ConnectionInterface
             return array_map($this->escape(...), $str);
         }
 
+        if ($str instanceof BinaryValue) {
+            return $this->_escapeBinary($str->getValue());
+        }
+
         if ($str instanceof BackedEnum) {
             $str = $str->value;
         }
@@ -1868,6 +1882,27 @@ abstract class BaseConnection implements ConnectionInterface
     public function escapeLikeString($str)
     {
         return $this->escapeString($str, true);
+    }
+
+    /**
+     * Encodes a binary value as a complete driver-specific SQL expression.
+     * Drivers override this to support BinaryValue in escape().
+     */
+    protected function _escapeBinary(string $binary): string
+    {
+        throw new DatabaseException("Binary values are not supported by the {$this->DBDriver} driver.");
+    }
+
+    /**
+     * Decodes a database binary result into its original bytes.
+     */
+    public function decodeBinary(mixed $value): string
+    {
+        if (! is_string($value)) {
+            throw new DatabaseException('Expected a binary string, received ' . get_debug_type($value) . '.');
+        }
+
+        return $value;
     }
 
     /**

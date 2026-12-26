@@ -201,7 +201,8 @@ abstract class BasePreparedQuery implements PreparedQueryInterface
         // Let others do something with this query
         Events::trigger('DBQuery', $query);
 
-        if ($this->db->isWriteType((string) $query)) {
+        // Classify the statement without rendering potentially large binary parameters.
+        if ($this->db->isWriteType($query->getOriginalQuery())) {
             return true;
         }
 

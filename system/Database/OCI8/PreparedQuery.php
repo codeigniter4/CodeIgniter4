@@ -14,11 +14,11 @@ declare(strict_types=1);
 namespace CodeIgniter\Database\OCI8;
 
 use CodeIgniter\Database\BasePreparedQuery;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\SqlPlaceholderScanner;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use ErrorException;
-use OCILob;
 use Override;
 
 /**
@@ -33,10 +33,27 @@ class PreparedQuery extends BasePreparedQuery
      */
     private ?string $lastInsertTableName = null;
 
+    private string $sql;
+
+    /**
+     * @var array<int, string> Native binary parameter names by position.
+     */
+    private array $binaryNames = [];
+
     #[Override]
     public function _prepare(string $sql, array $options = []): self
     {
-        if (! $this->statement = oci_parse($this->db->connID, $this->parameterize($sql))) {
+        $this->sql                 = $sql;
+        $this->binaryNames         = [];
+        $this->lastInsertTableName = $this->db->parseInsertTableName($sql);
+        $this->parseStatement($this->parameterize($sql));
+
+        return $this;
+    }
+
+    private function parseStatement(string $sql): void
+    {
+        if (! $this->statement = oci_parse($this->db->connID, $sql)) {
             $error             = oci_error($this->db->connID);
             $this->errorCode   = $error['code'] ?? 0;
             $this->errorString = $error['message'] ?? '';
@@ -45,10 +62,6 @@ class PreparedQuery extends BasePreparedQuery
                 throw $this->db->createDatabaseException($this->errorString, $this->errorCode);
             }
         }
-
-        $this->lastInsertTableName = $this->db->parseInsertTableName($sql);
-
-        return $this;
     }
 
     #[Override]
@@ -58,19 +71,44 @@ class PreparedQuery extends BasePreparedQuery
             throw new BadMethodCallException('You must call prepare before trying to execute a prepared statement.');
         }
 
-        $binaryData = null;
+        $binaryNames = [];
 
-        foreach (array_keys($data) as $key) {
-            if (is_string($data[$key]) && $this->isBinary($data[$key])) {
-                $binaryData = oci_new_descriptor($this->db->connID, OCI_D_LOB);
-                $binaryData->writeTemporary($data[$key], OCI_TEMP_BLOB);
-                oci_bind_by_name($this->statement, ':' . $key, $binaryData, -1, OCI_B_BLOB);
-            } else {
-                oci_bind_by_name($this->statement, ':' . $key, $data[$key]);
+        foreach ($data as $key => $value) {
+            if ($value instanceof BinaryValue) {
+                $binaryNames[$key] = BinaryParameterBinder::parameterName($key, $value->getValue());
+            } elseif (is_string($value) && $this->isBinary($value)) {
+                $binaryNames[$key] = BinaryParameterBinder::parameterName($key, $value, true);
             }
         }
 
+        if ($this->binaryNames !== $binaryNames || ! is_resource($this->statement)) {
+            if (is_resource($this->statement)) {
+                oci_free_statement($this->statement);
+            }
+            $this->parseStatement($this->parameterizeSql($this->sql, $binaryNames));
+
+            if ($this->statement === false) {
+                return false;
+            }
+            $this->binaryNames = $binaryNames;
+        }
+
+        $cleanup = [];
+
         try {
+            foreach (array_keys($data) as $key) {
+                if (isset($binaryNames[$key])) {
+                    $explicitBinary = $data[$key] instanceof BinaryValue;
+                    if ($explicitBinary) {
+                        $data[$key] = $data[$key]->getValue();
+                    }
+
+                    BinaryParameterBinder::bind($this->db->connID, $this->statement, ':' . $binaryNames[$key], $data[$key], $cleanup, ! $explicitBinary);
+                } elseif (! oci_bind_by_name($this->statement, ':' . $key, $data[$key])) {
+                    throw new ErrorException('Unable to bind a prepared parameter.');
+                }
+            }
+
             $result = oci_execute($this->statement, $this->db->commitMode);
         } catch (ErrorException $e) {
             $databaseException = $this->setDatabaseExceptionFromStatement($e);
@@ -81,8 +119,8 @@ class PreparedQuery extends BasePreparedQuery
 
             return false;
         } finally {
-            if ($binaryData instanceof OCILob) {
-                $binaryData->free();
+            foreach ($cleanup as $free) {
+                $free();
             }
         }
 
@@ -113,7 +151,7 @@ class PreparedQuery extends BasePreparedQuery
     #[Override]
     protected function _close(): bool
     {
-        return oci_free_statement($this->statement);
+        return ! is_resource($this->statement) || oci_free_statement($this->statement);
     }
 
     /**
@@ -135,12 +173,20 @@ class PreparedQuery extends BasePreparedQuery
      */
     public function parameterize(string $sql): string
     {
+        return $this->parameterizeSql($sql, []);
+    }
+
+    /**
+     * @param array<int, string> $binaryNames
+     */
+    private function parameterizeSql(string $sql, array $binaryNames): string
+    {
         $positions = (new SqlPlaceholderScanner($this->db))->findPositionalPlaceholders($sql);
         $result    = '';
         $offset    = 0;
 
         foreach ($positions as $index => $position) {
-            $result .= substr($sql, $offset, $position - $offset) . ':' . $index;
+            $result .= substr($sql, $offset, $position - $offset) . ':' . ($binaryNames[$index] ?? $index);
             $offset = $position + 1;
         }
 
