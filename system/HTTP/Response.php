@@ -148,6 +148,19 @@ class Response extends Message implements ResponseInterface
     }
 
     /**
+     * {@inheritDoc}
+     *
+     * Responses do not lazily populate headers from the PHP environment.
+     *
+     * @return array<string, Header|list<Header>>
+     */
+    #[Override]
+    public function headers(): array
+    {
+        return $this->headers;
+    }
+
+    /**
      * Turns "pretend" mode on or off to aid in testing.
      *
      * Note that this is not a part of the interface so

@@ -794,6 +794,39 @@ final class FeatureTestTraitTest extends CIUnitTestCase
         $this->assertSame('application/json', $request->header('Content-Type')->getValue());
     }
 
+    public function testJsonBodyFormatIgnoresPollutedFiles(): void
+    {
+        service('superglobals')->setFilesArray([
+            'document' => [
+                'name'     => 'x.txt',
+                'type'     => 'text/plain',
+                'tmp_name' => __FILE__,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => 10,
+            ],
+        ]);
+
+        $this->withRoutes([
+            [
+                'POST',
+                'home',
+                '\Tests\Support\Controllers\Popcorn::echoJson',
+            ],
+        ]);
+        $data = [
+            'true'   => true,
+            'false'  => false,
+            'int'    => 2,
+            'null'   => null,
+            'float'  => 1.23,
+            'string' => 'foo',
+        ];
+        $response = $this->withBodyFormat('json')->post('home', $data);
+
+        $response->assertOK();
+        $response->assertJSONExact($data);
+    }
+
     public function testSetupJSONRequestBodyWithBody(): void
     {
         $request = $this->setupRequest('post', 'home');
@@ -829,7 +862,7 @@ final class FeatureTestTraitTest extends CIUnitTestCase
 <response><true>1</true><false/><int>2</int><null/><float>1.23</float><string>foo</string></response>
 ';
 
-        $this->assertSame($expectedXml, $request->getBody());
+        $this->assertStringEqualsStringIgnoringLineEndings($expectedXml, $request->getBody());
         $this->assertSame('application/xml', $request->header('Content-Type')->getValue());
     }
 

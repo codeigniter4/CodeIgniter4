@@ -195,6 +195,7 @@ trait FeatureTestTrait
     {
         // Simulate having a blank session
         $_SESSION = [];
+        service('superglobals')->setFilesArray([]);
         service('superglobals')->setServer('REQUEST_METHOD', $method);
 
         $request = $this->setupRequest($method, $path);
