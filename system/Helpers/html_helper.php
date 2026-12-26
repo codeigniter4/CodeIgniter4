@@ -148,9 +148,7 @@ if (! function_exists('img_data')) {
         }
 
         // Read in file binary data
-        $handle = fopen($path, 'rb');
-        $data   = fread($handle, filesize($path));
-        fclose($handle);
+        $data = (string) file_get_contents($path);
 
         // Encode as base64
         $data = base64_encode($data);
