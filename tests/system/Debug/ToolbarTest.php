@@ -236,7 +236,7 @@ final class ToolbarTest extends CIUnitTestCase
 
         yield 'nested array' => [[['1700000000.123456']]];
 
-        yield 'integer' => [1700000000];
+        yield 'integer' => [1_700_000_000];
 
         yield 'null' => [null];
     }
