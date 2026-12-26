@@ -509,6 +509,121 @@ final class TransformerTest extends CIUnitTestCase
         $this->assertArrayNotHasKey('email', $result);
     }
 
+    public function testLimitFieldsWithArrayOfStringsParam(): void
+    {
+        $request = $this->createMockRequest('fields[]=id&fields[]=name');
+        $data    = ['id' => 1, 'name' => 'Test', 'email' => 'test@example.com'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame(['id' => 1, 'name' => 'Test'], $result);
+    }
+
+    public function testLimitFieldsIgnoresNestedArrayParam(): void
+    {
+        $request = $this->createMockRequest('fields[][]=id');
+        $data    = ['id' => 1, 'name' => 'Test', 'email' => 'test@example.com'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame(['id' => 1, 'name' => 'Test', 'email' => 'test@example.com'], $result);
+    }
+
+    public function testInsertIncludesWithArrayOfStringsParam(): void
+    {
+        $request = $this->createMockRequest('include[]=posts');
+        $data    = ['id' => 1, 'name' => 'Test'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+
+            /**
+             * @return list<array{id: int, title: string}>
+             */
+            protected function includePosts(): array
+            {
+                return [['id' => 1, 'title' => 'Post 1']];
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame([
+            'id'    => 1,
+            'name'  => 'Test',
+            'posts' => [['id' => 1, 'title' => 'Post 1']],
+        ], $result);
+    }
+
+    public function testInsertIncludesIgnoresNestedArrayParam(): void
+    {
+        $request = $this->createMockRequest('include[][]=posts');
+        $data    = ['id' => 1, 'name' => 'Test'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+
+            /**
+             * @return list<array{id: int, title: string}>
+             */
+            protected function includePosts(): array
+            {
+                return [['id' => 1, 'title' => 'Post 1']];
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame(['id' => 1, 'name' => 'Test'], $result);
+        $this->assertArrayNotHasKey('posts', $result);
+    }
+
+    public function testCombinedFieldsAndIncludesIgnoreNestedArrayParams(): void
+    {
+        $request = $this->createMockRequest('fields[][]=id&include[][]=posts');
+        $data    = ['id' => 1, 'name' => 'Test', 'email' => 'test@example.com'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+
+            /**
+             * @return list<array{id: int, title: string}>
+             */
+            protected function includePosts(): array
+            {
+                return [['id' => 1, 'title' => 'Post 1']];
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame(['id' => 1, 'name' => 'Test', 'email' => 'test@example.com'], $result);
+        $this->assertArrayNotHasKey('posts', $result);
+    }
+
     public function testTransformManyWithFieldsFilter(): void
     {
         $request = $this->createMockRequest('fields=id,name');
