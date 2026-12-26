@@ -189,6 +189,10 @@ class Header implements Stringable
             if (is_string($key) && ! is_array($value)) {
                 $options[] = $key . '=' . $value;
             } elseif (is_array($value)) {
+                if ($value === []) {
+                    continue;
+                }
+
                 $key       = key($value);
                 $options[] = $key . '=' . $value[$key];
             } elseif (is_numeric($key)) {

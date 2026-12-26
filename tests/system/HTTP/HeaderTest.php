@@ -224,6 +224,19 @@ final class HeaderTest extends CIUnitTestCase
         $this->assertSame($expected, $header->getValueLine());
     }
 
+    public function testHeaderLineWithEmptyNestedArrayValues(): void
+    {
+        $header = new Header('foo', [[]]);
+        $this->assertSame('', $header->getValueLine());
+
+        $header = new Header('foo', ['bar' => []]);
+        $this->assertSame('', $header->getValueLine());
+
+        $header = new Header('foo', 'bar');
+        $header->appendValue([]);
+        $this->assertSame('bar', $header->getValueLine());
+    }
+
     public function testHeaderToStringShowsEntireHeader(): void
     {
         $name = 'foo';
