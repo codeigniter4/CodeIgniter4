@@ -195,20 +195,6 @@ final class ToolbarTest extends CIUnitTestCase
         $this->assertTrue($isValid('1700000000.123456'));
     }
 
-    /**
-     * @return array<string, array{0: mixed}>
-     */
-    public static function invalidDebugbarTimeProvider(): array
-    {
-        return [
-            'empty string' => [''],
-            'array'        => [['1700000000.123456']],
-            'nested array' => [[['1700000000.123456']]],
-            'integer'      => [1700000000],
-            'null'         => [null],
-        ];
-    }
-
     #[DataProvider('invalidDebugbarTimeProvider')]
     public function testIsValidDebugbarTimeReturnsFalseForInvalidValues(mixed $time): void
     {
@@ -235,6 +221,23 @@ final class ToolbarTest extends CIUnitTestCase
         $decoded = json_decode($output, true);
 
         $this->assertIsArray($decoded);
+        $this->assertArrayHasKey('collectors', $decoded, 'Existing keys are: ' . implode(', ', array_keys($decoded)));
         $this->assertSame([], $decoded['collectors']);
+    }
+
+    /**
+     * @return iterable<string, array{mixed}>
+     */
+    public static function invalidDebugbarTimeProvider(): iterable
+    {
+        yield 'empty string' => [''];
+
+        yield 'array' => [['1700000000.123456']];
+
+        yield 'nested array' => [[['1700000000.123456']]];
+
+        yield 'integer' => [1700000000];
+
+        yield 'null' => [null];
     }
 }
