@@ -29,15 +29,11 @@ use PHPUnit\Framework\Constraint\IsEqual;
 class TestResponse
 {
     /**
-     * The request.
-     *
      * @var RequestInterface|null
      */
     protected $request;
 
     /**
-     * The response.
-     *
      * @var ResponseInterface
      */
     protected $response;

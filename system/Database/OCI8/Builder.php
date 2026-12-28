@@ -42,8 +42,6 @@ class Builder extends BaseBuilder
     ];
 
     /**
-     * COUNT string
-     *
      * @used-by CI_DB_driver::count_all()
      * @used-by BaseBuilder::count_all_results()
      *

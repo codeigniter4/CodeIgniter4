@@ -19,8 +19,6 @@ namespace CodeIgniter\Log\Handlers;
 abstract class BaseHandler implements HandlerInterface
 {
     /**
-     * Handles
-     *
      * @var list<string>
      */
     protected $handles;

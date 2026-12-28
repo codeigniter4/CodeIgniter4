@@ -22,36 +22,26 @@ use CodeIgniter\CLI\CLI;
 class Serve extends BaseCommand
 {
     /**
-     * Group
-     *
      * @var string
      */
     protected $group = 'CodeIgniter';
 
     /**
-     * Name
-     *
      * @var string
      */
     protected $name = 'serve';
 
     /**
-     * Description
-     *
      * @var string
      */
     protected $description = 'Launches the CodeIgniter PHP-Development Server.';
 
     /**
-     * Usage
-     *
      * @var string
      */
     protected $usage = 'serve';
 
     /**
-     * Arguments
-     *
      * @var array<string, string>
      */
     protected $arguments = [];
@@ -71,8 +61,6 @@ class Serve extends BaseCommand
     protected $tries = 10;
 
     /**
-     * Options
-     *
      * @var array<string, string>
      */
     protected $options = [

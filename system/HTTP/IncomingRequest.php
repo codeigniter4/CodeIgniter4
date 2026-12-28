@@ -76,8 +76,6 @@ class IncomingRequest extends Request
     protected $files;
 
     /**
-     * Negotiator
-     *
      * @var Negotiate|null
      */
     protected $negotiator;

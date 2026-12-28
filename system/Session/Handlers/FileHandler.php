@@ -29,8 +29,6 @@ class FileHandler extends BaseHandler
     protected $savePath;
 
     /**
-     * The file handle.
-     *
      * @var resource|null
      */
     protected $fileHandle;

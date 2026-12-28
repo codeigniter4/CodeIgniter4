@@ -56,8 +56,6 @@ class Forge
     protected $uniqueKeys = [];
 
     /**
-     * Primary keys.
-     *
      * @var array{fields?: list<string>, keyName?: string}
      */
     protected $primaryKeys = [];

@@ -121,9 +121,6 @@ class Entity implements JsonSerializable
      */
     protected $original = [];
 
-    /**
-     * The data caster.
-     */
     protected ?DataCaster $dataCaster = null;
 
     /**
