@@ -34,7 +34,6 @@ use Rector\Renaming\Rector\ConstFetch\RenameConstantRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\KnownMagicClassMethodTypeRector;
-use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnUnionTypeRector;
@@ -135,18 +134,8 @@ return RectorConfig::configure()
             __DIR__ . '/system/Session/Session.php',
         ],
 
-        ReturnNeverTypeRector::class => [
-            __DIR__ . '/system/Database/MySQLi/Utils.php',
-            __DIR__ . '/system/Database/OCI8/Utils.php',
-            __DIR__ . '/system/Database/Postgre/Utils.php',
-            __DIR__ . '/system/Database/SQLSRV/Utils.php',
-            __DIR__ . '/system/Database/SQLite3/Utils.php',
-            __DIR__ . '/system/HTTP/DownloadResponse.php',
-        ],
-
         // return type would not be covariant with the parent method or its PHPDoc
         ReturnUnionTypeRector::class => [
-            __DIR__ . '/system/Database/Postgre/Connection.php',
             __DIR__ . '/system/Email/Email.php',
             __DIR__ . '/system/Format/XMLFormatter.php',
             __DIR__ . '/system/I18n/TimeTrait.php',
