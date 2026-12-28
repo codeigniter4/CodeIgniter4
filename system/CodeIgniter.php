@@ -193,12 +193,13 @@ class CodeIgniter
      */
     public function resetForWorkerMode(): void
     {
-        $this->request    = null;
-        $this->response   = null;
-        $this->router     = null;
-        $this->controller = null;
-        $this->method     = null;
-        $this->output     = null;
+        $this->request       = null;
+        $this->response      = null;
+        $this->router        = null;
+        $this->controller    = null;
+        $this->method        = null;
+        $this->output        = null;
+        $this->enableFilters = true;
 
         // Reset timing
         $this->startTime = null;
