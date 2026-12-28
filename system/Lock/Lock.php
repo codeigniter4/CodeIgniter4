@@ -52,7 +52,7 @@ final readonly class Lock implements LockInterface
             return $this->acquire();
         }
 
-        $expiresAt = microtime(true) + $seconds;
+        $expiresAt = hrtime(true) + $seconds * 1_000_000_000;
 
         do {
             if ($this->acquire()) {
@@ -60,7 +60,7 @@ final readonly class Lock implements LockInterface
             }
 
             usleep(self::BLOCK_RETRY_MICROSECONDS);
-        } while (microtime(true) < $expiresAt);
+        } while (hrtime(true) < $expiresAt);
 
         return false;
     }

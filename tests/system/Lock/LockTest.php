@@ -89,6 +89,19 @@ final class LockTest extends CIUnitTestCase
         $this->assertTrue($second->acquire());
     }
 
+    public function testBlockGivesUpAfterTheWaitTime(): void
+    {
+        $first  = $this->locks->create('reports.daily-export', 60);
+        $second = $this->locks->create('reports.daily-export', 60);
+
+        $this->assertTrue($first->acquire());
+
+        $start = hrtime(true);
+
+        $this->assertFalse($second->block(1));
+        $this->assertGreaterThanOrEqual(1_000_000_000, hrtime(true) - $start);
+    }
+
     public function testSameLockCannotBeAcquiredTwice(): void
     {
         $lock = $this->locks->create('reports.daily-export', 60);
