@@ -45,8 +45,6 @@ class Builder extends BaseBuilder
     ];
 
     /**
-     * FROM tables
-     *
      * Groups tables in FROM clauses if needed, so there is no confusion
      * about operator precedence.
      *
@@ -170,7 +168,7 @@ class Builder extends BaseBuilder
             $data = implode(
                 " UNION ALL\n",
                 array_map(
-                    static fn ($value): string => 'SELECT ' . implode(', ', array_map(
+                    static fn (array $value): string => 'SELECT ' . implode(', ', array_map(
                         static fn ($key, $index): string => $index . ' ' . $key,
                         $keys,
                         $value,

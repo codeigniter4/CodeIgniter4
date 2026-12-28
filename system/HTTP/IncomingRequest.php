@@ -74,8 +74,6 @@ class IncomingRequest extends Request
     protected $files;
 
     /**
-     * Negotiator
-     *
      * @var Negotiate|null
      */
     protected $negotiator;
@@ -193,7 +191,8 @@ class IncomingRequest extends Request
      */
     public function detectLocale($config)
     {
-        $this->locale = $this->defaultLocale = $config->defaultLocale;
+        $this->locale        = $config->defaultLocale;
+        $this->defaultLocale = $config->defaultLocale;
 
         if (! $config->negotiateLocale) {
             return;

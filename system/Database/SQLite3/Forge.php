@@ -162,9 +162,6 @@ class Forge extends BaseForge
         }
     }
 
-    /**
-     * Process column
-     */
     #[Override]
     protected function _processColumn(array $processedField): string
     {

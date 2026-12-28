@@ -428,7 +428,11 @@ class Filters
     {
         $this->initialized = false;
 
-        $this->filters = $this->filtersClass = [
+        $this->filters = [
+            'before' => [],
+            'after'  => [],
+        ];
+        $this->filtersClass = [
             'before' => [],
             'after'  => [],
         ];

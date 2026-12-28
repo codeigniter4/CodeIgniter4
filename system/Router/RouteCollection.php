@@ -273,8 +273,6 @@ class RouteCollection implements RouteCollectionInterface
     protected $group;
 
     /**
-     * The current subdomain.
-     *
      * @var string|null
      */
     protected $currentSubdomain;
@@ -1586,7 +1584,8 @@ class RouteCollection implements RouteCollectionInterface
      */
     public function resetRoutes()
     {
-        $this->routes = $this->routesNames = ['*' => []];
+        $this->routes      = ['*' => []];
+        $this->routesNames = ['*' => []];
 
         foreach ($this->defaultHTTPMethods as $verb) {
             $this->routes[$verb]      = [];

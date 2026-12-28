@@ -40,8 +40,6 @@ class Exceptions
     protected $config;
 
     /**
-     * The request.
-     *
      * @var CLIRequest|IncomingRequest|null
      */
     protected $request;

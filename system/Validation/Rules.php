@@ -76,8 +76,6 @@ class Rules
     }
 
     /**
-     * Greater than
-     *
      * @param bool|float|int|string|null $str
      */
     public function greater_than($str, string $min): bool
@@ -218,8 +216,6 @@ class Rules
     }
 
     /**
-     * Less than
-     *
      * @param bool|float|int|string|null $str
      */
     public function less_than($str, string $max): bool

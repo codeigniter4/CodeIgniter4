@@ -26,8 +26,6 @@ use Config\Feature;
 class Negotiate
 {
     /**
-     * Request
-     *
      * @var IncomingRequest
      */
     protected $request;

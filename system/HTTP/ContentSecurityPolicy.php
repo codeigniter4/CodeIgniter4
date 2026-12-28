@@ -1175,7 +1175,7 @@ class ContentSecurityPolicy
 
         if ($sources !== []) {
             if (count($sources) > 1) {
-                $sources = array_values(array_filter($sources, static fn ($s): bool => $s !== ''));
+                $sources = array_values(array_filter($sources, static fn (string $s): bool => $s !== ''));
             }
 
             $this->tempHeaders[$name] = implode(' ', $sources);
@@ -1183,7 +1183,7 @@ class ContentSecurityPolicy
 
         if ($reportSources !== []) {
             if (count($reportSources) > 1) {
-                $reportSources = array_values(array_filter($reportSources, static fn ($s): bool => $s !== ''));
+                $reportSources = array_values(array_filter($reportSources, static fn (string $s): bool => $s !== ''));
             }
 
             $this->reportOnlyHeaders[$name] = implode(' ', $reportSources);

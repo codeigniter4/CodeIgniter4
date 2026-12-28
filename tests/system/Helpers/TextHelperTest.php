@@ -125,6 +125,12 @@ final class TextHelperTest extends CIUnitTestCase
         ];
     }
 
+    public function testReduceMultiplesWithEmptyCharacter(): void
+    {
+        $this->assertSame('Fred, Bill,, Joe, Jimmy', reduce_multiples('Fred, Bill,, Joe, Jimmy', ''));
+        $this->assertSame(',Fred, Bill,,', reduce_multiples(',Fred, Bill,,', '', true));
+    }
+
     public function testRandomString(): void
     {
         $this->assertSame(16, strlen(random_string('alnum', 16)));
@@ -134,6 +140,33 @@ final class TextHelperTest extends CIUnitTestCase
         $this->assertSame(8, strlen(random_string('numeric')));
 
         $this->assertSame(16, strlen(random_string('crypto', 16)));
+    }
+
+    public function testRandomStringNumericLongLength(): void
+    {
+        $result = random_string('numeric', 32);
+
+        $this->assertSame(32, strlen($result));
+        $this->assertMatchesRegularExpression('/^\d{32}$/', $result);
+    }
+
+    #[DataProvider('provideRandomStringNumericNonPositiveLength')]
+    public function testRandomStringNumericNonPositiveLength(int $length): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('A strictly positive length is expected');
+
+        random_string('numeric', $length);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function provideRandomStringNumericNonPositiveLength(): iterable
+    {
+        yield 'zero' => [0];
+
+        yield 'negative' => [-1];
     }
 
     /**
@@ -205,6 +238,22 @@ final class TextHelperTest extends CIUnitTestCase
         $this->assertSame('Давным-давно во фреймворке не было тестов.&hellip;', character_limiter($this->mbLongString, 41, '&hellip;'));
         $this->assertSame('Короткий', character_limiter('Короткий', 20));
         $this->assertSame('Короткий', character_limiter('Короткий', 8));
+    }
+
+    public function testAsciiToEntitiesWithFourByteCharacters(): void
+    {
+        $this->assertSame('&#128512;', ascii_to_entities("\u{1F600}"));
+        $this->assertSame('a&#128512;b&#8364;&#233;', ascii_to_entities("a\u{1F600}b\u{20AC}\u{E9}"));
+        $this->assertSame('&#128512;&#128512;', ascii_to_entities("\u{1F600}\u{1F600}"));
+        $this->assertSame('&#240;&#159;&#152;A&#233;', ascii_to_entities("\xF0\x9F\x98A\u{E9}"));
+        $this->assertSame('&#240;&#159;&#152;&#233;', ascii_to_entities("\xF0\x9F\x98\u{E9}"));
+        $this->assertSame('&#240;&#159;', ascii_to_entities("\xF0\x9F"));
+        $this->assertSame('&#195;A', ascii_to_entities("\xC3A"));
+        $this->assertSame("\u{1F600}", entities_to_ascii(ascii_to_entities("\u{1F600}")));
+        $this->assertSame("a\u{1F600}b\u{20AC}\u{E9}", entities_to_ascii(ascii_to_entities("a\u{1F600}b\u{20AC}\u{E9}")));
+        $this->assertSame("\u{10000}", entities_to_ascii('&#65536;'));
+        $this->assertSame("\u{10FFFF}", entities_to_ascii('&#1114111;'));
+        $this->assertSame('A&#1114112;B', entities_to_ascii('A&#1114112;B'));
     }
 
     public function testAsciiToEntities(): void

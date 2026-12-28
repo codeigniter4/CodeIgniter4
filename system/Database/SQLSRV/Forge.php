@@ -344,9 +344,6 @@ class Forge extends BaseForge
         return $sqls;
     }
 
-    /**
-     * Process column
-     */
     #[Override]
     protected function _processColumn(array $processedField): string
     {

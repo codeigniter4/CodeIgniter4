@@ -16,6 +16,7 @@ namespace CodeIgniter\Database;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Exceptions\RuntimeException;
+use stdClass;
 use Throwable;
 
 /**
@@ -55,8 +56,6 @@ class Forge
     protected $uniqueKeys = [];
 
     /**
-     * Primary keys.
-     *
      * @var array{fields?: list<string>, keyName?: string}
      */
     protected $primaryKeys = [];
@@ -1110,7 +1109,7 @@ class Forge
             $fieldData = $this->db->getFieldData($this->db->DBPrefix . $table);
 
             $this->fields = array_combine(
-                array_map(static fn ($columnName) => $columnName->name, $fieldData),
+                array_map(static fn (stdClass $columnName) => $columnName->name, $fieldData),
                 array_fill(0, count($fieldData), []),
             );
         }
@@ -1269,6 +1268,10 @@ class Forge
      */
     public function reset()
     {
-        $this->fields = $this->keys = $this->uniqueKeys = $this->primaryKeys = $this->foreignKeys = [];
+        $this->fields      = [];
+        $this->keys        = [];
+        $this->uniqueKeys  = [];
+        $this->primaryKeys = [];
+        $this->foreignKeys = [];
     }
 }

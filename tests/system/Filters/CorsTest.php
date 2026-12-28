@@ -149,8 +149,7 @@ final class CorsTest extends CIUnitTestCase
 
         $response ??= service('response');
 
-        $response = $this->cors->after($request, $response);
-        $response ??= service('response');
+        $response = $this->cors->after($request, $response) ?? service('response');
 
         $this->response = $response;
 
@@ -168,8 +167,7 @@ final class CorsTest extends CIUnitTestCase
 
         $response = service('redirectresponse');
 
-        $response = $this->cors->after($request, $response);
-        $response ??= service('redirectresponse');
+        $response = $this->cors->after($request, $response) ?? service('redirectresponse');
 
         $this->response = $response;
 

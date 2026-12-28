@@ -95,22 +95,16 @@ abstract class BaseConnection implements ConnectionInterface
     protected $port = '';
 
     /**
-     * Hostname
-     *
      * @var string
      */
     protected $hostname;
 
     /**
-     * Username
-     *
      * @var string
      */
     protected $username;
 
     /**
-     * Password
-     *
      * @var string
      */
     protected $password;
@@ -130,8 +124,6 @@ abstract class BaseConnection implements ConnectionInterface
     protected $DBDriver = 'MySQLi';
 
     /**
-     * Sub-driver
-     *
      * @used-by CI_DB_pdo_driver
      *
      * @var string
@@ -248,8 +240,6 @@ abstract class BaseConnection implements ConnectionInterface
     public $connID = false;
 
     /**
-     * Result ID
-     *
      * @var false|TResult
      */
     public $resultID = false;
@@ -391,8 +381,6 @@ abstract class BaseConnection implements ConnectionInterface
     protected $aliasedTables = [];
 
     /**
-     * Query Class
-     *
      * @var string
      */
     protected $queryClass = Query::class;

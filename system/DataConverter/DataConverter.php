@@ -24,9 +24,6 @@ use CodeIgniter\Entity\Entity;
  */
 final readonly class DataConverter
 {
-    /**
-     * The data caster.
-     */
     private DataCaster $dataCaster;
 
     /**

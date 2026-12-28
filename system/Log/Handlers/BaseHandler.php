@@ -22,8 +22,6 @@ use Override;
 abstract class BaseHandler implements HandlerInterface
 {
     /**
-     * Handles
-     *
      * @var list<string>
      */
     protected $handles;

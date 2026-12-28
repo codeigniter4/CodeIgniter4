@@ -151,9 +151,10 @@ class BaseConfig
         static::$override     = true;
         static::$didDiscovery = false;
         static::$moduleConfig = null;
-
-        self::$envIndex     = self::$envSnapshot = null;
-        self::$liveEnvNames = self::$liveEnvLeaves = [];
+        self::$envIndex       = null;
+        self::$envSnapshot    = null;
+        self::$liveEnvNames   = [];
+        self::$liveEnvLeaves  = [];
     }
 
     /**

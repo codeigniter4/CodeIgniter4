@@ -69,8 +69,6 @@ class Forge extends BaseForge
     protected $null = 'NULL';
 
     /**
-     * CREATE TABLE attributes
-     *
      * @param array<string, mixed> $attributes Associative array of table attributes
      */
     #[Override]
@@ -126,9 +124,6 @@ class Forge extends BaseForge
         return $sqls;
     }
 
-    /**
-     * Process column
-     */
     #[Override]
     protected function _processColumn(array $processedField): string
     {

@@ -40,15 +40,11 @@ class RedisHandler extends BaseHandler
     protected $redis;
 
     /**
-     * Key prefix.
-     *
      * @var string
      */
     protected $keyPrefix = 'ci_session:';
 
     /**
-     * Lock key.
-     *
      * @var string|null
      */
     protected $lockKey;

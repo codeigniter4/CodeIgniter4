@@ -105,8 +105,6 @@ class Connection extends BaseConnection
     public $commitMode = OCI_COMMIT_ON_SUCCESS;
 
     /**
-     * Cursor ID
-     *
      * @var resource
      */
     protected $cursorId;

@@ -156,7 +156,7 @@ class Table
      */
     public function makeColumns($array = [], $columnLimit = 0): array|false
     {
-        if (! is_array($array) || $array === [] || ! is_int($columnLimit)) {
+        if (! is_array($array) || $array === [] || ! is_int($columnLimit) || $columnLimit < 0) {
             return false;
         }
 
@@ -218,7 +218,7 @@ class Table
             $tmpRow = array_filter($tmpRow, static fn ($k): bool => array_key_exists($k, $keyIndex), ARRAY_FILTER_USE_KEY);
 
             // add missing keys to row, but use $this->emptyCells
-            $tmpRow = array_merge($tmpRow, array_map(fn ($v): array => ['data' => $this->emptyCells], $missingKeys));
+            $tmpRow = array_merge($tmpRow, array_map(fn (int $v): array => ['data' => $this->emptyCells], $missingKeys));
 
             // order keys by $keyIndex values
             uksort($tmpRow, static fn ($k1, $k2): int => $keyIndex[$k1] <=> $keyIndex[$k2]);
@@ -244,8 +244,6 @@ class Table
     }
 
     /**
-     * Prep Args
-     *
      * Ensures a standard associative array format for all cell data
      *
      * @param array<array-key, mixed> $args
@@ -450,8 +448,18 @@ class Table
             $this->heading = $this->_prepArgs($object->getFieldNames());
         }
 
+        // Rows from a result set are keyed by field names, so they can be
+        // synced only with a heading that is keyed as well.
+        if (array_is_list($this->heading)) {
+            foreach ($object->getResultArray() as $row) {
+                $this->rows[] = $this->_prepArgs($row);
+            }
+
+            return;
+        }
+
         foreach ($object->getResultArray() as $row) {
-            $this->rows[] = $this->_prepArgs($row);
+            $this->addRow($row);
         }
     }
 
@@ -468,14 +476,12 @@ class Table
             $this->heading = $this->_prepArgs(array_shift($data));
         }
 
-        foreach ($data as &$row) {
+        foreach ($data as $row) {
             $this->addRow($row);
         }
     }
 
     /**
-     * Compile Template
-     *
      * @return void
      */
     protected function _compileTemplate()
@@ -492,8 +498,6 @@ class Table
     }
 
     /**
-     * Default Template
-     *
      * @return array<string, string>
      */
     protected function _defaultTemplate(): array

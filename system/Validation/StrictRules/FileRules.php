@@ -48,8 +48,7 @@ class FileRules
      */
     public function uploaded(?string $blank, string $name): bool
     {
-        $files = $this->request->getFileMultiple($name);
-        $files ??= [$this->request->getFile($name)];
+        $files = $this->request->getFileMultiple($name) ?? [$this->request->getFile($name)];
 
         foreach ($files as $file) {
             if ($file === null) {
@@ -83,8 +82,7 @@ class FileRules
         }
         $name = array_shift($paramArray);
 
-        $files = $this->request->getFileMultiple($name);
-        $files ??= [$this->request->getFile($name)];
+        $files = $this->request->getFileMultiple($name) ?? [$this->request->getFile($name)];
 
         foreach ($files as $file) {
             if ($file === null) {
@@ -118,8 +116,7 @@ class FileRules
         $params = explode(',', $params);
         $name   = array_shift($params);
 
-        $files = $this->request->getFileMultiple($name);
-        $files ??= [$this->request->getFile($name)];
+        $files = $this->request->getFileMultiple($name) ?? [$this->request->getFile($name)];
 
         foreach ($files as $file) {
             if ($file === null) {
@@ -160,8 +157,7 @@ class FileRules
         $params = explode(',', $params);
         $name   = array_shift($params);
 
-        $files = $this->request->getFileMultiple($name);
-        $files ??= [$this->request->getFile($name)];
+        $files = $this->request->getFileMultiple($name) ?? [$this->request->getFile($name)];
 
         foreach ($files as $file) {
             if ($file === null) {
@@ -198,8 +194,7 @@ class FileRules
         $params = explode(',', $params);
         $name   = array_shift($params);
 
-        $files = $this->request->getFileMultiple($name);
-        $files ??= [$this->request->getFile($name)];
+        $files = $this->request->getFileMultiple($name) ?? [$this->request->getFile($name)];
 
         foreach ($files as $file) {
             if ($file === null) {
@@ -240,8 +235,7 @@ class FileRules
         $params = explode(',', $params);
         $name   = array_shift($params);
 
-        $files = $this->request->getFileMultiple($name);
-        $files ??= [$this->request->getFile($name)];
+        $files = $this->request->getFileMultiple($name) ?? [$this->request->getFile($name)];
 
         foreach ($files as $file) {
             if ($file === null) {
@@ -290,8 +284,7 @@ class FileRules
         $params = explode(',', $params);
         $name   = array_shift($params);
 
-        $files = $this->request->getFileMultiple($name);
-        $files ??= [$this->request->getFile($name)];
+        $files = $this->request->getFileMultiple($name) ?? [$this->request->getFile($name)];
 
         foreach ($files as $file) {
             if ($file === null) {

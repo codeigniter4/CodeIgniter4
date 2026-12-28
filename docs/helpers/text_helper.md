@@ -40,7 +40,7 @@ The first parameter specifies the type of string, and the second parameter speci
     When you use **crypto**, you must pass an even number as the second parameter. Since v4.2.2, if you set an odd number, `InvalidArgumentException` will be thrown.
 
 !!! note "Note"
-    Since v4.3.3, **alpha**, **alnum** and **nozero** use `random_bytes()`, and **numeric** uses `random_int()`. In previous versions, they used `str_shuffle()`, which is not cryptographically secure.
+    Since v4.3.3, **alpha**, **alnum** and **nozero** use `random_bytes()`. Since v4.7.8, **numeric** also uses `random_bytes()` (previously it used `random_int()`). Before v4.3.3, all of them used `str_shuffle()`, which is not cryptographically secure.
 
 Usage example:
 

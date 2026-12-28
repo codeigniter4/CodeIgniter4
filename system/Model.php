@@ -23,6 +23,7 @@ use CodeIgniter\Database\Exceptions\DataException;
 use CodeIgniter\Database\Exceptions\UniqueConstraintViolationException;
 use CodeIgniter\Database\Query;
 use CodeIgniter\Database\RawSql;
+use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Entity\Entity;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use CodeIgniter\Exceptions\InvalidArgumentException;
@@ -212,15 +213,13 @@ class Model extends BaseModel
         $rows = [];
 
         if (is_array($id)) {
-            $rows = $builder->whereIn($this->table . '.' . $this->primaryKey, $id)
-                ->get()
+            $rows = $this->getReadResult($builder->whereIn($this->table . '.' . $this->primaryKey, $id))
                 ->getResult($this->tempReturnType);
         } elseif ($singleton) {
-            $row = $builder->where($this->table . '.' . $this->primaryKey, $id)
-                ->get()
+            $row = $this->getReadResult($builder->where($this->table . '.' . $this->primaryKey, $id))
                 ->getFirstRow($this->tempReturnType);
         } else {
-            $rows = $builder->get()->getResult($this->tempReturnType);
+            $rows = $this->getReadResult($builder)->getResult($this->tempReturnType);
         }
 
         if ($useCast) {
@@ -279,9 +278,7 @@ class Model extends BaseModel
             $builder->where($this->table . '.' . $this->deletedField, null);
         }
 
-        $results = $builder->limit($limit, $offset)
-            ->get()
-            ->getResult($this->tempReturnType);
+        $results = $this->getReadResult($builder->limit($limit, $offset))->getResult($this->tempReturnType);
 
         if ($useCast) {
             foreach ($results as $i => $row) {
@@ -323,7 +320,7 @@ class Model extends BaseModel
             $builder->orderBy($this->table . '.' . $this->primaryKey, 'asc');
         }
 
-        $row = $builder->limit(1, 0)->get()->getFirstRow($this->tempReturnType);
+        $row = $this->getReadResult($builder->limit(1, 0))->getFirstRow($this->tempReturnType);
 
         if ($useCast && $row !== null) {
             $row = $this->convertToReturnType($row, $returnType);
@@ -332,6 +329,25 @@ class Model extends BaseModel
         }
 
         return $row;
+    }
+
+    /**
+     * @param BaseBuilder<BaseConnection> $builder
+     *
+     * @return ResultInterface<mixed, mixed>
+     */
+    private function getReadResult(BaseBuilder $builder): ResultInterface
+    {
+        $result = $builder->get();
+        if ($result instanceof ResultInterface) {
+            return $result;
+        }
+
+        // Query Builder can return false when database exceptions are suppressed.
+        $error   = $this->db->error();
+        $message = $error['message'] === '' ? 'The database query failed.' : $error['message'];
+
+        throw new DatabaseException($message, is_int($error['code']) ? $error['code'] : 0);
     }
 
     #[Override]
@@ -365,7 +381,7 @@ class Model extends BaseModel
             } elseif ($this->db->getPlatform() === 'OCI8') {
                 $allFields = $this->db->protectIdentifiers(
                     array_map(
-                        static fn ($row) => $row->name,
+                        static fn (stdClass $row) => $row->name,
                         $this->db->getFieldData($this->table),
                     ),
                     false,

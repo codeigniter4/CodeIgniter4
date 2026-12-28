@@ -18,6 +18,7 @@ use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\RawSql;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use Override;
+use stdClass;
 
 /**
  * Builder for SQLite3
@@ -175,9 +176,9 @@ class Builder extends BaseBuilder
             $constraints = $this->QBOptions['constraints'] ?? [];
 
             if ($constraints === []) {
-                $fieldNames = array_map(static fn ($columnName): string => trim($columnName, '`'), $keys);
+                $fieldNames = array_map(static fn (string $columnName): string => trim($columnName, '`'), $keys);
 
-                $allIndexes = array_filter($this->db->getIndexData($table), static function ($index) use ($fieldNames): bool {
+                $allIndexes = array_filter($this->db->getIndexData($table), static function (stdClass $index) use ($fieldNames): bool {
                     $hasAllFields = count(array_intersect($index->fields, $fieldNames)) === count($index->fields);
 
                     return ($index->type === 'PRIMARY' || $index->type === 'UNIQUE') && $hasAllFields;
@@ -211,7 +212,7 @@ class Builder extends BaseBuilder
 
             $sql = 'INSERT INTO ' . $table . ' (';
 
-            $sql .= implode(', ', array_map(static fn ($columnName): string => $columnName, $keys));
+            $sql .= implode(', ', array_map(static fn (string $columnName): string => $columnName, $keys));
 
             $sql .= ")\n";
 
@@ -298,7 +299,7 @@ class Builder extends BaseBuilder
             $data = implode(
                 " UNION ALL\n",
                 array_map(
-                    static fn ($value): string => 'SELECT ' . implode(', ', array_map(
+                    static fn (array $value): string => 'SELECT ' . implode(', ', array_map(
                         static fn ($key, $index): string => $index . ' ' . $key,
                         $keys,
                         $value,

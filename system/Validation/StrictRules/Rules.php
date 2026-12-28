@@ -90,8 +90,6 @@ class Rules
     }
 
     /**
-     * Greater than
-     *
      * @param mixed $str expects int|string
      */
     public function greater_than($str, string $min): bool
@@ -188,8 +186,6 @@ class Rules
     }
 
     /**
-     * Less than
-     *
      * @param mixed $str expects int|string
      */
     public function less_than($str, string $max): bool

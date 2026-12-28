@@ -527,6 +527,15 @@ final class URITest extends CIUnitTestCase
         $this->assertSame('http://example.com/path?key=value&second.key=value.2', (string) $uri);
     }
 
+    public function testSetQueryWithUseRawQueryStringDoesNotChangeValuesThatContainKeys(): void
+    {
+        $uri = new URI('http://example.com/path');
+
+        $uri->useRawQueryString()->setQuery('foo=foo&foo.bar=value.foo.bar');
+
+        $this->assertSame('foo=foo&foo.bar=value.foo.bar', $uri->getQuery());
+    }
+
     public function testSetQueryArraySetsValue(): void
     {
         $url = 'http://example.com/path';

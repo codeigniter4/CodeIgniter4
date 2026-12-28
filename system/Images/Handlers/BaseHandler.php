@@ -72,15 +72,11 @@ abstract class BaseHandler implements ImageHandlerInterface
     protected $filePermissions = 0644;
 
     /**
-     * X-axis.
-     *
      * @var int|null
      */
     protected $xAxis = 0;
 
     /**
-     * Y-axis.
-     *
      * @var int|null
      */
     protected $yAxis = 0;

@@ -167,8 +167,6 @@ class BaseBuilder
     protected $QBWhereGroupStarted = false;
 
     /**
-     * QB WHERE group count
-     *
      * @var int
      */
     protected $QBWhereGroupCount = 0;
@@ -233,8 +231,6 @@ class BaseBuilder
     ];
 
     /**
-     * COUNT string
-     *
      * @used-by CI_DB_driver::count_all()
      * @used-by BaseBuilder::count_all_results()
      *
@@ -2843,7 +2839,7 @@ class BaseBuilder
      */
     protected function formatValues(array $values): array
     {
-        return array_map(static fn ($index): string => '(' . implode(',', $index) . ')', $values);
+        return array_map(static fn (array $index): string => '(' . implode(',', $index) . ')', $values);
     }
 
     /**

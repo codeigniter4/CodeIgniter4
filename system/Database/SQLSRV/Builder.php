@@ -23,6 +23,7 @@ use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use Config\Feature;
 use Override;
+use stdClass;
 use TypeError;
 
 /**
@@ -792,12 +793,12 @@ class Builder extends BaseBuilder
 
             $identityInFields = in_array($tableIdentity, $keys, true);
 
-            $fieldNames = array_map(static fn ($columnName): string => trim($columnName, '"'), $keys);
+            $fieldNames = array_map(static fn (string $columnName): string => trim($columnName, '"'), $keys);
 
             if ($constraints === []) {
                 $tableIndexes = $this->db->getIndexData($table);
 
-                $uniqueIndexes = array_filter($tableIndexes, static function ($index) use ($fieldNames): bool {
+                $uniqueIndexes = array_filter($tableIndexes, static function (stdClass $index) use ($fieldNames): bool {
                     $hasAllFields = count(array_intersect($index->fields, $fieldNames)) === count($index->fields);
 
                     return $index->type === 'PRIMARY' && $hasAllFields;
@@ -805,7 +806,7 @@ class Builder extends BaseBuilder
 
                 // if no primary found then look for unique - since indexes have no order
                 if ($uniqueIndexes === []) {
-                    $uniqueIndexes = array_filter($tableIndexes, static function ($index) use ($fieldNames): bool {
+                    $uniqueIndexes = array_filter($tableIndexes, static function (stdClass $index) use ($fieldNames): bool {
                         $hasAllFields = count(array_intersect($index->fields, $fieldNames)) === count($index->fields);
 
                         return $index->type === 'UNIQUE' && $hasAllFields;
@@ -885,7 +886,7 @@ class Builder extends BaseBuilder
                 '(' . implode(
                     ', ',
                     array_map(
-                        static fn ($columnName): string => $columnName === $tableIdentity
+                        static fn (string $columnName): string => $columnName === $tableIdentity
                     ? "CASE WHEN {$alias}.{$columnName} IS NULL THEN (SELECT "
                     . "isnull(IDENT_CURRENT('" . $fullTableName . "')+IDENT_INCR('"
                     . $fullTableName . "'),1)) ELSE {$alias}.{$columnName} END"

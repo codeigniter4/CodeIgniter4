@@ -11,9 +11,12 @@
     ],
     "homepage": "https://codeigniter.com/user_guide/",
     "support": {
-        "forum": "https://forum.codeigniter.com/",
         "issues": "https://github.com/codeigniter4/CodeIgniter4/issues",
+        "forum": "https://forum.codeigniter.com/",
         "source": "https://github.com/codeigniter4/CodeIgniter4",
         "docs": "https://codeigniter.com/user_guide/"
+    },
+    "require": {
+        "codeigniter4/framework": "self.version"
     }
 }

@@ -42,57 +42,41 @@ class TimeDifference
     protected $testTime;
 
     /**
-     * Eras.
-     *
      * @var float
      */
     protected $eras = 0;
 
     /**
-     * Years.
-     *
      * @var float
      */
     protected $years = 0;
 
     /**
-     * Months.
-     *
      * @var float
      */
     protected $months = 0;
 
     /**
-     * Weeks.
-     *
      * @var int
      */
     protected $weeks = 0;
 
     /**
-     * Days.
-     *
      * @var int
      */
     protected $days = 0;
 
     /**
-     * Hours.
-     *
      * @var int
      */
     protected $hours = 0;
 
     /**
-     * Minutes.
-     *
      * @var int
      */
     protected $minutes = 0;
 
     /**
-     * Seconds.
-     *
      * @var int
      */
     protected $seconds = 0;

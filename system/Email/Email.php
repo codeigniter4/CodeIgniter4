@@ -312,8 +312,6 @@ class Email
     private array $debugMessageRaw = [];
 
     /**
-     * Recipients
-     *
      * @var list<string>
      */
     protected $recipients = [];

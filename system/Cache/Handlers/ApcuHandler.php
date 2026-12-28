@@ -82,7 +82,7 @@ class ApcuHandler extends BaseHandler
     {
         $matchedKeys = array_filter(
             array_keys(iterator_to_array(new APCUIterator(null, APC_ITER_KEY))),
-            static fn ($key): bool => fnmatch($pattern, $key),
+            static fn (int|string $key): bool => fnmatch($pattern, $key),
         );
 
         if ($matchedKeys !== []) {

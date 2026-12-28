@@ -579,9 +579,7 @@ if (! function_exists('set_select')) {
         $request = service('request');
 
         // Try any old input data we may have first
-        $input = $request->getOldInput($field);
-
-        $input ??= $request->getPost($field);
+        $input = $request->getOldInput($field) ?? $request->getPost($field);
 
         if ($input === null) {
             return $default ? ' selected="selected"' : '';
@@ -613,9 +611,7 @@ if (! function_exists('set_checkbox')) {
         $request = service('request');
 
         // Try any old input data we may have first
-        $input = $request->getOldInput($field);
-
-        $input ??= $request->getPost($field);
+        $input = $request->getOldInput($field) ?? $request->getPost($field);
 
         if (is_array($input)) {
             // Note: in_array('', array(0)) returns TRUE, do not use it
