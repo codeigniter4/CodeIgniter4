@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Log\Handlers;
 
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockFileLogger;
 use CodeIgniter\Test\Mock\MockLogger as LoggerConfig;
@@ -35,6 +36,30 @@ final class FileHandlerTest extends CIUnitTestCase
         $this->start = $root->url() . '/';
     }
 
+    protected function tearDown(): void
+    {
+        Time::setTestNow();
+        parent::tearDown();
+    }
+
+    public function testHandleUsesTestNowForFileNameAndTimestamp(): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06.789012');
+
+        $config                                       = new LoggerConfig();
+        $config->handlers[TestHandler::class]['path'] = $this->start;
+        $logger                                       = new MockFileLogger($config->handlers[TestHandler::class]);
+
+        $logger->setDateFormat('Y-m-d H:i:s.u');
+        $logger->handle('warning', 'Test message');
+
+        $this->assertSame(sprintf('%slog-2001-02-03.log', $this->start), $logger->destination);
+        $this->assertSame(
+            "WARNING - 2001-02-03 04:05:06.789012 --> Test message\n",
+            file_get_contents($logger->destination),
+        );
+    }
+
     public function testHandle(): void
     {
         $config = new LoggerConfig();
@@ -54,7 +79,7 @@ final class FileHandlerTest extends CIUnitTestCase
 
         $logger = new MockFileLogger($config->handlers[TestHandler::class]);
         $logger->setDateFormat('Y-m-d H:i:s:u');
-        $expected = 'log-' . date('Y-m-d') . '.log';
+        $expected = sprintf('log-%s.log', Time::now()->format('Y-m-d'));
         vfsStream::newFile($expected)->at(vfsStream::setup('root/charlie'))->withContent('This is a test log');
         $this->assertTrue($logger->handle('warning', 'This is a test log'));
     }
@@ -66,7 +91,7 @@ final class FileHandlerTest extends CIUnitTestCase
         $logger                                       = new MockFileLogger($config->handlers[TestHandler::class]);
 
         $logger->setDateFormat('Y-m-d H:i:s:u');
-        $expected = 'log-' . date('Y-m-d') . '.log';
+        $expected = sprintf('log-%s.log', Time::now()->format('Y-m-d'));
         vfsStream::newFile($expected)->at(vfsStream::setup('root'))->withContent('This is a test log');
         $logger->handle('warning', 'This is a test log');
 
@@ -86,7 +111,7 @@ final class FileHandlerTest extends CIUnitTestCase
         $logger                                       = new MockFileLogger($config->handlers[TestHandler::class]);
 
         $logger->setDateFormat('Y-m-d');
-        $expected = 'log-' . date('Y-m-d') . '.log';
+        $expected = sprintf('log-%s.log', Time::now()->format('Y-m-d'));
         vfsStream::newFile($expected)->at(vfsStream::setup('root'))->withContent('Test message');
         $logger->handle('debug', 'Test message');
         $fp   = fopen($config->handlers[TestHandler::class]['path'] . $expected, 'rb');
