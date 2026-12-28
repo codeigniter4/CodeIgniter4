@@ -15,6 +15,7 @@ namespace CodeIgniter\HTTP;
 
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
+use CodeIgniter\I18n\Time;
 use Config\App;
 use Config\CURLRequest as ConfigCURLRequest;
 use CurlShareHandle;
@@ -699,7 +700,7 @@ class CURLRequest extends OutgoingRequest
             return null;
         }
 
-        return max(0, $timestamp - time());
+        return max(0, $timestamp - Time::now()->getTimestamp());
     }
 
     /**

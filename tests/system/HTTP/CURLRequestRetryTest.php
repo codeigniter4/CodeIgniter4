@@ -16,6 +16,7 @@ namespace CodeIgniter\HTTP;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Superglobals;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockCURLRequest;
@@ -40,6 +41,14 @@ final class CURLRequestRetryTest extends CIUnitTestCase
         $this->resetServices();
         Services::injectMock('superglobals', new Superglobals());
         $this->request = $this->getRequest();
+    }
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        Time::setTestNow();
+
+        parent::tearDown();
     }
 
     /**
@@ -201,10 +210,10 @@ final class CURLRequestRetryTest extends CIUnitTestCase
 
     public function testRetryAfterDateOverridesConfiguredDelay(): void
     {
-        $retryAfter = gmdate('D, d M Y H:i:s', time() + 3600) . ' GMT';
+        Time::setTestNow('2001-02-03 04:05:06', 'UTC');
 
         $this->request->setOutputs([
-            "HTTP/1.1 503 Service Unavailable\r\nRetry-After: {$retryAfter}\r\n\r\nUnavailable",
+            "HTTP/1.1 503 Service Unavailable\r\nRetry-After: Sat, 03 Feb 2001 05:05:06 GMT\r\n\r\nUnavailable",
             "HTTP/1.1 200 OK\r\n\r\nSuccess",
         ]);
 
@@ -219,6 +228,23 @@ final class CURLRequestRetryTest extends CIUnitTestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame([5.0], $this->request->getSleeps());
+    }
+
+    public function testRetryAfterDateIsMeasuredFromTestNow(): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06', 'UTC');
+
+        $this->request->setOutputs([
+            "HTTP/1.1 503 Service Unavailable\r\nRetry-After: Sat, 03 Feb 2001 04:05:09 GMT\r\n\r\nUnavailable",
+            "HTTP/1.1 200 OK\r\n\r\nSuccess",
+        ]);
+
+        $this->request->get('http://example.com', [
+            'retry'       => 1,
+            'http_errors' => false,
+        ]);
+
+        $this->assertSame([3.0], $this->request->getSleeps());
     }
 
     public function testRetryAfterIsCappedByDefaultMaxDelay(): void
