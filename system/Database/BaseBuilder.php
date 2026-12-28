@@ -1738,12 +1738,14 @@ class BaseBuilder
 
         if ($reset) {
             $this->resetSelect();
-        } elseif (! isset($this->QBOrderBy)) {
-            $this->QBOrderBy = $orderBy;
-        }
+        } else {
+            if (! isset($this->QBOrderBy)) {
+                $this->QBOrderBy = $orderBy;
+            }
 
-        // Restore the LIMIT setting
-        $this->QBLimit = $limit;
+            // Restore the LIMIT setting
+            $this->QBLimit = $limit;
+        }
 
         $row = $result instanceof ResultInterface ? $result->getRow() : null;
 
