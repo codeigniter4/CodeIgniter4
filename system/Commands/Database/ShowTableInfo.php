@@ -234,15 +234,31 @@ class ShowTableInfo extends BaseCommand
 
         $this->removeDBPrefix();
 
-        foreach ($tables as $id => $tableName) {
-            $table = $this->db->protectIdentifiers($tableName);
-            $db    = $this->db->query("SELECT * FROM {$table}");
+        $rowId = 0;
+
+        foreach ($tables as $tableName) {
+            // Re-check without the listTables() cache: another process may have
+            // dropped the table since the list was built (e.g. parallel tests).
+            if (! $this->db->tableExists($tableName, false)) {
+                CLI::error("Unable to read table \"{$tableName}\": table does not exist.");
+
+                continue;
+            }
+
+            $table  = $this->db->protectIdentifiers($tableName);
+            $result = $this->db->query("SELECT * FROM {$table}");
+
+            if ($result === false) {
+                CLI::error("Unable to read table \"{$tableName}\".");
+
+                continue;
+            }
 
             $this->tbody[] = [
-                $id + 1,
+                ++$rowId,
                 $tableName,
-                $db->getNumRows(),
-                $db->getFieldCount(),
+                $result->getNumRows(),
+                $result->getFieldCount(),
             ];
         }
 
