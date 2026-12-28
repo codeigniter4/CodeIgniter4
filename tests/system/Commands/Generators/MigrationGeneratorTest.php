@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Commands\Generators;
 
 use CodeIgniter\Config\Factories;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\StreamFilterTrait;
 use Config\Database;
@@ -30,6 +31,7 @@ final class MigrationGeneratorTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         Factories::reset('config');
+        Time::setTestNow();
 
         $result = str_replace(["\033[0;32m", "\033[0m", "\n"], '', $this->getStreamFilterBuffer());
         $file   = str_replace('APPPATH' . DIRECTORY_SEPARATOR, APPPATH, trim(substr($result, 14)));
@@ -42,6 +44,15 @@ final class MigrationGeneratorTest extends CIUnitTestCase
     {
         command('make:migration database');
         $this->assertStringContainsString('_Database.php', $this->getStreamFilterBuffer());
+    }
+
+    public function testGenerateMigrationUsesTestNowInUtc(): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06', 'Asia/Kolkata');
+
+        command('make:migration database');
+
+        $this->assertFileExists(sprintf('%sDatabase/Migrations/2001-02-02-223506_Database.php', APPPATH));
     }
 
     public function testGenerateMigrationWithOptionSession(): void

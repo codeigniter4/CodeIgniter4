@@ -14,7 +14,9 @@ declare(strict_types=1);
 namespace CodeIgniter\Test;
 
 use CodeIgniter\Config\Factories;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Model;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use stdClass;
 use Tests\Support\Models\EntityModel;
@@ -46,6 +48,30 @@ final class FabricatorTest extends CIUnitTestCase
         parent::tearDown();
 
         Fabricator::resetCounts();
+        Time::setTestNow();
+    }
+
+    #[DataProvider('provideCreateMockTimestampsUseTestNow')]
+    public function testCreateMockTimestampsUseTestNow(string $dateFormat, string $expected): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06');
+        $model = new FabricatorModel();
+        $this->setPrivateProperty($model, 'dateFormat', $dateFormat);
+
+        $result = (new Fabricator($model))->create(null, true);
+
+        $this->assertInstanceOf(stdClass::class, $result);
+        $this->assertSame($expected, $result->created_at);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideCreateMockTimestampsUseTestNow(): iterable
+    {
+        yield 'datetime' => ['datetime', '2001-02-03 04:05:06'];
+
+        yield 'date' => ['date', '2001-02-03'];
     }
 
     public function testConstructorWithString(): void

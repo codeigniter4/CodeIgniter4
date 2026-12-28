@@ -16,6 +16,7 @@ namespace CodeIgniter\Commands\Generators;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\CLI\GeneratorTrait;
+use CodeIgniter\I18n\Time;
 use Config\Database;
 use Config\Migrations;
 use Config\Session as SessionConfig;
@@ -141,6 +142,6 @@ class MigrationGenerator extends BaseCommand
      */
     protected function basename(string $filename): string
     {
-        return gmdate(config(Migrations::class)->timestampFormat) . basename($filename);
+        return sprintf('%s%s', Time::now('UTC')->format(config(Migrations::class)->timestampFormat), basename($filename));
     }
 }

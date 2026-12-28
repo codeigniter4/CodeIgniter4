@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Log\Handlers;
 
-use DateTime;
+use CodeIgniter\I18n\Time;
 use Exception;
 
 /**
@@ -76,7 +76,8 @@ class FileHandler extends BaseHandler
      */
     public function handle($level, $message): bool
     {
-        $filepath = $this->path . 'log-' . date('Y-m-d') . '.' . $this->fileExtension;
+        $now      = Time::now();
+        $filepath = sprintf('%slog-%s.%s', $this->path, $now->format('Y-m-d'), $this->fileExtension);
 
         $msg = '';
 
@@ -94,17 +95,7 @@ class FileHandler extends BaseHandler
             return false;
         }
 
-        // Instantiating DateTime with microseconds appended to initial date is needed for proper support of this format
-        if (str_contains($this->dateFormat, 'u')) {
-            $microtimeFull  = microtime(true);
-            $microtimeShort = sprintf('%06d', ($microtimeFull - floor($microtimeFull)) * 1_000_000);
-            $date           = new DateTime(date('Y-m-d H:i:s.' . $microtimeShort, (int) $microtimeFull));
-            $date           = $date->format($this->dateFormat);
-        } else {
-            $date = date($this->dateFormat);
-        }
-
-        $msg .= strtoupper($level) . ' - ' . $date . ' --> ' . $message . "\n";
+        $msg .= sprintf("%s - %s --> %s\n", strtoupper($level), $now->format($this->dateFormat), $message);
 
         flock($fp, LOCK_EX);
 

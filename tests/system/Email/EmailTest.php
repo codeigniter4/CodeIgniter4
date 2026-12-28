@@ -15,6 +15,7 @@ namespace CodeIgniter\Email;
 
 use Closure;
 use CodeIgniter\Events\Events;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockEmail;
 use CodeIgniter\Test\ReflectionHelper;
@@ -31,6 +32,33 @@ use ReflectionMethod;
 final class EmailTest extends CIUnitTestCase
 {
     use ReflectionHelper;
+
+    protected function tearDown(): void
+    {
+        Time::setTestNow();
+        parent::tearDown();
+    }
+
+    #[DataProvider('provideDateHeaderUsesTestNow')]
+    public function testDateHeaderUsesTestNow(string $timezone, string $expected): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06', $timezone);
+        $email = new Email(config('Email'));
+
+        $email->clear();
+
+        $this->assertSame($expected, $this->getPrivateProperty($email, 'headers')['Date']);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideDateHeaderUsesTestNow(): iterable
+    {
+        yield 'ahead of UTC' => ['Asia/Kolkata', 'Sat, 3 Feb 2001 04:05:06 +0530'];
+
+        yield 'behind UTC' => ['America/St_Johns', 'Sat, 3 Feb 2001 04:05:06 -0330'];
+    }
 
     public function testEmailValidation(): void
     {

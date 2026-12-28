@@ -17,6 +17,7 @@ use CodeIgniter\CodeIgniter;
 use CodeIgniter\Config\DotEnv;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Events\Events;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Superglobals;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockCLIConfig;
@@ -54,8 +55,18 @@ final class ConsoleTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         CLI::reset();
+        Time::setTestNow();
 
         parent::tearDown();
+    }
+
+    public function testHeaderUsesTestNow(): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06', 'UTC');
+
+        (new Console())->showHeader();
+
+        $this->assertStringContainsString('Server Time: 2001-02-03 04:05:06 UTC+00:00', $this->getStreamFilterBuffer());
     }
 
     public function testHeader(): void
