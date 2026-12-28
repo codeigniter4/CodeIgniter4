@@ -540,6 +540,10 @@ if (! function_exists('reduce_multiples')) {
      */
     function reduce_multiples(string $str, string $character = ',', bool $trim = false): string
     {
+        if ($character === '') {
+            return $str;
+        }
+
         $pattern = '#' . preg_quote($character, '#') . '{2,}#';
         $str     = preg_replace($pattern, $character, $str);
 

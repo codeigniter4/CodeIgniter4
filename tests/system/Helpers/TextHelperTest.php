@@ -123,6 +123,12 @@ final class TextHelperTest extends CIUnitTestCase
         ];
     }
 
+    public function testReduceMultiplesWithEmptyCharacter(): void
+    {
+        $this->assertSame('Fred, Bill,, Joe, Jimmy', reduce_multiples('Fred, Bill,, Joe, Jimmy', ''));
+        $this->assertSame(',Fred, Bill,,', reduce_multiples(',Fred, Bill,,', '', true));
+    }
+
     public function testRandomString(): void
     {
         $this->assertSame(16, strlen(random_string('alnum', 16)));
