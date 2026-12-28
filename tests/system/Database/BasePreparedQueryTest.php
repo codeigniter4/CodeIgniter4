@@ -31,6 +31,15 @@ use Tests\Support\Mock\MockPreparedQuery;
 #[Group('Others')]
 final class BasePreparedQueryTest extends CIUnitTestCase
 {
+    public function testExecuteDetectsWriteTypeFromOriginalQuery(): void
+    {
+        $query = $this->createPreparedQuery();
+        $query->prepare('INSERT INTO documents (payload) VALUES (?)');
+
+        // A bound value must not affect how the statement is classified.
+        $this->assertTrue($query->execute('foo RETURNING bar'));
+    }
+
     public function testPrepareConvertsNamedPlaceholdersToPositionalPlaceholders(): void
     {
         $query = $this->createPreparedQuery();
