@@ -224,6 +224,8 @@ abstract class CIUnitTestCase extends TestCase
      */
     protected $requestBody = '';
 
+    private bool $previousEventSimulation = false;
+
     // --------------------------------------------------------------------
     // Staging
     // --------------------------------------------------------------------
@@ -242,6 +244,10 @@ abstract class CIUnitTestCase extends TestCase
     {
         parent::setUp();
 
+        self::setPrivateProperty(TestLogger::class, 'op_logs', []);
+        self::setPrivateProperty(Events::class, 'performanceLog', []);
+        $this->previousEventSimulation = self::getPrivateProperty(Events::class, 'simulate');
+
         $this->injectTestLogger();
 
         if (! $this->app instanceof CodeIgniter) {
@@ -252,32 +258,31 @@ abstract class CIUnitTestCase extends TestCase
             $this->{$method}();
         }
 
-        // Check for the database trait
         if (method_exists($this, 'setUpDatabase')) {
             $this->setUpDatabase();
         }
 
-        // Check for other trait methods
         $this->callTraitMethods('setUp');
     }
 
     protected function tearDown(): void
     {
-        parent::tearDown();
+        try {
+            parent::tearDown();
 
-        foreach ($this->tearDownMethods as $method) {
-            $this->{$method}();
+            foreach ($this->tearDownMethods as $method) {
+                $this->{$method}();
+            }
+
+            if (method_exists($this, 'tearDownDatabase')) {
+                $this->tearDownDatabase();
+            }
+
+            $this->callTraitMethods('tearDown');
+        } finally {
+            $this->resetIsWindowsMock();
+            Events::simulate($this->previousEventSimulation);
         }
-
-        // Check for the database trait
-        if (method_exists($this, 'tearDownDatabase')) {
-            $this->tearDownDatabase();
-        }
-
-        // Check for other trait methods
-        $this->callTraitMethods('tearDown');
-
-        $this->resetIsWindowsMock();
     }
 
     /**
