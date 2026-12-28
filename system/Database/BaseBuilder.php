@@ -1739,9 +1739,7 @@ class BaseBuilder
         if ($reset) {
             $this->resetSelect();
         } else {
-            if (! isset($this->QBOrderBy)) {
-                $this->QBOrderBy = $orderBy;
-            }
+            $this->QBOrderBy ??= $orderBy;
 
             // Restore the LIMIT setting
             $this->QBLimit = $limit;
