@@ -82,36 +82,32 @@ abstract class BaseTransformer implements TransformerInterface
         $this->request = $request ?? request();
 
         if ($explicitRequest || self::$depth === 0) {
-            $this->fields   = $this->parseListQueryParam($this->request->getGet('fields'));
-            $this->includes = $this->parseListQueryParam($this->request->getGet('include'));
+            $fields   = $this->request->getGet('fields');
+            $includes = $this->request->getGet('include');
+
+            if (is_array($fields)) {
+                throw ApiException::forInvalidFields(get_debug_type($fields));
+            }
+
+            if (is_array($includes)) {
+                throw ApiException::forInvalidIncludes(get_debug_type($includes));
+            }
+
+            $this->fields   = $this->parseListQueryParam($fields);
+            $this->includes = $this->parseListQueryParam($includes);
         }
     }
 
     /**
      * Converts a comma-separated query parameter to a list of values.
-     * Non-string entries from array values, such as nested query arrays, are ignored.
      *
      * @return list<string>|null
      */
     private function parseListQueryParam(mixed $value): ?array
     {
-        if (is_string($value)) {
-            return array_map(trim(...), explode(',', $value));
-        }
-
-        if (! is_array($value)) {
-            return null;
-        }
-
-        $values = [];
-
-        foreach ($value as $item) {
-            if (is_string($item)) {
-                $values[] = $item;
-            }
-        }
-
-        return $values;
+        return is_string($value)
+            ? array_map(trim(...), explode(',', $value))
+            : null;
     }
 
     /**
