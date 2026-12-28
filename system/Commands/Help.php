@@ -73,8 +73,7 @@ class Help extends BaseCommand
      */
     public function run(array $params)
     {
-        $command = array_shift($params);
-        $command ??= 'help';
+        $command  = array_shift($params) ?? 'help';
         $commands = $this->commands->getCommands();
 
         if (! $this->commands->verifyCommand($command, $commands)) {
