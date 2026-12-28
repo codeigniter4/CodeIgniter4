@@ -73,9 +73,11 @@ final class BinaryPreparedQueryTest extends CIUnitTestCase
                 fclose($resource);
             }
         }
-
-        self::$resources        = self::$lobs = self::$binds = [];
-        self::$intercept        = self::$failExecute = false;
+        self::$resources        = [];
+        self::$lobs             = [];
+        self::$binds            = [];
+        self::$intercept        = false;
+        self::$failExecute      = false;
         self::$failDescriptorAt = 0;
         self::$sql              = '';
 

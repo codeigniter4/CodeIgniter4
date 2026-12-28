@@ -57,9 +57,10 @@ final class BinaryPreparedQueryTest extends CIUnitTestCase
                 fclose($preparation['statement']);
             }
         }
-
-        self::$preparations = self::$executions = [];
-        self::$intercept    = self::$failPrepare = false;
+        self::$preparations = [];
+        self::$executions   = [];
+        self::$intercept    = false;
+        self::$failPrepare  = false;
 
         parent::tearDown();
     }
