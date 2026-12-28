@@ -16,6 +16,7 @@ namespace CodeIgniter\Database;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Exceptions\RuntimeException;
+use stdClass;
 use Throwable;
 
 /**
@@ -1127,7 +1128,7 @@ class Forge
             $fieldData = $this->db->getFieldData($this->db->DBPrefix . $table);
 
             $this->fields = array_combine(
-                array_map(static fn ($columnName) => $columnName->name, $fieldData),
+                array_map(static fn (stdClass $columnName) => $columnName->name, $fieldData),
                 array_fill(0, count($fieldData), []),
             );
         }
