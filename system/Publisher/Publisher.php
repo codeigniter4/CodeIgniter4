@@ -357,7 +357,8 @@ class Publisher extends FileCollection
      */
     final public function copy(bool $replace = true): bool
     {
-        $this->errors = $this->published = [];
+        $this->errors    = [];
+        $this->published = [];
 
         foreach ($this->get() as $file) {
             $to = $this->destination . basename($file);
@@ -383,7 +384,8 @@ class Publisher extends FileCollection
      */
     final public function merge(bool $replace = true): bool
     {
-        $this->errors = $this->published = [];
+        $this->errors    = [];
+        $this->published = [];
 
         // Get the files from source for special handling
         $sourced = self::filterFiles($this->get(), $this->source);

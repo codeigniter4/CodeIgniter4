@@ -499,9 +499,14 @@ class Filters
     {
         $this->initialized = false;
 
-        $this->arguments = $this->argumentsClass = [];
+        $this->arguments      = [];
+        $this->argumentsClass = [];
 
-        $this->filters = $this->filtersClass = [
+        $this->filters = [
+            'before' => [],
+            'after'  => [],
+        ];
+        $this->filtersClass = [
             'before' => [],
             'after'  => [],
         ];
