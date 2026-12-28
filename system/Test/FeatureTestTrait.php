@@ -202,11 +202,11 @@ trait FeatureTestTrait
         if ($this->uploadedFiles !== []) {
             $this->setPrivateProperty($request, 'files', new MockFileCollection($this->uploadedFiles));
             $request->setHeader('Content-Type', 'multipart/form-data');
-            $this->uploadedFiles = [];
         }
-        $name    = strtolower($method);
-        $request = $this->populateGlobals($name, $request, $params);
-        $request = $this->setRequestBody($request, $params);
+        $name                = strtolower($method);
+        $request             = $this->populateGlobals($name, $request, $params);
+        $request             = $this->setRequestBody($request, $params);
+        $this->uploadedFiles = [];
 
         // Initialize the RouteCollection
         $routes = $this->routes;
@@ -452,7 +452,7 @@ trait FeatureTestTrait
             $request->setBody($this->requestBody);
         }
 
-        if ($this->bodyFormat !== '' && $request->getFiles() === []) {
+        if ($this->bodyFormat !== '' && $this->uploadedFiles === []) {
             $formatMime = '';
             if ($this->bodyFormat === 'json') {
                 $formatMime = 'application/json';
