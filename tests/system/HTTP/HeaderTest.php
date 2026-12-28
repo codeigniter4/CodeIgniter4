@@ -315,4 +315,66 @@ final class HeaderTest extends CIUnitTestCase
             ],
         ];
     }
+
+    /**
+     * @param array<array-key, mixed> $value
+     */
+    #[DataProvider('provideInvalidNestedArrayHeaderValues')]
+    public function testInvalidNestedArrayHeaderValues(array $value): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The header value is not valid: nested arrays must not be empty or contain other arrays.');
+
+        new Header('X-Test-Header', $value);
+    }
+
+    /**
+     * @return iterable<string, array{array<array-key, mixed>}>
+     */
+    public static function provideInvalidNestedArrayHeaderValues(): iterable
+    {
+        yield 'empty nested array' => [[[]]];
+
+        yield 'keyed empty nested array' => [['bar' => []]];
+
+        yield 'deeply nested list' => [[['a' => ['b' => 'c']]]];
+
+        yield 'deeply nested map' => [['a' => ['b' => ['c' => 'd']]]];
+    }
+
+    /**
+     * @param array<array-key, mixed> $value
+     */
+    #[DataProvider('provideAppendAndPrependInvalidArrayHeaderValues')]
+    public function testAppendAndPrependInvalidArrayHeaderValues(array $value): void
+    {
+        $header = new Header('X-Test-Header', 'bar');
+
+        try {
+            $header->appendValue($value);
+            $this->fail('Expected InvalidArgumentException on appendValue().');
+        } catch (InvalidArgumentException $e) {
+            $this->assertSame(
+                'The header value is not valid: nested arrays must not be empty or contain other arrays.',
+                $e->getMessage(),
+            );
+        }
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The header value is not valid: nested arrays must not be empty or contain other arrays.');
+
+        $header->prependValue($value);
+    }
+
+    /**
+     * @return iterable<string, array{array<array-key, mixed>}>
+     */
+    public static function provideAppendAndPrependInvalidArrayHeaderValues(): iterable
+    {
+        yield 'empty array' => [[]];
+
+        yield 'nested array in list' => [[['a' => 'b']]];
+
+        yield 'nested array in map' => [['a' => ['b' => 'c']]];
+    }
 }
