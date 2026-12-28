@@ -1286,6 +1286,10 @@ class Forge
      */
     public function reset()
     {
-        $this->fields = $this->keys = $this->uniqueKeys = $this->primaryKeys = $this->foreignKeys = [];
+        $this->fields      = [];
+        $this->keys        = [];
+        $this->uniqueKeys  = [];
+        $this->primaryKeys = [];
+        $this->foreignKeys = [];
     }
 }

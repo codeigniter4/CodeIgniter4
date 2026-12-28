@@ -1599,7 +1599,8 @@ class RouteCollection implements RouteCollectionInterface
      */
     public function resetRoutes()
     {
-        $this->routes = $this->routesNames = ['*' => []];
+        $this->routes      = ['*' => []];
+        $this->routesNames = ['*' => []];
 
         foreach ($this->defaultHTTPMethods as $verb) {
             $this->routes[$verb]      = [];
