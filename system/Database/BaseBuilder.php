@@ -2205,7 +2205,7 @@ class BaseBuilder
      */
     protected function formatValues(array $values): array
     {
-        return array_map(static fn ($index): string => '(' . implode(',', $index) . ')', $values);
+        return array_map(static fn (array $index): string => '(' . implode(',', $index) . ')', $values);
     }
 
     /**
