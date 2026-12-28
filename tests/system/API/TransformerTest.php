@@ -548,7 +548,7 @@ final class TransformerTest extends CIUnitTestCase
         $request = $this->createMockRequest('fields[][]=id');
 
         $this->expectException(ApiException::class);
-        $this->expectExceptionMessage(lang('Api.invalidFields', ['array']));
+        $this->expectExceptionMessage(lang('Api.invalidFields', ['fields[0]']));
 
         new class ($request) extends BaseTransformer {
             public function toArray(mixed $resource): array
@@ -563,7 +563,7 @@ final class TransformerTest extends CIUnitTestCase
         $request = $this->createMockRequest('fields[]=id&fields[][]=email');
 
         $this->expectException(ApiException::class);
-        $this->expectExceptionMessage(lang('Api.invalidFields', ['array']));
+        $this->expectExceptionMessage(lang('Api.invalidFields', ['fields[1]']));
 
         new class ($request) extends BaseTransformer {
             public function toArray(mixed $resource): array
@@ -645,7 +645,7 @@ final class TransformerTest extends CIUnitTestCase
         $request = $this->createMockRequest('include[][]=posts');
 
         $this->expectException(ApiException::class);
-        $this->expectExceptionMessage(lang('Api.invalidIncludes', ['array']));
+        $this->expectExceptionMessage(lang('Api.invalidIncludes', ['include[0]']));
 
         new class ($request) extends BaseTransformer {
             public function toArray(mixed $resource): array
@@ -668,7 +668,7 @@ final class TransformerTest extends CIUnitTestCase
         $request = $this->createMockRequest('include[]=posts&include[][]=comments');
 
         $this->expectException(ApiException::class);
-        $this->expectExceptionMessage(lang('Api.invalidIncludes', ['array']));
+        $this->expectExceptionMessage(lang('Api.invalidIncludes', ['include[1]']));
 
         new class ($request) extends BaseTransformer {
             public function toArray(mixed $resource): array

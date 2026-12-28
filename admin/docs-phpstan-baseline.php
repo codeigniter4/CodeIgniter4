@@ -79,7 +79,7 @@ return [
                     'docs/extending/events.md:92',
                     'docs/outgoing/api_responses.md:512',
                     'docs/outgoing/api_transformers.md:118',
-                    'docs/outgoing/api_transformers.md:415',
+                    'docs/outgoing/api_transformers.md:419',
                 ],
             ],
 
@@ -120,9 +120,9 @@ return [
             [
                 'identifier' => 'method.nonObject',
                 'paths'      => [
-                    'docs/outgoing/api_transformers.md:235',
-                    'docs/outgoing/api_transformers.md:309',
-                    'docs/outgoing/api_transformers.md:684',
+                    'docs/outgoing/api_transformers.md:237',
+                    'docs/outgoing/api_transformers.md:313',
+                    'docs/outgoing/api_transformers.md:688',
                     'docs/outgoing/view_cells.md:324',
                     'docs/outgoing/view_cells.md:347',
                 ],

@@ -90,8 +90,8 @@ abstract class BaseTransformer implements TransformerInterface
             $fields   = $this->request->getGet('fields');
             $includes = $this->request->getGet('include');
 
-            $this->fields   = $this->parseListQueryParam($fields, false);
-            $this->includes = $this->parseListQueryParam($includes, true);
+            $this->fields   = $this->parseListQueryParam($fields, 'fields');
+            $this->includes = $this->parseListQueryParam($includes, 'include');
         }
     }
 
@@ -99,11 +99,13 @@ abstract class BaseTransformer implements TransformerInterface
      * Converts a comma-separated string or flat array query parameter
      * to a list of trimmed values.
      *
+     * @param 'fields'|'include' $name
+     *
      * @return list<string>|null
      *
      * @throws ApiException When an array contains non-string entries
      */
-    private function parseListQueryParam(mixed $value, bool $forIncludes): ?array
+    private function parseListQueryParam(mixed $value, string $name): ?array
     {
         if (is_string($value)) {
             return array_map(trim(...), explode(',', $value));
@@ -112,11 +114,13 @@ abstract class BaseTransformer implements TransformerInterface
         if (is_array($value)) {
             $values = [];
 
-            foreach ($value as $entry) {
+            foreach ($value as $key => $entry) {
                 if (! is_string($entry)) {
-                    throw $forIncludes
-                        ? ApiException::forInvalidIncludes(get_debug_type($value))
-                        : ApiException::forInvalidFields(get_debug_type($value));
+                    $param = "{$name}[{$key}]";
+
+                    throw $name === 'fields'
+                        ? ApiException::forInvalidFields($param)
+                        : ApiException::forInvalidIncludes($param);
                 }
 
                 $values[] = trim($entry);
