@@ -2080,4 +2080,35 @@ abstract class BaseConnection implements ConnectionInterface
     {
         return property_exists($this, $key);
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        $properties = $this->maskCredentials(get_object_vars($this));
+
+        $properties['failover'] = array_map($this->maskCredentials(...), $this->failover);
+
+        return $properties;
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     *
+     * @return array<string, mixed>
+     */
+    private function maskCredentials(array $settings): array
+    {
+        unset($settings['failover']);
+
+        foreach (['DSN', 'password'] as $key) {
+            if (($settings[$key] ?? '') !== '') {
+                unset($settings[$key]);
+                $settings[$key] = '******************';
+            }
+        }
+
+        return $settings;
+    }
 }
