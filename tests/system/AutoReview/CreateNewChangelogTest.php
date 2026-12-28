@@ -13,10 +13,13 @@ declare(strict_types=1);
 
 namespace CodeIgniter\AutoReview;
 
+use FilesystemIterator;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /**
  * @internal
@@ -26,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 final class CreateNewChangelogTest extends TestCase
 {
     private string $currentVersion;
+    private string $project;
 
     protected function setUp(): void
     {
@@ -43,6 +47,44 @@ final class CreateNewChangelogTest extends TestCase
         // Current tag should already have the next patch docs done, so for testing purposes,
         // we will treat the next patch version as the current version.
         $this->currentVersion = $this->incrementVersion(trim($output[0], 'v'));
+
+        // The script rewrites system/CodeIgniter.php, which the components tested in parallel
+        // with this one load, so run it on a copy of the files it uses.
+        $this->project = sys_get_temp_dir() . '/ci4-new-changelog-' . bin2hex(random_bytes(4));
+
+        mkdir($this->project . '/admin', 0777, true);
+        mkdir($this->project . '/system');
+
+        foreach ([
+            'admin/create-new-changelog.php',
+            'admin/next-changelog-minor.md',
+            'admin/next-changelog-patch.md',
+            'admin/next-upgrading-guide.md',
+            'admin/update-docs-nav.php',
+            'system/CodeIgniter.php',
+        ] as $file) {
+            copy(ROOTPATH . $file, $this->project . '/' . $file);
+        }
+
+        $this->copyDirectory(ROOTPATH . 'docs', $this->project . '/docs');
+    }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->project)) {
+            $files = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($this->project, FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST,
+            );
+
+            foreach ($files as $file) {
+                $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            }
+
+            rmdir($this->project);
+        }
+
+        parent::tearDown();
     }
 
     #[DataProvider('provideCreateNewChangelog')]
@@ -51,78 +93,60 @@ final class CreateNewChangelogTest extends TestCase
         $currentVersion     = $this->currentVersion;
         $newVersion         = $this->incrementVersion($currentVersion, $mode);
         $versionWithoutDots = str_replace('.', '', $newVersion);
-        $changelogPath      = "./docs/changelogs/v{$newVersion}.md";
-        $upgradePath        = "./docs/installation/upgrade_{$versionWithoutDots}.md";
-        $trackedPathArgs    = implode(' ', array_map(escapeshellarg(...), [
-            './system/CodeIgniter.php',
-            './docs/.nav.yml',
-            './docs/changelogs/index.md',
-            './docs/installation/upgrading.md',
-        ]));
-        $generatedPathArgs = implode(' ', array_map(escapeshellarg(...), [
-            $changelogPath,
-            $upgradePath,
-        ]));
-        $statusCount = trim((string) exec(
-            "git status --porcelain -- {$trackedPathArgs} {$generatedPathArgs} | wc -l",
-        ));
+        $changelogPath      = "{$this->project}/docs/changelogs/v{$newVersion}.md";
+        $upgradePath        = "{$this->project}/docs/installation/upgrade_{$versionWithoutDots}.md";
+        $original           = $this->getContents(ROOTPATH . 'system/CodeIgniter.php');
 
-        if ($statusCount !== '0') {
-            $this->markTestSkipped('You have uncommitted operations that will be erased by this test.');
-        }
+        exec(
+            sprintf(
+                'php %s %s %s --dry-run 2>&1',
+                escapeshellarg($this->project . '/admin/create-new-changelog.php'),
+                $currentVersion,
+                $newVersion,
+            ),
+            $output,
+            $exitCode,
+        );
 
-        try {
-            $output = [];
+        $this->assertSame(0, $exitCode, "Script exited with code {$exitCode}. Output: " . implode("\n", $output));
 
-            exec(
-                sprintf('php ./admin/create-new-changelog.php %s %s --dry-run', $currentVersion, $newVersion),
-                $output,
-                $exitCode,
-            );
+        $this->assertStringContainsString(
+            "public const CI_VERSION = '{$newVersion}-dev';",
+            $this->getContents($this->project . '/system/CodeIgniter.php'),
+        );
 
-            $this->assertSame(0, $exitCode, "Script exited with code {$exitCode}. Output: " . implode("\n", $output));
+        $this->assertFileExists($changelogPath);
+        $this->assertStringContainsString(
+            "# Version {$newVersion}\n",
+            $this->getContents($changelogPath),
+        );
+        $this->assertStringContainsString(
+            "**{$newVersion} release of CodeIgniter4**",
+            $this->getContents($changelogPath),
+        );
+        $this->assertStringContainsString(
+            "- [Version {$newVersion}](v{$newVersion}.md)",
+            $this->getContents($this->project . '/docs/changelogs/index.md'),
+        );
+        $this->assertStringContainsString(
+            "changelogs/v{$newVersion}.md",
+            $this->getContents($this->project . '/docs/.nav.yml'),
+        );
 
-            $this->assertStringContainsString(
-                "public const CI_VERSION = '{$newVersion}-dev';",
-                $this->getContents('./system/CodeIgniter.php'),
-            );
-
-            $this->assertFileExists($changelogPath);
-            $this->assertStringContainsString(
-                "# Version {$newVersion}\n",
-                $this->getContents($changelogPath),
-            );
-            $this->assertStringContainsString(
-                "**{$newVersion} release of CodeIgniter4**",
-                $this->getContents($changelogPath),
-            );
-            $this->assertStringContainsString(
-                "- [Version {$newVersion}](v{$newVersion}.md)",
-                $this->getContents('./docs/changelogs/index.md'),
-            );
-            $this->assertStringContainsString(
-                "changelogs/v{$newVersion}.md",
-                $this->getContents('./docs/.nav.yml'),
-            );
-
-            $this->assertFileExists($upgradePath);
-            $this->assertStringContainsString(
-                "# Upgrading from {$currentVersion} to {$newVersion}\n",
-                $this->getContents($upgradePath),
-            );
-            $this->assertStringContainsString(
-                "(upgrade_{$versionWithoutDots}.md)",
-                $this->getContents('./docs/installation/upgrading.md'),
-            );
-            $this->assertStringContainsString(
-                "installation/upgrade_{$versionWithoutDots}.md",
-                $this->getContents('./docs/.nav.yml'),
-            );
-        } finally {
-            exec("git restore -- {$trackedPathArgs}");
-            exec("git restore -- {$generatedPathArgs} 2>/dev/null");
-            exec("git clean -f -- {$generatedPathArgs}");
-        }
+        $this->assertFileExists($upgradePath);
+        $this->assertStringContainsString(
+            "# Upgrading from {$currentVersion} to {$newVersion}\n",
+            $this->getContents($upgradePath),
+        );
+        $this->assertStringContainsString(
+            "(upgrade_{$versionWithoutDots}.md)",
+            $this->getContents($this->project . '/docs/installation/upgrading.md'),
+        );
+        $this->assertStringContainsString(
+            "installation/upgrade_{$versionWithoutDots}.md",
+            $this->getContents($this->project . '/docs/.nav.yml'),
+        );
+        $this->assertStringEqualsFile(ROOTPATH . 'system/CodeIgniter.php', $original);
     }
 
     /**
@@ -147,6 +171,22 @@ final class CreateNewChangelogTest extends TestCase
             'patch' => sprintf('%d.%d.%d', $parts[0], $parts[1], ++$parts[2]),
             default => $this->fail('Invalid version increment mode. Use "major", "minor", or "patch".'),
         };
+    }
+
+    private function copyDirectory(string $source, string $target): void
+    {
+        mkdir($target);
+
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::SELF_FIRST,
+        );
+
+        foreach ($files as $file) {
+            $path = $target . '/' . $files->getSubPathname();
+
+            $file->isDir() ? mkdir($path) : copy($file->getPathname(), $path);
+        }
     }
 
     private function getContents(string $path): string
