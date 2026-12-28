@@ -113,6 +113,20 @@ final class LockTest extends CIUnitTestCase
         $this->assertFalse($first->isAcquired());
     }
 
+    public function testCorruptedLockFileCanBeAcquired(): void
+    {
+        file_put_contents($this->lockFile('reports.daily-export'), 'not-json');
+
+        $this->assertTrue($this->locks->create('reports.daily-export', 60)->acquire());
+    }
+
+    public function testOwnerThatCannotBeEncodedDoesNotAcquireLock(): void
+    {
+        $lock = $this->locks->restore('reports.daily-export', "\xB1\x31", 60);
+
+        $this->assertFalse($lock->acquire());
+    }
+
     public function testOnlyOwnerCanReleaseLock(): void
     {
         $first  = $this->locks->create('payments.settlement', 60);

@@ -16,6 +16,7 @@ namespace CodeIgniter\Cache\LockStores;
 use CodeIgniter\Cache\Handlers\FileHandler;
 use CodeIgniter\Cache\LockStoreInterface;
 use CodeIgniter\I18n\Time;
+use JsonException;
 use Override;
 use SensitiveParameter;
 use Throwable;
@@ -154,7 +155,7 @@ final readonly class FileLockStore implements LockStoreInterface
 
         try {
             $data = json_decode($content, true, flags: JSON_THROW_ON_ERROR);
-        } catch (Throwable) {
+        } catch (JsonException) {
             return null;
         }
 
@@ -178,7 +179,7 @@ final readonly class FileLockStore implements LockStoreInterface
 
         try {
             $content = json_encode(['owner' => $owner, 'expires' => $expires], JSON_THROW_ON_ERROR);
-        } catch (Throwable) {
+        } catch (JsonException) {
             return false;
         }
 
