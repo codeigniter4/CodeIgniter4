@@ -145,7 +145,7 @@ final class AutoloaderTest extends CIUnitTestCase
 
     public function testUnregisterRemovesAllClosuresAfterMultipleRegistrations(): void
     {
-        $countBefore = count(spl_autoload_functions());
+        $autoloadersBefore = spl_autoload_functions();
 
         $config                      = new Autoload();
         $modules                     = new Modules();
@@ -153,14 +153,19 @@ final class AutoloaderTest extends CIUnitTestCase
         $config->psr4                = ['CodeIgniter' => SYSTEMPATH];
 
         $loader = new Autoloader();
-        $loader->initialize($config, $modules)->register();
-        $loader->register();
+        $loader->initialize($config, $modules);
 
-        $this->assertCount($countBefore + 4, spl_autoload_functions());
+        try {
+            $loader->register();
+            $this->assertCount(count($autoloadersBefore) + 2, spl_autoload_functions());
 
-        $loader->unregister();
+            // PHP 8.6 deduplicates equivalent callbacks on repeated registration.
+            $loader->register();
+        } finally {
+            $loader->unregister();
+        }
 
-        $this->assertCount($countBefore, spl_autoload_functions());
+        $this->assertSame($autoloadersBefore, spl_autoload_functions());
     }
 
     public function testServiceAutoLoader(): void
