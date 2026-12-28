@@ -61,8 +61,6 @@ class Exceptions
     protected $config;
 
     /**
-     * The request.
-     *
      * @var RequestInterface|null
      */
     protected $request;

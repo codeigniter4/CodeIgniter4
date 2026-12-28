@@ -23,8 +23,6 @@ class Message implements MessageInterface
     use MessageTrait;
 
     /**
-     * Protocol version
-     *
      * @var string|null
      */
     protected $protocolVersion;

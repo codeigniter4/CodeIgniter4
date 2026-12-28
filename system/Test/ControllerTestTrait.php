@@ -46,15 +46,11 @@ trait ControllerTestTrait
     protected $appConfig;
 
     /**
-     * Request.
-     *
      * @var IncomingRequest
      */
     protected $request;
 
     /**
-     * Response.
-     *
      * @var ResponseInterface
      */
     protected $response;

@@ -53,15 +53,11 @@ abstract class BaseHandler implements SessionHandlerInterface, SessionUpdateTime
     protected $cookiePrefix = '';
 
     /**
-     * Cookie domain.
-     *
      * @var string
      */
     protected $cookieDomain = '';
 
     /**
-     * Cookie path.
-     *
      * @var string
      */
     protected $cookiePath = '/';

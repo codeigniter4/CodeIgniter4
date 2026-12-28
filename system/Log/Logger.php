@@ -62,8 +62,6 @@ class Logger implements LoggerInterface
     protected $loggableLevels = [];
 
     /**
-     * File permissions
-     *
      * @var int
      */
     protected $filePermissions = 0644;
