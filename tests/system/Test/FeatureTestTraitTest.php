@@ -827,6 +827,29 @@ final class FeatureTestTraitTest extends CIUnitTestCase
         $response->assertJSONExact($data);
     }
 
+    public function testPostKeepsFilesSetBeforeTheRequest(): void
+    {
+        service('superglobals')->setFilesArray([
+            'document' => [
+                'name'     => 'x.txt',
+                'type'     => 'text/plain',
+                'tmp_name' => __FILE__,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => 10,
+            ],
+        ]);
+
+        $this->withRoutes([
+            [
+                'POST',
+                'upload',
+                static fn (): string => service('request')->getFile('document')?->getClientName() ?? 'missing',
+            ],
+        ]);
+
+        $this->assertSame('x.txt', $this->post('upload')->response()->getBody());
+    }
+
     public function testSetupJSONRequestBodyWithBody(): void
     {
         $request = $this->setupRequest('post', 'home');
