@@ -203,9 +203,9 @@ trait FeatureTestTrait
             $this->setPrivateProperty($request, 'files', new MockFileCollection($this->uploadedFiles));
             $request->setHeader('Content-Type', 'multipart/form-data');
         }
-        $name    = strtolower($method);
-        $request = $this->populateGlobals($name, $request, $params);
-        $request = $this->setRequestBody($request, $params);
+        $name                = strtolower($method);
+        $request             = $this->populateGlobals($name, $request, $params);
+        $request             = $this->setRequestBody($request, $params);
         $this->uploadedFiles = [];
 
         // Initialize the RouteCollection
