@@ -150,6 +150,11 @@ class CLI
     protected static ?InputOutput $io = null;
 
     /**
+     * Tracks the last step displayed by showProgress(), or false when inactive.
+     */
+    private static false|int $inProgress = false;
+
+    /**
      * Static "constructor".
      *
      * @return void
@@ -791,29 +796,30 @@ class CLI
      */
     public static function showProgress($thisStep = 1, int $totalSteps = 10)
     {
-        static $inProgress = false;
+        if ($thisStep === false) {
+            self::$inProgress = false;
+            static::fwrite(STDOUT, "\007");
+
+            return;
+        }
+
+        // Don't allow div by zero, negative numbers, or exceeding total steps.
+        $totalSteps = max(1, $totalSteps);
+        $thisStep   = $thisStep === PHP_INT_MIN ? $totalSteps : min($totalSteps, abs($thisStep));
 
         // restore cursor position when progress is continuing.
-        if ($inProgress !== false && $inProgress <= $thisStep) {
+        if (self::$inProgress !== false && self::$inProgress <= $thisStep) {
             static::fwrite(STDOUT, "\033[1A");
         }
-        $inProgress = $thisStep;
+        self::$inProgress = $thisStep;
 
-        if ($thisStep !== false) {
-            // Don't allow div by zero or negative numbers....
-            $thisStep   = abs($thisStep);
-            $totalSteps = max(1, $totalSteps);
+        $percent = (int) (($thisStep / $totalSteps) * 100);
+        $step    = (int) round($percent / 10);
 
-            $percent = (int) (($thisStep / $totalSteps) * 100);
-            $step    = (int) round($percent / 10);
-
-            // Write the progress bar
-            static::fwrite(STDOUT, "[\033[32m" . str_repeat('#', $step) . str_repeat('.', 10 - $step) . "\033[0m]");
-            // Textual representation...
-            static::fwrite(STDOUT, sprintf(' %3d%% Complete', $percent) . PHP_EOL);
-        } else {
-            static::fwrite(STDOUT, "\007");
-        }
+        // Write the progress bar
+        static::fwrite(STDOUT, "[\033[32m" . str_repeat('#', $step) . str_repeat('.', 10 - $step) . "\033[0m]");
+        // Textual representation...
+        static::fwrite(STDOUT, sprintf(' %3d%% Complete', $percent) . PHP_EOL);
     }
 
     /**
@@ -1136,6 +1142,7 @@ class CLI
         static::$height      = null;
         static::$width       = null;
         static::$isColored   = static::hasColorSupport(STDOUT);
+        self::$inProgress    = false;
 
         static::resetInputOutput();
     }
