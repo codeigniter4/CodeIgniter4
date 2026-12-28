@@ -17,7 +17,7 @@ use CodeIgniter\Cache\CacheFactory;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use CodeIgniter\I18n\Time;
-use Config\Cache;
+use Memcached;
 use Nexus\PHPUnit\Tachycardia\Attribute\TimeLimit;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -35,13 +35,16 @@ final class MemcachedHandlerTest extends AbstractHandlerTestCase
             $this->markTestSkipped('Memcached extension not loaded.');
         }
 
-        $this->handler = CacheFactory::getHandler(new Cache(), 'memcached');
+        $this->handler = CacheFactory::getHandler($this->cacheConfig(), 'memcached');
     }
 
     protected function tearDown(): void
     {
+        // avoid clean all on tearDown, it creates problem on racing tests
         if (isset($this->handler)) {
-            $this->handler->clean();
+            foreach ([self::$key1, self::$key2, self::$key3, self::$dummy] as $key) {
+                $this->handler->delete($key);
+            }
         }
 
         parent::tearDown();
@@ -124,16 +127,22 @@ final class MemcachedHandlerTest extends AbstractHandlerTestCase
 
         $this->assertFalse($this->handler->increment(self::$key1, 10));
 
-        $config                   = new Cache();
+        $config                   = $this->cacheConfig();
         $config->memcached['raw'] = true;
 
         $memcachedHandler = CacheFactory::getHandler($config, 'memcached');
         $memcachedHandler->save(self::$key1, 1);
         $memcachedHandler->save(self::$key2, 'value');
 
-        $this->assertSame(11, $memcachedHandler->increment(self::$key1, 10));
-        $this->assertFalse($memcachedHandler->increment(self::$key2, 10));
-        $this->assertSame(10, $memcachedHandler->increment(self::$key3, 10));
+        try {
+            $this->assertSame(11, $memcachedHandler->increment(self::$key1, 10));
+            $this->assertFalse($memcachedHandler->increment(self::$key2, 10));
+            $this->assertSame(10, $memcachedHandler->increment(self::$key3, 10));
+        } finally {
+            foreach ([self::$key1, self::$key2, self::$key3] as $key) {
+                $memcachedHandler->delete($key);
+            }
+        }
     }
 
     public function testDecrement(): void
@@ -142,29 +151,57 @@ final class MemcachedHandlerTest extends AbstractHandlerTestCase
 
         $this->assertFalse($this->handler->decrement(self::$key1, 1));
 
-        $config                   = new Cache();
+        $config                   = $this->cacheConfig();
         $config->memcached['raw'] = true;
 
         $memcachedHandler = CacheFactory::getHandler($config, 'memcached');
         $memcachedHandler->save(self::$key1, 10);
         $memcachedHandler->save(self::$key2, 'value');
 
-        $this->assertSame(9, $memcachedHandler->decrement(self::$key1, 1));
-        $this->assertFalse($memcachedHandler->decrement(self::$key2, 1));
-        // A key that doesn't exist yet starts at 0, not at the offset
-        // (Memcached counters are unsigned, so it can't start negative).
-        $this->assertSame(0, $memcachedHandler->decrement(self::$key3, 5));
-        // Memcached stores counter values as decimal strings on the wire, so
-        // a plain get() on a counter key returns a string, not an int.
-        $this->assertSame('0', $memcachedHandler->get(self::$key3));
+        try {
+            $this->assertSame(9, $memcachedHandler->decrement(self::$key1, 1));
+            $this->assertFalse($memcachedHandler->decrement(self::$key2, 1));
+            // A key that doesn't exist yet starts at 0, not at the offset
+            // (Memcached counters are unsigned, so it can't start negative).
+            $this->assertSame(0, $memcachedHandler->decrement(self::$key3, 5));
+            // Memcached stores counter values as decimal strings on the wire, so
+            // a plain get() on a counter key returns a string, not an int.
+            $this->assertSame('0', $memcachedHandler->get(self::$key3));
+        } finally {
+            foreach ([self::$key1, self::$key2, self::$key3] as $key) {
+                $memcachedHandler->delete($key);
+            }
+        }
     }
 
-    public function testClean(): void
+    public function testCleanDelegatesToFlush(): void
     {
-        $this->handler->save(self::$key1, 1);
-        $this->handler->save(self::$key2, 'value');
+        $handler = CacheFactory::getHandler($this->cacheConfig(), 'memcached');
 
-        $this->assertTrue($this->handler->clean());
+        if (! $handler instanceof MemcachedHandler) {
+            $this->markTestSkipped('Memcached is not available.');
+        }
+
+        $client = $this->createMock(Memcached::class);
+        $client->expects($this->once())->method('flush')->willReturn(true);
+        $this->setPrivateProperty($handler, 'memcached', $client);
+
+        $this->assertTrue($handler->clean());
+    }
+
+    public function testCleanReturnsFalseWhenFlushFails(): void
+    {
+        $handler = CacheFactory::getHandler($this->cacheConfig(), 'memcached');
+
+        if (! $handler instanceof MemcachedHandler) {
+            $this->markTestSkipped('Memcached is not available.');
+        }
+
+        $client = $this->createMock(Memcached::class);
+        $client->expects($this->once())->method('flush')->willReturn(false);
+        $this->setPrivateProperty($handler, 'memcached', $client);
+
+        $this->assertFalse($handler->clean());
     }
 
     public function testGetCacheInfo(): void

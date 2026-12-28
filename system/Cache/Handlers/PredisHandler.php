@@ -198,10 +198,14 @@ class PredisHandler extends BaseHandler
 
     public function deleteMatching(string $pattern): int
     {
-        $matchedKeys = [];
+        $matchedKeys  = [];
+        $prefixLength = strlen($this->prefix);
 
-        foreach (new Keyspace($this->redis, $pattern) as $key) {
-            $matchedKeys[] = $key;
+        // Predis does not apply the client prefix to SCAN MATCH arguments.
+        foreach (new Keyspace($this->redis, $this->prefix . $pattern) as $key) {
+            $matchedKeys[] = $prefixLength > 0 && str_starts_with($key, $this->prefix)
+                ? substr($key, $prefixLength)
+                : $key;
         }
 
         if ($matchedKeys === []) {
