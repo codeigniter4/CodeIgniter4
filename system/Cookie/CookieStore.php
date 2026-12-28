@@ -89,7 +89,9 @@ class CookieStore implements Countable, IteratorAggregate
                 return true; // for BC
             }
 
-            return $cookie->getValue() === $value;
+            if ($cookie->getValue() === $value) {
+                return true;
+            }
         }
 
         return false;

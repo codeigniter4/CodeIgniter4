@@ -120,4 +120,52 @@ final class CookieStoreTest extends CIUnitTestCase
         $this->assertInstanceOf(CookieStore::class, $b);
         $this->assertNotSame($a, $b);
     }
+
+    public function testHasWithMultipleCookiesSharingSameName(): void
+    {
+        $pathStore = new CookieStore([
+            new Cookie('dev', 'v1', ['path' => '/']),
+            new Cookie('dev', 'v2', ['path' => '/admin']),
+        ]);
+
+        $this->assertTrue($pathStore->has('dev'));
+        $this->assertTrue($pathStore->has('dev', '', 'v1'));
+        $this->assertTrue($pathStore->has('dev', '', 'v2'));
+        $this->assertFalse($pathStore->has('dev', '', 'v3'));
+
+        $domainStore = new CookieStore([
+            new Cookie('dev', 'v1', ['domain' => 'a.example.com']),
+            new Cookie('dev', 'v2', ['domain' => 'b.example.com']),
+        ]);
+
+        $this->assertTrue($domainStore->has('dev', '', 'v1'));
+        $this->assertTrue($domainStore->has('dev', '', 'v2'));
+        $this->assertFalse($domainStore->has('dev', '', 'v3'));
+
+        $prefixStore = new CookieStore([
+            new Cookie('dev', 'v1', ['prefix' => 'ci_', 'path' => '/']),
+            new Cookie('dev', 'v2', ['prefix' => 'ci_', 'path' => '/admin']),
+        ]);
+
+        $this->assertTrue($prefixStore->has('dev', 'ci_', 'v2'));
+        $this->assertTrue($prefixStore->has('ci_dev', '', 'v2'));
+        $this->assertFalse($prefixStore->has('dev', 'other_', 'v2'));
+
+        $emptyFirstStore = new CookieStore([
+            new Cookie('dev', '', ['path' => '/']),
+            new Cookie('dev', 'v2', ['path' => '/admin']),
+        ]);
+
+        $this->assertTrue($emptyFirstStore->has('dev'));
+        $this->assertTrue($emptyFirstStore->has('dev', '', ''));
+        $this->assertTrue($emptyFirstStore->has('dev', '', 'v2'));
+        $this->assertFalse($emptyFirstStore->has('dev', '', 'other'));
+
+        $emptySecondStore = new CookieStore([
+            new Cookie('dev', 'v1', ['path' => '/']),
+            new Cookie('dev', '', ['path' => '/admin']),
+        ]);
+
+        $this->assertTrue($emptySecondStore->has('dev', '', ''));
+    }
 }
