@@ -312,6 +312,19 @@ final class HTMLHelperTest extends CIUnitTestCase
         img_data($this->imgPath . 'gobbledygook');
     }
 
+    public function testImgDataEmptyFile(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'ci4_img_data_');
+        $this->assertIsString($path);
+
+        try {
+            $this->assertSame('data:image/jpg;base64,', img_data($path));
+            $this->assertSame('data:image/png;base64,', img_data($path, 'image/png'));
+        } finally {
+            @unlink($path);
+        }
+    }
+
     public function testScriptTag(): void
     {
         $target   = 'http://site.com/js/mystyles.js';
