@@ -284,6 +284,31 @@ final class ImageMagickHandlerTest extends CIUnitTestCase
             $this->assertSame(lang('Images.cropDimensionsRequired'), $e->getMessage());
         }
 
+        $this->assertSame(155, $this->handler->getWidth());
+        $this->assertSame(200, $this->handler->getHeight());
+        $this->assertSame('auto', $this->getPrivateProperty($this->handler, 'masterDim'));
+        $this->assertSame(0, $this->getPrivateProperty($this->handler, 'xAxis'));
+        $this->assertSame(0, $this->getPrivateProperty($this->handler, 'yAxis'));
+
+        $this->handler->crop(50, 50);
+        $this->assertSame(50, $this->handler->getWidth());
+        $this->assertSame(50, $this->handler->getHeight());
+    }
+
+    public function testCropExceptionWithMaintainRatioRestoresHandlerState(): void
+    {
+        $this->handler->withFile($this->path);
+
+        try {
+            $this->handler->crop(null, null, 25, 25, true, 'height');
+            $this->fail('Expected ImageException was not thrown.');
+        } catch (ImageException $e) {
+            $this->assertSame(lang('Images.cropDimensionsRequired'), $e->getMessage());
+        }
+
+        $this->assertSame(155, $this->handler->getWidth());
+        $this->assertSame(200, $this->handler->getHeight());
+        $this->assertSame('auto', $this->getPrivateProperty($this->handler, 'masterDim'));
         $this->assertSame(0, $this->getPrivateProperty($this->handler, 'xAxis'));
         $this->assertSame(0, $this->getPrivateProperty($this->handler, 'yAxis'));
 
