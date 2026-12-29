@@ -26,6 +26,7 @@ return [
     'rotateUnsupported'      => 'Image rotation does not appear to be supported by your server.',
     'imageProcessFailed'     => 'Image processing failed. Please verify that your server supports the chosen protocol and that the path to your image library is correct.',
     'rotationAngleRequired'  => 'An angle of rotation is required to rotate the image.',
+    'cropDimensionsRequired' => 'You must specify both width and height unless maintaining the aspect ratio.',
     'invalidPath'            => 'The path to the image is not correct.',
     'copyFailed'             => 'The image copy routine failed.',
     'missingFont'            => 'Unable to find a font to use.',
