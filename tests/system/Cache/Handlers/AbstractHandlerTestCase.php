@@ -29,16 +29,14 @@ abstract class AbstractHandlerTestCase extends CIUnitTestCase
     protected static string $dummy = 'dymmy';
 
     /**
-     * Isolate live handlers from Session and from other phpunit workers:
-     * per-process key prefix + a Redis logical DB other than Session (DB 0).
+     * Isolate live handlers from Session: a key prefix plus Redis DB 1,
+     * so testClean()/FLUSHDB cannot wipe Session keys on DB 0.
      */
     protected function cacheConfig(): Cache
     {
-        $config         = new Cache();
-        $config->prefix = 'cicache_p' . getmypid() . '_';
-        // Dedicated Redis DB so testClean()/FLUSHDB cannot wipe Session on DB 0,
-        // and parallel Cache workers do not flush each other.
-        $config->redis['database'] = 1 + (getmypid() % 15);
+        $config                    = new Cache();
+        $config->prefix            = 'cicache_p' . getmypid() . '_';
+        $config->redis['database'] = 1;
 
         return $config;
     }
