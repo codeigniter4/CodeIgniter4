@@ -273,6 +273,10 @@ abstract class BaseHandler implements ImageHandlerInterface
     {
         $this->image();
 
+        $previousWidth     = $this->width;
+        $previousHeight    = $this->height;
+        $previousMasterDim = $this->masterDim;
+
         $this->width  = $width;
         $this->height = $height;
 
@@ -282,6 +286,10 @@ abstract class BaseHandler implements ImageHandlerInterface
         }
 
         if ($this->width === null || $this->height === null) {
+            $this->width     = $previousWidth;
+            $this->height    = $previousHeight;
+            $this->masterDim = $previousMasterDim;
+
             throw ImageException::forMissingCropDimensions();
         }
 
