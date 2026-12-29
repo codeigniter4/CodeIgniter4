@@ -18,6 +18,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use Config\App;
 use Config\Feature;
 use PHPUnit\Framework\Attributes\BackupGlobals;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -62,6 +63,55 @@ final class NegotiateTest extends CIUnitTestCase
         $this->assertSame('flowed', $header[0]['params']['format']);
         $this->assertSame('text/plain', $header[1]['value']);
         $this->assertSame('*/*', $header[3]['value']);
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('provideParseHeaderSortsBySpecificityRegardlessOfOrder')]
+    public function testParseHeaderSortsBySpecificityRegardlessOfOrder(string $header, array $expected): void
+    {
+        $parsed = $this->negotiate->parseHeader($header);
+
+        $this->assertSame($expected, array_column($parsed, 'value'));
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function provideParseHeaderSortsBySpecificityRegardlessOfOrder(): iterable
+    {
+        yield 'wildcard before specific' => ['*/*, text/*, text/html', ['text/html', 'text/*', '*/*']];
+
+        yield 'specific before wildcard' => ['text/html, text/*, */*', ['text/html', 'text/*', '*/*']];
+
+        yield 'mixed quality and wildcards' => ['text/html;q=0.5, */*;q=0.8, text/*;q=0.8, application/json;q=0.8', ['application/json', 'text/*', '*/*', 'text/html']];
+
+        yield 'preserves order on equal specificity' => ['*/*, text/*, text/html, application/json', ['text/html', 'application/json', 'text/*', '*/*']];
+
+        yield 'single wildcard with languages' => ['en-US;q=0.5, *;q=0.8, fr;q=0.8, de;q=0.8', ['fr', 'de', '*', 'en-US']];
+    }
+
+    public function testParseHeaderParametersPrecedenceRegardlessOfOrder(): void
+    {
+        $header = $this->negotiate->parseHeader('text/*;level=1;charset=utf-8, */*, text/html, text/html;level=1');
+
+        $this->assertSame(['text/html', 'text/html', 'text/*', '*/*'], array_column($header, 'value'));
+        $this->assertSame(['level' => '1'], $header[0]['params']);
+        $this->assertSame([], $header[1]['params']);
+        $this->assertSame(['level' => '1', 'charset' => 'utf-8'], $header[2]['params']);
+    }
+
+    public function testNegotiateSelectsMoreSpecificMatchWhenWildcardsAppearFirst(): void
+    {
+        $this->request->setHeader('Accept', '*/*, text/*, text/html');
+        $this->assertSame('text/html', $this->negotiate->media(['text/plain', 'text/html']));
+
+        $this->request->setHeader('Accept', '*/*, text/*, text/html, text/plain;q=0');
+        $this->assertSame('text/html', $this->negotiate->media(['text/plain', 'text/csv', 'text/html'], true));
+
+        $this->request->setHeader('Accept-Language', 'en-US;q=0.5, *;q=0.8, fr;q=0.8, de;q=0.8');
+        $this->assertSame('fr', $this->negotiate->language(['es', 'fr', 'de']));
     }
 
     public function testNegotiateMediaReturnsSupportedMatchWhenAsterisksInAvailable(): void
