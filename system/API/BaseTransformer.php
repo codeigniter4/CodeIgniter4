@@ -23,12 +23,17 @@ use InvalidArgumentException;
  *
  * Supports the following query variables from the request:
  * - fields: Comma-separated list of fields to include in the response
- *      (e.g., ?fields=id,name,email)
- *      If not provided, all fields from toArray() are included.
+ *      (e.g., ?fields=id,name,email) or an array of field names
+ *      (e.g., ?fields[]=id&fields[]=name&fields[]=email)
+ *      Values are trimmed. If not provided, all fields from toArray() are included.
  * - include: Comma-separated list of related resources to include
- *      (e.g., ?include=posts,comments)
- *      This looks for methods named `include{Resource}()` on the transformer,
+ *      (e.g., ?include=posts,comments) or an array of resource names
+ *      (e.g., ?include[]=posts&include[]=comments)
+ *      Values are trimmed. This looks for methods named `include{Resource}()` on the transformer,
  *      and calls them to get the related data, which are added as a new key to the output.
+ *
+ * Arrays containing non-string entries (e.g., ?fields[][]=id) are rejected
+ * with an ApiException.
  *
  * Example:
  *
@@ -82,16 +87,49 @@ abstract class BaseTransformer implements TransformerInterface
         $this->request = $request ?? request();
 
         if ($explicitRequest || self::$depth === 0) {
-            $fields       = $this->request->getGet('fields');
-            $this->fields = is_string($fields)
-                ? array_map(trim(...), explode(',', $fields))
-                : $fields;
+            $fields   = $this->request->getGet('fields');
+            $includes = $this->request->getGet('include');
 
-            $includes       = $this->request->getGet('include');
-            $this->includes = is_string($includes)
-                ? array_map(trim(...), explode(',', $includes))
-                : $includes;
+            $this->fields   = $this->parseListQueryParam($fields, 'fields');
+            $this->includes = $this->parseListQueryParam($includes, 'include');
         }
+    }
+
+    /**
+     * Converts a comma-separated string or flat array query parameter
+     * to a list of trimmed values.
+     *
+     * @param 'fields'|'include' $name
+     *
+     * @return list<string>|null
+     *
+     * @throws ApiException When an array contains non-string entries
+     */
+    private function parseListQueryParam(mixed $value, string $name): ?array
+    {
+        if (is_string($value)) {
+            return array_map(trim(...), explode(',', $value));
+        }
+
+        if (is_array($value)) {
+            $values = [];
+
+            foreach ($value as $key => $entry) {
+                if (! is_string($entry)) {
+                    $param = "{$name}[{$key}]";
+
+                    throw $name === 'fields'
+                        ? ApiException::forInvalidFields($param)
+                        : ApiException::forInvalidIncludes($param);
+                }
+
+                $values[] = trim($entry);
+            }
+
+            return $values;
+        }
+
+        return null;
     }
 
     /**
