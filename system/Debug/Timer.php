@@ -111,7 +111,7 @@ class Timer
         foreach ($timers as &$timer) {
             $timer['end'] ??= microtime(true);
 
-            $timer['duration'] = (float) number_format($timer['end'] - $timer['start'], $decimals);
+            $timer['duration'] = (float) number_format($timer['end'] - $timer['start'], $decimals, '.', '');
         }
 
         return $timers;

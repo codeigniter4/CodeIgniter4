@@ -92,6 +92,48 @@ final class TimerTest extends CIUnitTestCase
         $this->assertEqualsWithDelta(0.0, $timers['test1']['start'], PHP_FLOAT_EPSILON);
     }
 
+    public function testGetTimersLongDurationDoesNotTruncateAtThousandsSeparator(): void
+    {
+        $timer = new Timer();
+        $timer->start('long', microtime(true) - 1234.5678);
+        $timer->stop('long');
+
+        $timers = $timer->getTimers();
+
+        $this->assertEqualsWithDelta(1234.5678, $timers['long']['duration'], 1.0);
+        $this->assertSame($timer->getElapsedTime('long'), $timers['long']['duration']);
+
+        $timers2 = $timer->getTimers(2);
+        $this->assertGreaterThanOrEqual(1000.0, $timers2['long']['duration']);
+        $this->assertSame($timer->getElapsedTime('long', 2), $timers2['long']['duration']);
+
+        $timers0 = $timer->getTimers(0);
+        $this->assertGreaterThanOrEqual(1000.0, $timers0['long']['duration']);
+        $this->assertSame($timer->getElapsedTime('long', 0), $timers0['long']['duration']);
+    }
+
+    public function testGetTimersRunningLongDuration(): void
+    {
+        $timer = new Timer();
+        $timer->start('running', microtime(true) - 6600.0);
+
+        $timers = $timer->getTimers();
+
+        $this->assertEqualsWithDelta(6600.0, $timers['running']['duration'], 1.0);
+    }
+
+    public function testGetTimersNegativeLongDuration(): void
+    {
+        $timer = new Timer();
+        $timer->start('future', microtime(true) + 1234.5678);
+        $timer->stop('future');
+
+        $timers = $timer->getTimers();
+
+        $this->assertEqualsWithDelta(-1234.5678, $timers['future']['duration'], 1.0);
+        $this->assertSame($timer->getElapsedTime('future'), $timers['future']['duration']);
+    }
+
     public function testThrowsExceptionStoppingNonTimer(): void
     {
         $this->expectException('RunTimeException');
