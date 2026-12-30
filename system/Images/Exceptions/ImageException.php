@@ -49,10 +49,8 @@ class ImageException extends FrameworkException
 
     /**
      * Thrown when the crop width or height is missing.
-     *
-     * @return static
      */
-    public static function forMissingCropDimensions()
+    public static function forMissingCropDimensions(): static
     {
         return new static(lang('Images.cropDimensionsRequired'));
     }
