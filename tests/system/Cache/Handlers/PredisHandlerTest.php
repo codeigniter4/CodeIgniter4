@@ -18,6 +18,7 @@ use CodeIgniter\CLI\CLI;
 use CodeIgniter\I18n\Time;
 use Config\Cache;
 use Nexus\PHPUnit\Tachycardia\Attribute\TimeLimit;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Predis\Client;
 use Predis\Response\ServerException;
@@ -150,6 +151,46 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
     public function testDeleteMatchingNothing(): void
     {
         $this->assertSame(0, $this->handler->deleteMatching('user_1_info*'));
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function globPrefixProvider(): iterable
+    {
+        return [
+            'brackets'  => ['app[1]_', 'app1_'],
+            'star'      => ['app*_', 'appX_'],
+            'question'  => ['app?_', 'appX_'],
+            'backslash' => ['app\\_', 'app_'],
+        ];
+    }
+
+    #[DataProvider('globPrefixProvider')]
+    public function testDeleteMatchingEscapesGlobCharactersInPrefix(string $prefix, string $otherPrefix): void
+    {
+        $config         = $this->cacheConfig();
+        $config->prefix = $prefix;
+        $handler        = CacheFactory::getHandler($config, 'predis');
+
+        $otherConfig         = $this->cacheConfig();
+        $otherConfig->prefix = $otherPrefix;
+        $otherHandler        = CacheFactory::getHandler($otherConfig, 'predis');
+
+        try {
+            $this->assertTrue($handler->save('item', 'value'));
+            $this->assertTrue($handler->save('other', 'keep'));
+            $this->assertTrue($otherHandler->save('item', 'unrelated'));
+
+            $this->assertSame('value', $handler->get('item'));
+            $this->assertSame(1, $handler->deleteMatching('it*'));
+            $this->assertNull($handler->get('item'));
+            $this->assertSame('keep', $handler->get('other'));
+            $this->assertSame('unrelated', $otherHandler->get('item'));
+        } finally {
+            $handler->deleteMatching('*');
+            $otherHandler->deleteMatching('*');
+        }
     }
 
     public function testIncrementAndDecrement(): void

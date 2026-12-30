@@ -202,10 +202,15 @@ class PredisHandler extends BaseHandler
         $prefixLength = strlen($this->prefix);
 
         // Predis does not apply the client prefix to SCAN MATCH arguments.
-        foreach (new Keyspace($this->redis, $this->prefix . $pattern) as $key) {
-            $matchedKeys[] = $prefixLength > 0 && str_starts_with($key, $this->prefix)
-                ? substr($key, $prefixLength)
-                : $key;
+        // Escape meta chars in the prefix
+        $match = addcslashes($this->prefix, '\\*?[]') . $pattern;
+
+        foreach (new Keyspace($this->redis, $match) as $key) {
+            if ($prefixLength > 0 && ! str_starts_with($key, $this->prefix)) {
+                continue;
+            }
+
+            $matchedKeys[] = $prefixLength > 0 ? substr($key, $prefixLength) : $key;
         }
 
         if ($matchedKeys === []) {
