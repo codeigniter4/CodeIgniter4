@@ -23,7 +23,7 @@ The following functions are available:
 #### number_to_size($num[, $precision = 1[, $locale = null]])
 
 - **Parameters**  
-    - **$num** `mixed` Number of bytes
+    - **$num** `float|int|string` Number of bytes
     - **$precision** `int` Floating point precision
     - **$locale** `string|null` The locale to use for formatting
 
@@ -70,7 +70,7 @@ echo number_to_size(12345678912345, 1, 'fr_FR');
 #### number_to_amount($num[, $precision = 0[, $locale = null]])
 
 - **Parameters**  
-    - **$num** `mixed` Number to format
+    - **$num** `float|int|string` Number to format
     - **$precision** `int` Floating point precision
     - **$locale** `string|null` The locale to use for formatting
 

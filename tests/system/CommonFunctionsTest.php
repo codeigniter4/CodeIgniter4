@@ -414,6 +414,15 @@ final class CommonFunctionsTest extends CIUnitTestCase
         );
     }
 
+    public function testRouteToAndUrlToAcceptNullLocale(): void
+    {
+        Services::createRequest(new App(), false);
+        service('routes')->add('{locale}/items/(:num)', 'myController::show/$1', ['as' => 'item']);
+
+        $this->assertSame('/en/items/1', route_to('item', 1, null));
+        $this->assertStringEndsWith('/en/items/1', url_to('item', 1, null));
+    }
+
     public function testInvisible(): void
     {
         $this->assertSame('Javascript', remove_invisible_characters("Java\0script"));

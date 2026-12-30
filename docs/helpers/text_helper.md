@@ -76,11 +76,11 @@ echo increment_string('file_4'); // "file_5"
 #### alternator($args)
 
 - **Parameters**  
-    - **$args** `mixed` A variable number of arguments
+    - **$args** `string` A variable number of arguments
 
 - **Returns**: Alternated string(s)
 
-- **Return type**: `mixed`
+- **Return type**: `string`
 
 Allows two or more items to be alternated between, when cycling through a loop. Example:
 
@@ -128,11 +128,11 @@ echo reduce_double_slashes($string); // results in "http://example.com/index.php
 #### strip_slashes($data)
 
 - **Parameters**  
-    - **$data** `mixed` Input string or an array of strings
+    - **$data** `array|string` Input string or an array of strings
 
 - **Returns**: String(s) with stripped slashes
 
-- **Return type**: `mixed`
+- **Return type**: `array|string`
 
 Removes any slashes from an array of strings.
 
@@ -447,7 +447,7 @@ echo word_wrap($string, 25);
 - **Parameters**  
     - **$str** `string` Input string
     - **$max_length** `int` String length limit
-    - **$position** `mixed` Position to split at (int or float)
+    - **$position** `float|int|numeric-string` Position to split at
     - **$ellipsis** `string` What to use as the ellipsis character
 
 - **Returns**: Ellipsized string
