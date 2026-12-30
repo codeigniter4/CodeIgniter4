@@ -4,7 +4,7 @@ includes:
 parameters:
     phpVersion:
         min: 80300
-        max: 80599
+        max: 80699
     tmpDir: build/phpstan
     level: 6
     bootstrapFiles:
