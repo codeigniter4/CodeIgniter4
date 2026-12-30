@@ -278,10 +278,10 @@ trait TimeTrait
      */
     public static function createFromInstance(DateTimeInterface $dateTime, ?string $locale = null)
     {
-        $date     = $dateTime->format('Y-m-d H:i:s.u');
-        $timezone = $dateTime->getTimezone();
+        $utc  = DateTimeImmutable::createFromInterface($dateTime)->setTimezone(new DateTimeZone('UTC'));
+        $time = new static($utc->format('x-m-d H:i:s.u'), 'UTC', $locale);
 
-        return new static($date, $timezone, $locale);
+        return $time->convertToTimezone($dateTime->getTimezone());
     }
 
     /**
@@ -309,11 +309,7 @@ trait TimeTrait
      */
     public function toDateTime()
     {
-        return DateTime::createFromFormat(
-            'Y-m-d H:i:s.u',
-            $this->format('Y-m-d H:i:s.u'),
-            $this->getTimezone(),
-        );
+        return DateTime::createFromInterface($this);
     }
 
     // --------------------------------------------------------------------
@@ -1259,5 +1255,13 @@ trait TimeTrait
         }
 
         parent::__construct($date, $this->timezone);
+    }
+
+    private function convertToTimezone(DateTimeZone $timezone): static
+    {
+        $time           = parent::setTimezone($timezone);
+        $time->timezone = $timezone;
+
+        return $time;
     }
 }
