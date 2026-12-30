@@ -1398,6 +1398,18 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertTrue(RichRenderer::$needs_pre_render);
     }
 
+    public function testResetForWorkerModeReEnablesFilters(): void
+    {
+        $codeigniter = new MockCodeIgniter(new App());
+
+        $codeigniter->disableFilters();
+        $this->assertFalse($this->getPrivateProperty($codeigniter, 'enableFilters'));
+
+        $codeigniter->resetForWorkerMode();
+
+        $this->assertTrue($this->getPrivateProperty($codeigniter, 'enableFilters'));
+    }
+
     public function testResetForWorkerModeClearsExceptionsState(): void
     {
         $this->resetServices();

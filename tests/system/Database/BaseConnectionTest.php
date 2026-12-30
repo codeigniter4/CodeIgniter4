@@ -104,6 +104,70 @@ final class BaseConnectionTest extends CIUnitTestCase
         ], $db->dateFormat);
     }
 
+    public function testDebugOutputMasksCredentials(): void
+    {
+        $db       = new MockConnection([...$this->options, 'DSN' => 'primary-dsn', 'password' => 'primary-secret']);
+        $failover = [['DSN' => 'failover-dsn', 'password' => 'failover-secret']];
+        $this->setPrivateProperty($db, 'failover', $failover);
+
+        $output = print_r($db, true);
+        $debug  = $db->__debugInfo();
+
+        $this->assertStringNotContainsString('primary-dsn', $output);
+        $this->assertStringNotContainsString('primary-secret', $output);
+        $this->assertStringNotContainsString('failover-dsn', $output);
+        $this->assertStringNotContainsString('failover-secret', $output);
+        $this->assertArrayHasKey('DSN', $debug, 'Existing keys are: ' . implode(', ', array_keys($debug)));
+        $this->assertSame('******************', $debug['DSN']);
+        $this->assertArrayHasKey('password', $debug, 'Existing keys are: ' . implode(', ', array_keys($debug)));
+        $this->assertSame('******************', $debug['password']);
+        $this->assertSame('******************', $debug['failover'][0]['DSN']);
+        $this->assertSame('******************', $debug['failover'][0]['password']);
+        $this->assertArrayHasKey('hostname', $debug, 'Existing keys are: ' . implode(', ', array_keys($debug)));
+        $this->assertSame('localhost', $debug['hostname']);
+        $this->assertArrayHasKey('username', $debug, 'Existing keys are: ' . implode(', ', array_keys($debug)));
+        $this->assertSame('first', $debug['username']);
+        $this->assertSame('primary-dsn', $db->DSN);
+        $this->assertSame('primary-secret', $db->password);
+        $this->assertSame($failover, $db->failover);
+    }
+
+    public function testDebugOutputDoesNotChangeReferencedCredentials(): void
+    {
+        $db       = new MockConnection($this->options);
+        $dsn      = 'failover-dsn';
+        $password = 'failover-secret';
+        $this->setPrivateProperty($db, 'failover', [['DSN' => &$dsn, 'password' => &$password]]);
+
+        $db->__debugInfo();
+
+        $this->assertSame('failover-dsn', $dsn);
+        $this->assertSame('failover-secret', $password);
+    }
+
+    public function testDebugOutputOmitsNestedFailover(): void
+    {
+        $db = new MockConnection($this->options);
+        $this->setPrivateProperty($db, 'failover', [['failover' => [['password' => 'nested-secret']]]]);
+
+        $output = print_r($db, true);
+
+        $this->assertStringNotContainsString('nested-secret', $output);
+        $this->assertArrayNotHasKey('failover', $db->__debugInfo()['failover'][0]);
+    }
+
+    public function testDebugOutputKeepsEmptyCredentials(): void
+    {
+        $db = new MockConnection([...$this->options, 'password' => '']);
+
+        $output = $db->__debugInfo();
+
+        $this->assertArrayHasKey('DSN', $output, 'Existing keys are: ' . implode(', ', array_keys($output)));
+        $this->assertSame('', $output['DSN']);
+        $this->assertArrayHasKey('password', $output, 'Existing keys are: ' . implode(', ', array_keys($output)));
+        $this->assertSame('', $output['password']);
+    }
+
     public function testCastsStringConfigValuesToTypedProperties(): void
     {
         $db = new class ([...$this->options, 'synchronous' => '1', 'busyTimeout' => '4000', 'typedBool' => '0', 'nullInt' => 'null']) extends MockConnection {

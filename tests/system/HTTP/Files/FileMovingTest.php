@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\HTTP\Files;
 
 use CodeIgniter\HTTP\Exceptions\HTTPException;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
@@ -59,6 +60,7 @@ final class FileMovingTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         parent::tearDown();
+        Time::setTestNow();
         $this->resetServices();
         $this->root = null;
 
@@ -453,6 +455,42 @@ final class FileMovingTest extends CIUnitTestCase
             }
             if (is_file($directory . '/index.html')) {
                 unlink($directory . '/index.html');
+            }
+            if (is_dir($directory)) {
+                rmdir($directory);
+            }
+        }
+    }
+
+    public function testStoreUsesTestNowForDefaultFolder(): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06');
+        service('superglobals')->setFilesArray([
+            'userfile1' => [
+                'name'     => 'fileA.txt',
+                'type'     => 'text/plain',
+                'size'     => 124,
+                'tmp_name' => sprintf('%s/fileA.txt', sys_get_temp_dir()),
+                'error'    => 0,
+            ],
+        ]);
+
+        $file      = (new FileCollection())->getFile('userfile1');
+        $directory = sprintf('%suploads/20010203', WRITEPATH);
+        $stored    = sprintf('%s/stored-file.txt', $directory);
+        $index     = sprintf('%s/index.html', $directory);
+
+        $this->assertInstanceOf(UploadedFile::class, $file);
+        $this->assertDirectoryDoesNotExist($directory);
+
+        try {
+            $this->assertSame('20010203/stored-file.txt', $file->store(null, 'stored-file.txt'));
+        } finally {
+            if (is_file($stored)) {
+                unlink($stored);
+            }
+            if (is_file($index)) {
+                unlink($index);
             }
             if (is_dir($directory)) {
                 rmdir($directory);

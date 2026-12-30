@@ -140,6 +140,7 @@ final class TextHelperTest extends CIUnitTestCase
         $this->assertSame(8, strlen(random_string('numeric')));
 
         $this->assertSame(16, strlen(random_string('crypto', 16)));
+        $this->assertSame(2, strlen(random_string('crypto', 2)));
     }
 
     public function testRandomStringNumericLongLength(): void
@@ -169,6 +170,31 @@ final class TextHelperTest extends CIUnitTestCase
         yield 'negative' => [-1];
     }
 
+    #[DataProvider('provideRandomStringCryptoNonPositiveLength')]
+    public function testRandomStringCryptoNonPositiveLength(int $length): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(sprintf('A strictly positive length is expected, "%d" given.', $length));
+
+        random_string('crypto', $length);
+    }
+
+    /**
+     * @return iterable<string, array{int}>
+     */
+    public static function provideRandomStringCryptoNonPositiveLength(): iterable
+    {
+        yield 'zero' => [0];
+
+        yield 'negative odd (-1)' => [-1];
+
+        yield 'negative even (-2)' => [-2];
+
+        yield 'negative odd (-3)' => [-3];
+
+        yield 'min int' => [PHP_INT_MIN];
+    }
+
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/6330
      */
@@ -180,6 +206,16 @@ final class TextHelperTest extends CIUnitTestCase
         );
 
         random_string('crypto', 9);
+    }
+
+    public function testRandomStringCryptoOneThrowsEvenNumberMessage(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'You must set an even number to the second parameter when you use `crypto`',
+        );
+
+        random_string('crypto', 1);
     }
 
     public function testRandomStringWithUnsupportedType(): void

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\CLI;
 
 use CodeIgniter\CodeIgniter;
+use CodeIgniter\I18n\Time;
 use Config\App;
 use Config\Services;
 use Throwable;
@@ -112,7 +113,7 @@ class Console
         $output->write(sprintf(
             'CodeIgniter v%s Command Line Tool - Server Time: %s',
             CodeIgniter::CI_VERSION,
-            date('Y-m-d H:i:s \\U\\T\\CP'),
+            Time::now()->format('Y-m-d H:i:s \\U\\T\\CP'),
         ), 'green');
         $output->newLine();
     }

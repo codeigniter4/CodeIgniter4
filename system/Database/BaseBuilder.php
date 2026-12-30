@@ -2372,12 +2372,12 @@ class BaseBuilder
             $this->resetSelect();
             $this->binds         = [];
             $this->bindsKeyCount = [];
-        } elseif (! isset($this->QBOrderBy)) {
-            $this->QBOrderBy = $orderBy;
-        }
+        } else {
+            $this->QBOrderBy ??= $orderBy;
 
-        // Restore the LIMIT setting
-        $this->QBLimit = $limit;
+            // Restore the LIMIT setting
+            $this->QBLimit = $limit;
+        }
 
         $row = $result instanceof ResultInterface ? $result->getRow() : null;
 

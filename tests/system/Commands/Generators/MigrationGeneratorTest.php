@@ -15,6 +15,7 @@ namespace CodeIgniter\Commands\Generators;
 
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Config\Factories;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\StreamFilterTrait;
 use Config\Database;
@@ -44,6 +45,7 @@ final class MigrationGeneratorTest extends CIUnitTestCase
 
         CLI::reset();
         Factories::reset('config');
+        Time::setTestNow();
 
         foreach (glob(APPPATH . 'Database/Migrations/*_*.php') as $file) {
             unlink($file);
@@ -92,6 +94,15 @@ final class MigrationGeneratorTest extends CIUnitTestCase
         $this->assertStringContainsString('namespace App\Database\Migrations;', $contents);
         $this->assertStringContainsString('class Database extends Migration', $contents);
         $this->assertStringNotContainsString('$DBGroup', $contents);
+    }
+
+    public function testGenerateMigrationUsesTestNowInUtc(): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06', 'Asia/Kolkata');
+
+        command('make:migration database');
+
+        $this->assertFileExists(sprintf('%sDatabase/Migrations/2001-02-02-223506_Database.php', APPPATH));
     }
 
     public function testGenerateMigrationWithOptionSession(): void

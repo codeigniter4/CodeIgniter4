@@ -17,6 +17,7 @@ use CodeIgniter\CLI\AbstractGeneratorCommand;
 use CodeIgniter\CLI\Attributes\Command;
 use CodeIgniter\CLI\Attributes\GeneratorCommand;
 use CodeIgniter\CLI\Input\Option;
+use CodeIgniter\I18n\Time;
 use Config\Database;
 use Config\Migrations;
 use Config\Session as SessionConfig;
@@ -121,7 +122,7 @@ class MigrationGenerator extends AbstractGeneratorCommand
     #[Override]
     protected function basename(string $filename): string
     {
-        return gmdate(config(Migrations::class)->timestampFormat) . basename($filename);
+        return sprintf('%s%s', Time::now('UTC')->format(config(Migrations::class)->timestampFormat), basename($filename));
     }
 
     private function getDatabaseGroup(): string

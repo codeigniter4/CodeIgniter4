@@ -37,7 +37,7 @@ The first parameter specifies the type of string, and the second parameter speci
 - **crypto**: A random string based on `random_bytes()`.
 
 !!! note "Note"
-    When you use **crypto**, you must pass an even number as the second parameter. Since v4.2.2, if you set an odd number, `InvalidArgumentException` will be thrown.
+    When you use **crypto**, you must pass a positive even number as the second parameter. Since v4.2.2, if you set an odd number, `InvalidArgumentException` will be thrown. Since v4.7.8, a non-positive number also throws `InvalidArgumentException`.
 
 !!! note "Note"
     Since v4.3.3, **alpha**, **alnum** and **nozero** use `random_bytes()`. Since v4.7.8, **numeric** also uses `random_bytes()` (previously it used `random_int()`). Before v4.3.3, all of them used `str_shuffle()`, which is not cryptographically secure.

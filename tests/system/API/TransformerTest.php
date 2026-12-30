@@ -535,6 +535,199 @@ final class TransformerTest extends CIUnitTestCase
         $this->assertArrayNotHasKey('email', $result);
     }
 
+    public function testLimitFieldsWithArrayParam(): void
+    {
+        $request = $this->createMockRequest('fields[]=id&fields[]=name');
+        $data    = ['id' => 1, 'name' => 'Test', 'email' => 'test@example.com'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame(['id' => 1, 'name' => 'Test'], $result);
+    }
+
+    public function testLimitFieldsWithArrayParamAndSpaces(): void
+    {
+        $request = $this->createMockRequest('fields[]=id&fields[]=%20name%20');
+        $data    = ['id' => 1, 'name' => 'Test', 'email' => 'test@example.com'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame(['id' => 1, 'name' => 'Test'], $result);
+    }
+
+    public function testLimitFieldsThrowsExceptionForNestedArrayParam(): void
+    {
+        $request = $this->createMockRequest('fields[][]=id');
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionMessage(lang('Api.invalidFields', ['fields[0]']));
+
+        new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+        };
+    }
+
+    public function testLimitFieldsThrowsExceptionForMixedArrayParam(): void
+    {
+        $request = $this->createMockRequest('fields[]=id&fields[][]=email');
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionMessage(lang('Api.invalidFields', ['fields[1]']));
+
+        new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+        };
+    }
+
+    public function testInsertIncludesWithArrayParam(): void
+    {
+        $request = $this->createMockRequest('include[]=posts');
+        $data    = ['id' => 1, 'name' => 'Test'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+
+            /**
+             * @return list<array{id: int, title: string}>
+             */
+            protected function includePosts(): array
+            {
+                return [['id' => 1, 'title' => 'Post 1']];
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame([
+            'id'    => 1,
+            'name'  => 'Test',
+            'posts' => [['id' => 1, 'title' => 'Post 1']],
+        ], $result);
+    }
+
+    public function testInsertIncludesWithArrayParamAndSpaces(): void
+    {
+        $request = $this->createMockRequest('include[]=posts&include[]=%20comments%20');
+        $data    = ['id' => 1, 'name' => 'Test'];
+
+        $transformer = new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+
+            /**
+             * @return list<array{id: int, title: string}>
+             */
+            protected function includePosts(): array
+            {
+                return [['id' => 1, 'title' => 'Post 1']];
+            }
+
+            /**
+             * @return list<array{id: int, text: string}>
+             */
+            protected function includeComments(): array
+            {
+                return [['id' => 1, 'text' => 'Comment 1']];
+            }
+        };
+
+        $result = $transformer->transform($data);
+
+        $this->assertSame([
+            'id'       => 1,
+            'name'     => 'Test',
+            'posts'    => [['id' => 1, 'title' => 'Post 1']],
+            'comments' => [['id' => 1, 'text' => 'Comment 1']],
+        ], $result);
+    }
+
+    public function testInsertIncludesThrowsExceptionForNestedArrayParam(): void
+    {
+        $request = $this->createMockRequest('include[][]=posts');
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionMessage(lang('Api.invalidIncludes', ['include[0]']));
+
+        new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+
+            /**
+             * @return list<array{id: int, title: string}>
+             */
+            protected function includePosts(): array
+            {
+                return [['id' => 1, 'title' => 'Post 1']];
+            }
+        };
+    }
+
+    public function testInsertIncludesThrowsExceptionForMixedArrayParam(): void
+    {
+        $request = $this->createMockRequest('include[]=posts&include[][]=comments');
+
+        $this->expectException(ApiException::class);
+        $this->expectExceptionMessage(lang('Api.invalidIncludes', ['include[1]']));
+
+        new class ($request) extends BaseTransformer {
+            #[Override]
+            public function toArray(mixed $resource): array
+            {
+                return $resource;
+            }
+
+            /**
+             * @return list<array{id: int, title: string}>
+             */
+            protected function includePosts(): array
+            {
+                return [['id' => 1, 'title' => 'Post 1']];
+            }
+
+            /**
+             * @return list<array{id: int, text: string}>
+             */
+            protected function includeComments(): array
+            {
+                return [['id' => 1, 'text' => 'Comment 1']];
+            }
+        };
+    }
+
     public function testTransformManyWithFieldsFilter(): void
     {
         $request = $this->createMockRequest('fields=id,name');

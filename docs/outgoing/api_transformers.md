@@ -196,6 +196,8 @@ A request to `/users/1?fields=id,name` would return only:
 }
 ```
 
+The equivalent array form `/users/1?fields[]=id&fields[]=name` behaves the same way; each value is trimmed. Arrays containing non-string entries, such as `?fields[][]=id`, are rejected with an `ApiException`.
+
 ### Restricting Available Fields
 
 By default, clients can request any field defined in your `toArray()` method. You can restrict which fields are allowed by overriding the `getAllowedFields()` method:
@@ -348,6 +350,8 @@ class UserTransformer extends BaseTransformer
 Note how the include methods use `$this->resource['id']` to access the ID of the user being transformed. The `$this->resource` property is automatically set by the transformer when `transform()` is called.
 
 Clients can now request: `/users/1?include=posts,comments`
+
+The equivalent array form `/users/1?include[]=posts&include[]=comments` is also supported, with each value trimmed. Arrays containing non-string entries, such as `?include[][]=posts`, are rejected with an `ApiException`.
 
 The response would include:
 

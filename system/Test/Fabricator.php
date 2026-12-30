@@ -574,8 +574,8 @@ class Fabricator
     protected function createMock(?int $count = null)
     {
         $datetime = match ($this->model->dateFormat) {
-            'datetime' => date('Y-m-d H:i:s'),
-            'date'     => date('Y-m-d'),
+            'datetime' => Time::now()->format('Y-m-d H:i:s'),
+            'date'     => Time::now()->format('Y-m-d'),
             default    => Time::now()->getTimestamp(),
         };
 

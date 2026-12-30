@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Test\Mock;
 
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Log\Handlers\FileHandler;
 
 /**
@@ -34,6 +35,6 @@ class MockFileLogger extends FileHandler
     {
         parent::__construct($config);
 
-        $this->destination = $this->path . 'log-' . date('Y-m-d') . '.' . $this->fileExtension;
+        $this->destination = sprintf('%slog-%s.%s', $this->path, Time::now()->format('Y-m-d'), $this->fileExtension);
     }
 }

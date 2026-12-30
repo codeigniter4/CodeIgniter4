@@ -24,17 +24,22 @@ use Override;
  *
  * Supports the following query variables from the request:
  * - fields: Comma-separated list of fields to include in the response
- *      (e.g., ?fields=id,name,email)
- *      If not provided, all fields from toArray() are included.
+ *      (e.g., ?fields=id,name,email) or an array of field names
+ *      (e.g., ?fields[]=id&fields[]=name&fields[]=email)
+ *      Values are trimmed. If not provided, all fields from toArray() are included.
  *      Since v4.8.0, per-type sparse fieldsets are also supported via the
  *      bracketed form (e.g., ?fields[posts]=id,slug). A transformer reads the
  *      fieldset that matches its declared $resourceType, so a nested
  *      PostTransformer with $resourceType = 'posts' applies ?fields[posts]=...
  *      while the root resource is unaffected.
  * - include: Comma-separated list of related resources to include
- *      (e.g., ?include=posts,comments)
- *      This looks for methods named `include{Resource}()` on the transformer,
+ *      (e.g., ?include=posts,comments) or an array of resource names
+ *      (e.g., ?include[]=posts&include[]=comments)
+ *      Values are trimmed. This looks for methods named `include{Resource}()` on the transformer,
  *      and calls them to get the related data, which are added as a new key to the output.
+ *
+ * Arrays containing non-string entries (e.g., ?fields[][]=id) are rejected
+ * with an ApiException.
  *
  * Example:
  *
@@ -94,7 +99,7 @@ abstract class BaseTransformer implements TransformerInterface
 
         if ($explicitRequest || self::$depth === 0) {
             $this->fields   = $this->resolveFields(true);
-            $this->includes = $this->resolveIncludes();
+            $this->includes = $this->parseListQueryParam($this->request->getGet('include'), 'include');
         } elseif ($this->resourceType !== null) {
             $this->fields = $this->resolveFields(false);
         }
@@ -103,55 +108,67 @@ abstract class BaseTransformer implements TransformerInterface
     /**
      * Resolves the requested field list for this transformer from the request.
      *
-     * Supports both the flat `?fields=a,b` form and the per-type sparse
-     * fieldset form `?fields[<type>]=a,b`. The flat form is only honored when
-     * $allowFlat is true (i.e. for the root transformer); a type-specific
-     * fieldset is matched against this transformer's $resourceType at any
-     * nesting level.
+     * Supports both the flat form (`?fields=a,b` or `?fields[]=a`) and the
+     * per-type sparse fieldset form `?fields[<type>]=a,b`. The flat form is only
+     * honored when $allowFlat is true (i.e. for the root transformer); a
+     * type-specific fieldset is matched against this transformer's
+     * $resourceType at any nesting level.
      *
      * @return list<string>|null
+     *
+     * @throws ApiException When a flat array contains non-string entries
      */
     private function resolveFields(bool $allowFlat): ?array
     {
         $fields = $this->request->getGet('fields');
 
         // Sparse fieldsets: ?fields[posts]=id,slug -> ['posts' => 'id,slug']
-        if (is_array($fields)) {
+        if (is_array($fields) && array_filter(array_keys($fields), is_string(...)) !== []) {
             $scoped = ($this->resourceType !== null && is_string($fields[$this->resourceType] ?? null))
                 ? $fields[$this->resourceType]
                 : null;
 
-            return $scoped !== null ? $this->splitList($scoped) : null;
+            return $scoped !== null ? $this->parseListQueryParam($scoped, 'fields') : null;
         }
 
-        // Flat fieldset: ?fields=id,slug (applies to the root only)
-        if ($allowFlat && is_string($fields)) {
-            return $this->splitList($fields);
+        return $allowFlat ? $this->parseListQueryParam($fields, 'fields') : null;
+    }
+
+    /**
+     * Converts a comma-separated string or flat array query parameter
+     * to a list of trimmed values.
+     *
+     * @param 'fields'|'include' $name
+     *
+     * @return list<string>|null
+     *
+     * @throws ApiException When an array contains non-string entries
+     */
+    private function parseListQueryParam(mixed $value, string $name): ?array
+    {
+        if (is_string($value)) {
+            return array_map(trim(...), explode(',', $value));
+        }
+
+        if (is_array($value)) {
+            $values = [];
+
+            foreach ($value as $key => $entry) {
+                if (! is_string($entry)) {
+                    $param = "{$name}[{$key}]";
+
+                    throw $name === 'fields'
+                        ? ApiException::forInvalidFields($param)
+                        : ApiException::forInvalidIncludes($param);
+                }
+
+                $values[] = trim($entry);
+            }
+
+            return $values;
         }
 
         return null;
-    }
-
-    /**
-     * Resolves the requested include list from the request's `include` param.
-     *
-     * @return list<string>|null
-     */
-    private function resolveIncludes(): ?array
-    {
-        $includes = $this->request->getGet('include');
-
-        return is_string($includes) ? $this->splitList($includes) : $includes;
-    }
-
-    /**
-     * Splits a comma-separated query value into a list of trimmed strings.
-     *
-     * @return list<string>
-     */
-    private function splitList(string $value): array
-    {
-        return array_map(trim(...), explode(',', $value));
     }
 
     /**

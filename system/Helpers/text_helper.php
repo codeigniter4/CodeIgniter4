@@ -586,13 +586,19 @@ if (! function_exists('random_string')) {
                 return _from_random($len, '0123456789');
 
             case 'crypto':
+                if ($len <= 0) {
+                    throw new InvalidArgumentException(
+                        sprintf('A strictly positive length is expected, "%d" given.', $len),
+                    );
+                }
+
                 if ($len % 2 !== 0) {
                     throw new InvalidArgumentException(
                         'You must set an even number to the second parameter when you use `crypto`.',
                     );
                 }
 
-                return bin2hex(random_bytes($len / 2));
+                return bin2hex(random_bytes(intdiv($len, 2)));
         }
 
         throw new InvalidArgumentException(

@@ -19,6 +19,7 @@ use CodeIgniter\CodeIgniter;
 use CodeIgniter\Config\DotEnv;
 use CodeIgniter\Config\Services;
 use CodeIgniter\Events\Events;
+use CodeIgniter\I18n\Time;
 use CodeIgniter\Superglobals;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\Mock\MockCLIConfig;
@@ -60,6 +61,8 @@ final class ConsoleTest extends CIUnitTestCase
     #[Override]
     protected function tearDown(): void
     {
+        Time::setTestNow();
+
         parent::tearDown();
 
         service('superglobals')->setServer('CODEIGNITER_SCREAM_DEPRECATIONS', '1');
@@ -97,6 +100,15 @@ final class ConsoleTest extends CIUnitTestCase
             sprintf('CodeIgniter v%s Command Line Tool', CodeIgniter::CI_VERSION),
             $this->getStreamFilterBuffer(),
         );
+    }
+
+    public function testHeaderUsesTestNow(): void
+    {
+        Time::setTestNow('2001-02-03 04:05:06', 'UTC');
+
+        (new Console())->showHeader();
+
+        $this->assertStringContainsString('Server Time: 2001-02-03 04:05:06 UTC+00:00', $this->getStreamFilterBuffer());
     }
 
     public function testHeaderDoesNotShowOnNoHeader(): void

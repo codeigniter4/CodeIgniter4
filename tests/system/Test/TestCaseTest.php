@@ -15,7 +15,9 @@ namespace CodeIgniter\Test;
 
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Events\Events;
+use CodeIgniter\Exceptions\RuntimeException;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Test\TestForReflectionHelper;
 
@@ -33,6 +35,79 @@ final class TestCaseTest extends CIUnitTestCase
         parent::setUp();
 
         CLI::resetLastWrite();
+    }
+
+    public function testSetUpClearsEarlierLogRecords(): void
+    {
+        log_message('error', 'A record of an earlier test.');
+
+        $this->getPrivateMethodInvoker($this->createTestCase(), 'setUp')();
+
+        $this->assertFalse(TestLogger::didLog('error', 'A record of an earlier test.'));
+    }
+
+    public function testSetUpClearsEarlierEventRecords(): void
+    {
+        Events::on('earlier', static fn (): bool => true);
+        Events::trigger('earlier');
+        Events::removeAllListeners('earlier');
+
+        $this->getPrivateMethodInvoker($this->createTestCase(), 'setUp')();
+
+        $this->assertSame([], Events::getPerformanceLogs());
+    }
+
+    #[DataProvider('provideTearDownRestoresEventSimulation')]
+    public function testTearDownRestoresEventSimulation(bool $simulate): void
+    {
+        $testCase = $this->createTestCase();
+        Events::simulate($simulate);
+        $this->getPrivateMethodInvoker($testCase, 'setUp')();
+
+        Events::simulate(! $simulate);
+        $this->getPrivateMethodInvoker($testCase, 'tearDown')();
+
+        $this->assertSame($simulate, $this->getPrivateProperty(Events::class, 'simulate'));
+        Events::simulate(false);
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function provideTearDownRestoresEventSimulation(): iterable
+    {
+        yield 'turned on during the test' => [false];
+
+        yield 'turned on before the test' => [true];
+    }
+
+    public function testTearDownRestoresEventSimulationWhenATeardownMethodThrows(): void
+    {
+        $testCase = new class ('probe') extends CIUnitTestCase {
+            protected $tearDownMethods = ['failTearDown'];
+
+            protected function failTearDown(): never
+            {
+                throw new RuntimeException('Teardown failed.');
+            }
+        };
+        $this->getPrivateMethodInvoker($testCase, 'setUp')();
+        Events::simulate(true);
+
+        try {
+            $this->getPrivateMethodInvoker($testCase, 'tearDown')();
+            $thrown = false;
+        } catch (RuntimeException) {
+            $thrown = true;
+        }
+
+        $this->assertTrue($thrown);
+        $this->assertFalse($this->getPrivateProperty(Events::class, 'simulate'));
+    }
+
+    private function createTestCase(): CIUnitTestCase
+    {
+        return new class ('probe') extends CIUnitTestCase {};
     }
 
     public function testGetPrivatePropertyWithObject(): void

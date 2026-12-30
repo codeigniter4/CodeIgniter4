@@ -15,6 +15,7 @@ namespace CodeIgniter\HTTP\Files;
 
 use CodeIgniter\Files\File;
 use CodeIgniter\HTTP\Exceptions\HTTPException;
+use CodeIgniter\I18n\Time;
 use Config\Mimes;
 use Exception;
 use Override;
@@ -373,7 +374,7 @@ class UploadedFile extends File implements UploadedFileInterface
      */
     public function store(?string $folderName = null, ?string $fileName = null): string
     {
-        $folderName = rtrim($folderName ?? date('Ymd'), '/') . '/';
+        $folderName = rtrim($folderName ?? Time::now()->format('Ymd'), '/') . '/';
         $fileName ??= $this->getRandomName();
 
         // Move the uploaded file to a new location.
