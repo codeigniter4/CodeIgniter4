@@ -16,8 +16,6 @@ php spark db:table --show
 
 When using this command, it is assumed that a table exists. Otherwise, CodeIgniter will complain that the database has no tables.
 
-If a table disappears after the list is built, `db:table --show` reports that table and continues with the remaining tables.
-
 ### Specify the Database Group
 
 #### db:table --dbgroup
