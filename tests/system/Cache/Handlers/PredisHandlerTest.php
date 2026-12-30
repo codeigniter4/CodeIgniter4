@@ -153,20 +153,7 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
         $this->assertSame(0, $this->handler->deleteMatching('user_1_info*'));
     }
 
-    /**
-     * @return iterable<string, array{0: string, 1: string}>
-     */
-    public static function globPrefixProvider(): iterable
-    {
-        return [
-            'brackets'  => ['app[1]_', 'app1_'],
-            'star'      => ['app*_', 'appX_'],
-            'question'  => ['app?_', 'appX_'],
-            'backslash' => ['app\\_', 'app_'],
-        ];
-    }
-
-    #[DataProvider('globPrefixProvider')]
+    #[DataProvider('provideDeleteMatchingEscapesGlobCharactersInPrefix')]
     public function testDeleteMatchingEscapesGlobCharactersInPrefix(string $prefix, string $otherPrefix): void
     {
         $config         = $this->cacheConfig();
@@ -191,6 +178,19 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
             $handler->deleteMatching('*');
             $otherHandler->deleteMatching('*');
         }
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function provideDeleteMatchingEscapesGlobCharactersInPrefix(): iterable
+    {
+        return [
+            'brackets'  => ['app[1]_', 'app1_'],
+            'star'      => ['app*_', 'appX_'],
+            'question'  => ['app?_', 'appX_'],
+            'backslash' => ['app\\_', 'app_'],
+        ];
     }
 
     public function testIncrementAndDecrement(): void
