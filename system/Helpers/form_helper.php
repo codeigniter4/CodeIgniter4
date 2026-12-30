@@ -105,7 +105,7 @@ if (! function_exists('form_hidden')) {
      * an associative array with multiple values.
      *
      * @param array<string, mixed>|string         $name  An array creates one field per entry
-     * @param array<array-key, mixed>|string|null $value Null is valid only when $name is an array
+     * @param array<array-key, mixed>|string|null $value
      */
     function form_hidden($name, $value = '', bool $recursing = false): string
     {
@@ -124,7 +124,7 @@ if (! function_exists('form_hidden')) {
         }
 
         if (! is_array($value)) {
-            $form .= form_input($name, $value, '', 'hidden');
+            $form .= form_input($name, $value ?? '', '', 'hidden');
         } else {
             foreach ($value as $k => $v) {
                 $k = is_int($k) ? '' : $k;

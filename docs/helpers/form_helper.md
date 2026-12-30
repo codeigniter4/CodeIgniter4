@@ -174,7 +174,7 @@ This function is identical to `form_open()` above, except that it adds a *multip
 
 - **Parameters**  
     - **$name** `array|string` Field name, or an array of names and values
-    - **$value** `array|string` Field value
+    - **$value** `array|string|null` Field value. A `null` value renders an empty value.
 
 - **Returns**: An HTML hidden input element
 
