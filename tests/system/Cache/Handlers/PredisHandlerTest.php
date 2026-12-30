@@ -156,13 +156,13 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
     #[DataProvider('provideDeleteMatchingEscapesGlobCharactersInPrefix')]
     public function testDeleteMatchingEscapesGlobCharactersInPrefix(string $prefix, string $otherPrefix): void
     {
-        $config         = $this->cacheConfig();
-        $config->prefix = $prefix;
-        $handler        = CacheFactory::getHandler($config, 'predis');
+        $config = $this->cacheConfig();
+        $config->prefix .= $prefix;
+        $handler = CacheFactory::getHandler($config, 'predis');
 
-        $otherConfig         = $this->cacheConfig();
-        $otherConfig->prefix = $otherPrefix;
-        $otherHandler        = CacheFactory::getHandler($otherConfig, 'predis');
+        $otherConfig = $this->cacheConfig();
+        $otherConfig->prefix .= $otherPrefix;
+        $otherHandler = CacheFactory::getHandler($otherConfig, 'predis');
 
         try {
             $this->assertTrue($handler->save('item', 'value'));
@@ -492,9 +492,9 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
 
     public function testSaveUsesConfiguredPrefixInScript(): void
     {
-        $config         = $this->cacheConfig();
-        $config->prefix = 'ci4_';
-        $handler        = CacheFactory::getHandler($config, 'predis');
+        $config = $this->cacheConfig();
+        $config->prefix .= 'ci4_';
+        $handler = CacheFactory::getHandler($config, 'predis');
 
         try {
             $this->assertTrue($handler->save('prefixed_key', 'prefixed_value', 120));

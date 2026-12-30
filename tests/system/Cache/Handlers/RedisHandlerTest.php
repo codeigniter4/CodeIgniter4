@@ -130,7 +130,7 @@ final class RedisHandlerTest extends AbstractHandlerTestCase
         $cache = $this->cacheConfig();
 
         if ($prefix !== '') {
-            $cache->prefix = $prefix;
+            $cache->prefix .= $prefix;
         }
 
         /** @var RedisHandler $handler */
