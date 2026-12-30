@@ -428,11 +428,11 @@ final class ParserTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed      $value
-     * @param mixed|null $expected
+     * @param array<array-key, mixed>|int|string $value
+     * @param mixed|null                         $expected
      */
     #[DataProvider('provideEscHandling')]
-    public function testEscHandling($value, $expected = null): void
+    public function testEscHandling(array|int|string $value, $expected = null): void
     {
         $expected ??= $value;
         $this->assertSame($expected, esc($value));

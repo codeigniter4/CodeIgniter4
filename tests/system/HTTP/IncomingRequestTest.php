@@ -627,14 +627,11 @@ final class IncomingRequestTest extends CIUnitTestCase
     }
 
     /**
-     * @param string $rawstring
-     * @param mixed  $var
-     * @param mixed  $expected
-     * @param mixed  $filter
-     * @param mixed  $flag
+     * @param list<string>|string|null                       $var
+     * @param array<string, list<string>|string>|string|null $expected
      */
     #[DataProvider('provideCanGrabGetRawInputVar')]
-    public function testCanGrabGetRawInputVar($rawstring, $var, $expected, $filter, $flag): void
+    public function testCanGrabGetRawInputVar(string $rawstring, array|string|null $var, array|string|null $expected, ?int $filter, ?int $flag): void
     {
         $config          = new App();
         $config->baseURL = 'http://example.com/';

@@ -474,12 +474,8 @@ final class URITest extends CIUnitTestCase
         ];
     }
 
-    /**
-     * @param string $path
-     * @param string $expected
-     */
     #[DataProvider('providePathGetsFiltered')]
-    public function testPathGetsFiltered($path, $expected): void
+    public function testPathGetsFiltered(string $path, string $expected): void
     {
         $uri = new URI();
         $uri->setPath($path);
@@ -629,12 +625,8 @@ final class URITest extends CIUnitTestCase
         $this->assertSame('', $uri->getQuery());
     }
 
-    /**
-     * @param string $url
-     * @param string $expected
-     */
     #[DataProvider('provideAuthorityReturnsExceptedValues')]
-    public function testAuthorityReturnsExceptedValues($url, $expected): void
+    public function testAuthorityReturnsExceptedValues(string $url, string $expected): void
     {
         $uri = new URI($url);
 
@@ -682,12 +674,8 @@ final class URITest extends CIUnitTestCase
         ];
     }
 
-    /**
-     * @param string $scheme
-     * @param int    $port
-     */
     #[DataProvider('provideAuthorityRemovesDefaultPorts')]
-    public function testAuthorityRemovesDefaultPorts($scheme, $port): void
+    public function testAuthorityRemovesDefaultPorts(string $scheme, int $port): void
     {
         $url = "{$scheme}://example.com:{$port}/path";
         $uri = new URI($url);
@@ -723,12 +711,8 @@ final class URITest extends CIUnitTestCase
         $this->assertSame($authority, $uri->getAuthority());
     }
 
-    /**
-     * @param string $path
-     * @param string $expected
-     */
     #[DataProvider('provideRemoveDotSegments')]
-    public function testRemoveDotSegments($path, $expected): void
+    public function testRemoveDotSegments(string $path, string $expected): void
     {
         $this->assertSame($expected, URI::removeDotSegments($path));
     }
@@ -834,12 +818,8 @@ final class URITest extends CIUnitTestCase
         ];
     }
 
-    /**
-     * @param string $rel
-     * @param string $expected
-     */
     #[DataProvider('defaultResolutions')]
-    public function testResolveRelativeURI($rel, $expected): void
+    public function testResolveRelativeURI(string $rel, string $expected): void
     {
         $base = 'http://a/b/c/d';
         $uri  = new URI($base);
@@ -849,12 +829,8 @@ final class URITest extends CIUnitTestCase
         $this->assertSame($expected, (string) $new);
     }
 
-    /**
-     * @param string $rel
-     * @param string $expected
-     */
     #[DataProvider('defaultResolutions')]
-    public function testResolveRelativeURIHTTPS($rel, $expected): void
+    public function testResolveRelativeURIHTTPS(string $rel, string $expected): void
     {
         $base     = 'https://a/b/c/d';
         $expected = str_replace('http:', 'https:', $expected);
