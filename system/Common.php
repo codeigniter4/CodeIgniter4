@@ -1108,49 +1108,49 @@ if (! function_exists('service')) {
      * @param mixed ...$params
      *
      * @return (
-     *         $name is 'autoloader' ? Autoloader :
-     *         $name is 'cache' ? CacheInterface :
-     *         $name is 'clirequest' ? CLIRequest :
-     *         $name is 'codeigniter' ? CodeIgniter :
-     *         $name is 'commands' ? Commands :
-     *         $name is 'csp' ? ContentSecurityPolicy :
-     *         $name is 'curlrequest' ? CURLRequest :
-     *         $name is 'email' ? Email :
-     *         $name is 'encrypter' ? EncrypterInterface :
-     *         $name is 'exceptions' ? Exceptions :
-     *         $name is 'filters' ? Filters :
-     *         $name is 'format' ? Format :
-     *         $name is 'honeypot' ? Honeypot :
-     *         $name is 'image' ? BaseHandler :
-     *         $name is 'incomingrequest' ? IncomingRequest :
-     *         $name is 'iterator' ? Iterator :
-     *         $name is 'language' ? Language :
-     *         $name is 'locator' ? FileLocatorInterface :
-     *         $name is 'logger' ? Logger :
-     *         $name is 'migrations' ? MigrationRunner :
-     *         $name is 'negotiator' ? Negotiate :
-     *         $name is 'pager' ? Pager :
-     *         $name is 'parser' ? Parser :
-     *         $name is 'redirectresponse' ? RedirectResponse :
-     *         $name is 'renderer' ? \CodeIgniter\View\View :
-     *         $name is 'request' ? CLIRequest|IncomingRequest :
-     *         $name is 'response' ? ResponseInterface :
-     *         $name is 'responsecache' ? ResponseCache :
-     *         $name is 'router' ? Router :
-     *         $name is 'routes' ? RouteCollection :
-     *         $name is 'security' ? Security :
-     *         $name is 'session' ? Session :
-     *         $name is 'siteurifactory' ? SiteURIFactory :
-     *         $name is 'superglobals' ? Superglobals :
-     *         $name is 'throttler' ? Throttler :
-     *         $name is 'timer' ? Timer :
-     *         $name is 'toolbar' ? Toolbar :
-     *         $name is 'typography' ? Typography :
-     *         $name is 'uri' ? URI :
-     *         $name is 'validation' ? ValidationInterface :
-     *         $name is 'viewcell' ? Cell :
-     *         object|null
-     *         )
+     *     $name is 'autoloader' ? Autoloader :
+     *     ($name is 'cache' ? CacheInterface :
+     *     ($name is 'clirequest' ? CLIRequest :
+     *     ($name is 'codeigniter' ? CodeIgniter :
+     *     ($name is 'commands' ? Commands :
+     *     ($name is 'csp' ? ContentSecurityPolicy :
+     *     ($name is 'curlrequest' ? CURLRequest :
+     *     ($name is 'email' ? Email :
+     *     ($name is 'encrypter' ? EncrypterInterface :
+     *     ($name is 'exceptions' ? Exceptions :
+     *     ($name is 'filters' ? Filters :
+     *     ($name is 'format' ? Format :
+     *     ($name is 'honeypot' ? Honeypot :
+     *     ($name is 'image' ? BaseHandler :
+     *     ($name is 'incomingrequest' ? IncomingRequest :
+     *     ($name is 'iterator' ? Iterator :
+     *     ($name is 'language' ? Language :
+     *     ($name is 'locator' ? FileLocatorInterface :
+     *     ($name is 'logger' ? Logger :
+     *     ($name is 'migrations' ? MigrationRunner :
+     *     ($name is 'negotiator' ? Negotiate :
+     *     ($name is 'pager' ? Pager :
+     *     ($name is 'parser' ? Parser :
+     *     ($name is 'redirectresponse' ? RedirectResponse :
+     *     ($name is 'renderer' ? \CodeIgniter\View\View :
+     *     ($name is 'request' ? CLIRequest|IncomingRequest :
+     *     ($name is 'response' ? ResponseInterface :
+     *     ($name is 'responsecache' ? ResponseCache :
+     *     ($name is 'router' ? Router :
+     *     ($name is 'routes' ? RouteCollection :
+     *     ($name is 'security' ? Security :
+     *     ($name is 'session' ? Session :
+     *     ($name is 'siteurifactory' ? SiteURIFactory :
+     *     ($name is 'superglobals' ? Superglobals :
+     *     ($name is 'throttler' ? Throttler :
+     *     ($name is 'timer' ? Timer :
+     *     ($name is 'toolbar' ? Toolbar :
+     *     ($name is 'typography' ? Typography :
+     *     ($name is 'uri' ? URI :
+     *     ($name is 'validation' ? ValidationInterface :
+     *     ($name is 'viewcell' ? Cell :
+     *     object|null
+     * )))))))))))))))))))))))))))))))))))))))))
      */
     function service(string $name, ...$params): ?object
     {
