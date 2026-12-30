@@ -983,15 +983,18 @@ abstract class BaseConnection implements ConnectionInterface
             return false;
         }
 
-        // The query() function will set this flag to FALSE in the event that a query failed
+        // A failed query sets transStatus to false
         if ($this->transStatus === false || $this->transFailure === true) {
             $this->transRollback();
 
-            // If we are NOT running in strict mode, we will reset
-            // the _trans_status flag so that subsequent groups of
-            // transactions will be permitted.
+            // Non-strict mode treats each outermost transaction independently
             if ($this->transStrict === false) {
                 $this->transStatus = true;
+
+                // transFailure marks the outer rollback so that transStatus() can still reset here
+                if ($this->transDepth > 0) {
+                    $this->transFailure = true;
+                }
             }
 
             return false;

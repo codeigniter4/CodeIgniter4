@@ -240,6 +240,55 @@ final class TransactionTest extends CIUnitTestCase
         $this->enableDBDebug();
     }
 
+    public function testNestedTransStrictFalseRollsBackOutermostTransaction(): void
+    {
+        $this->disableDBDebug();
+        $this->db->transStrict(false);
+
+        $builder = $this->db->table('job');
+
+        $this->db->transStart();
+        $builder->insert(['name' => 'Grocery Sales', 'description' => 'Discount!']);
+
+        $this->db->transStart();
+        $builder->insert(['id' => 1, 'name' => 'Comedian', 'description' => 'Theres something in your teeth']);
+
+        $this->assertFalse($this->db->transComplete());
+        $this->assertFalse($this->db->transComplete());
+        $this->dontSeeInDatabase('job', ['name' => 'Grocery Sales']);
+
+        $this->db->transStart();
+        $builder->insert(['name' => 'Comedian', 'description' => 'Theres something in your teeth']);
+
+        $this->assertTrue($this->db->transComplete());
+        $this->seeInDatabase('job', ['name' => 'Comedian']);
+
+        $this->enableDBDebug();
+    }
+
+    public function testNestedTransStrictFalseAndTransExceptionRollsBackOutermostTransaction(): void
+    {
+        $this->enableDBDebug();
+        $this->db->transStrict(false)->transException(true);
+
+        $builder = $this->db->table('job');
+        $e       = null;
+
+        try {
+            $this->db->transStart();
+            $builder->insert(['name' => 'Grocery Sales', 'description' => 'Discount!']);
+
+            $this->db->transStart();
+            $builder->insert(['id' => 1, 'name' => 'Comedian', 'description' => 'Theres something in your teeth']);
+        } catch (DatabaseException $e) {
+        }
+
+        $this->assertInstanceOf(DatabaseException::class, $e);
+        $this->assertSame(0, $this->db->transDepth);
+        $this->assertTrue($this->db->transStatus());
+        $this->dontSeeInDatabase('job', ['name' => 'Grocery Sales']);
+    }
+
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/9362
      */

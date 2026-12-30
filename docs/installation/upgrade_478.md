@@ -10,6 +10,10 @@ Please refer to the upgrade instructions corresponding to your installation meth
 
 ## Breaking Changes
 
+### Transactions with Strict Mode Disabled
+
+With [strict mode](../database/transactions.md#strict-mode) disabled, when `transComplete()` rolls back a nested transaction, the outermost `transComplete()` now rolls back the whole transaction and returns `false`, as do any later nested ones. Previously, the outermost transaction could commit. If your application relied on that to keep the outer writes, move the optional work into a separate transaction that runs after the outer one has completed.
+
 ### Null Bytes in Dates
 
 The `valid_date` rule now rejects strings containing a null byte (`\0`) with or without a date format. Without a format, values such as `"2025-01-03\0"` could previously pass validation and retain the null byte in `getValidated()`. If your application imports dates from null-padded fields, remove the padding before validation.
