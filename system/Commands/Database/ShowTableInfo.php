@@ -244,7 +244,13 @@ class ShowTableInfo extends BaseCommand
                 try {
                     $result = $this->db->query("SELECT * FROM {$table}");
                 } catch (DatabaseException $e) {
-                    if ($this->skipMissingTable($tableName)) {
+                    try {
+                        $skip = $this->skipMissingTable($tableName);
+                    } catch (DatabaseException) {
+                        throw $e;
+                    }
+
+                    if ($skip) {
                         continue;
                     }
 
