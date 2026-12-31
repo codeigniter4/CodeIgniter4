@@ -128,6 +128,12 @@ return Architecture::define()
         'Validation' => ['Database', 'HTTP', 'Helpers', 'I18n', 'Input'],
         'View'       => ['Cache'],
     ])
+    ->forbidCircularDependencies(except: [
+        'DataCaster' => ['Database'],
+        'Files'      => ['Helpers'],
+        'HTTP'       => ['Helpers', 'Security'],
+        'Helpers'    => ['Router', 'Validation'],
+    ])
     ->skipPathsForRuleset(['*test*'])
     // Skip violations for class-specific dependencies.
     ->skipClassViolation(ResponseCache::class, [
