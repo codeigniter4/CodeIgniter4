@@ -1549,6 +1549,13 @@ Sometimes, you need to process large amounts of data and would run the risk of r
 !!! note "Note"
     The `chunk()`, `chunkRows()`, `chunkById()`, and `chunkRowsById()` methods do not trigger Model callbacks.
 
+When the model uses [soft deletes](#usesoftdeletes), all four methods skip soft-deleted rows. Call `withDeleted()` first to include them, or `onlyDeleted()` to receive only soft-deleted rows.
+
+These methods add their own `WHERE` conditions to your query, for soft deletes and, with ID-based chunking, for the primary key. Group any `orWhere()` conditions with `groupStart()` and `groupEnd()`, or rows that should be excluded can still reach the callback.
+
+!!! warning "Warning"
+    `chunk()` and `chunkRows()` page through the results by offset. If the callback removes rows from those results, for example by soft-deleting them, later rows are silently skipped. Use `chunkById()` or `chunkRowsById()` when the callback modifies or deletes rows.
+
 #### chunk()
 
 You may use the `chunk()` method to get smaller chunks of data that you can then do your work on. The first parameter is the number of rows to retrieve in a single chunk. The second parameter is a Closure that will be called for each row of data.
@@ -1610,7 +1617,7 @@ $userModel->where('country', 'US')
 ```
 
 !!! warning "Warning"
-    ID-based chunking needs the model to define a primary key, and that primary key must be selected. If you customize the selected columns, make sure the primary key is included. When using joins, the model primary key must remain available under its normal field name, and each primary key value must appear only once in the result set. Otherwise, rows may be skipped. These methods manage their own primary key ordering and cannot be used with `orderBy()`, `groupBy()`, `limit()`, `offset()` or `union()`. You should also avoid changing primary key values while processing chunks. Since these methods add their own `WHERE` condition to each chunk query, group any `orWhere()` conditions that should be evaluated together.
+    ID-based chunking needs the model to define a primary key, and that primary key must be selected. If you customize the selected columns, make sure the primary key is included. When using joins, the model primary key must remain available under its normal field name, and each primary key value must appear only once in the result set. Otherwise, rows may be skipped. These methods manage their own primary key ordering and cannot be used with `orderBy()`, `groupBy()`, `limit()`, `offset()` or `union()`. You should also avoid changing primary key values while processing chunks.
 
 ## Working with Query Builder
 

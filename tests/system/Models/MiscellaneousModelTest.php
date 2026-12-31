@@ -13,10 +13,12 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Models;
 
+use Closure;
 use CodeIgniter\Database\Exceptions\DataException;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\I18n\Time;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Models\EntityModel;
 use Tests\Support\Models\JobModel;
@@ -165,6 +167,120 @@ final class MiscellaneousModelTest extends LiveModelTestCase
         });
 
         $this->assertSame(0, $rowCount);
+    }
+
+    /**
+     * @param 'chunk'|'chunkRows'                   $method
+     * @param 'default'|'onlyDeleted'|'withDeleted' $scope
+     * @param list<int>                             $deleted
+     * @param list<int>                             $expected
+     */
+    #[DataProvider('provideOffsetChunksSoftDeleteScope')]
+    public function testOffsetChunksFollowSoftDeleteScope(string $method, string $scope, array $deleted, array $expected): void
+    {
+        $model = $this->createModel(UserModel::class);
+        $this->prepareSoftDeleteScope($model, $scope, $deleted);
+
+        $queryCount = 0;
+        $listener   = static function () use (&$queryCount): void {
+            $queryCount++;
+        };
+
+        Events::on('DBQuery', $listener);
+        $ids = $this->collectChunkedIds($model, $method);
+        Events::removeListener('DBQuery', $listener);
+
+        $this->assertSame($expected, $ids);
+        $this->assertSame(count($expected) + 1, $queryCount);
+    }
+
+    /**
+     * @param 'chunk'|'chunkRows'                   $method
+     * @param 'default'|'onlyDeleted'|'withDeleted' $scope
+     * @param list<int>                             $deleted
+     * @param list<int>                             $expected
+     */
+    #[DataProvider('provideOffsetChunksSoftDeleteScope')]
+    public function testOffsetChunksKeepScopeWhenCallbackQueriesModel(string $method, string $scope, array $deleted, array $expected): void
+    {
+        $model = $this->createModel(UserModel::class);
+        $this->prepareSoftDeleteScope($model, $scope, $deleted);
+
+        $ids = $this->collectChunkedIds($model, $method, static function (int $id) use ($model): void {
+            $model->find($id);
+        });
+
+        $this->assertSame($expected, $ids);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, list<int>, list<int>}>
+     */
+    public static function provideOffsetChunksSoftDeleteScope(): iterable
+    {
+        foreach (['chunk', 'chunkRows'] as $method) {
+            yield "{$method}: default scope" => [$method, 'default', [1, 3], [2, 4]];
+
+            yield "{$method}: with deleted" => [$method, 'withDeleted', [1, 3], [1, 2, 3, 4]];
+
+            yield "{$method}: only deleted" => [$method, 'onlyDeleted', [1, 3], [1, 3]];
+
+            yield "{$method}: default scope, all deleted" => [$method, 'default', [1, 2, 3, 4], []];
+
+            yield "{$method}: with deleted, all deleted" => [$method, 'withDeleted', [1, 2, 3, 4], [1, 2, 3, 4]];
+
+            yield "{$method}: only deleted, all deleted" => [$method, 'onlyDeleted', [1, 2, 3, 4], [1, 2, 3, 4]];
+
+            yield "{$method}: only deleted, none deleted" => [$method, 'onlyDeleted', [], []];
+        }
+    }
+
+    /**
+     * @param 'default'|'onlyDeleted'|'withDeleted' $scope
+     * @param list<int>                             $deleted
+     */
+    private function prepareSoftDeleteScope(UserModel $model, string $scope, array $deleted): void
+    {
+        if ($deleted !== []) {
+            $model->delete($deleted);
+        }
+
+        match ($scope) {
+            'default'     => null,
+            'onlyDeleted' => $model->onlyDeleted(),
+            'withDeleted' => $model->withDeleted(),
+        };
+    }
+
+    /**
+     * @param 'chunk'|'chunkRows'       $method
+     * @param (Closure(int): void)|null $onId
+     *
+     * @return list<int>
+     */
+    private function collectChunkedIds(UserModel $model, string $method, ?Closure $onId = null): array
+    {
+        $ids     = [];
+        $collect = static function (object $row) use ($model, $onId, &$ids): void {
+            $id    = (int) $model->getIdValue($row);
+            $ids[] = $id;
+
+            if ($onId instanceof Closure) {
+                $onId($id);
+            }
+        };
+
+        $model->orderBy('id');
+
+        if ($method === 'chunk') {
+            $model->chunk(1, $collect);
+        } else {
+            $model->chunkRows(1, static function (array $rows) use ($collect): void {
+                array_map($collect, $rows);
+            });
+        }
+
+        return $ids;
     }
 
     public function testCanCreateAndSaveEntityClasses(): void

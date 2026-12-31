@@ -26,6 +26,16 @@ Test mode retains bindings needed by the placeholders in its returned raw SQL. I
 
 `BaseBuilder::join()` and `BaseBuilder::compileJoinTable()` now accept `RawSql|string` for the table argument. If a custom Query Builder subclass overrides either method, change its `$table` parameter type from `string` to `RawSql|string`. The method body must also handle `RawSql` without escaping or prefixing it.
 
+### Soft Deletes in chunk()
+
+`Model::chunk()` now follows the model's [soft delete](../models/model.md#usesoftdeletes) setting, so soft-deleted rows are no longer passed to the callback by default. To include them, call `withDeleted()` before `chunk()`.
+
+`chunk()` adds the soft delete condition to your query. If you combine conditions with `orWhere()`, group them with `groupStart()` and `groupEnd()`, or soft-deleted rows can still reach the callback.
+
+`chunk()` pages through the results by offset. If the callback soft-deletes rows, those rows leave the results while `chunk()` is still paging through them, so later rows are silently skipped. Use [chunkById() or chunkRowsById()](../models/model.md#chunkbyid) for callbacks that modify or delete rows. These methods page by primary key, so the primary key must be selected, and they cannot be used with `orderBy()`, `groupBy()`, `limit()`, `offset()` or `union()`.
+
+`chunk()` also builds its query once, before the first chunk. A query run through the same model inside the callback, such as `find()`, no longer changes the conditions of later chunks.
+
 ### Custom Session Handler ID Validation
 
 `CodeIgniter\Session\Handlers\BaseHandler` no longer provides a default `validateId()` implementation. It still implements `SessionUpdateTimestampHandlerInterface`, which requires the method. Custom session handlers extending `BaseHandler` must provide an implementation with this signature, unless they inherit one from another handler:
