@@ -841,7 +841,7 @@ final class CodeIgniterTest extends CIUnitTestCase
      */
     #[DataProvider('providePageCacheWithCacheQueryString')]
     public function testPageCacheWithCacheQueryString(
-        $cacheQueryStringValue,
+        array|bool $cacheQueryStringValue,
         int $expectedPagesInCache,
         array $testingUrls,
     ): void {

@@ -28,6 +28,7 @@ use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\ExpectationFailedException;
+use stdClass;
 use Tests\Support\Validation\TestRules;
 use Throwable;
 
@@ -224,10 +225,10 @@ class ValidationTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $rules
+     * @param list<string>|stdClass|string|Validation $rules
      */
     #[DataProvider('provideSetRuleRulesFormat')]
-    public function testSetRuleRulesFormat(bool $expected, $rules): void
+    public function testSetRuleRulesFormat(bool $expected, array|stdClass|string|Validation $rules): void
     {
         if (! $expected) {
             $this->expectException(InvalidArgumentException::class);
@@ -491,10 +492,10 @@ class ValidationTest extends CIUnitTestCase
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/5368
      *
-     * @param mixed $value
+     * @param array<int|string, int|string>|bool|int|string|null $value
      */
     #[DataProvider('provideCanValidatetArrayData')]
-    public function testCanValidatetArrayData($value, bool $expected): void
+    public function testCanValidatetArrayData(array|bool|int|string|null $value, bool $expected): void
     {
         $data = [];
         $this->validation->setRules(['arr' => 'is_array']);
@@ -546,10 +547,10 @@ class ValidationTest extends CIUnitTestCase
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/5374
      *
-     * @param mixed $value
+     * @param bool|list<int>|null $value
      */
     #[DataProvider('provideIsIntWithInvalidTypeData')]
-    public function testIsIntWithInvalidTypeData($value, bool $expected): void
+    public function testIsIntWithInvalidTypeData(array|bool|null $value, bool $expected): void
     {
         $this->validation->setRules(['foo' => 'is_int']);
 

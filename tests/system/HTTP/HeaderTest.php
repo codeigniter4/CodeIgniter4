@@ -237,11 +237,8 @@ final class HeaderTest extends CIUnitTestCase
         $this->assertSame($expected, (string) $header);
     }
 
-    /**
-     * @param string $name
-     */
     #[DataProvider('provideInvalidHeaderNames')]
-    public function testInvalidHeaderNames($name): void
+    public function testInvalidHeaderNames(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -275,10 +272,10 @@ final class HeaderTest extends CIUnitTestCase
     }
 
     /**
-     * @param array<array-key, array<string, string>|string>|string|null $value
+     * @param array<array-key, array<string, string>|string>|string $value
      */
     #[DataProvider('provideInvalidHeaderValues')]
-    public function testInvalidHeaderValues($value): void
+    public function testInvalidHeaderValues(array|string $value): void
     {
         $this->expectException(InvalidArgumentException::class);
 

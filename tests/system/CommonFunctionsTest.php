@@ -734,12 +734,8 @@ final class CommonFunctionsTest extends CIUnitTestCase
         }
     }
 
-    /**
-     * @param mixed $input
-     * @param mixed $expected
-     */
     #[DataProvider('provideCleanPathActuallyCleaningThePaths')]
-    public function testCleanPathActuallyCleaningThePaths($input, $expected): void
+    public function testCleanPathActuallyCleaningThePaths(string $input, string $expected): void
     {
         $this->assertSame($expected, clean_path($input));
     }

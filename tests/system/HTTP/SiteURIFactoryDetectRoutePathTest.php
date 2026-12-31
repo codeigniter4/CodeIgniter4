@@ -488,12 +488,8 @@ final class SiteURIFactoryDetectRoutePathTest extends CIUnitTestCase
         $this->assertSame($expected, $factory->detectRoutePath('PATH_INFO'));
     }
 
-    /**
-     * @param string $path
-     * @param string $detectPath
-     */
     #[DataProvider('provideExtensionPHP')]
-    public function testExtensionPHP($path, $detectPath): void
+    public function testExtensionPHP(string $path, string $detectPath): void
     {
         $config          = new App();
         $config->baseURL = 'http://example.com/';

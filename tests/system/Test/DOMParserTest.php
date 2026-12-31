@@ -91,11 +91,8 @@ final class DOMParserTest extends CIUnitTestCase
         $this->assertSame(['href' => 'http://example.com'], $selector['attr']);
     }
 
-    /**
-     * @param string $text
-     */
     #[DataProvider('provideText')]
-    public function testSeeText($text): void
+    public function testSeeText(string $text): void
     {
         $dom = new DOMParser();
 
@@ -138,11 +135,8 @@ final class DOMParserTest extends CIUnitTestCase
         $this->assertFalse($dom->see('Hello Worlds'));
     }
 
-    /**
-     * @param string $text
-     */
     #[DataProvider('provideText')]
-    public function testSeeElement($text): void
+    public function testSeeElement(string $text): void
     {
         $dom = new DOMParser();
 

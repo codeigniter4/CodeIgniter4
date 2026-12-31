@@ -76,23 +76,17 @@ final class SiteUrlTest extends CIUnitTestCase
      * Takes a multitude of various config input and verifies
      * that base_url() and site_url() return the expected result.
      *
-     * @param string      $baseURL
-     * @param string      $indexPage
-     * @param string|null $scheme
-     * @param bool        $secure
-     * @param string      $path
-     * @param string      $expectedSiteUrl
-     * @param string      $expectedBaseUrl
+     * @param list<string>|string $path
      */
     #[DataProvider('provideUrls')]
     public function testUrls(
-        $baseURL,
-        $indexPage,
-        $scheme,
-        $secure,
-        $path,
-        $expectedSiteUrl,
-        $expectedBaseUrl,
+        string $baseURL,
+        string $indexPage,
+        ?string $scheme,
+        bool $secure,
+        array|string $path,
+        string $expectedSiteUrl,
+        string $expectedBaseUrl,
     ): void {
         // Set the config
         $this->config->baseURL                   = $baseURL;
