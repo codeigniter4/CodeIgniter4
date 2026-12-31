@@ -2508,8 +2508,9 @@ class BaseBuilder
 
         $this->setAlias($alias);
 
-        // this allows to set just one row at a time
-        if (is_object($set) || (! is_array(current($set)) && (! is_object(current($set)) || current($set) instanceof BinaryValue))) {
+        // A BinaryValue in the first field belongs to a single row.
+        $first = is_array($set) ? current($set) : null;
+        if ($first instanceof BinaryValue || (! is_array($first) && ! is_object($first))) {
             $set = [$set];
         }
 

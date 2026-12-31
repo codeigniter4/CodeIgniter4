@@ -347,7 +347,7 @@ class Rules
         }
 
         if ($str instanceof BinaryValue) {
-            return $str->getValue() !== '';
+            return ! $str->isEmpty();
         }
 
         if (is_object($str)) {
@@ -507,7 +507,7 @@ class Rules
     private function isBlank(mixed $value): bool
     {
         if ($value instanceof BinaryValue) {
-            return $value->getValue() === '';
+            return $value->isEmpty();
         }
 
         return in_array($value, [null, false, 0, 0.0, '', '0', []], true);

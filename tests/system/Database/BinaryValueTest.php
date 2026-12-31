@@ -45,6 +45,14 @@ final class BinaryValueTest extends CIUnitTestCase
         $this->assertSame($binary, $binaryValue->getValue());
     }
 
+    public function testIsEmptyOnlyWhenThereAreNoBytes(): void
+    {
+        $this->assertTrue((new BinaryValue(''))->isEmpty());
+        $this->assertFalse((new BinaryValue('0'))->isEmpty());
+        $this->assertFalse((new BinaryValue("\0"))->isEmpty());
+        $this->assertFalse((new BinaryValue(' '))->isEmpty());
+    }
+
     public function testJsonEncodesEvenValidTextAsBase64(): void
     {
         $this->assertSame('"aGVsbG8="', json_encode(new BinaryValue('hello')));

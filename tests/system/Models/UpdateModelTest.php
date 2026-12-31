@@ -706,6 +706,7 @@ final class UpdateModelTest extends LiveModelTestCase
         $this->assertInstanceOf(Entity::class, $row);
         $row->value = 'changed';
         $this->assertFalse($row->hasChanged('id'));
+        $this->assertArrayNotHasKey('id', $row->toRawArray(true));
         $this->assertSame(1, $model->updateBatch([$row], 'id'));
         $this->assertSame('changed', $model->asArray()->find($bytes)['value']);
         $this->assertCount(4, $model->ids);

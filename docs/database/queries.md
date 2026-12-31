@@ -151,6 +151,8 @@ $sql    = "SELECT id FROM table WHERE column LIKE '%" . $db->escapeLikeString($s
 
 Since v4.8.0, use `CodeIgniter\Database\BinaryValue` to explicitly mark a string as binary data. The string can contain any bytes, including NUL, or no bytes at all. Binary data does not have to contain NUL or invalid UTF-8. Ordinary strings keep their existing behavior.
 
+`BinaryValue::isEmpty()` returns `true` only when the value contains no bytes. Both `'0'` and `"\0"` contain one byte.
+
 ```php
 <?php
 

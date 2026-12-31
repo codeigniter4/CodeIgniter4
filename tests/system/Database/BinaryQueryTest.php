@@ -96,6 +96,22 @@ final class BinaryQueryTest extends CIUnitTestCase
         $db->close();
     }
 
+    public function testSetDataAcceptsSingleAndBatchedRowsWithBinaryFirstField(): void
+    {
+        $db  = new Connection(['database' => ':memory:']);
+        $row = ['payload' => new BinaryValue("a\0b"), 'id' => 1];
+
+        try {
+            foreach ([$row, (object) $row, [$row], [(object) $row]] as $set) {
+                $batch = $db->table('documents')->testMode()->setData($set)->insertBatch();
+                $this->assertIsArray($batch);
+                $this->assertStringContainsString("X'610062'", $batch[0]);
+            }
+        } finally {
+            $db->close();
+        }
+    }
+
     public function testBuilderEmbedsBinaryLiteralsOutsideBindings(): void
     {
         $db     = new Connection(['database' => ':memory:']);

@@ -30,6 +30,11 @@ final readonly class BinaryValue implements JsonSerializable
         return $this->binary;
     }
 
+    public function isEmpty(): bool
+    {
+        return $this->binary === '';
+    }
+
     #[Override]
     public function jsonSerialize(): string
     {

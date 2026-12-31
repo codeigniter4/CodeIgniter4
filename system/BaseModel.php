@@ -882,7 +882,7 @@ abstract class BaseModel
         }
 
         if ($id instanceof BinaryValue) {
-            if ($id->getValue() === '') {
+            if ($id->isEmpty()) {
                 throw new InvalidArgumentException('Invalid primary key: binary keys cannot be empty.');
             }
 
@@ -1199,7 +1199,7 @@ abstract class BaseModel
                 // index into $row. Otherwise read it from the transformed row.
                 if ($updateIndex !== null) {
                     if ($index !== null && isset($this->converter?->getBinaryFields()[$index])) {
-                        $updateIndex = $row[$index] ?? $this->converter->toDataSource([$index => $updateIndex])[$index];
+                        $updateIndex = $row[$index] ?? $this->converter->castBinaryFields([$index => $updateIndex])[$index];
                     }
 
                     $row[$index] = $updateIndex;

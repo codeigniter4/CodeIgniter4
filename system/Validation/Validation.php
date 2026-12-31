@@ -498,7 +498,7 @@ class Validation implements ValidationInterface
         }
 
         if ($value instanceof BinaryValue) {
-            return $value->getValue() === '';
+            return $value->isEmpty();
         }
 
         return trim((string) $value) === '';
