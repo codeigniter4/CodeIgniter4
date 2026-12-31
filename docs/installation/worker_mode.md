@@ -117,6 +117,9 @@ This removes the **Caddyfile** and **public/frankenphp-worker.php** files.
 
 ```php
 $app = Boot::bootWorker($paths);
+// Under the CLI SAPI (RoadRunner, Swoole), bootWorker() sets the context to
+// 'php-cli', so set it to 'web' to build an IncomingRequest.
+$app->setContext('web');
 $workerConfig = config('WorkerMode');
 
 // For each request, once the server has filled the superglobals:
@@ -128,6 +131,8 @@ $app->cleanupAfterWorkerRequest($workerConfig);
 ```
 
 `prepareForWorkerRequest()` reconnects the database and cache, reads the request from `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE`, `$_FILES`, and `$_REQUEST`, and resets the request-specific state. `cleanupAfterWorkerRequest()` closes the session, rolls back unfinished transactions, and resets Factories, non-persistent services, the event listeners in `$resetEventListeners`, and the Debug Toolbar.
+
+`Boot::bootWorker()` determines the application context with `is_cli()`. Under the CLI SAPI, used by servers such as RoadRunner and Swoole, that gives `php-cli` even when the superglobals hold an HTTP request, and `CodeIgniter::getRequestObject()` then creates a `CLIRequest`. Call `$app->setContext('web')` once after `Boot::bootWorker()`, as in the example. The two methods only cover CodeIgniter's own state: the worker runtime remains responsible for filling the superglobals from its HTTP request and for sending CodeIgniter's response back through the server.
 
 ## Performance Benchmarks
 
