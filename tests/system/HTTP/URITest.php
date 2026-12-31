@@ -585,6 +585,160 @@ final class URITest extends CIUnitTestCase
         $this->assertSame('foo=foo&foo.bar=value.foo.bar', $uri->getQuery());
     }
 
+    /**
+     * @param array<int|string, mixed> $expectedQuery
+     */
+    #[DataProvider('provideSetQueryWithUseRawQueryStringParsesEdgeCases')]
+    public function testSetQueryWithUseRawQueryStringParsesEdgeCases(
+        string $query,
+        string $expectedQueryString,
+        array $expectedQuery,
+    ): void {
+        $uri = (new URI('http://example.com/path'))->useRawQueryString()->setQuery($query);
+
+        $this->assertSame($expectedQueryString, $uri->getQuery());
+        $this->assertSame($expectedQuery, $this->getPrivateProperty($uri, 'query'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, array<int|string, mixed>}>
+     */
+    public static function provideSetQueryWithUseRawQueryStringParsesEdgeCases(): iterable
+    {
+        return [
+            'empty value and regular pair' => [
+                '?foo=&bar=1',
+                'foo=&bar=1',
+                ['foo' => '', 'bar' => '1'],
+            ],
+            'bare key' => [
+                '?debug',
+                'debug=',
+                ['debug' => ''],
+            ],
+            'trailing equals' => [
+                '?ab=',
+                'ab=',
+                ['ab' => ''],
+            ],
+            'empty key ignored' => [
+                '=bar',
+                '',
+                [],
+            ],
+            'equals inside value' => [
+                '?foo=a=b',
+                'foo=a%3Db',
+                ['foo' => 'a=b'],
+            ],
+            'encoded ampersand and equals inside value' => [
+                'foo=a%26ab=1',
+                'foo=a%26ab%3D1',
+                ['foo' => 'a&ab=1'],
+            ],
+            'encoded equals in key' => [
+                'a%3Db=c',
+                'a%3Db=c',
+                ['a=b' => 'c'],
+            ],
+            'encoded plus in key and value' => [
+                'a%2Bb=c%2Bd',
+                'a%2Bb=c%2Bd',
+                ['a+b' => 'c+d'],
+            ],
+            'double-encoded space in key and value' => [
+                'a%2520b=c%2520d',
+                'a%2520b=c%2520d',
+                ['a%20b' => 'c%20d'],
+            ],
+            'encoded list brackets' => [
+                'foo%5B%5D=a&foo%5B%5D=b',
+                'foo%5B0%5D=a&foo%5B1%5D=b',
+                ['foo' => ['a', 'b']],
+            ],
+            'encoded associative brackets' => [
+                'foo%5Bbar%5D=baz',
+                'foo%5Bbar%5D=baz',
+                ['foo' => ['bar' => 'baz']],
+            ],
+            'nested brackets' => [
+                'foo[bar][baz]=1',
+                'foo%5Bbar%5D%5Bbaz%5D=1',
+                ['foo' => ['bar' => ['baz' => '1']]],
+            ],
+            'extra closing bracket' => [
+                'foo[bar]]=1',
+                'foo%5Bbar%5D=1',
+                ['foo' => ['bar' => '1']],
+            ],
+            'double opening bracket' => [
+                'foo[[a]]=1',
+                'foo%5B%5Ba%5D=1',
+                ['foo' => ['[a' => '1']],
+            ],
+            'trailing text after closing bracket' => [
+                'foo[bar]baz=1',
+                'foo%5Bbar%5D=1',
+                ['foo' => ['bar' => '1']],
+            ],
+            'unclosed bracket' => [
+                'foo[bar=baz',
+                'foo%5Bbar=baz',
+                ['foo[bar' => 'baz'],
+            ],
+            'encoded ampersand inside brackets' => [
+                'foo[a%26b]=1',
+                'foo%5Ba%26b%5D=1',
+                ['foo' => ['a&b' => '1']],
+            ],
+            'encoded plus inside brackets' => [
+                'foo[a%2Bb]=1',
+                'foo%5Ba%2Bb%5D=1',
+                ['foo' => ['a+b' => '1']],
+            ],
+            'duplicate scalar key overwrites' => [
+                'foo=1&foo=2',
+                'foo=2',
+                ['foo' => '2'],
+            ],
+            'numeric key preserved as int' => [
+                '123=abc',
+                '123=abc',
+                [123 => 'abc'],
+            ],
+        ];
+    }
+
+    public function testSetQueryWithUseRawQueryStringRoundTrip(): void
+    {
+        $cases = [
+            [
+                'foo%5B%5D=a&foo%5B%5D=b&a%2Bb=c%2Bd&debug',
+                'foo%5B0%5D=a&foo%5B1%5D=b&a%2Bb=c%2Bd&debug=',
+                ['foo' => ['a', 'b'], 'a+b' => 'c+d', 'debug' => ''],
+            ],
+            [
+                'foo.bar%5B%5D=1&foo.bar%5B%5D=2',
+                'foo.bar%5B0%5D=1&foo.bar%5B1%5D=2',
+                ['foo.bar' => ['1', '2']],
+            ],
+        ];
+
+        foreach ($cases as [$rawQuery, $expectedQueryString, $expectedQuery]) {
+            $firstUri     = (new URI('http://example.com/path'))->useRawQueryString()->setQuery($rawQuery);
+            $encodedQuery = $firstUri->getQuery();
+            $parsedQuery  = $this->getPrivateProperty($firstUri, 'query');
+
+            $this->assertSame($expectedQueryString, $encodedQuery);
+            $this->assertSame($expectedQuery, $parsedQuery);
+
+            $secondUri = (new URI('http://example.com/path'))->useRawQueryString()->setQuery($encodedQuery);
+
+            $this->assertSame($encodedQuery, $secondUri->getQuery());
+            $this->assertSame($parsedQuery, $this->getPrivateProperty($secondUri, 'query'));
+        }
+    }
+
     public function testSetQueryArraySetsValue(): void
     {
         $url = 'http://example.com/path';
