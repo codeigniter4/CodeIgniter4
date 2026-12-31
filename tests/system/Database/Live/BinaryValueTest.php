@@ -136,12 +136,15 @@ final class BinaryValueTest extends CIUnitTestCase
     {
         $this->useExplicitIds(90004, 90007);
         $this->assertTrue($this->db->table('type_test')->insert(['id' => 90004, 'type_blob' => new BinaryValue('sentinel')]));
-        $queries = [];
-        Events::on('DBQuery', static function (Query $query) use (&$queries): void {
+        $queries  = [];
+        $listener = static function (Query $query) use (&$queries): void {
             $queries[] = $query->getQuery();
-        });
+        };
+
         $statement = $this->db->prepare(static fn ($db) => $db->table('type_test')->insert(['id' => 0, 'type_blob' => '']));
         $debug     = $this->getPrivateProperty($this->db, 'DBDebug');
+
+        Events::on('DBQuery', $listener);
 
         try {
             $this->disableDBDebug();
@@ -156,6 +159,7 @@ final class BinaryValueTest extends CIUnitTestCase
                 $this->assertStringNotContainsString("\0", $sql);
             }
         } finally {
+            Events::removeListener('DBQuery', $listener);
             $this->setPrivateProperty($this->db, 'DBDebug', $debug);
             $statement->close();
         }
