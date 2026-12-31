@@ -209,8 +209,8 @@ class CodeIgniter
 
     /**
      * Prepares the framework for the request a worker is about to handle:
-     * reconnects the database and the cache, resets the request state and
-     * reads the request from PHP's superglobals.
+     * reconnects the database and the cache, reads the request from PHP's
+     * superglobals and resets the request state.
      *
      * Worker runtimes call it before run() for each request.
      */
@@ -219,8 +219,9 @@ class CodeIgniter
         DatabaseConfig::reconnectForWorkerMode();
         Services::reconnectCacheForWorkerMode();
 
-        $this->resetForWorkerMode();
-
+        // Refresh the superglobals first: the reset can load Config\App (the
+        // Kint reset does in debug mode), and its Registrars may read
+        // service('superglobals').
         service('superglobals')
             ->setServerArray($_SERVER)
             ->setGetArray($_GET)
@@ -228,6 +229,8 @@ class CodeIgniter
             ->setCookieArray($_COOKIE)
             ->setFilesArray($_FILES)
             ->setRequestArray($_REQUEST);
+
+        $this->resetForWorkerMode();
     }
 
     /**

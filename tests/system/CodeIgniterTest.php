@@ -1483,6 +1483,30 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertSame('me.png', $superglobals->getFilesArray()['avatar']['name']);
     }
 
+    public function testPrepareForWorkerRequestRefreshesTheSuperglobalsBeforeTheReset(): void
+    {
+        $this->resetServices();
+
+        service('superglobals')->setGetArray(['page' => '1']);
+        $_GET = ['page' => '2']; // @phpstan-ignore codeigniter.superglobalsGlobalAssign (a worker server fills the live superglobals for each request)
+
+        $codeigniter = new class (new App()) extends MockCodeIgniter {
+            public ?string $pageSeenByReset = null;
+
+            #[Override]
+            public function initialize(): void
+            {
+                $this->pageSeenByReset = service('superglobals')->get('page');
+
+                parent::initialize();
+            }
+        };
+
+        $codeigniter->prepareForWorkerRequest();
+
+        $this->assertSame('2', $codeigniter->pageSeenByReset);
+    }
+
     public function testCleanupAfterWorkerRequestResetsServicesFactoriesAndEvents(): void
     {
         $this->resetServices();

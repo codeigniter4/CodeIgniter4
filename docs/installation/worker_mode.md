@@ -127,7 +127,7 @@ $app->run();
 $app->cleanupAfterWorkerRequest($workerConfig);
 ```
 
-`prepareForWorkerRequest()` reconnects the database and cache, resets the request-specific state, and reads the request from `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE`, `$_FILES`, and `$_REQUEST`. `cleanupAfterWorkerRequest()` closes the session, rolls back unfinished transactions, and resets Factories, non-persistent services, the event listeners in `$resetEventListeners`, and the Debug Toolbar.
+`prepareForWorkerRequest()` reconnects the database and cache, reads the request from `$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE`, `$_FILES`, and `$_REQUEST`, and resets the request-specific state. `cleanupAfterWorkerRequest()` closes the session, rolls back unfinished transactions, and resets Factories, non-persistent services, the event listeners in `$resetEventListeners`, and the Debug Toolbar.
 
 ## Performance Benchmarks
 
