@@ -1745,7 +1745,13 @@ abstract class BaseConnection implements ConnectionInterface
             return false;
         }
 
-        $tableExists = $this->query($sql)->getResultArray() !== [];
+        $query = $this->query($sql);
+
+        if ($query === false) {
+            return false;
+        }
+
+        $tableExists = $query->getResultArray() !== [];
 
         // if cache has been built already
         if (($this->dataCache['table_names'] ?? []) !== []) {
