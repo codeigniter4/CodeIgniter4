@@ -198,6 +198,122 @@ final class GDHandlerTest extends CIUnitTestCase
         $this->assertSame(100, $this->handler->getHeight());
     }
 
+    public function testCropMaintainRatioCalculatesHeight(): void
+    {
+        $this->handler->withFile($this->path);
+        $this->handler->crop(100, null, 0, 0, true); // 100x130 result
+        $this->assertSame(100, $this->handler->getWidth());
+        $this->assertSame(130, $this->handler->getHeight());
+    }
+
+    public function testCropMissingHeightWithMaintainRatioAndOffset(): void
+    {
+        $this->handler->withFile($this->path);
+        $this->handler->crop(50, null, 0, 150, true); // 50x65 result
+        $this->assertSame(50, $this->handler->getWidth());
+        $this->assertSame(65, $this->handler->getHeight());
+    }
+
+    public function testCropMissingWidthWithMaintainRatioAndOffset(): void
+    {
+        $this->handler->withFile($this->path);
+        $this->handler->crop(null, 50, 120, 0, true); // 39x50 result
+        $this->assertSame(39, $this->handler->getWidth());
+        $this->assertSame(50, $this->handler->getHeight());
+    }
+
+    public function testCropMissingHeightWithoutMaintainRatioThrowsImageException(): void
+    {
+        $this->handler->withFile($this->path);
+
+        $this->expectException(ImageException::class);
+        $this->expectExceptionMessage(lang('Images.cropDimensionsRequired'));
+
+        $this->handler->crop(100);
+    }
+
+    public function testCropMissingWidthWithoutMaintainRatioThrowsImageException(): void
+    {
+        $this->handler->withFile($this->path);
+
+        $this->expectException(ImageException::class);
+        $this->expectExceptionMessage(lang('Images.cropDimensionsRequired'));
+
+        $this->handler->crop(null, 100);
+    }
+
+    public function testCropMissingBothDimensionsThrowsImageException(): void
+    {
+        $this->handler->withFile($this->path);
+
+        $this->expectException(ImageException::class);
+        $this->expectExceptionMessage(lang('Images.cropDimensionsRequired'));
+
+        $this->handler->crop();
+    }
+
+    public function testCropMissingBothDimensionsWithMaintainRatioThrowsImageException(): void
+    {
+        $this->handler->withFile($this->path);
+
+        $this->expectException(ImageException::class);
+        $this->expectExceptionMessage(lang('Images.cropDimensionsRequired'));
+
+        $this->handler->crop(null, null, 0, 0, true);
+    }
+
+    public function testCropWithoutWithFileThrowsMissingImageException(): void
+    {
+        $this->expectException(ImageException::class);
+        $this->expectExceptionMessage(lang('Images.sourceImageRequired'));
+
+        $this->handler->crop(100);
+    }
+
+    public function testCropExceptionDoesNotLeakOffsetsToSubsequentCrop(): void
+    {
+        $this->handler->withFile($this->path);
+
+        try {
+            $this->handler->crop(100, null, 25, 25);
+            $this->fail('Expected ImageException was not thrown.');
+        } catch (ImageException $e) {
+            $this->assertSame(lang('Images.cropDimensionsRequired'), $e->getMessage());
+        }
+
+        $this->assertSame(155, $this->handler->getWidth());
+        $this->assertSame(200, $this->handler->getHeight());
+        $this->assertSame('auto', $this->getPrivateProperty($this->handler, 'masterDim'));
+        $this->assertSame(0, $this->getPrivateProperty($this->handler, 'xAxis'));
+        $this->assertSame(0, $this->getPrivateProperty($this->handler, 'yAxis'));
+
+        $this->handler->crop(50, 50);
+        $this->assertSame(50, $this->handler->getWidth());
+        $this->assertSame(50, $this->handler->getHeight());
+    }
+
+    public function testCropExceptionWithMaintainRatioRestoresHandlerState(): void
+    {
+        $this->handler->withFile($this->path);
+
+        try {
+            $this->handler->crop(null, null, 25, 25, true, 'height');
+            $this->fail('Expected ImageException was not thrown.');
+        } catch (ImageException $e) {
+            $this->assertSame(lang('Images.cropDimensionsRequired'), $e->getMessage());
+        }
+
+        $this->assertSame(155, $this->handler->getWidth());
+        $this->assertSame(200, $this->handler->getHeight());
+        $this->assertSame('auto', $this->getPrivateProperty($this->handler, 'masterDim'));
+        $this->assertSame(0, $this->getPrivateProperty($this->handler, 'xAxis'));
+        $this->assertSame(0, $this->getPrivateProperty($this->handler, 'yAxis'));
+
+        $this->handler->crop(50, 50);
+        $this->assertSame(50, $this->handler->getWidth());
+        $this->assertSame(50, $this->handler->getHeight());
+    }
+
     public function testRotate(): void
     {
         $this->handler->withFile($this->path); // 155x200
