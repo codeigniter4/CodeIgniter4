@@ -102,8 +102,22 @@ if (! function_exists('img')) {
         if (! is_array($src)) {
             $src = ['src' => $src];
         }
-        $src['src'] ??= $attributes['src'] ?? '';
-        $src['alt'] ??= $attributes['alt'] ?? '';
+
+        $fallback = $attributes instanceof ArrayAccess ? $attributes : null;
+
+        if (is_object($attributes)) {
+            // An (array) cast prefixes private and protected property names with a null byte.
+            $attributes = array_filter(
+                (array) $attributes,
+                static fn (int|string $key): bool => ! str_starts_with((string) $key, "\0"),
+                ARRAY_FILTER_USE_KEY,
+            );
+        }
+
+        $fallback ??= $attributes;
+
+        $src['src'] ??= $fallback['src'] ?? '';
+        $src['alt'] ??= $fallback['alt'] ?? '';
 
         $img = '<img';
 
