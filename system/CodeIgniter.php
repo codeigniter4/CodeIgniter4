@@ -193,6 +193,7 @@ class CodeIgniter
      */
     public function resetForWorkerMode(): void
     {
+        $this->config        = config(App::class);
         $this->request       = null;
         $this->response      = null;
         $this->router        = null;

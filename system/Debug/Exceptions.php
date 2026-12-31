@@ -195,6 +195,7 @@ class Exceptions
      */
     public function resetForWorkerMode(): void
     {
+        $this->config                            = config(ExceptionsConfig::class);
         $this->exceptionCaughtByExceptionHandler = null;
         $this->request                           = null;
         $this->response                          = null;
