@@ -128,6 +128,17 @@ return Architecture::define()
         'Validation' => ['Database', 'HTTP', 'Helpers', 'I18n', 'Input'],
         'View'       => ['Cache'],
     ])
+    ->forbidCircularDependencies(except: [
+        'Cookie'     => ['HTTP', 'Session'],
+        'DataCaster' => ['Entity'],
+        'Database'   => ['Entity', 'Events', 'HTTP', 'I18n', 'Router', 'Session'],
+        'Events'     => ['HTTP', 'Router', 'Session'],
+        'Files'      => ['HTTP', 'Helpers'],
+        'HTTP'       => ['Helpers', 'I18n', 'Router', 'Security', 'Session', 'Validation'],
+        'Helpers'    => ['Router', 'Validation'],
+        'I18n'       => ['Router', 'Session'],
+        'Router'     => ['Session', 'Validation'],
+    ])
     ->skipPathsForRuleset(['*test*'])
     // Skip violations for class-specific dependencies.
     ->skipClassViolation(ResponseCache::class, [
