@@ -332,6 +332,17 @@ final class FormHelperTest extends CIUnitTestCase
         $this->assertSame($expected, form_hidden('name', $data));
     }
 
+    public function testFormHiddenNullValue(): void
+    {
+        $expected = <<<'EOH'
+
+            <input type="hidden" name="foo" value="">
+
+            EOH;
+        $this->assertSame($expected, form_hidden('foo', null));
+        $this->assertSame($expected, form_hidden(['foo' => null]));
+    }
+
     public function testFormInput(): void
     {
         $expected = <<<EOH
