@@ -25,13 +25,10 @@ if (! function_exists('site_url')) {
     /**
      * Returns a site URL as defined by the App config.
      *
-     * @param list<string>|string $relativePath URI string or array of URI segments.
-     * @param string|null         $scheme       URI scheme. E.g., http, ftp. If empty
-     *                                          string '' is set, a protocol-relative
-     *                                          link is returned.
-     * @param App|null            $config       Alternate configuration to use.
+     * @param list<string>|string $relativePath
+     * @param string|null         $scheme       '' returns a protocol-relative link
      */
-    function site_url($relativePath = '', ?string $scheme = null, ?App $config = null): string
+    function site_url(array|string $relativePath = '', ?string $scheme = null, ?App $config = null): string
     {
         $currentURI = service('request')->getUri();
 
@@ -46,12 +43,10 @@ if (! function_exists('base_url')) {
      * Returns the base URL as defined by the App config.
      * Base URLs are trimmed site URLs without the index page.
      *
-     * @param list<string>|string $relativePath URI string or array of URI segments.
-     * @param string|null         $scheme       URI scheme. E.g., http, ftp. If empty
-     *                                          string '' is set, a protocol-relative
-     *                                          link is returned.
+     * @param list<string>|string $relativePath
+     * @param string|null         $scheme       '' returns a protocol-relative link
      */
-    function base_url($relativePath = '', ?string $scheme = null): string
+    function base_url(array|string $relativePath = '', ?string $scheme = null): string
     {
         $currentURI = service('request')->getUri();
 
@@ -64,9 +59,6 @@ if (! function_exists('base_url')) {
 if (! function_exists('current_url')) {
     /**
      * Returns the current full URL based on the Config\App settings and IncomingRequest.
-     *
-     * @param bool                 $returnObject True to return an object instead of a string
-     * @param IncomingRequest|null $request      A request to use when retrieving the path
      *
      * @return ($returnObject is true ? URI : string) When returning string, the query and fragment parts are removed.
      *                                                When returning URI, the query and fragment parts are preserved.
@@ -128,8 +120,6 @@ if (! function_exists('index_page')) {
      * Index page
      *
      * Returns the "index_page" from your config file
-     *
-     * @param App|null $altConfig Alternate configuration to use
      */
     function index_page(?App $altConfig = null): string
     {
@@ -146,12 +136,10 @@ if (! function_exists('anchor')) {
      *
      * Creates an anchor based on the local URL.
      *
-     * @param list<string>|string                      $uri        URI string or array of URI segments
-     * @param string                                   $title      The link title
-     * @param array<string, scalar|null>|object|string $attributes Any attributes
-     * @param App|null                                 $altConfig  Alternate configuration to use
+     * @param list<string>|string                      $uri
+     * @param array<string, scalar|null>|object|string $attributes
      */
-    function anchor($uri = '', string $title = '', $attributes = '', ?App $altConfig = null): string
+    function anchor(array|string $uri = '', string $title = '', $attributes = '', ?App $altConfig = null): string
     {
         // use alternate config if provided, else default one
         $config = $altConfig ?? config(App::class);
@@ -178,12 +166,9 @@ if (! function_exists('anchor_popup')) {
      * Creates an anchor based on the local URL. The link
      * opens a new window based on the attributes specified.
      *
-     * @param string                                         $uri        the URL
-     * @param string                                         $title      the link title
-     * @param array<string, scalar|null>|false|object|string $attributes any attributes
-     * @param App|null                                       $altConfig  Alternate configuration to use
+     * @param array<string, scalar|null>|false|object|string $attributes
      */
-    function anchor_popup($uri = '', string $title = '', $attributes = false, ?App $altConfig = null): string
+    function anchor_popup(string $uri = '', string $title = '', $attributes = false, ?App $altConfig = null): string
     {
         $config = $altConfig ?? config(App::class);
 
@@ -239,9 +224,7 @@ if (! function_exists('mailto')) {
     /**
      * Mailto Link
      *
-     * @param string                                   $email      the email address
-     * @param string                                   $title      the link title
-     * @param array<string, scalar|null>|object|string $attributes any attributes
+     * @param array<string, scalar|null>|object|string $attributes
      */
     function mailto(string $email, string $title = '', $attributes = ''): string
     {
@@ -259,11 +242,9 @@ if (! function_exists('safe_mailto')) {
      *
      * Create a spam-protected mailto link written in Javascript
      *
-     * @param string                                   $email      the email address
-     * @param string                                   $title      the link title
-     * @param array<string, scalar|null>|object|string $attributes any attributes
+     * @param array<string, scalar|null>|object|string $attributes
      */
-    function safe_mailto(string $email, string $title = '', $attributes = ''): string
+    function safe_mailto(string $email, string $title = '', array|object|string $attributes = ''): string
     {
         $count = 0;
         if (trim($title) === '') {
@@ -359,9 +340,7 @@ if (! function_exists('auto_link')) {
      * URLs or emails that end in a period. We'll strip these
      * off and add them after the link.
      *
-     * @param string $str   the string
-     * @param string $type  the type: email, url, or both
-     * @param bool   $popup whether to create pop-up links
+     * @param string $type One of email, url, or both
      */
     function auto_link(string $str, string $type = 'both', bool $popup = false): string
     {
@@ -425,8 +404,8 @@ if (! function_exists('prep_url')) {
      * Formerly used URI, but that does not play nicely with URIs missing
      * the scheme.
      *
-     * @param string $str    the URL
-     * @param bool   $secure set true if you want to force https://
+     * @param string $str    A URL
+     * @param bool   $secure Whether to force https://
      */
     function prep_url(string $str = '', bool $secure = false): string
     {
@@ -454,10 +433,6 @@ if (! function_exists('url_title')) {
      * Takes a "title" string as input and creates a
      * human-friendly URL string with a "separator" string
      * as the word separator.
-     *
-     * @param string $str       Input string
-     * @param string $separator Word separator (usually '-' or '_')
-     * @param bool   $lowercase Whether to transform the output string to lowercase
      */
     function url_title(string $str, string $separator = '-', bool $lowercase = false): string
     {
@@ -491,10 +466,6 @@ if (! function_exists('mb_url_title')) {
      * Takes a "title" string as input and creates a
      * human-friendly URL string with a "separator" string
      * as the word separator.
-     *
-     * @param string $str       Input string
-     * @param string $separator Word separator (usually '-' or '_')
-     * @param bool   $lowercase Whether to transform the output string to lowercase
      */
     function mb_url_title(string $str, string $separator = '-', bool $lowercase = false): string
     {
@@ -512,9 +483,8 @@ if (! function_exists('url_to')) {
      * NOTE: This requires the controller/method to
      * have a route defined in the routes Config file.
      *
-     * @param string     $controller Route name or Controller::method
-     * @param int|string ...$args    One or more parameters to be passed to the route.
-     *                               The last parameter allows you to set the locale.
+     * @param string          $controller Route name or Controller::method
+     * @param int|string|null ...$args    Route parameters, optionally followed by the locale, which may be null
      *
      * @throws RouterException
      */
@@ -557,7 +527,7 @@ if (! function_exists('parse_subdomain')) {
     /**
      * Parses the subdomain from the current host name.
      *
-     * @param string|null $host The hostname to parse. If null, uses the current request's host.
+     * @param string|null $host Null uses the current request's host
      *
      * @return string The subdomain, or an empty string if none exists.
      */

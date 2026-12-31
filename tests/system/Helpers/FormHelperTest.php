@@ -1316,4 +1316,9 @@ final class FormHelperTest extends CIUnitTestCase
         $expected = 'ok="1"';
         $this->assertSame($expected, parse_form_attributes(['ok' => 1], []));
     }
+
+    public function testFormDropdownAcceptsMissingOldInputAsSelected(): void
+    {
+        $this->assertStringNotContainsString('selected', form_dropdown('size', ['S' => 'Small'], old('size')));
+    }
 }

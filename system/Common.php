@@ -100,7 +100,7 @@ if (! function_exists('cache')) {
      *
      * @return ($key is null ? CacheInterface : mixed)
      */
-    function cache(?string $key = null)
+    function cache(?string $key = null): mixed
     {
         $cache = service('cache');
 
@@ -148,10 +148,8 @@ if (! function_exists('command')) {
      * be used on the command line itself:
      *
      *  > command('migrate:create SomeMigration');
-     *
-     * @return false|string
      */
-    function command(string $command)
+    function command(string $command): false|string
     {
         $regexString = '([^\s]+?)(?:\s|(?<!\\\\)"|(?<!\\\\)\'|$)';
         $regexQuoted = '(?:"([^"\\\\]*(?:\\\\.[^"\\\\]*)*)"|\'([^\'\\\\]*(?:\\\\.[^\'\\\\]*)*)\')';
@@ -244,7 +242,7 @@ if (! function_exists('config')) {
      *
      * @return ($name is class-string<ConfigTemplate> ? ConfigTemplate : object|null)
      */
-    function config(string $name, bool $getShared = true)
+    function config(string $name, bool $getShared = true): ?object
     {
         if ($getShared) {
             return Factories::get('config', $name);
@@ -258,8 +256,6 @@ if (! function_exists('cookie')) {
     /**
      * Simpler way to create a new Cookie instance.
      *
-     * @param string $name  Name of the cookie
-     * @param string $value Value of the cookie
      * @param array{
      *     prefix?: string,
      *     max-age?: int|numeric-string,
@@ -425,10 +421,8 @@ if (! function_exists('db_connect')) {
      *     dateFormat?: array<string, string>,
      *     foreignKeys?: bool
      * }|ConnectionInterface|string|null $db
-     *
-     * @return BaseConnection
      */
-    function db_connect(#[SensitiveParameter] $db = null, bool $getShared = true)
+    function db_connect(#[SensitiveParameter] array|ConnectionInterface|string|null $db = null, bool $getShared = true): BaseConnection
     {
         return Database::connect($db, $getShared);
     }
@@ -440,12 +434,8 @@ if (! function_exists('env')) {
      * variables that have been set. Especially useful for
      * retrieving values set from the .env file for
      * use in config files.
-     *
-     * @param mixed $default
-     *
-     * @return mixed
      */
-    function env(string $key, $default = null)
+    function env(string $key, mixed $default = null): mixed
     {
         $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key); // @phpstan-ignore codeigniter.superglobalsOffsetAccess (reads live $_SERVER, not the snapshot service)
 
@@ -479,18 +469,17 @@ if (! function_exists('esc')) {
      * If $data is a string, then it simply escapes and returns it.
      * If $data is an array, then it loops over it, escaping each
      * 'value' of the key/value pairs.
+     * Any other value is returned as is.
      *
-     * @param array<array-key, array<array-key, mixed>|string>|string $data
-     * @param 'attr'|'css'|'html'|'js'|'raw'|'url'                    $context
-     * @param string|null                                             $encoding Current encoding for escaping.
-     *                                                                          If not UTF-8, we convert strings from this encoding
-     *                                                                          pre-escaping and back to this encoding post-escaping.
+     * @param 'attr'|'css'|'html'|'js'|'raw'|'url' $context
+     * @param string|null                          $encoding A non-UTF-8 string is converted from it before
+     *                                                       escaping and back to it afterwards.
      *
-     * @return ($data is string ? string : array<array-key, array<array-key, mixed>|string>)
+     * @return ($data is string ? string : ($data is array ? array<array-key, mixed> : mixed))
      *
      * @throws InvalidArgumentException
      */
-    function esc($data, string $context = 'html', ?string $encoding = null)
+    function esc(mixed $data, string $context = 'html', ?string $encoding = null): mixed
     {
         $context = strtolower($context);
 
@@ -537,8 +526,7 @@ if (! function_exists('force_https')) {
      *
      * @see https://en.wikipedia.org/wiki/HTTP_Strict_Transport_Security
      *
-     * @param int $duration How long should the SSL header be set for? (in seconds)
-     *                      Defaults to 1 year.
+     * @param int $duration Lifetime of the HSTS header in seconds
      *
      * @throws HTTPException
      * @throws RedirectException
@@ -603,8 +591,6 @@ if (! function_exists('function_usable')) {
      *
      * @see   http://www.hardened-php.net/suhosin/
      *
-     * @param string $functionName Function to check for
-     *
      * @return bool TRUE if the function exists and is safe to call,
      *              FALSE otherwise.
      *
@@ -638,7 +624,7 @@ if (! function_exists('helper')) {
      *
      * @throws FileNotFoundException
      */
-    function helper($filenames): void
+    function helper(array|string $filenames): void
     {
         static $loaded = [];
 
@@ -863,7 +849,7 @@ if (! function_exists('model')) {
      *
      * @return ($name is class-string<ModelTemplate> ? ModelTemplate : object|null)
      */
-    function model(string $name, bool $getShared = true, ?ConnectionInterface &$conn = null)
+    function model(string $name, bool $getShared = true, ?ConnectionInterface &$conn = null): ?object
     {
         return Factories::models($name, ['getShared' => $getShared], $conn);
     }
@@ -926,7 +912,7 @@ if (! function_exists('_solidus')) {
     /**
      * Generates the solidus character (`/`) depending on the HTML5 compatibility flag in `Config\DocTypes`
      *
-     * @param DocTypes|null $docTypesConfig New config. For testing purpose only.
+     * @param DocTypes|null $docTypesConfig For testing only
      *
      * @internal
      */
@@ -1058,13 +1044,12 @@ if (! function_exists('route_to')) {
      * NOTE: This requires the controller/method to
      * have a route defined in the routes Config file.
      *
-     * @param string     $method    Route name or Controller::method
-     * @param int|string ...$params One or more parameters to be passed to the route.
-     *                              The last parameter allows you to set the locale.
+     * @param string          $method    Route name or Controller::method
+     * @param int|string|null ...$params Route parameters, optionally followed by the locale, which may be null
      *
      * @return false|string The route (URI path relative to baseURL) or false if not found.
      */
-    function route_to(string $method, ...$params)
+    function route_to(string $method, ...$params): false|string
     {
         return service('routes')->reverseRoute($method, ...$params);
     }
@@ -1081,7 +1066,7 @@ if (! function_exists('session')) {
      *
      * @return ($val is null ? Session : mixed)
      */
-    function session(?string $val = null)
+    function session(?string $val = null): mixed
     {
         $session = service('session');
 
@@ -1104,8 +1089,6 @@ if (! function_exists('service')) {
      * These are equal:
      *  - $timer = service('timer')
      *  - $timer = \CodeIgniter\Config\Services::timer();
-     *
-     * @param mixed ...$params
      *
      * @return (
      *     $name is 'autoloader' ? Autoloader :
@@ -1152,7 +1135,7 @@ if (! function_exists('service')) {
      *     object|null
      * )))))))))))))))))))))))))))))))))))))))))
      */
-    function service(string $name, ...$params): ?object
+    function service(string $name, mixed ...$params): ?object
     {
         if ($params === []) {
             return Services::get($name);
@@ -1165,10 +1148,8 @@ if (! function_exists('service')) {
 if (! function_exists('single_service')) {
     /**
      * Always returns a new instance of the class.
-     *
-     * @param mixed ...$params
      */
-    function single_service(string $name, ...$params): ?object
+    function single_service(string $name, mixed ...$params): ?object
     {
         $service = Services::serviceExists($name);
 
@@ -1205,7 +1186,7 @@ if (! function_exists('slash_item')) {
     /**
      * Fetch a config file item with slash appended (if not empty)
      *
-     * @param string $item Config item name
+     * @param string $item Property name in Config\App
      *
      * @return string|null The configuration item or NULL if
      *                     the item doesn't exist
@@ -1283,7 +1264,7 @@ if (! function_exists('timer')) {
      *
      * @return ($name is null ? Timer : ($callable is (callable(): mixed) ? mixed : Timer))
      */
-    function timer(?string $name = null, ?callable $callable = null)
+    function timer(?string $name = null, ?callable $callable = null): mixed
     {
         $timer = service('timer');
 
@@ -1360,11 +1341,9 @@ if (! function_exists('class_basename')) {
      *
      * @param class-string|object $class
      *
-     * @return string
-     *
      * @codeCoverageIgnore
      */
-    function class_basename($class)
+    function class_basename(object|string $class): string
     {
         $class = is_object($class) ? $class::class : $class;
 
@@ -1382,7 +1361,7 @@ if (! function_exists('class_uses_recursive')) {
      *
      * @codeCoverageIgnore
      */
-    function class_uses_recursive($class)
+    function class_uses_recursive(object|string $class): array
     {
         if (is_object($class)) {
             $class = $class::class;
@@ -1408,7 +1387,7 @@ if (! function_exists('trait_uses_recursive')) {
      *
      * @codeCoverageIgnore
      */
-    function trait_uses_recursive($trait)
+    function trait_uses_recursive($trait): array
     {
         $traits = class_uses($trait);
 

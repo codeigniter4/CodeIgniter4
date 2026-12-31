@@ -22,8 +22,8 @@ if (! function_exists('fake')) {
     /**
      * Creates a single item using Fabricator.
      *
-     * @param Model|object|string       $model     Instance or name of the model
-     * @param array<string, mixed>|null $overrides Overriding data to pass to Fabricator::setOverrides()
+     * @param Model|object|string       $model
+     * @param array<string, mixed>|null $overrides Passed to Fabricator::setOverrides()
      * @param bool                      $persist
      *
      * @return array<string, mixed>|object

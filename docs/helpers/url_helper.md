@@ -526,7 +526,7 @@ $url = prep_url('example.com');
 
 - **Parameters**  
     - **$controller** `string` Route name or `Controller::method`
-    - int|string ...`$args` One or more parameters to be passed to the route. The last parameter allows you to set the locale.
+    - int|string|null ...`$args` One or more parameters to be passed to the route. The last parameter allows you to set the locale, and `null` uses the current request's locale.
 
 - **Returns**: Absolute URL
 

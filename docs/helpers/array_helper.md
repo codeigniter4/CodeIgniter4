@@ -80,7 +80,7 @@ $fooBar = dot_array_search('foo\.bar.baz', $data);
 #### array_deep_search($key, array $array)
 
 - **Parameters**  
-    - **$key** `mixed` The target key
+    - **$key** `int|string` The target key
     - **$array** `array` The array to search
 
 - **Returns**: The value found within the array, or null

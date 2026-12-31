@@ -86,7 +86,7 @@ Especially useful when used in conjunction with **.env** files for setting value
 #### esc($data[, $context = 'html'[, $encoding]])
 
 - **Parameters**  
-    - **$data** `string|array` The information to be escaped.
+    - **$data** `mixed` The information to be escaped.
     - **$context** `string` The escaping context. Default is 'html'.
     - **$encoding** `string` The character encoding of the string.
 
@@ -96,7 +96,7 @@ Especially useful when used in conjunction with **.env** files for setting value
 
 Escapes data for inclusion in web pages, to help prevent XSS attacks. This uses the Laminas Escaper library to handle the actual filtering of the data.
 
-If `$data` is a string, then it simply escapes and returns it. If `$data` is an array, then it loops over it, escaping each 'value' of the key/value pairs.
+If `$data` is a string, then it simply escapes and returns it. If `$data` is an array, then it loops over it, escaping each 'value' of the key/value pairs. Any other value is returned as is.
 
 Valid context values: `html`, `js`, `css`, `url`, `attr`, `raw`
 
@@ -133,7 +133,7 @@ For more information, see [Language Localization](../outgoing/localization.md#la
 
 - **Returns**: The model instance
 
-- **Return type**: `object`
+- **Return type**: `object|null`
 
 A simpler way of getting model instances.
 
@@ -193,9 +193,9 @@ Provides a convenient way to access the session class and to retrieve a stored v
 - **Parameters**  
     - **$name** `string` The name of the benchmark point.
 
-- **Returns**: The Timer instance
+- **Returns**: The Timer instance, or the result of the callable when one is passed
 
-- **Return type**: `CodeIgniter\Debug\Timer`
+- **Return type**: `mixed`
 
 A convenience method that provides quick access to the Timer class. You can pass in the name of a benchmark point as the only parameter. This will start timing from this point, or stop timing if a timer with this name is already running.
 
@@ -250,7 +250,7 @@ For more details, see the [Views](../outgoing/views.md) and [View Renderer](../o
 
 - **Parameters**  
     - **$library** `string`
-    - **$params** `null`
+    - **$params** `array|string|null`
     - **$ttl** `integer`
     - **$cacheName** `string|null`
 
@@ -459,11 +459,11 @@ This function is a wrapper for `Services::response()` and `service('response')`.
 
 - **Parameters**  
     - **$method** `string` Route name or `Controller::method`
-    - int|string ...`$params` One or more parameters to be passed to the route. The last parameter allows you to set the locale.
+    - int|string|null ...`$params` One or more parameters to be passed to the route. The last parameter allows you to set the locale, and `null` uses the current request's locale.
 
-- **Returns**: A route path (URI path relative to baseURL)
+- **Returns**: A route path (URI path relative to baseURL), or `false` if not found
 
-- **Return type**: `string`
+- **Return type**: `string|false`
 
 !!! note "Note"
     This function requires the controller/method to have a route defined in **app/Config/Routes.php**.
@@ -573,7 +573,7 @@ Fetches a config file item with a slash appended (if not empty).
 #### stringify_attributes($attributes [, $js])
 
 - **Parameters**  
-    - **$attributes** `mixed` string, array of key value pairs, or object
+    - **$attributes** `array|object|string` string, array of key value pairs, or object
     - **$js** `boolean` true if values do not need quotes (JavaScript-style)
 
 - **Returns**: String containing the attribute key/value pairs, comma-separated

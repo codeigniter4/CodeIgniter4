@@ -21,8 +21,6 @@ if (! function_exists('word_limiter')) {
      * Word Limiter
      *
      * Limits a string to X number of words.
-     *
-     * @param string $endChar the end character. Usually an ellipsis
      */
     function word_limiter(string $str, int $limit = 100, string $endChar = '&#8230;'): string
     {
@@ -50,8 +48,6 @@ if (! function_exists('character_limiter')) {
      *
      * Limits the string based on the character count. Preserves complete words
      * so the character count may not be exactly as specified.
-     *
-     * @param string $endChar the end character. Usually an ellipsis
      */
     function character_limiter(string $string, int $limit = 500, string $endChar = '&#8230;'): string
     {
@@ -182,9 +178,7 @@ if (! function_exists('word_censor')) {
      * matched words will be converted to #### or to the replacement
      * word you've submitted.
      *
-     * @param string       $str         The text string
-     * @param list<string> $censored    The array of censored words
-     * @param string       $replacement The optional replacement value
+     * @param list<string> $censored
      */
     function word_censor(string $str, array $censored, string $replacement = ''): string
     {
@@ -234,8 +228,6 @@ if (! function_exists('highlight_code')) {
      * Code Highlighter
      *
      * Colorizes code strings
-     *
-     * @param string $str the text string
      */
     function highlight_code(string $str): string
     {
@@ -299,11 +291,6 @@ if (! function_exists('highlight_phrase')) {
      * Phrase Highlighter
      *
      * Highlights a phrase within a text string
-     *
-     * @param string $str      the text string
-     * @param string $phrase   the phrase you'd like to highlight
-     * @param string $tagOpen  the opening tag to precede the phrase with
-     * @param string $tagClose the closing tag to end the phrase with
      */
     function highlight_phrase(string $str, string $phrase, string $tagOpen = '<mark>', string $tagClose = '</mark>'): string
     {
@@ -314,8 +301,6 @@ if (! function_exists('highlight_phrase')) {
 if (! function_exists('convert_accented_characters')) {
     /**
      * Convert Accented Foreign Characters to ASCII
-     *
-     * @param string $str Input string
      */
     function convert_accented_characters(string $str): string
     {
@@ -348,8 +333,7 @@ if (! function_exists('word_wrap')) {
      * Anything placed between {unwrap}{/unwrap} will not be word wrapped, nor
      * will URLs.
      *
-     * @param string $str     the text string
-     * @param int    $charlim = 76    the number of characters to wrap at
+     * @param int $charlim Characters per line
      */
     function word_wrap(string $str, int $charlim = 76): string
     {
@@ -428,10 +412,7 @@ if (! function_exists('ellipsize')) {
      *
      * This function will strip tags from a string, split it at its max_length and ellipsize
      *
-     * @param string    $str       String to ellipsize
-     * @param int       $maxLength Max length of string
-     * @param float|int $position  int (1|0) or float, .5, .2, etc for position to split
-     * @param string    $ellipsis  ellipsis ; Default '...'
+     * @param float|int|numeric-string $position Split position, as 1, 0 or a fraction such as .5
      *
      * @return string Ellipsized string
      */
@@ -462,11 +443,11 @@ if (! function_exists('strip_slashes')) {
      *
      * Removes slashes contained in a string or in an array
      *
-     * @param array<array-key, mixed>|string $str string or array
+     * @param array<array-key, mixed>|string $str
      *
      * @return array<array-key, mixed>|string string or array
      */
-    function strip_slashes($str): array|string
+    function strip_slashes(array|string $str): array|string
     {
         if (! is_array($str)) {
             return stripslashes($str);
@@ -535,8 +516,7 @@ if (! function_exists('reduce_multiples')) {
      *
      * Fred, Bill, Joe, Jimmy
      *
-     * @param string $character the character you wish to reduce
-     * @param bool   $trim      TRUE/FALSE - whether to trim the character from the beginning/end
+     * @param bool $trim Whether to also trim it from both ends
      */
     function reduce_multiples(string $str, string $character = ',', bool $trim = false): string
     {
@@ -557,8 +537,7 @@ if (! function_exists('random_string')) {
      *
      * Useful for generating passwords or hashes.
      *
-     * @param string $type Type of random string:  alpha, alnum, numeric, nozero, or crypto
-     * @param int    $len  Number of characters
+     * @param string $type One of alpha, alnum, numeric, nozero, or crypto
      */
     function random_string(string $type = 'alnum', int $len = 8): string
     {
@@ -677,9 +656,7 @@ if (! function_exists('increment_string')) {
     /**
      * Add's _1 to a string or increment the ending number to allow _2, _3, etc
      *
-     * @param string $str       Required
-     * @param string $separator What should the duplicate number be appended with
-     * @param int    $first     Which number should be used for the first dupe increment
+     * @param int $first Number used for the first duplicate
      */
     function increment_string(string $str, string $separator = '_', int $first = 1): string
     {
@@ -693,7 +670,7 @@ if (! function_exists('alternator')) {
     /**
      * Allows strings to be alternated. See docs...
      *
-     * @param string ...$args (as many parameters as needed)
+     * @param string ...$args
      */
     function alternator(...$args): string
     {
@@ -713,10 +690,8 @@ if (! function_exists('excerpt')) {
     /**
      * Allows to extract a piece of text surrounding a word or phrase.
      *
-     * @param string $text     String to search the phrase
-     * @param string $phrase   Phrase that will be searched for.
-     * @param int    $radius   The amount of characters returned around the phrase.
-     * @param string $ellipsis Ending that will be appended
+     * @param int    $radius   Characters kept around the phrase
+     * @param string $ellipsis
      *
      * If no $phrase is passed or $phrase is not found, will generate an excerpt
      * of $radius characters from the beginning of $text.
