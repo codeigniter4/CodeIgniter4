@@ -79,16 +79,21 @@ class MigrateRefresh extends BaseCommand
             $force = array_key_exists('f', $params) || CLI::getOption('f');
 
             if (! $force && CLI::prompt(lang('Migrations.refreshConfirm'), ['y', 'n']) === 'n') {
-                return;
+                return EXIT_SUCCESS;
             }
 
             $params['f'] = null;
             // @codeCoverageIgnoreEnd
         }
 
-        $this->withSignalsBlocked(function () use ($params): void {
-            $this->call('migrate:rollback', $params);
-            $this->call('migrate', $params);
+        return $this->withSignalsBlocked(function () use ($params): ?int {
+            $exit = $this->call('migrate:rollback', $params);
+
+            if (is_int($exit) && $exit !== EXIT_SUCCESS) {
+                return $exit;
+            }
+
+            return $this->call('migrate', $params);
         });
     }
 }

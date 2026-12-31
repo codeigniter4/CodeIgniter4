@@ -18,6 +18,10 @@ With [strict mode](../database/transactions.md#strict-mode) disabled, when `tran
 
 The `valid_date` rule now rejects strings containing a null byte (`\0`) with or without a date format. Without a format, values such as `"2025-01-03\0"` could previously pass validation and retain the null byte in `getValidated()`. If your application imports dates from null-padded fields, remove the padding before validation.
 
+### Exit Status of Migration Commands
+
+The `migrate`, `migrate:rollback`, and `migrate:refresh` commands now exit with a non-zero status when they fail. Previously, they exited with a success status, so a deployment script could continue after a failed migration. A script that stops on a failed command now stops there. `migrate:refresh` also no longer runs the migrations when the rollback fails.
+
 ## Breaking Enhancements
 
 ## Project Files

@@ -77,7 +77,7 @@ class MigrateRollback extends BaseCommand
             $force = array_key_exists('f', $params) || CLI::getOption('f');
 
             if (! $force && CLI::prompt(lang('Migrations.rollBackConfirm'), ['y', 'n']) === 'n') {
-                return null;
+                return EXIT_SUCCESS;
             }
             // @codeCoverageIgnoreEnd
         }
@@ -101,11 +101,7 @@ class MigrateRollback extends BaseCommand
 
             CLI::write(lang('Migrations.rollingBack') . ' ' . $batch, 'yellow');
 
-            $this->withSignalsBlocked(static function () use ($runner, $batch): void {
-                if (! $runner->regress($batch)) {
-                    CLI::error(lang('Migrations.generalFault'), 'light_gray', 'red'); // @codeCoverageIgnore
-                }
-            });
+            $rolledBack = $this->withSignalsBlocked(static fn (): bool => $runner->regress($batch));
 
             $messages = $runner->getCliMessages();
 
@@ -113,14 +109,19 @@ class MigrateRollback extends BaseCommand
                 CLI::write($message);
             }
 
+            if (! $rolledBack) {
+                CLI::error(lang('Migrations.generalFault'), 'light_gray', 'red');
+
+                return EXIT_ERROR;
+            }
+
             CLI::write('Done rolling back migrations.', 'green');
 
-            // @codeCoverageIgnoreStart
+            return EXIT_SUCCESS;
         } catch (Throwable $e) {
             $this->showError($e);
-            // @codeCoverageIgnoreEnd
-        }
 
-        return null;
+            return EXIT_ERROR;
+        }
     }
 }
