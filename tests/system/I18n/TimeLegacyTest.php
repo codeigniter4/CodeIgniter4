@@ -1214,4 +1214,15 @@ final class TimeLegacyTest extends CIUnitTestCase
         $this->assertSame('2017-03-11 12:00:00', (string) $time);
         $this->assertSame('2017-03-11 12:00:00', (string) $time2);
     }
+
+    public function testCreateFromInstancePreservesInstantInRepeatedHour(): void
+    {
+        $datetime = (new DateTime('2025-11-02 06:30:00.123456', new DateTimeZone('UTC')))
+            ->setTimezone(new DateTimeZone('America/New_York'));
+
+        $time = TimeLegacy::createFromInstance($datetime);
+
+        $this->assertSame($datetime->format('U.u P e'), $time->format('U.u P e'));
+        $this->assertSame($datetime->format('U.u P e'), $time->toDateTime()->format('U.u P e'));
+    }
 }
