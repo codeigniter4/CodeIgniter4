@@ -16,6 +16,7 @@ namespace CodeIgniter\Commands\Database;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\TableName;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use Config\Database;
@@ -234,25 +235,65 @@ class ShowTableInfo extends BaseCommand
 
         $this->removeDBPrefix();
 
-        foreach ($tables as $id => $tableName) {
-            $table = $this->db->protectIdentifiers($tableName);
-            $db    = $this->db->query("SELECT * FROM {$table}");
+        try {
+            $rowId = 0;
 
-            $this->tbody[] = [
-                $id + 1,
-                $tableName,
-                $db->getNumRows(),
-                $db->getFieldCount(),
-            ];
+            foreach ($tables as $tableName) {
+                $table = $this->db->protectIdentifiers($tableName);
+
+                try {
+                    $result = $this->db->query("SELECT * FROM {$table}");
+                } catch (DatabaseException $e) {
+                    try {
+                        $skip = $this->skipMissingTable($tableName);
+                    } catch (DatabaseException) {
+                        throw $e;
+                    }
+
+                    if ($skip) {
+                        continue;
+                    }
+
+                    throw $e;
+                }
+
+                if ($result === false) {
+                    if ($this->skipMissingTable($tableName)) {
+                        continue;
+                    }
+
+                    CLI::error("Unable to read table \"{$tableName}\".");
+
+                    continue;
+                }
+
+                $this->tbody[] = [
+                    ++$rowId,
+                    $tableName,
+                    $result->getNumRows(),
+                    $result->getFieldCount(),
+                ];
+            }
+        } finally {
+            $this->restoreDBPrefix();
         }
-
-        $this->restoreDBPrefix();
 
         if ($this->sortDesc) {
             krsort($this->tbody);
         }
 
         return $this->tbody;
+    }
+
+    private function skipMissingTable(string $tableName): bool
+    {
+        if ($this->db->tableExists($tableName, false)) {
+            return false;
+        }
+
+        CLI::error("Unable to read table \"{$tableName}\": table does not exist.");
+
+        return true;
     }
 
     /**
