@@ -592,7 +592,7 @@ Execute a critical operation with ALL signals blocked to prevent ANY interruptio
 !!! note "Note"
     This blocks ALL interruptible signals including termination signals (SIGTERM, SIGINT), pause/resume signals (SIGTSTP, SIGCONT), and custom signals (SIGUSR1, SIGUSR2). Only SIGKILL (unblockable) can still terminate the process.
 
-#### areSignalsBlocked()
+#### signalsBlocked()
 
 - **Returns**: true if signals are currently blocked, false if not
 - **Return type**: `bool`
