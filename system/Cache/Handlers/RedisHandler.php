@@ -269,6 +269,10 @@ class RedisHandler extends BaseHandler
             }
         } while ($iterator > 0);
 
+        if ($matchedKeys === []) {
+            return 0;
+        }
+
         return (int) $this->redis->del($matchedKeys);
     }
 

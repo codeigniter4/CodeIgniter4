@@ -18,6 +18,7 @@ use CodeIgniter\CLI\CLI;
 use CodeIgniter\I18n\Time;
 use Config\Cache;
 use Nexus\PHPUnit\Tachycardia\Attribute\TimeLimit;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Predis\Client;
 use Predis\Response\ServerException;
@@ -36,14 +37,16 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
     {
         parent::setUp();
 
-        $this->config  = new Cache();
+        $this->config  = $this->cacheConfig();
         $this->handler = CacheFactory::getHandler($this->config, 'predis');
     }
 
     protected function tearDown(): void
     {
         if (isset($this->handler)) {
-            $this->handler->clean();
+            // Prefer deleteMatching over clean()/FLUSHDB so we only remove this
+            // process prefix and do not rely on production clean() semantics.
+            $this->handler->deleteMatching('*');
         }
 
         parent::tearDown();
@@ -126,18 +129,10 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
             $this->handler->save('key_' . $i, 'value' . $i);
         }
 
-        $cacheInfo = $this->handler->getCacheInfo();
-        $this->assertIsArray($cacheInfo);
-
-        // check that there are 101 items is cache store
-        $this->assertSame('101', $cacheInfo['Keyspace']['db0']['keys']);
-
         // Checking that given the prefix "key_1", deleteMatching deletes 13 keys:
         // (key_1, key_10, key_11, key_12, key_13, key_14, key_15, key_16, key_17, key_18, key_19, key_100, key_101)
         $this->assertSame(13, $this->handler->deleteMatching('key_1*'));
-
-        // check that there remains (101 - 13) = 88 items is cache store
-        $this->assertSame('88', $this->handler->getCacheInfo()['Keyspace']['db0']['keys']);
+        $this->assertSame(88, $this->handler->deleteMatching('key_*'));
     }
 
     public function testDeleteMatchingSuffix(): void
@@ -147,23 +142,55 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
             $this->handler->save('key_' . $i, 'value' . $i);
         }
 
-        $cacheInfo = $this->handler->getCacheInfo();
-        $this->assertIsArray($cacheInfo);
-
-        // check that there are 101 items is cache store
-        $this->assertSame('101', $cacheInfo['Keyspace']['db0']['keys']);
-
         // Checking that given the suffix "1", deleteMatching deletes 11 keys:
         // (key_1, key_11, key_21, key_31, key_41, key_51, key_61, key_71, key_81, key_91, key_101)
         $this->assertSame(11, $this->handler->deleteMatching('*1'));
-
-        // check that there remains (101 - 13) = 88 items is cache store
-        $this->assertSame('90', $this->handler->getCacheInfo()['Keyspace']['db0']['keys']);
+        $this->assertSame(90, $this->handler->deleteMatching('key_*'));
     }
 
     public function testDeleteMatchingNothing(): void
     {
         $this->assertSame(0, $this->handler->deleteMatching('user_1_info*'));
+    }
+
+    #[DataProvider('provideDeleteMatchingEscapesGlobCharactersInPrefix')]
+    public function testDeleteMatchingEscapesGlobCharactersInPrefix(string $prefix, string $otherPrefix): void
+    {
+        $config = $this->cacheConfig();
+        $config->prefix .= $prefix;
+        $handler = CacheFactory::getHandler($config, 'predis');
+
+        $otherConfig = $this->cacheConfig();
+        $otherConfig->prefix .= $otherPrefix;
+        $otherHandler = CacheFactory::getHandler($otherConfig, 'predis');
+
+        try {
+            $this->assertTrue($handler->save('item', 'value'));
+            $this->assertTrue($handler->save('other', 'keep'));
+            $this->assertTrue($otherHandler->save('item', 'unrelated'));
+
+            $this->assertSame('value', $handler->get('item'));
+            $this->assertSame(1, $handler->deleteMatching('it*'));
+            $this->assertNull($handler->get('item'));
+            $this->assertSame('keep', $handler->get('other'));
+            $this->assertSame('unrelated', $otherHandler->get('item'));
+        } finally {
+            $handler->deleteMatching('*');
+            $otherHandler->deleteMatching('*');
+        }
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string}>
+     */
+    public static function provideDeleteMatchingEscapesGlobCharactersInPrefix(): iterable
+    {
+        return [
+            'brackets'  => ['app[1]_', 'app1_'],
+            'star'      => ['app*_', 'appX_'],
+            'question'  => ['app?_', 'appX_'],
+            'backslash' => ['app\\_', 'app_'],
+        ];
     }
 
     public function testIncrementAndDecrement(): void
@@ -244,9 +271,9 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
             }
         };
 
-        $prefixedKey = $this->config->prefix . 'non_hash_key';
-        $redis->set($prefixedKey, 'raw_string_value');
-        $redis->expire($prefixedKey, 300);
+        // Client already applies prefix
+        $redis->set('non_hash_key', 'raw_string_value');
+        $redis->expire('non_hash_key', 300);
 
         try {
             $this->setPrivateProperty($this->handler, 'redis', $spy);
@@ -261,15 +288,15 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
             // The Lua script must be the only command attempted.
             $this->assertSame(['eval'], $spy->commands);
 
-            $this->assertSame('raw_string_value', $redis->get($prefixedKey));
-            $this->assertGreaterThan(250, $redis->ttl($prefixedKey));
+            $this->assertSame('raw_string_value', $redis->get('non_hash_key'));
+            $this->assertGreaterThan(250, $redis->ttl('non_hash_key'));
 
             // Handler remains usable for subsequent operations
             $this->assertTrue($this->handler->save(self::$key1, 'usable_value'));
             $this->assertSame('usable_value', $this->handler->get(self::$key1));
         } finally {
             $this->setPrivateProperty($this->handler, 'redis', $originalClient);
-            $redis->del([$prefixedKey]);
+            $redis->del(['non_hash_key']);
         }
     }
 
@@ -465,9 +492,9 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
 
     public function testSaveUsesConfiguredPrefixInScript(): void
     {
-        $config         = new Cache();
-        $config->prefix = 'ci4_';
-        $handler        = CacheFactory::getHandler($config, 'predis');
+        $config = $this->cacheConfig();
+        $config->prefix .= 'ci4_';
+        $handler = CacheFactory::getHandler($config, 'predis');
 
         try {
             $this->assertTrue($handler->save('prefixed_key', 'prefixed_value', 120));
@@ -477,7 +504,7 @@ final class PredisHandlerTest extends AbstractHandlerTestCase
             $this->assertNotNull($metadata);
             $this->assertNotNull($metadata['expire']);
         } finally {
-            $handler->clean();
+            $handler->deleteMatching('*');
         }
     }
 

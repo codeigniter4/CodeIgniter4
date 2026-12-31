@@ -40,14 +40,16 @@ final class RedisHandlerTest extends AbstractHandlerTestCase
             $this->markTestSkipped('redis extension not loaded.');
         }
 
-        $this->config  = new Cache();
+        $this->config  = $this->cacheConfig();
         $this->handler = CacheFactory::getHandler($this->config, 'redis');
     }
 
     protected function tearDown(): void
     {
         if (isset($this->handler)) {
-            $this->handler->clean();
+            // Prefer deleteMatching over clean()/FLUSHDB so we only remove this
+            // process prefix and do not rely on production clean() semantics.
+            $this->handler->deleteMatching('*');
         }
 
         parent::tearDown();
@@ -125,10 +127,10 @@ final class RedisHandlerTest extends AbstractHandlerTestCase
     #[DataProvider('provideDeleteMatching')]
     public function testDeleteMatching(string $pattern, int $expectedDeleteCount, string $prefix = ''): void
     {
-        $cache = new Cache();
+        $cache = $this->cacheConfig();
 
         if ($prefix !== '') {
-            $cache->prefix = $prefix;
+            $cache->prefix .= $prefix;
         }
 
         /** @var RedisHandler $handler */
@@ -138,27 +140,8 @@ final class RedisHandlerTest extends AbstractHandlerTestCase
             $handler->save('key_' . $i, 'value_' . $i);
         }
 
-        $cacheInfo = $handler->getCacheInfo();
-        $this->assertIsArray($cacheInfo);
-        $this->assertArrayHasKey('db0', $cacheInfo);
-        $this->assertIsString($cacheInfo['db0']);
-        $this->assertMatchesRegularExpression('/^keys=(?P<count>\d+)/', $cacheInfo['db0']);
-
-        preg_match('/^keys=(?P<count>\d+)/', $cacheInfo['db0'], $matches);
-        $this->assertSame(101, (int) $matches['count']);
-
         $this->assertSame($expectedDeleteCount, $handler->deleteMatching($pattern));
-
-        $cacheInfo = $handler->getCacheInfo();
-        $this->assertIsArray($cacheInfo);
-        $this->assertArrayHasKey('db0', $cacheInfo);
-        $this->assertIsString($cacheInfo['db0']);
-        $this->assertMatchesRegularExpression('/^keys=(?P<count>\d+)/', $cacheInfo['db0']);
-
-        preg_match('/^keys=(?P<count>\d+)/', $cacheInfo['db0'], $matches);
-        $this->assertSame(101 - $expectedDeleteCount, (int) $matches['count']);
-
-        $handler->deleteMatching('key_*');
+        $this->assertSame(101 - $expectedDeleteCount, $handler->deleteMatching('key_*'));
     }
 
     /**
