@@ -214,6 +214,7 @@ class Config extends BaseConfig
             }
 
             $connection->resetTransStatus();
+            $connection->resetForWorkerMode();
         }
     }
 }

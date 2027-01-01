@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Database;
 
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\Postgre\Connection as PostgreConnection;
 use CodeIgniter\Database\SQLite3\Connection as SQLite3Connection;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -392,6 +393,378 @@ final class ConfigTest extends CIUnitTestCase
         $this->assertTrue($connection->transComplete());
         $this->assertSame(0, $connection->transDepth);
         $this->assertTrue($connection->transStatus());
+    }
+
+    /**
+     * @param array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string} $overrides
+     * @param array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string} $baseline
+     * @param array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string} $mutated
+     */
+    #[DataProvider('provideCleanupForWorkerModeResetsConnectionState')]
+    public function testCleanupForWorkerModeResetsConnectionState(array $overrides, array $baseline, array $mutated): void
+    {
+        $connection = $this->createMemoryConnection($overrides);
+        $this->setConnectionStateFlags($connection, $mutated);
+        $this->assertConnectionStateFlags($connection, $mutated);
+
+        $this->setPrivateProperty(Config::class, 'instances', ['tests' => $connection]);
+
+        Config::cleanupForWorkerMode();
+
+        $this->assertConnectionStateFlags($connection, $baseline);
+
+        // A connection in pretend mode returns the Query object, not a result.
+        $this->assertInstanceOf(
+            $baseline['pretend'] ? Query::class : BaseResult::class,
+            $connection->query('SELECT 1'),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, array<string, mixed>, array<string, mixed>}>
+     */
+    public static function provideCleanupForWorkerModeResetsConnectionState(): iterable
+    {
+        yield 'defaults' => [
+            [],
+            self::defaultConnectionStateFlags(),
+            self::mutatedConnectionStateFlags(),
+        ];
+
+        yield 'constructor overrides are preserved' => [
+            self::constructorOverrideFlags(),
+            self::constructorOverrideFlags(),
+            self::mutatedConstructorOverrideStateFlags(),
+        ];
+    }
+
+    public function testCleanupForWorkerModeRestoresPrefixForQueries(): void
+    {
+        $connection = $this->createMemoryConnection(['DBPrefix' => 'app_']);
+        $connection->query('CREATE TABLE app_items (name TEXT)');
+        $connection->query("INSERT INTO app_items (name) VALUES ('ok')");
+
+        $connection->setPrefix('tenant_');
+        $connection->pretend(true);
+        $this->assertSame('tenant_items', $connection->prefixTable('items'));
+
+        $this->setPrivateProperty(Config::class, 'instances', ['tests' => $connection]);
+
+        Config::cleanupForWorkerMode();
+
+        $this->assertSame('app_', $connection->getPrefix());
+        $this->assertSame('app_items', $connection->prefixTable('items'));
+
+        $result = $connection->table('items')->get();
+        $this->assertInstanceOf(BaseResult::class, $result);
+        $this->assertSame([['name' => 'ok']], $result->getResultArray());
+    }
+
+    public function testResetForWorkerModeReturnsSelfAndIsIdempotent(): void
+    {
+        $connection = $this->createMemoryConnection();
+        $this->setConnectionStateFlags($connection, self::mutatedConnectionStateFlags());
+
+        $this->assertSame($connection, $connection->resetForWorkerMode());
+        $this->assertConnectionStateFlags($connection, self::defaultConnectionStateFlags());
+
+        $this->assertSame($connection, $connection->resetForWorkerMode());
+        $this->assertConnectionStateFlags($connection, self::defaultConnectionStateFlags());
+    }
+
+    public function testReconnectForWorkerModeUpdatesBaselineOnFailover(): void
+    {
+        $config = [
+            'DSN'      => '',
+            'database' => ':memory:',
+            'DBDriver' => 'SQLite3',
+            'DBDebug'  => true,
+            'DBPrefix' => 'main_',
+            'failover' => [
+                [
+                    'DSN'      => '',
+                    'database' => ':memory:',
+                    'DBDriver' => 'SQLite3',
+                    'DBDebug'  => true,
+                    'DBPrefix' => 'backup_',
+                ],
+            ],
+        ];
+
+        $connection = new class ($config) extends SQLite3Connection {
+            public bool $failPrimary = false;
+
+            public function connect(bool $persistent = false)
+            {
+                if ($this->failPrimary && $this->DBPrefix !== 'backup_') {
+                    throw new DatabaseException('Simulated primary connection failure.');
+                }
+
+                return parent::connect($persistent);
+            }
+
+            protected function _ping(): bool
+            {
+                if ($this->failPrimary && $this->DBPrefix !== 'backup_') {
+                    return false;
+                }
+
+                return parent::_ping();
+            }
+
+            /**
+             * @param array<array-key, string>|string|TableName $tableName
+             */
+            public function table($tableName): BaseBuilder
+            {
+                // An anonymous connection class cannot resolve its companion
+                // Result class, so delegate the query to a real connection
+                // sharing the same SQLite3 handle and prefix.
+                $proxy = new SQLite3Connection([
+                    'DSN'      => '',
+                    'database' => ':memory:',
+                    'DBDriver' => 'SQLite3',
+                    'DBDebug'  => true,
+                    'DBPrefix' => $this->DBPrefix,
+                ]);
+                $proxy->connID = $this->connID;
+
+                return $proxy->table($tableName);
+            }
+        };
+
+        $this->assertConnectionPrefix($connection, 'main_');
+
+        $connection->setPrefix('tenant_');
+        $this->setPrivateProperty(Config::class, 'instances', ['tests' => $connection]);
+        Config::cleanupForWorkerMode();
+        $this->assertConnectionPrefix($connection, 'main_');
+
+        $connection->failPrimary = true;
+
+        Config::reconnectForWorkerMode();
+
+        $this->assertConnectionPrefix($connection, 'backup_');
+
+        $this->assertTrue($connection->query('CREATE TABLE backup_items (name TEXT)'));
+        $this->assertTrue($connection->query("INSERT INTO backup_items (name) VALUES ('ok')"));
+
+        $connection->setPrefix('tenant_');
+        Config::cleanupForWorkerMode();
+        $this->assertConnectionPrefix($connection, 'backup_');
+
+        Config::reconnectForWorkerMode();
+
+        $this->assertConnectionPrefix($connection, 'backup_');
+        $this->assertSame('backup_items', $connection->prefixTable('items'));
+
+        $result = $connection->table('items')->get();
+        $this->assertInstanceOf(BaseResult::class, $result);
+        $this->assertSame([['name' => 'ok']], $result->getResultArray());
+    }
+
+    public function testResetForWorkerModeAfterDirectFailoverDiscardsTemporaryPrefixAndPreservesFailoverBaseline(): void
+    {
+        $config = [
+            'DSN'      => '',
+            'database' => ':memory:',
+            'DBDriver' => 'SQLite3',
+            'DBDebug'  => true,
+            'DBPrefix' => 'main_',
+            'failover' => [
+                [
+                    'DSN'      => '',
+                    'database' => ':memory:',
+                    'DBDriver' => 'SQLite3',
+                    'DBDebug'  => true,
+                    'DBPrefix' => 'backup_',
+                ],
+            ],
+        ];
+
+        $connection = new class ($config) extends SQLite3Connection {
+            public bool $failPrimary = false;
+
+            public function connect(bool $persistent = false)
+            {
+                if ($this->failPrimary && $this->DBPrefix !== 'backup_') {
+                    throw new DatabaseException('Simulated primary connection failure.');
+                }
+
+                return parent::connect($persistent);
+            }
+        };
+
+        $this->assertConnectionPrefix($connection, 'main_');
+
+        $connection->pretend(true);
+        $connection->setPrefix('tenant_');
+
+        $connection->failPrimary = true;
+        $connection->close();
+        $connection->initialize();
+
+        $this->assertConnectionPrefix($connection, 'backup_');
+
+        $connection->resetForWorkerMode();
+
+        $this->assertConnectionPrefix($connection, 'backup_');
+        $this->assertFalse($this->getPrivateProperty($connection, 'pretend'));
+    }
+
+    public function testWorkerModeResetsLastQuery(): void
+    {
+        $connection = $this->createMemoryConnection();
+
+        $this->assertInstanceOf(BaseResult::class, $connection->query('SELECT ? AS token', ['secret-value']));
+        $this->assertInstanceOf(Query::class, $connection->getLastQuery());
+        $this->assertStringContainsString('secret-value', $connection->showLastQuery());
+
+        $this->setPrivateProperty(Config::class, 'instances', ['tests' => $connection]);
+
+        Config::cleanupForWorkerMode();
+
+        $this->assertNull($connection->getLastQuery());
+        $this->assertSame('', $connection->showLastQuery());
+
+        $this->assertInstanceOf(BaseResult::class, $connection->query('SELECT ? AS token', ['another-secret']));
+        $this->assertStringContainsString('another-secret', $connection->showLastQuery());
+
+        Config::cleanupForWorkerMode();
+
+        $this->assertNull($connection->getLastQuery());
+        $this->assertSame('', $connection->showLastQuery());
+    }
+
+    private function assertConnectionPrefix(BaseConnection $connection, string $expected): void
+    {
+        $this->assertSame($expected, $connection->getPrefix());
+    }
+
+    /**
+     * @param array<string, mixed> $overrides
+     */
+    private function createMemoryConnection(array $overrides = []): SQLite3Connection
+    {
+        $connection = new SQLite3Connection(array_merge([
+            'DSN'      => '',
+            'database' => ':memory:',
+            'DBDriver' => 'SQLite3',
+            'DBDebug'  => true,
+        ], $overrides));
+
+        $connection->initialize();
+
+        return $connection;
+    }
+
+    /**
+     * @return array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string}
+     */
+    private static function defaultConnectionStateFlags(): array
+    {
+        return [
+            'transEnabled'       => true,
+            'transStrict'        => true,
+            'transException'     => false,
+            'transFailure'       => false,
+            'pretend'            => false,
+            'aliasedTables'      => [],
+            'protectIdentifiers' => true,
+            'dataCache'          => [],
+            'DBPrefix'           => '',
+        ];
+    }
+
+    /**
+     * @return array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string}
+     */
+    private static function constructorOverrideFlags(): array
+    {
+        return [
+            'transEnabled'       => false,
+            'transStrict'        => false,
+            'transException'     => true,
+            'transFailure'       => true,
+            'pretend'            => true,
+            'aliasedTables'      => ['configured_alias'],
+            'protectIdentifiers' => false,
+            'dataCache'          => ['table_names' => ['configured_table']],
+            'DBPrefix'           => 'app_',
+        ];
+    }
+
+    /**
+     * @return array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string}
+     */
+    private static function mutatedConnectionStateFlags(): array
+    {
+        return [
+            'transEnabled'       => false,
+            'transStrict'        => false,
+            'transException'     => true,
+            'transFailure'       => true,
+            'pretend'            => true,
+            'aliasedTables'      => ['legacy_alias'],
+            'protectIdentifiers' => false,
+            'dataCache'          => ['table_names' => ['users']],
+            'DBPrefix'           => 'tenant_',
+        ];
+    }
+
+    /**
+     * @return array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string}
+     */
+    private static function mutatedConstructorOverrideStateFlags(): array
+    {
+        return [
+            'transEnabled'       => true,
+            'transStrict'        => true,
+            'transException'     => false,
+            'transFailure'       => false,
+            'pretend'            => false,
+            'aliasedTables'      => ['configured_alias', 'request_alias'],
+            'protectIdentifiers' => true,
+            'dataCache'          => [
+                'table_names' => ['configured_table'],
+                'request_key' => 'request_value',
+            ],
+            'DBPrefix' => 'tenant_',
+        ];
+    }
+
+    /**
+     * Mutates the connection state flags the way a request would.
+     *
+     * @param array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string} $flags
+     */
+    private function setConnectionStateFlags(BaseConnection $connection, array $flags): void
+    {
+        $connection->transEnabled = $flags['transEnabled'];
+        $connection->transStrict($flags['transStrict']);
+        $connection->transException($flags['transException']);
+        $this->setPrivateProperty($connection, 'transFailure', $flags['transFailure']);
+        $connection->pretend($flags['pretend']);
+        $this->setPrivateProperty($connection, 'aliasedTables', $flags['aliasedTables']);
+        $connection->protectIdentifiers = $flags['protectIdentifiers'];
+        $connection->dataCache          = $flags['dataCache'];
+        $connection->setPrefix($flags['DBPrefix']);
+    }
+
+    /**
+     * @param array{transEnabled: bool, transStrict: bool, transException: bool, transFailure: bool, pretend: bool, aliasedTables: list<string>, protectIdentifiers: bool, dataCache: array<string, mixed>, DBPrefix: string} $expected
+     */
+    private function assertConnectionStateFlags(BaseConnection $connection, array $expected): void
+    {
+        $this->assertSame($expected['transEnabled'], $connection->transEnabled);
+        $this->assertSame($expected['transStrict'], $connection->transStrict);
+        $this->assertSame($expected['transException'], $this->getPrivateProperty($connection, 'transException'));
+        $this->assertSame($expected['transFailure'], $this->getPrivateProperty($connection, 'transFailure'));
+        $this->assertSame($expected['pretend'], $this->getPrivateProperty($connection, 'pretend'));
+        $this->assertSame($expected['aliasedTables'], $this->getPrivateProperty($connection, 'aliasedTables'));
+        $this->assertSame($expected['protectIdentifiers'], $connection->protectIdentifiers);
+        $this->assertSame($expected['dataCache'], $connection->dataCache);
+        $this->assertSame($expected['DBPrefix'], $connection->getPrefix());
     }
 
     /**
