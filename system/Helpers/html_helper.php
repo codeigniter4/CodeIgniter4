@@ -106,7 +106,7 @@ if (! function_exists('img')) {
         $fallback = $attributes instanceof ArrayAccess ? $attributes : null;
 
         if (is_object($attributes)) {
-            // An (array) cast prefixes private and protected property names with a null byte.
+            // An override of stringify_attributes() receives this array, so non-public properties are dropped here.
             $attributes = array_filter(
                 (array) $attributes,
                 static fn (int|string $key): bool => ! str_starts_with((string) $key, "\0"),

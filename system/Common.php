@@ -1244,6 +1244,11 @@ if (! function_exists('stringify_attributes')) {
         $attributes = (array) $attributes;
 
         foreach ($attributes as $key => $val) {
+            // An (array) cast prefixes private and protected property names with a null byte.
+            if (str_starts_with((string) $key, "\0")) {
+                continue;
+            }
+
             $atts .= ($js) ? $key . '=' . esc($val, 'js') . ',' : ' ' . $key . '="' . esc($val) . '"';
         }
 

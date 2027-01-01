@@ -102,6 +102,38 @@ final class CommonFunctionsTest extends CIUnitTestCase
         $this->assertSame('width=800,height=600', stringify_attributes($atts, true));
     }
 
+    public function testStringifyAttributesSkipsNonPublicProperties(): void
+    {
+        $atts = new class () {
+            public string $class     = 'logo';
+            protected string $token  = 'secret';
+            private string $password = 'secret';
+
+            public function getPassword(): string
+            {
+                return $this->password;
+            }
+        };
+
+        $this->assertSame(' class="logo"', stringify_attributes($atts));
+        $this->assertSame('class=logo', stringify_attributes($atts, true));
+    }
+
+    public function testStringifyAttributesWithOnlyNonPublicProperties(): void
+    {
+        $atts = new class () {
+            private string $password = 'secret';
+
+            public function getPassword(): string
+            {
+                return $this->password;
+            }
+        };
+
+        $this->assertSame('', stringify_attributes($atts));
+        $this->assertSame('', stringify_attributes($atts, true));
+    }
+
     public function testEnvReturnsDefault(): void
     {
         $this->assertSame('baz', env('foo', 'baz'));
