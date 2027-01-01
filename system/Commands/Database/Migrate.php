@@ -85,24 +85,26 @@ class Migrate extends BaseCommand
                 $runner->setNamespace($namespace);
             }
 
-            $this->withSignalsBlocked(static function () use ($runner, $group): void {
-                if (! $runner->latest($group)) {
-                    CLI::error(lang('Migrations.generalFault'), 'light_gray', 'red'); // @codeCoverageIgnore
-                }
-            });
-
+            $migrated = $this->withSignalsBlocked(static fn (): bool => $runner->latest($group));
             $messages = $runner->getCliMessages();
 
             foreach ($messages as $message) {
                 CLI::write($message);
             }
 
+            if (! $migrated) {
+                CLI::error(lang('Migrations.generalFault'), 'light_gray', 'red');
+
+                return EXIT_ERROR;
+            }
+
             CLI::write(lang('Migrations.migrated'), 'green');
 
-            // @codeCoverageIgnoreStart
+            return EXIT_SUCCESS;
         } catch (Throwable $e) {
             $this->showError($e);
-            // @codeCoverageIgnoreEnd
+
+            return EXIT_ERROR;
         }
     }
 }
