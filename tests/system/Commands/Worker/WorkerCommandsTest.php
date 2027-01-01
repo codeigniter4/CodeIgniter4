@@ -237,8 +237,8 @@ final class WorkerCommandsTest extends CIUnitTestCase
         $this->assertStringStartsWith('<?php', $content);
 
         $this->assertStringContainsString('frankenphp_handle_request', (string) $content);
-        $this->assertStringContainsString('DatabaseConfig::reconnectForWorkerMode', (string) $content);
-        $this->assertStringContainsString('DatabaseConfig::cleanupForWorkerMode', (string) $content);
+        $this->assertStringContainsString('$app->prepareForWorkerRequest()', (string) $content);
+        $this->assertStringContainsString('$app->cleanupAfterWorkerRequest($workerConfig)', (string) $content);
     }
 
     public function testWorkerInstallCreatesValidCaddyfile(): void

@@ -13,6 +13,8 @@ namespace CodeIgniter;
 
 use Closure;
 use CodeIgniter\Cache\ResponseCache;
+use CodeIgniter\Config\Factories;
+use CodeIgniter\Database\Config as DatabaseConfig;
 use CodeIgniter\Debug\Timer;
 use CodeIgniter\Events\Events;
 use CodeIgniter\Exceptions\LogicException;
@@ -40,6 +42,7 @@ use Config\App;
 use Config\Cache;
 use Config\Feature;
 use Config\Services;
+use Config\WorkerMode;
 use Kint\Kint;
 use Kint\Renderer\RichRenderer;
 use Locale;
@@ -202,6 +205,55 @@ class CodeIgniter
 
         // Restore the default locale and timezone the previous request may have changed.
         $this->initialize();
+    }
+
+    /**
+     * Prepares the framework for the request a worker is about to handle:
+     * reconnects the database and the cache, reads the request from PHP's
+     * superglobals and resets the request state.
+     *
+     * Worker runtimes call it before run() for each request.
+     */
+    public function prepareForWorkerRequest(): void
+    {
+        DatabaseConfig::reconnectForWorkerMode();
+        Services::reconnectCacheForWorkerMode();
+
+        // Refresh the superglobals first: the reset can load Config\App (the
+        // Kint reset does in debug mode), and its Registrars may read
+        // service('superglobals').
+        service('superglobals')
+            ->setServerArray($_SERVER)
+            ->setGetArray($_GET)
+            ->setPostArray($_POST)
+            ->setCookieArray($_COOKIE)
+            ->setFilesArray($_FILES)
+            ->setRequestArray($_REQUEST);
+
+        $this->resetForWorkerMode();
+    }
+
+    /**
+     * Cleans up after a worker has sent the response: closes the session,
+     * rolls back unfinished transactions, and resets factories, services,
+     * event listeners and the Debug Toolbar.
+     *
+     * Worker runtimes call it once the response has been sent.
+     */
+    public function cleanupAfterWorkerRequest(WorkerMode $config): void
+    {
+        if (Services::has('session')) {
+            Services::session()->close();
+        }
+
+        DatabaseConfig::cleanupForWorkerMode();
+        Factories::reset();
+        Services::resetForWorkerMode($config);
+        Events::cleanupForWorkerMode($config->resetEventListeners);
+
+        if (CI_DEBUG) {
+            Services::toolbar()->reset();
+        }
     }
 
     /**

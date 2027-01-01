@@ -11,10 +11,7 @@
  */
 
 use CodeIgniter\Boot;
-use CodeIgniter\Config\Factories;
 use CodeIgniter\Config\Services;
-use CodeIgniter\Database\Config as DatabaseConfig;
-use CodeIgniter\Events\Events;
 use Config\Paths;
 use Config\WorkerMode;
 
@@ -73,23 +70,8 @@ $workerConfig = config('WorkerMode');
  */
 
 $handler = static function () use ($app, $workerConfig) {
-    // Reconnect database connections before handling request
-    DatabaseConfig::reconnectForWorkerMode();
-
-    // Reconnect cache connection before handling request
-    Services::reconnectCacheForWorkerMode();
-
-    // Reset request-specific state
-    $app->resetForWorkerMode();
-
-    // Update superglobals with fresh request data
-    service('superglobals')
-        ->setServerArray($_SERVER)
-        ->setGetArray($_GET)
-        ->setPostArray($_POST)
-        ->setCookieArray($_COOKIE)
-        ->setFilesArray($_FILES)
-        ->setRequestArray($_REQUEST);
+    // Reconnect, reset request-specific state and read the request
+    $app->prepareForWorkerRequest();
 
     try {
         $app->run();
@@ -110,24 +92,6 @@ $handler = static function () use ($app, $workerConfig) {
  */
 
 while (frankenphp_handle_request($handler)) {
-    // Close session
-    if (Services::has('session')) {
-        Services::session()->close();
-    }
-
-    // Cleanup connections with uncommitted transactions
-    DatabaseConfig::cleanupForWorkerMode();
-
-    // Reset factories
-    Factories::reset();
-
-    // Reset services except persistent ones
-    Services::resetForWorkerMode($workerConfig);
-
-    // Reset event listeners
-    Events::cleanupForWorkerMode($workerConfig->resetEventListeners);
-
-    if (CI_DEBUG) {
-        Services::toolbar()->reset();
-    }
+    // Close the session, roll back unfinished transactions, reset services and events
+    $app->cleanupAfterWorkerRequest($workerConfig);
 }
