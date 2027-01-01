@@ -1008,6 +1008,100 @@ final class IncomingRequestTest extends CIUnitTestCase
         $this->assertSame(124, $gotit->getSize());
     }
 
+    public function testGetFileWithCraftedNestedFieldName(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => 'fileA.txt',
+                ],
+                'type' => [
+                    'name' => 'text/plain',
+                ],
+                'size' => [
+                    'name' => 124,
+                ],
+                'tmp_name' => [
+                    'name' => '/tmp/fileA.txt',
+                ],
+                'error' => [
+                    'name' => 0,
+                ],
+            ],
+        ]);
+
+        $files = $this->request->getFiles();
+        $this->assertSame(['foo'], array_keys($files));
+        $this->assertIsArray($files['foo']);
+        $this->assertInstanceOf(UploadedFile::class, $files['foo']['name']);
+
+        $this->assertNull($this->request->getFile('foo'));
+
+        $file = $this->request->getFile('foo.name');
+        $this->assertInstanceOf(UploadedFile::class, $file);
+        $this->assertSame('fileA.txt', $file->getName());
+        $this->assertSame('/tmp/fileA.txt', $file->getTempName());
+        $this->assertSame('text/plain', $file->getClientMimeType());
+        $this->assertSame(124, $file->getSize());
+        $this->assertSame(0, $file->getError());
+
+        $this->assertNull($this->request->getFileMultiple('foo.name'));
+    }
+
+    public function testGetFileMultipleWithCraftedNestedFieldName(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => [
+                        'fileA.txt',
+                        'fileB.txt',
+                    ],
+                ],
+                'type' => [
+                    'name' => [
+                        'text/plain',
+                        'text/csv',
+                    ],
+                ],
+                'size' => [
+                    'name' => [
+                        124,
+                        248,
+                    ],
+                ],
+                'tmp_name' => [
+                    'name' => [
+                        '/tmp/fileA.txt',
+                        '/tmp/fileB.txt',
+                    ],
+                ],
+                'error' => [
+                    'name' => [
+                        0,
+                        0,
+                    ],
+                ],
+            ],
+        ]);
+
+        $this->assertNull($this->request->getFile('foo.name'));
+
+        $files = $this->request->getFileMultiple('foo.name');
+        $this->assertIsArray($files);
+        $this->assertCount(2, $files);
+
+        $this->assertInstanceOf(UploadedFile::class, $files[0]);
+        $this->assertSame('fileA.txt', $files[0]->getName());
+        $this->assertSame('/tmp/fileA.txt', $files[0]->getTempName());
+        $this->assertSame(124, $files[0]->getSize());
+
+        $this->assertInstanceOf(UploadedFile::class, $files[1]);
+        $this->assertSame('fileB.txt', $files[1]->getName());
+        $this->assertSame('/tmp/fileB.txt', $files[1]->getTempName());
+        $this->assertSame(248, $files[1]->getSize());
+    }
+
     public function testSpoofing(): void
     {
         $this->request->setMethod('WINK');

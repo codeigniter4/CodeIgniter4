@@ -86,14 +86,14 @@ class FileCollection
                 $name         = explode('.', $name);
                 $uploadedFile = $this->getValueDotNotationSyntax($name, $this->files);
 
-                return (is_array($uploadedFile) && ($uploadedFile[array_key_first($uploadedFile)] instanceof UploadedFile)) ?
+                return (is_array($uploadedFile) && $uploadedFile !== [] && ($uploadedFile[array_key_first($uploadedFile)] instanceof UploadedFile)) ?
                     $uploadedFile : null;
             }
 
             if (array_key_exists($name, $this->files)) {
                 $uploadedFile = $this->files[$name];
 
-                return (is_array($uploadedFile) && ($uploadedFile[array_key_first($uploadedFile)] instanceof UploadedFile)) ?
+                return (is_array($uploadedFile) && $uploadedFile !== [] && ($uploadedFile[array_key_first($uploadedFile)] instanceof UploadedFile)) ?
                     $uploadedFile : null;
             }
         }
@@ -117,7 +117,7 @@ class FileCollection
             $el = $this->files;
 
             foreach ($segments as $segment) {
-                if (! array_key_exists($segment, $el)) {
+                if (! is_array($el) || ! array_key_exists($segment, $el)) {
                     return false;
                 }
 
@@ -155,6 +155,10 @@ class FileCollection
         $files = $this->fixFilesArray($files);
 
         foreach ($files as $name => $file) {
+            if (! is_array($file)) {
+                continue;
+            }
+
             $this->files[$name] = $this->createFileObject($file);
         }
     }
@@ -169,7 +173,7 @@ class FileCollection
      */
     protected function createFileObject(array $array)
     {
-        if (! isset($array['name'])) {
+        if (! isset($array['name'], $array['tmp_name']) || ! is_string($array['name']) || ! is_string($array['tmp_name'])) {
             $output = [];
 
             foreach ($array as $key => $values) {
@@ -183,13 +187,18 @@ class FileCollection
             return $output;
         }
 
+        $type     = $array['type'] ?? null;
+        $size     = $array['size'] ?? null;
+        $error    = $array['error'] ?? null;
+        $fullPath = $array['full_path'] ?? null;
+
         return new UploadedFile(
-            $array['tmp_name'] ?? null,
+            $array['tmp_name'],
             $array['name'],
-            $array['type'] ?? null,
-            ($array['size'] ?? null) === null ? null : (int) $array['size'],
-            $array['error'] ?? null,
-            $array['full_path'] ?? null,
+            is_string($type) ? $type : null,
+            is_numeric($size) ? (int) $size : null,
+            is_int($error) ? $error : null,
+            is_string($fullPath) ? $fullPath : null,
         );
     }
 
