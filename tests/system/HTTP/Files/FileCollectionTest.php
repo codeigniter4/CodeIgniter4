@@ -16,7 +16,9 @@ namespace CodeIgniter\HTTP\Files;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\Mimes;
 use PHPUnit\Framework\Attributes\BackupGlobals;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use ReflectionProperty;
 
 /**
  * @internal
@@ -906,5 +908,519 @@ final class FileCollectionTest extends CIUnitTestCase
 
         $files = $collection->getFileMultiple('userfile');
         $this->assertNull($files);
+    }
+
+    public function testAllReturnsSingleFileFromCraftedFooNameFieldName(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => 'fileA.txt',
+                ],
+                'type' => [
+                    'name' => 'text/plain',
+                ],
+                'size' => [
+                    'name' => 124,
+                ],
+                'tmp_name' => [
+                    'name' => '/tmp/fileA.txt',
+                ],
+                'error' => [
+                    'name' => 0,
+                ],
+                'full_path' => [
+                    'name' => 'someDir/fileA.txt',
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+        $files      = $collection->all();
+
+        $this->assertSame(['foo'], array_keys($files));
+        $this->assertIsArray($files['foo']);
+        $this->assertSame(['name'], array_keys($files['foo']));
+        $this->assertInstanceOf(UploadedFile::class, $files['foo']['name']);
+
+        $this->assertNull($collection->getFile('foo'));
+        $this->assertNull($collection->getFileMultiple('foo.name'));
+
+        $this->assertTrue($collection->hasFile('foo.name'));
+
+        $file = $collection->getFile('foo.name');
+        $this->assertInstanceOf(UploadedFile::class, $file);
+        $this->assertSame('fileA.txt', $file->getName());
+        $this->assertSame('/tmp/fileA.txt', $file->getTempName());
+        $this->assertSame('text/plain', $file->getClientMimeType());
+        $this->assertSame(124, $file->getSize());
+        $this->assertSame(0, $file->getError());
+        $this->assertSame('someDir/fileA.txt', $file->getClientPath());
+    }
+
+    public function testGetFileMultipleFromCraftedFooNameArrayFieldName(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => [
+                        'fileA.txt',
+                        'fileB.txt',
+                    ],
+                ],
+                'type' => [
+                    'name' => [
+                        'text/plain',
+                        'text/csv',
+                    ],
+                ],
+                'size' => [
+                    'name' => [
+                        124,
+                        248,
+                    ],
+                ],
+                'tmp_name' => [
+                    'name' => [
+                        '/tmp/fileA.txt',
+                        '/tmp/fileB.txt',
+                    ],
+                ],
+                'error' => [
+                    'name' => [
+                        0,
+                        0,
+                    ],
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertTrue($collection->hasFile('foo.name'));
+        $this->assertNull($collection->getFile('foo.name'));
+
+        $files = $collection->getFileMultiple('foo.name');
+        $this->assertIsArray($files);
+        $this->assertCount(2, $files);
+
+        $this->assertInstanceOf(UploadedFile::class, $files[0]);
+        $this->assertSame('fileA.txt', $files[0]->getName());
+        $this->assertSame('/tmp/fileA.txt', $files[0]->getTempName());
+        $this->assertSame('text/plain', $files[0]->getClientMimeType());
+        $this->assertSame(124, $files[0]->getSize());
+
+        $this->assertInstanceOf(UploadedFile::class, $files[1]);
+        $this->assertSame('fileB.txt', $files[1]->getName());
+        $this->assertSame('/tmp/fileB.txt', $files[1]->getTempName());
+        $this->assertSame('text/csv', $files[1]->getClientMimeType());
+        $this->assertSame(248, $files[1]->getSize());
+
+        $first = $collection->getFile('foo.name.0');
+        $this->assertInstanceOf(UploadedFile::class, $first);
+        $this->assertSame('fileA.txt', $first->getName());
+    }
+
+    public function testFileFromCraftedDeeplyNestedFooNameNameFieldName(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => [
+                        'name' => 'deep.txt',
+                    ],
+                ],
+                'type' => [
+                    'name' => [
+                        'name' => 'text/plain',
+                    ],
+                ],
+                'size' => [
+                    'name' => [
+                        'name' => 42,
+                    ],
+                ],
+                'tmp_name' => [
+                    'name' => [
+                        'name' => '/tmp/deep.txt',
+                    ],
+                ],
+                'error' => [
+                    'name' => [
+                        'name' => 0,
+                    ],
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertTrue($collection->hasFile('foo.name.name'));
+
+        $file = $collection->getFile('foo.name.name');
+        $this->assertInstanceOf(UploadedFile::class, $file);
+        $this->assertSame('deep.txt', $file->getName());
+        $this->assertSame('/tmp/deep.txt', $file->getTempName());
+        $this->assertSame(42, $file->getSize());
+    }
+
+    #[DataProvider('provideCraftedFieldNameCollidingWithReservedKey')]
+    public function testCraftedFieldNameCollidingWithReservedKey(string $key): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    $key => 'fileA.txt',
+                ],
+                'type' => [
+                    $key => 'text/plain',
+                ],
+                'size' => [
+                    $key => 124,
+                ],
+                'tmp_name' => [
+                    $key => '/tmp/fileA.txt',
+                ],
+                'error' => [
+                    $key => 0,
+                ],
+                'full_path' => [
+                    $key => 'someDir/fileA.txt',
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertNull($collection->getFile('foo'));
+        $this->assertTrue($collection->hasFile('foo.' . $key));
+
+        $file = $collection->getFile('foo.' . $key);
+        $this->assertInstanceOf(UploadedFile::class, $file);
+        $this->assertSame('fileA.txt', $file->getName());
+        $this->assertSame('/tmp/fileA.txt', $file->getTempName());
+        $this->assertSame('text/plain', $file->getClientMimeType());
+        $this->assertSame(124, $file->getSize());
+        $this->assertSame(0, $file->getError());
+        $this->assertSame('someDir/fileA.txt', $file->getClientPath());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideCraftedFieldNameCollidingWithReservedKey(): iterable
+    {
+        yield 'tmp_name' => ['tmp_name'];
+
+        yield 'error' => ['error'];
+
+        yield 'size' => ['size'];
+
+        yield 'type' => ['type'];
+
+        yield 'full_path' => ['full_path'];
+    }
+
+    public function testMixedSiblingFileFieldsFooNameAndFooTmpName(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name'     => 'fileA.txt',
+                    'tmp_name' => 'fileB.txt',
+                ],
+                'type' => [
+                    'name'     => 'text/plain',
+                    'tmp_name' => 'text/csv',
+                ],
+                'size' => [
+                    'name'     => 124,
+                    'tmp_name' => 248,
+                ],
+                'tmp_name' => [
+                    'name'     => '/tmp/fileA.txt',
+                    'tmp_name' => '/tmp/fileB.txt',
+                ],
+                'error' => [
+                    'name'     => 0,
+                    'tmp_name' => 0,
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertNull($collection->getFile('foo'));
+
+        $name = $collection->getFile('foo.name');
+        $this->assertInstanceOf(UploadedFile::class, $name);
+        $this->assertSame('fileA.txt', $name->getName());
+        $this->assertSame('/tmp/fileA.txt', $name->getTempName());
+        $this->assertSame(124, $name->getSize());
+
+        $tmpName = $collection->getFile('foo.tmp_name');
+        $this->assertInstanceOf(UploadedFile::class, $tmpName);
+        $this->assertSame('fileB.txt', $tmpName->getName());
+        $this->assertSame('/tmp/fileB.txt', $tmpName->getTempName());
+        $this->assertSame(248, $tmpName->getSize());
+    }
+
+    public function testMalformedRecordMissingTmpNameIsRecursedSafely(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => 'fileA.txt',
+                ],
+                'type' => [
+                    'name' => 'text/plain',
+                ],
+                'size' => [
+                    'name' => 124,
+                ],
+                'error' => [
+                    'name' => 0,
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertSame(['foo' => ['name' => []]], $collection->all());
+        $this->assertNull($collection->getFile('foo.name'));
+        $this->assertNull($collection->getFileMultiple('foo.name'));
+    }
+
+    public function testMalformedRecordWithNonStringNameIsRecursedSafely(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => [
+                        'nested',
+                    ],
+                ],
+                'type' => [
+                    'name' => 'text/plain',
+                ],
+                'size' => [
+                    'name' => 124,
+                ],
+                'tmp_name' => [
+                    'name' => '/tmp/fileA.txt',
+                ],
+                'error' => [
+                    'name' => 0,
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertSame(['foo' => ['name' => [0 => []]]], $collection->all());
+        $this->assertNull($collection->getFile('foo.name'));
+        $this->assertNull($collection->getFileMultiple('foo.name'));
+    }
+
+    public function testMalformedRecordWithNonStringTypeAndFullPathAreCoercedToNull(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => 'fileA.txt',
+                ],
+                'type' => [
+                    'name' => [
+                        'type' => 'text/plain',
+                    ],
+                ],
+                'size' => [
+                    'name' => 124,
+                ],
+                'tmp_name' => [
+                    'name' => '/tmp/fileA.txt',
+                ],
+                'error' => [
+                    'name' => 0,
+                ],
+                'full_path' => [
+                    'name' => [
+                        'full_path' => 'someDir/fileA.txt',
+                    ],
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+        $file       = $collection->getFile('foo.name');
+        $this->assertInstanceOf(UploadedFile::class, $file);
+
+        $this->assertNull((new ReflectionProperty(UploadedFile::class, 'originalMimeType'))->getValue($file));
+        $this->assertNull($file->getClientPath());
+        $this->assertSame(124, $file->getSize());
+    }
+
+    public function testMalformedRecordWithNonNumericSizeIsCoercedToNull(): void
+    {
+        service('superglobals')->setFilesArray([
+            'userfile' => [
+                'name'     => 'someFile.txt',
+                'type'     => 'text/plain',
+                'size'     => 'not-a-number',
+                'tmp_name' => '/tmp/myTempFile.txt',
+                'error'    => 0,
+            ],
+        ]);
+
+        $collection = new FileCollection();
+        $file       = $collection->getFile('userfile');
+        $this->assertInstanceOf(UploadedFile::class, $file);
+
+        $this->assertNull((new ReflectionProperty(UploadedFile::class, 'size'))->getValue($file));
+    }
+
+    public function testNumericStringSizeIsStillCastToInt(): void
+    {
+        service('superglobals')->setFilesArray([
+            'userfile' => [
+                'name'     => 'someFile.txt',
+                'type'     => 'text/plain',
+                'size'     => '124',
+                'tmp_name' => '/tmp/myTempFile.txt',
+                'error'    => 0,
+            ],
+        ]);
+
+        $collection = new FileCollection();
+        $file       = $collection->getFile('userfile');
+        $this->assertInstanceOf(UploadedFile::class, $file);
+
+        $this->assertSame(124, $file->getSize());
+    }
+
+    #[DataProvider('provideMalformedRecordWithNonIntErrorIsCoercedToNull')]
+    public function testMalformedRecordWithNonIntErrorIsCoercedToNull(float|string $error): void
+    {
+        service('superglobals')->setFilesArray([
+            'userfile' => [
+                'name'     => 'someFile.txt',
+                'type'     => 'text/plain',
+                'size'     => 124,
+                'tmp_name' => '/tmp/myTempFile.txt',
+                'error'    => $error,
+            ],
+        ]);
+
+        $collection = new FileCollection();
+        $file       = $collection->getFile('userfile');
+        $this->assertInstanceOf(UploadedFile::class, $file);
+
+        $this->assertNull((new ReflectionProperty(UploadedFile::class, 'error'))->getValue($file));
+        $this->assertSame(UPLOAD_ERR_OK, $file->getError());
+    }
+
+    /**
+     * @return iterable<string, array{float|string}>
+     */
+    public static function provideMalformedRecordWithNonIntErrorIsCoercedToNull(): iterable
+    {
+        yield 'numeric string' => ['0'];
+
+        yield 'float' => [0.0];
+
+        yield 'non-numeric string' => ['not-an-error'];
+    }
+
+    public function testEmptyFilesArrayEntryIsIgnored(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [],
+            'bar' => [
+                'name'     => 'someFile.txt',
+                'type'     => 'text/plain',
+                'size'     => 124,
+                'tmp_name' => '/tmp/someFile.txt',
+                'error'    => 0,
+            ],
+        ]);
+
+        $collection = new FileCollection();
+        $files      = $collection->all();
+
+        $this->assertSame(['bar'], array_keys($files));
+        $this->assertInstanceOf(UploadedFile::class, $files['bar']);
+
+        $this->assertFalse($collection->hasFile('foo'));
+        $this->assertNull($collection->getFile('foo'));
+        $this->assertNull($collection->getFileMultiple('foo'));
+    }
+
+    public function testEmptyNameArrayEntryIsIgnored(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name'     => [],
+                'type'     => [],
+                'size'     => [],
+                'tmp_name' => [],
+                'error'    => [],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertSame([], $collection->all());
+        $this->assertFalse($collection->hasFile('foo'));
+        $this->assertNull($collection->getFile('foo'));
+        $this->assertNull($collection->getFileMultiple('foo'));
+    }
+
+    public function testNestedScalarValuesAreIgnoredSafely(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'bar' => 'not-a-file',
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertSame(['foo' => ['bar' => []]], $collection->all());
+        $this->assertNull($collection->getFile('foo.bar'));
+        $this->assertNull($collection->getFileMultiple('foo.bar'));
+        $this->assertTrue($collection->hasFile('foo.bar'));
+    }
+
+    public function testExtraDotNotationSegmentPastUploadedFileIsHandledSafely(): void
+    {
+        service('superglobals')->setFilesArray([
+            'foo' => [
+                'name' => [
+                    'name' => 'fileA.txt',
+                ],
+                'type' => [
+                    'name' => 'text/plain',
+                ],
+                'size' => [
+                    'name' => 124,
+                ],
+                'tmp_name' => [
+                    'name' => '/tmp/fileA.txt',
+                ],
+                'error' => [
+                    'name' => 0,
+                ],
+            ],
+        ]);
+
+        $collection = new FileCollection();
+
+        $this->assertTrue($collection->hasFile('foo.name'));
+        $this->assertFalse($collection->hasFile('foo.name.extra'));
+        $this->assertNull($collection->getFile('foo.name.extra'));
+        $this->assertFalse($collection->hasFile('foo.name.0'));
+        $this->assertNull($collection->getFile('foo.name.0'));
     }
 }
