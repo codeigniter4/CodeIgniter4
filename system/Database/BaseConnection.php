@@ -64,6 +64,23 @@ use Throwable;
 abstract class BaseConnection implements ConnectionInterface
 {
     /**
+     * Connection properties reset between Worker Mode requests.
+     *
+     * @var list<string>
+     */
+    private const WORKER_MODE_STATE = [
+        'transEnabled',
+        'transStrict',
+        'transException',
+        'transFailure',
+        'pretend',
+        'aliasedTables',
+        'protectIdentifiers',
+        'dataCache',
+        'DBPrefix',
+    ];
+
+    /**
      * Cached builtin type names per class/property.
      *
      * @var array<class-string, array<string, list<string>>>
@@ -202,7 +219,7 @@ abstract class BaseConnection implements ConnectionInterface
      * The last query object that was executed
      * on this connection.
      *
-     * @var Query
+     * @var Query|null
      */
     protected $lastQuery;
 
@@ -341,6 +358,14 @@ abstract class BaseConnection implements ConnectionInterface
     protected $aliasedTables = [];
 
     /**
+     * Initial values of per-request runtime state properties captured right
+     * after construction, used by resetForWorkerMode().
+     *
+     * @var array<string, mixed>
+     */
+    private array $workerModeInitialState = [];
+
+    /**
      * @var string
      */
     protected $queryClass = Query::class;
@@ -383,6 +408,10 @@ abstract class BaseConnection implements ConnectionInterface
 
         if (class_exists($queryClass)) {
             $this->queryClass = $queryClass;
+        }
+
+        foreach (self::WORKER_MODE_STATE as $property) {
+            $this->workerModeInitialState[$property] = $this->{$property};
         }
 
         if ($this->failover !== []) {
@@ -561,6 +590,10 @@ abstract class BaseConnection implements ConnectionInterface
                                 $val,
                                 $typedPropertyTypes[$key] ?? [],
                             );
+
+                            if (array_key_exists($key, $this->workerModeInitialState)) {
+                                $this->workerModeInitialState[$key] = $this->{$key};
+                            }
                         }
                     }
 
@@ -1089,6 +1122,27 @@ abstract class BaseConnection implements ConnectionInterface
     public function resetTransStatus(): static
     {
         $this->transStatus = true;
+
+        return $this;
+    }
+
+    /**
+     * Resets per-request runtime state to the values the connection had right
+     * after construction.
+     *
+     * Used in Worker Mode so changes made by one request do not leak into the
+     * next request. It also clears the last executed query so its statement and
+     * bound values are not retained across requests. Transaction depth and
+     * status are handled separately by resetTransStatus() and the Config
+     * cleanup routines.
+     */
+    public function resetForWorkerMode(): static
+    {
+        foreach ($this->workerModeInitialState as $property => $value) {
+            $this->{$property} = $value;
+        }
+
+        $this->lastQuery = null;
 
         return $this;
     }
