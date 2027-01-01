@@ -489,6 +489,61 @@ class ValidationTest extends CIUnitTestCase
         );
     }
 
+    public static function ruleAlwaysPass(): bool
+    {
+        return true;
+    }
+
+    public function testPermitEmptyWithCallableArrayRuleAndEmptyValue(): void
+    {
+        $method = 'rule1';
+
+        $this->validation->setRules([
+            // Keep callable-array syntax so Rector does not convert it to a Closure.
+            'foo' => ['permit_empty', [$this, $method]],
+        ]);
+
+        $this->assertTrue($this->validation->run(['foo' => '']));
+    }
+
+    public function testPermitEmptyWithRequiredWithAndCallableArrayRule(): void
+    {
+        $this->validation->setRules([
+            'foo' => ['permit_empty', 'required_with[bar]', [self::class, 'ruleAlwaysPass']],
+        ]);
+
+        $this->assertFalse($this->validation->run(['foo' => '', 'bar' => '1']));
+
+        $errors = $this->validation->getErrors();
+
+        $this->assertArrayHasKey('foo', $errors);
+        $this->assertSame('The foo field is required when bar is present.', $errors['foo']);
+    }
+
+    public function testPermitEmptyWithCallableArrayRuleAndNonEmptyValue(): void
+    {
+        $method = 'rule1';
+
+        $this->validation->setRules(
+            [
+                // Keep callable-array syntax so Rector does not convert it to a Closure.
+                'foo' => ['permit_empty', [$this, $method]],
+            ],
+            [
+                'foo' => [
+                    // Specify the array key for the callable rule.
+                    1 => 'The value is not "abc"',
+                ],
+            ],
+        );
+
+        $this->assertFalse($this->validation->run(['foo' => 'xyz']));
+        $this->assertSame(
+            ['foo' => 'The value is not "abc"'],
+            $this->validation->getErrors(),
+        );
+    }
+
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/5368
      *
