@@ -25,7 +25,7 @@ The following functions are available:
 - **Parameters**  
     - **$src** `string|array` Image source URI, or array of attributes and values
     - **$indexPage** `bool` Should `Config\App::$indexPage` be added to the source path
-    - **$attributes** `array|string` Additional HTML attributes
+    - **$attributes** `array|object|string` Additional HTML attributes. An object is treated as an array of its public properties.
 
 - **Returns**: An HTML image element
 

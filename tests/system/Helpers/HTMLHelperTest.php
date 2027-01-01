@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Helpers;
 
+use ArrayObject;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Files\Exceptions\FileNotFoundException;
 use CodeIgniter\Test\CIUnitTestCase;
@@ -281,6 +282,54 @@ final class HTMLHelperTest extends CIUnitTestCase
 
         $expectedIndexPage = '<img src="http://example.com/index.php/a.pngx%22%20onmouseover=%22alert%281%29%22%20data-x=%22" alt="">';
         $this->assertSame($expectedIndexPage, img('a.png' . $payload, true));
+    }
+
+    public function testImgObjectAttributes(): void
+    {
+        $expected = '<img src="http://example.com/a.png" alt="" class="logo">';
+        $this->assertSame($expected, img('a.png', false, (object) ['class' => 'logo']));
+    }
+
+    public function testImgObjectAttributesDoNotRepeatSrcAndAlt(): void
+    {
+        $attributes = (object) ['src' => 'a.png', 'alt' => 'Logo'];
+
+        $expected = '<img src="http://example.com/a.png" alt="Logo">';
+        $this->assertSame($expected, img([], false, $attributes));
+
+        $expected = '<img src="http://example.com/b.png" alt="Banner">';
+        $this->assertSame($expected, img(['src' => 'b.png', 'alt' => 'Banner'], false, $attributes));
+    }
+
+    public function testImgObjectAttributesSkipNonPublicProperties(): void
+    {
+        $attributes = new class () {
+            public string $class     = 'logo';
+            protected string $token  = 'secret';
+            private string $password = 'secret';
+
+            public function getPassword(): string
+            {
+                return $this->password;
+            }
+        };
+
+        $expected = '<img src="http://example.com/a.png" alt="" class="logo">';
+        $this->assertSame($expected, img('a.png', false, $attributes));
+    }
+
+    public function testImgArrayObjectAttributes(): void
+    {
+        $expected = '<img src="http://example.com/a.png" alt="" class="logo">';
+        $this->assertSame($expected, img('a.png', false, new ArrayObject(['class' => 'logo'])));
+    }
+
+    public function testImgReadsSrcAndAltFromArrayAccessOffsets(): void
+    {
+        $attributes = new ArrayObject(['src' => 'a.png', 'alt' => 'Logo'], ArrayObject::STD_PROP_LIST);
+
+        $expected = '<img src="http://example.com/a.png" alt="Logo">';
+        $this->assertSame($expected, img([], false, $attributes));
     }
 
     public function testImgData(): void
