@@ -160,11 +160,11 @@ php spark migrate
 
 You can use `migrate` with the following options:
 
-- `-g` - to specify a database group. If specified, only migrations for the specified database group will be run. If not specified, all migrations will be run.
+- `-g` - to filter migrations by database group. Migrations that declare another `$DBGroup` are skipped. Migrations without a declared `$DBGroup` still run against the default database connection. With `-g`, only the history recorded under that group is checked, and runs without `-g` are recorded under the default group. A migration recorded under a different group therefore runs again, even if it declares the `-g` group.
 - `-n` - to choose a namespace, otherwise the `App` namespace will be used.
 - `--all` - to migrate all namespaces to the latest migration.
 
-This example will migrate the `Acme\Blog` namespace with any new migrations on the test database group:
+This example will run the new migrations of the `Acme\Blog` namespace, filtered by the `test` database group:
 
 For Unix:
 
@@ -182,7 +182,7 @@ When using the `--all` option, it will scan through all namespaces attempting to
 
 ### migrate:rollback
 
-Rolls back all migrations to a blank slate, effectively migration 0:
+Rolls back the last batch of migrations, in every namespace and database group:
 
 ```console
 php spark migrate:rollback
@@ -190,12 +190,12 @@ php spark migrate:rollback
 
 You can use `migrate:rollback` with the following options:
 
-- `-b` - to choose a batch: natural numbers specify the batch.
+- `-b` - to choose the batch to return to. All later batches are rolled back, and `-b 0` rolls back all migrations.
 - `-f` - to bypass the confirmation question, which is only asked in a production environment.
 
 ### migrate:refresh
 
-Refreshes the database state by first rolling back all migrations, and then migrating all:
+Refreshes the database state by first rolling back all migrations, and then migrating again:
 
 ```console
 php spark migrate:refresh
@@ -203,10 +203,13 @@ php spark migrate:refresh
 
 You can use `migrate:refresh` with the following options:
 
-- `-g` - to specify a database group. If specified, only migrations for the specified database group will be run. If not specified, all migrations will be run.
-- `-n` - to choose a namespace, otherwise the `App` namespace will be used.
-- `--all` - to refresh all namespaces.
+- `-g` - to filter the migrate step by database group, in the same way as for [migrate](#migrate).
+- `-n` - to choose a namespace for the migrate step, otherwise the `App` namespace will be used.
+- `--all` - to run the migrate step for all namespaces.
 - `-f` - to bypass the confirmation question, which is only asked in a production environment.
+
+!!! warning "Warning"
+    The rollback step covers every namespace and database group, whatever options you pass. The `-g`, `-n`, and `--all` options apply only to the migrate step that follows. For example, `php spark migrate:refresh -g other` can roll back the migrations of all groups and destroy unrelated data, even when the command succeeds.
 
 ### migrate:status
 
