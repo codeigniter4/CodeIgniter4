@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\DataCaster;
 
 use CodeIgniter\DataCaster\Cast\ArrayCast;
+use CodeIgniter\DataCaster\Cast\BinaryCast;
 use CodeIgniter\DataCaster\Cast\BooleanCast;
 use CodeIgniter\DataCaster\Cast\CastInterface;
 use CodeIgniter\DataCaster\Cast\CSVCast;
@@ -53,6 +54,7 @@ final class DataCaster
      */
     private array $castHandlers = [
         'array'          => ArrayCast::class,
+        'binary'         => BinaryCast::class,
         'bool'           => BooleanCast::class,
         'boolean'        => BooleanCast::class,
         'csv'            => CSVCast::class,

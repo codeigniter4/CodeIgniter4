@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Validation\StrictRules;
 
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -72,6 +73,81 @@ class DatabaseRelatedRulesTest extends CIUnitTestCase
     protected function createRules(): NonStrictRules|Rules
     {
         return new Rules();
+    }
+
+    public function testUniqueRulesAcceptBinaryValue(): void
+    {
+        if ($this->db->DBDriver === 'OCI8') {
+            $this->markTestSkipped('Oracle LOB equality requires DBMS_LOB.COMPARE.');
+        }
+
+        $stored  = new BinaryValue("a'\0b");
+        $missing = new BinaryValue("a'\0c");
+        $this->hasInDatabase('type_test', ['type_blob' => $stored]);
+
+        foreach ([[$stored, false, true], [$missing, true, false]] as [$value, $unique, $exists]) {
+            $this->validation->reset();
+            $this->validation->setRules(['blob' => 'is_unique[type_test.type_blob]']);
+            $this->assertSame($unique, $this->validation->run(['blob' => $value]));
+
+            $this->validation->reset();
+            $this->validation->setRules(['blob' => 'is_not_unique[type_test.type_blob]']);
+            $this->assertSame($exists, $this->validation->run(['blob' => $value]));
+        }
+    }
+
+    public function testUniqueRulesResolveBinaryPlaceholder(): void
+    {
+        if ($this->db->DBDriver === 'OCI8') {
+            $this->markTestSkipped('Oracle LOB equality requires DBMS_LOB.COMPARE.');
+        }
+
+        $own   = new BinaryValue("own,]\0");
+        $other = new BinaryValue("other\0");
+        $this->hasInDatabase('type_test', ['type_varchar' => 'taken', 'type_blob' => $own]);
+
+        $run = function (string $rule, BinaryValue $key, string $field = 'key'): bool {
+            $this->validation->reset();
+            $this->validation->setRules(['name' => $rule, $field => 'required|max_length[16]']);
+
+            return $this->validation->run(['name' => 'taken', $field => $key]);
+        };
+
+        // The row that holds the value is ignored only by its own key.
+        $this->assertTrue($run('is_unique[type_test.type_varchar,type_blob,{key}]', $own));
+        $this->assertFalse($run('is_unique[type_test.type_varchar,type_blob,{key}]', $other));
+
+        // The value exists only together with its own key.
+        $this->assertTrue($run('is_not_unique[type_test.type_varchar,type_blob,{key}]', $own));
+        $this->assertFalse($run('is_not_unique[type_test.type_varchar,type_blob,{key}]', $other));
+
+        $this->assertTrue($run('is_unique[type_test.type_varchar,type_blob,{user-id}]', $own, 'user-id'));
+        $this->assertTrue($run('is_not_unique[type_test.type_varchar,type_blob,{user-id}]', $own, 'user-id'));
+    }
+
+    public function testInvalidBinaryPlaceholderIsNotUsedInUniqueQueries(): void
+    {
+        if ($this->db->DBDriver === 'OCI8') {
+            $this->markTestSkipped('Oracle LOB equality requires DBMS_LOB.COMPARE.');
+        }
+
+        $own = new BinaryValue("a\0b");
+        $this->hasInDatabase('type_test', ['type_varchar' => 'taken', 'type_blob' => $own]);
+
+        $this->validation->setRules([
+            'name' => 'is_unique[type_test.type_varchar,type_blob,{key}]',
+            'key'  => 'exact_length[2]',
+        ]);
+        $this->assertFalse($this->validation->run(['name' => 'taken', 'key' => $own]));
+        $this->assertArrayHasKey('key', $this->validation->getErrors());
+        $this->assertArrayHasKey('name', $this->validation->getErrors());
+
+        $this->validation->reset()->setRules([
+            'key'  => 'exact_length[2]',
+            'name' => 'is_not_unique[type_test.type_varchar,type_blob,{key}]',
+        ]);
+        $this->assertFalse($this->validation->run(['name' => 'taken', 'key' => new BinaryValue('other')]));
+        $this->assertSame(['key'], array_keys($this->validation->getErrors()));
     }
 
     public function testIsUniqueFalse(): void

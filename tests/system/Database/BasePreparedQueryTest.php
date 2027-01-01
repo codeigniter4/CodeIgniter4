@@ -41,6 +41,15 @@ final class BasePreparedQueryTest extends CIUnitTestCase
         $this->assertTrue($query->execute('foo RETURNING bar'));
     }
 
+    public function testExecuteClassifiesWriteWithoutRenderingBinaryParameters(): void
+    {
+        // MockConnection cannot render binary literals. A native write does not need one.
+        $query = $this->createPreparedQuery();
+        $query->prepare('INSERT INTO documents (payload) VALUES (?)');
+
+        $this->assertTrue($query->execute(new BinaryValue("a\0\xff")));
+    }
+
     public function testPrepareConvertsNamedPlaceholdersToPositionalPlaceholders(): void
     {
         $query = $this->createPreparedQuery();

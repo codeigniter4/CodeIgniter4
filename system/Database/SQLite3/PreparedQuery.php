@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace CodeIgniter\Database\SQLite3;
 
 use CodeIgniter\Database\BasePreparedQuery;
+use CodeIgniter\Database\BinaryValue;
 use CodeIgniter\Exceptions\BadMethodCallException;
 use Exception;
 use Override;
@@ -59,7 +60,10 @@ class PreparedQuery extends BasePreparedQuery
 
         foreach ($data as $key => $item) {
             // Determine the type string
-            if (is_int($item)) {
+            if ($item instanceof BinaryValue) {
+                $item     = $item->getValue();
+                $bindType = SQLITE3_BLOB;
+            } elseif (is_int($item)) {
                 $bindType = SQLITE3_INTEGER;
             } elseif (is_float($item)) {
                 $bindType = SQLITE3_FLOAT;

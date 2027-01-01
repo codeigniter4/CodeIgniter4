@@ -18,6 +18,7 @@ use Tests\Support\Entity\UUID;
 
 class UUIDPkeyModel extends Model
 {
+    protected array $casts      = ['id' => 'binary'];
     protected $table            = 'uuid';
     protected $useAutoIncrement = false;
     protected $returnType       = UUID::class;
