@@ -13,9 +13,11 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Models;
 
+use Closure;
 use CodeIgniter\Database\BaseBuilder;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use CodeIgniter\Model;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\Support\Models\UserModel;
 
@@ -257,6 +259,152 @@ final class ChunkByIdModelTest extends LiveModelTestCase
         $this->expectExceptionMessage('$size must be a positive integer.');
 
         $this->createModel(UserModel::class)->chunkRowsById(0, static function ($rows): void {});
+    }
+
+    /**
+     * @param 'chunkById'|'chunkRowsById'           $method
+     * @param 'default'|'onlyDeleted'|'withDeleted' $scope
+     * @param list<int>                             $deleted
+     * @param list<int>                             $expected
+     */
+    #[DataProvider('provideIdChunksSoftDeleteScope')]
+    public function testIdChunksFollowSoftDeleteScope(string $method, string $scope, array $deleted, array $expected): void
+    {
+        $model = $this->createModel(UserModel::class);
+        $this->prepareSoftDeleteScope($model, $scope, $deleted);
+
+        $this->assertSame($expected, $this->collectChunkedIds($model, $method));
+    }
+
+    /**
+     * @param 'chunkById'|'chunkRowsById'           $method
+     * @param 'default'|'onlyDeleted'|'withDeleted' $scope
+     * @param list<int>                             $deleted
+     * @param list<int>                             $expected
+     */
+    #[DataProvider('provideIdChunksSoftDeleteScope')]
+    public function testIdChunksKeepScopeWhenCallbackQueriesModel(string $method, string $scope, array $deleted, array $expected): void
+    {
+        $model = $this->createModel(UserModel::class);
+        $this->prepareSoftDeleteScope($model, $scope, $deleted);
+
+        $ids = $this->collectChunkedIds($model, $method, static function (int $id) use ($model): void {
+            $model->find($id);
+        });
+
+        $this->assertSame($expected, $ids);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, list<int>, list<int>}>
+     */
+    public static function provideIdChunksSoftDeleteScope(): iterable
+    {
+        foreach (['chunkById', 'chunkRowsById'] as $method) {
+            yield "{$method}: default scope" => [$method, 'default', [1, 3], [2, 4]];
+
+            yield "{$method}: with deleted" => [$method, 'withDeleted', [1, 3], [1, 2, 3, 4]];
+
+            yield "{$method}: only deleted" => [$method, 'onlyDeleted', [1, 3], [1, 3]];
+
+            yield "{$method}: default scope, all deleted" => [$method, 'default', [1, 2, 3, 4], []];
+
+            yield "{$method}: with deleted, all deleted" => [$method, 'withDeleted', [1, 2, 3, 4], [1, 2, 3, 4]];
+
+            yield "{$method}: only deleted, all deleted" => [$method, 'onlyDeleted', [1, 2, 3, 4], [1, 2, 3, 4]];
+
+            yield "{$method}: only deleted, none deleted" => [$method, 'onlyDeleted', [], []];
+        }
+    }
+
+    /**
+     * @param 'chunkById'|'chunkRowsById' $method
+     */
+    #[DataProvider('provideIdChunkMethods')]
+    public function testIdChunksKeepDeletedRowsAfterFindingActiveRow(string $method): void
+    {
+        $model = $this->createModel(UserModel::class);
+        $this->prepareSoftDeleteScope($model, 'withDeleted', [2]);
+
+        $ids = $this->collectChunkedIds($model, $method, static function (int $id) use ($model): void {
+            if ($id === 1) {
+                $model->find($id);
+            }
+        });
+
+        $this->assertSame([1, 2, 3, 4], $ids);
+    }
+
+    /**
+     * @param 'chunkById'|'chunkRowsById' $method
+     */
+    #[DataProvider('provideIdChunkMethods')]
+    public function testIdChunksDoNotSkipRowsWhenProcessedRowsAreSoftDeleted(string $method): void
+    {
+        $model = $this->createModel(UserModel::class);
+
+        $ids = $this->collectChunkedIds($model, $method, static function (int $id) use ($model): void {
+            $model->delete($id);
+        });
+
+        $this->assertSame([1, 2, 3, 4], $ids);
+        $this->assertSame(0, $model->countAllResults());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideIdChunkMethods(): iterable
+    {
+        yield 'chunkById' => ['chunkById'];
+
+        yield 'chunkRowsById' => ['chunkRowsById'];
+    }
+
+    /**
+     * @param 'default'|'onlyDeleted'|'withDeleted' $scope
+     * @param list<int>                             $deleted
+     */
+    private function prepareSoftDeleteScope(UserModel $model, string $scope, array $deleted): void
+    {
+        if ($deleted !== []) {
+            $model->delete($deleted);
+        }
+
+        match ($scope) {
+            'default'     => null,
+            'onlyDeleted' => $model->onlyDeleted(),
+            'withDeleted' => $model->withDeleted(),
+        };
+    }
+
+    /**
+     * @param 'chunkById'|'chunkRowsById' $method
+     * @param (Closure(int): void)|null   $onId
+     *
+     * @return list<int>
+     */
+    private function collectChunkedIds(UserModel $model, string $method, ?Closure $onId = null): array
+    {
+        $ids     = [];
+        $collect = static function (array|object $row) use ($onId, &$ids): void {
+            $id    = self::userId($row);
+            $ids[] = $id;
+
+            if ($onId instanceof Closure) {
+                $onId($id);
+            }
+        };
+
+        if ($method === 'chunkById') {
+            $model->chunkById(1, $collect);
+        } else {
+            $model->chunkRowsById(1, static function (array $rows) use ($collect): void {
+                array_map($collect, $rows);
+            });
+        }
+
+        return $ids;
     }
 
     /**

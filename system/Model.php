@@ -682,12 +682,12 @@ class Model extends BaseModel
     {
         $this->assertValidChunkSize($size);
 
-        $total  = $this->builder()->countAllResults(false);
-        $offset = 0;
+        $builder = $this->cloneScopedBuilder();
+        $total   = $builder->countAllResults(false);
+        $offset  = 0;
 
         while ($offset < $total) {
-            $builder = clone $this->builder();
-            $rows    = $builder->get($size, $offset);
+            $rows = (clone $builder)->get($size, $offset);
 
             if (! $rows) {
                 throw DataException::forEmptyDataset('chunk');
@@ -720,7 +720,7 @@ class Model extends BaseModel
             throw new InvalidArgumentException('ID-based chunking requires a primary key.');
         }
 
-        $builder             = clone $this->builder();
+        $builder             = $this->cloneScopedBuilder();
         $qualifiedPrimaryKey = $this->table . '.' . $this->primaryKey;
         $lastPrimaryKey      = null;
         $hasLastPrimaryKey   = false;
@@ -739,10 +739,6 @@ class Model extends BaseModel
 
         while (true) {
             $chunkBuilder = clone $builder;
-
-            if ($this->tempUseSoftDeletes) {
-                $chunkBuilder->where($this->table . '.' . $this->deletedField, null);
-            }
 
             if ($hasLastPrimaryKey) {
                 $chunkBuilder->where($qualifiedPrimaryKey . ' >', $lastPrimaryKey);
@@ -1135,5 +1131,19 @@ class Model extends BaseModel
         if (in_array($name, $this->builderMethodsNotAvailable, true)) {
             throw ModelException::forMethodNotAvailable(static::class, $name . '()');
         }
+    }
+
+    /**
+     * Returns a copy of the shared builder with the current soft delete scope applied.
+     */
+    private function cloneScopedBuilder(): BaseBuilder
+    {
+        $builder = clone $this->builder();
+
+        if ($this->tempUseSoftDeletes) {
+            $builder->where($this->table . '.' . $this->deletedField, null);
+        }
+
+        return $builder;
     }
 }
