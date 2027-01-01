@@ -1364,6 +1364,24 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertSame('UTC', date_default_timezone_get());
     }
 
+    public function testResetForWorkerModeUsesFreshApplicationConfig(): void
+    {
+        $this->resetServices();
+
+        $config      = config(App::class);
+        $codeigniter = new MockCodeIgniter($config);
+
+        $config->defaultLocale = 'id';
+        $config->appTimezone   = 'Asia/Jakarta';
+
+        Factories::reset();
+
+        $codeigniter->resetForWorkerMode();
+
+        $this->assertSame('en', Locale::getDefault());
+        $this->assertSame('UTC', date_default_timezone_get());
+    }
+
     public function testGatherOutputCalledOnceWhenControllerReturnsResponse(): void
     {
         $this->resetServices();

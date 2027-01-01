@@ -195,6 +195,8 @@ class Exceptions
      */
     public function resetForWorkerMode(): void
     {
+        $this->config                            = config(ExceptionsConfig::class);
+        $this->viewPath                          = rtrim($this->config->errorViewPath, '\\/ ') . DIRECTORY_SEPARATOR;
         $this->exceptionCaughtByExceptionHandler = null;
         $this->request                           = null;
         $this->response                          = null;
