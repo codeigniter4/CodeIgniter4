@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Debug;
 
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Entity\Exceptions\CastException;
 use CodeIgniter\Exceptions\ConfigException;
@@ -216,5 +217,23 @@ final class ExceptionsTest extends CIUnitTestCase
         $this->assertNull($this->getPrivateProperty($this->exception, 'exceptionCaughtByExceptionHandler'));
         $this->assertNull($this->getPrivateProperty($this->exception, 'request'));
         $this->assertNull($this->getPrivateProperty($this->exception, 'response'));
+    }
+
+    public function testResetForWorkerModeUsesFreshConfig(): void
+    {
+        $config                = config(ExceptionsConfig::class);
+        $config->errorViewPath = '/custom/error/views';
+
+        $exception   = new Exceptions($config);
+        $config->log = false;
+
+        Factories::reset();
+
+        $exception->resetForWorkerMode();
+
+        $freshConfig = new ExceptionsConfig();
+
+        $this->assertTrue($this->getPrivateProperty($exception, 'config')->log);
+        $this->assertSame($freshConfig->errorViewPath, $this->getPrivateProperty($exception, 'config')->errorViewPath);
     }
 }

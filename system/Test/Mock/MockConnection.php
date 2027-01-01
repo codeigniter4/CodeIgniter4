@@ -47,7 +47,7 @@ class MockConnection extends BaseConnection
     public $database;
 
     /**
-     * @var Query
+     * @var Query|null
      */
     public $lastQuery;
 

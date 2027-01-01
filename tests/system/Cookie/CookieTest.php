@@ -183,11 +183,8 @@ final class CookieTest extends CIUnitTestCase
         $this->assertSame('Sun, 10 Jan 2021 00:00:00 GMT', $cookie->getExpiresString());
     }
 
-    /**
-     * @param bool|float|string $expires
-     */
     #[DataProvider('provideInvalidExpires')]
-    public function testInvalidExpires($expires): void
+    public function testInvalidExpires(bool|float|string $expires): void
     {
         $this->expectException(CookieException::class);
         new Cookie('test', 'value', ['expires' => $expires]);

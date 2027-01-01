@@ -1038,10 +1038,10 @@ final class ArrayHelperTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $data
+     * @param list<array<string, mixed>> $data
      */
     #[DataProvider('provideSortByMultipleKeys')]
-    public function testArraySortByMultipleKeysFailsInconsistentArraySizes($data): void
+    public function testArraySortByMultipleKeysFailsInconsistentArraySizes(array $data): void
     {
         $this->expectException(ValueError::class);
         $this->expectExceptionMessage('Array sizes are inconsistent');

@@ -19,8 +19,8 @@ if (! function_exists('number_to_size')) {
     /**
      * Formats a numbers as bytes, based on size, and adds the appropriate suffix
      *
-     * @param float|int|string      $num    Will be cast as int
-     * @param non-empty-string|null $locale [optional]
+     * @param float|int|string      $num
+     * @param non-empty-string|null $locale
      */
     function number_to_size($num, int $precision = 1, ?string $locale = null): bool|string
     {
@@ -71,9 +71,9 @@ if (! function_exists('number_to_amount')) {
      *
      * @see https://simple.wikipedia.org/wiki/Names_for_large_numbers
      *
-     * @param int|string            $num       Will be cast as int
-     * @param int                   $precision [optional] The optional number of decimal digits to round to.
-     * @param non-empty-string|null $locale    [optional]
+     * @param float|int|string      $num
+     * @param int                   $precision Decimal digits to round to
+     * @param non-empty-string|null $locale
      */
     function number_to_amount($num, int $precision = 0, ?string $locale = null): bool|string
     {
@@ -180,7 +180,7 @@ if (! function_exists('number_to_roman')) {
     /**
      * Convert a number to a roman numeral.
      *
-     * @param int|string $num it will convert to int
+     * @param int|string $num Cast to int
      */
     function number_to_roman($num): ?string
     {

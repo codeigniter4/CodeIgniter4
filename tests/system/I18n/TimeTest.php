@@ -1474,6 +1474,72 @@ final class TimeTest extends CIUnitTestCase
         $this->assertTrue($time->sameAs($datetime));
     }
 
+    #[DataProvider('provideConversionsPreserveInstantInRepeatedHour')]
+    public function testConversionsPreserveInstantInRepeatedHour(string $timezone, string $utc, string $offset): void
+    {
+        $immutable = (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone($timezone));
+        $mutable   = DateTime::createFromImmutable($immutable);
+        $expected  = $immutable->format('U.u P e');
+
+        $time = Time::createFromInstance($immutable, 'fr_FR');
+
+        $this->assertSame($offset, $time->format('P'));
+        $this->assertSame($expected, $time->format('U.u P e'));
+        $this->assertSame($timezone, $time->getTimezoneName());
+        $this->assertSame('fr_FR', self::getPrivateProperty($time, 'locale'));
+        $this->assertSame($expected, Time::createFromInstance($mutable)->format('U.u P e'));
+        $this->assertSame($expected, $time->toDateTime()->format('U.u P e'));
+        $this->assertSame($expected, Time::createFromInstance($immutable->setTimezone(new DateTimeZone('UTC')))->setTimezone($timezone)->format('U.u P e'));
+        $this->assertSame($expected, Time::createFromTimestamp((float) $immutable->format('U.u'), $timezone)->format('U.u P e'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function provideConversionsPreserveInstantInRepeatedHour(): iterable
+    {
+        yield 'New York, first' => ['America/New_York', '2025-11-02 05:30:00.123456', '-04:00'];
+
+        yield 'New York, second' => ['America/New_York', '2025-11-02 06:30:00.123456', '-05:00'];
+
+        yield 'London, first' => ['Europe/London', '2025-10-26 00:30:00.123456', '+01:00'];
+
+        yield 'London, second' => ['Europe/London', '2025-10-26 01:30:00.123456', '+00:00'];
+
+        yield 'Lord Howe, first' => ['Australia/Lord_Howe', '2025-04-05 14:45:00.123456', '+11:00'];
+
+        yield 'Lord Howe, second' => ['Australia/Lord_Howe', '2025-04-05 15:15:00.123456', '+10:30'];
+    }
+
+    public function testBothOccurrencesOfRepeatedHourCompareAsDifferentInstants(): void
+    {
+        $first  = Time::createFromTimestamp(1_762_061_400, 'America/New_York');
+        $second = Time::createFromTimestamp(1_762_065_000, 'America/New_York');
+
+        $this->assertSame($first->toDateTimeString(), $second->toDateTimeString());
+        $this->assertFalse($first->equals($second));
+        $this->assertTrue($first->isBefore($second));
+        $this->assertSame(-3600, $first->difference($second)->getSeconds(true));
+    }
+
+    public function testCreateFromInstanceHandlesUtcYearBeyondFourDigits(): void
+    {
+        $datetime = new DateTime('9999-12-31 23:30:00.123456', new DateTimeZone('America/New_York'));
+
+        $time = Time::createFromInstance($datetime);
+
+        $this->assertSame($datetime->format('U.u P e'), $time->format('U.u P e'));
+    }
+
+    public function testCreateFromInstancePreservesFractionBeforeUnixEpoch(): void
+    {
+        $datetime = new DateTime('1969-12-31 23:59:59.500000', new DateTimeZone('UTC'));
+
+        $time = Time::createFromInstance($datetime);
+
+        $this->assertSame($datetime->format('U.u P e'), $time->format('U.u P e'));
+    }
+
     public function testGetter(): void
     {
         $time = Time::parse('August 12, 2016 4:15:23pm');

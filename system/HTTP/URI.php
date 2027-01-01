@@ -1153,21 +1153,30 @@ class URI implements Stringable
     protected function parseStr(string $query): array
     {
         $return = [];
-        $query  = explode('&', $query);
+        $params = [];
 
-        $params = array_map(static fn (string $chunk): ?string => preg_replace_callback(
-            '/^(?<key>[^&=]+?)(?:\[[^&=]*\])?=(?<value>[^&=]+)/',
-            // Replace only the key so matching text in the value stays unchanged.
-            static fn (array $match): string => substr_replace($match[0], bin2hex($match['key']), 0, strlen($match['key'])),
-            urldecode($chunk),
-        ), $query);
+        foreach (explode('&', $query) as $chunk) {
+            $valueStart   = strpos($chunk, '=');
+            $rawKeyPart   = $valueStart === false ? $chunk : substr($chunk, 0, $valueStart);
+            $rawValuePart = $valueStart === false ? null : substr($chunk, $valueStart + 1);
 
-        $params = implode('&', $params);
-        parse_str($params, $result);
+            $key = urldecode($rawKeyPart);
+
+            // Encode only the top-level key; let parse_str() handle bracket notation.
+            if (preg_match('/^(?<key>[^[]+)(?<brackets>\[.*\])/s', $key, $matches) === 1) {
+                $encodedKey = bin2hex($matches['key']) . urlencode($matches['brackets']);
+            } else {
+                $encodedKey = bin2hex($key);
+            }
+
+            $params[] = $encodedKey . ($rawValuePart === null ? '' : '=' . $rawValuePart);
+        }
+
+        parse_str(implode('&', $params), $result);
 
         foreach ($result as $key => $value) {
             // Array key might be int
-            $return[hex2bin((string) $key)] = $value;
+            $return[(string) hex2bin((string) $key)] = $value;
         }
 
         return $return;

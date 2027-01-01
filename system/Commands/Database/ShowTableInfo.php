@@ -20,6 +20,7 @@ use CodeIgniter\CLI\Input\Option;
 use CodeIgniter\CLI\Output;
 use CodeIgniter\CLI\Table;
 use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use CodeIgniter\Database\TableName;
 use CodeIgniter\Exceptions\InvalidArgumentException;
 use Config\Database;
@@ -262,20 +263,51 @@ class ShowTableInfo extends AbstractCommand
 
         $tbody = [];
 
-        foreach ($tables as $id => $tableName) {
-            $tbody[] = [
-                $id + 1,
-                $tableName,
-                $this->db->table($tableName)->countAllResults(),
-                count($this->db->getFieldData($tableName)),
-            ];
-        }
+        try {
+            foreach ($tables as $tableName) {
+                try {
+                    $rowCount = $this->db->table($tableName)->countAllResults();
 
-        $this->restoreDbPrefix();
+                    if ($rowCount === 0 && $this->skipMissingTable($output, $tableName)) {
+                        continue;
+                    }
+
+                    $tbody[] = [
+                        count($tbody) + 1,
+                        $tableName,
+                        $rowCount,
+                        count($this->db->getFieldData($tableName)),
+                    ];
+                } catch (DatabaseException $e) {
+                    try {
+                        $skip = $this->skipMissingTable($output, $tableName);
+                    } catch (DatabaseException) {
+                        throw $e;
+                    }
+
+                    if (! $skip) {
+                        throw $e;
+                    }
+                }
+            }
+        } finally {
+            $this->restoreDbPrefix();
+        }
 
         $thead = ['Id', 'Table Name', 'Num of Rows', 'Num of Fields'];
 
         $output->write((new Table($this->sortOrder === 'DESC' ? array_reverse($tbody) : $tbody, $thead))->render());
+    }
+
+    private function skipMissingTable(Output $output, string $tableName): bool
+    {
+        if ($this->db->tableExists($tableName, false)) {
+            return false;
+        }
+
+        $output->error(sprintf('Unable to read table "%s": table does not exist.', $tableName));
+
+        return true;
     }
 
     private function showFieldMetaData(Output $output, string $tableName): void

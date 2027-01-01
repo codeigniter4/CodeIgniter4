@@ -109,9 +109,14 @@ class MigrateRefresh extends AbstractCommand
             $migrateOptions['all'] = null;
         }
 
-        return $this->withSignalsBlocked(
-            fn (): int => $this->call('migrate:rollback', options: $rollbackOptions)
-                | $this->call('migrate', options: $migrateOptions),
-        );
+        return $this->withSignalsBlocked(function () use ($rollbackOptions, $migrateOptions): int {
+            $exit = $this->call('migrate:rollback', options: $rollbackOptions);
+
+            if ($exit !== EXIT_SUCCESS) {
+                return $exit;
+            }
+
+            return $this->call('migrate', options: $migrateOptions);
+        });
     }
 }

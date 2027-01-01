@@ -172,6 +172,96 @@ final class XMLFormatterTest extends CIUnitTestCase
         $this->assertSame($expected, $this->xmlFormatter->format($data));
     }
 
+    /**
+     * @param array<string, string> $input
+     */
+    #[DataProvider('provideTagNameWithInvalidUTF8Bytes')]
+    public function testTagNameWithInvalidUTF8Bytes(string $expectedTag, array $input): void
+    {
+        $expectedXML = <<<EOH
+            <?xml version="1.0"?>
+            <response><{$expectedTag}>ok</{$expectedTag}></response>
+
+            EOH;
+
+        $this->assertSame($expectedXML, $this->xmlFormatter->format($input));
+    }
+
+    /**
+     * @return iterable<int, array{0: string, 1: array<string, string>}>
+     */
+    public static function provideTagNameWithInvalidUTF8Bytes(): iterable
+    {
+        return [
+            [
+                'k',
+                ["k\xFF" => 'ok'],
+            ],
+            [
+                'item',
+                ["\xFF" => 'ok'],
+            ],
+            [
+                'itemxml',
+                ["\xFFxml" => 'ok'],
+            ],
+            [
+                'ke',
+                ["ke\xC3" => 'ok'],
+            ],
+            [
+                'item',
+                ["\xF4\x90\x80\x80" => 'ok'],
+            ],
+            [
+                'ab',
+                ["a\xC3\x28b" => 'ok'],
+            ],
+        ];
+    }
+
+    public function testTagNameSanitizationIsIndependentOfMbSubstituteCharacter(): void
+    {
+        $originalSubstitute = mb_substitute_character();
+        mb_substitute_character(0xFFFD);
+
+        try {
+            $expectations = [
+                ["k\xFF", 'k'],
+                ["\xFF", 'item'],
+                ["\xFFxml", 'itemxml'],
+            ];
+
+            foreach ($expectations as [$key, $expectedTag]) {
+                $expectedXML = <<<EOH
+                    <?xml version="1.0"?>
+                    <response><{$expectedTag}>ok</{$expectedTag}></response>
+
+                    EOH;
+
+                $this->assertSame($expectedXML, $this->xmlFormatter->format([$key => 'ok']));
+                $this->assertSame(0xFFFD, mb_substitute_character());
+            }
+        } finally {
+            mb_substitute_character($originalSubstitute);
+        }
+    }
+
+    public function testValidUTF8TagNameIsPreserved(): void
+    {
+        $data = [
+            'żółć' => 'ok',
+        ];
+
+        $expected = <<<'EOH'
+            <?xml version="1.0"?>
+            <response><żółć>ok</żółć></response>
+
+            EOH;
+
+        $this->assertSame($expected, $this->xmlFormatter->format($data));
+    }
+
     public function testStringableObjectValue(): void
     {
         $value = new class () implements Stringable {

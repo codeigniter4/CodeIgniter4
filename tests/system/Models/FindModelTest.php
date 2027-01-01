@@ -258,12 +258,8 @@ final class FindModelTest extends LiveModelTestCase
         $this->assertSame(3, (int) $user->id);
     }
 
-    /**
-     * @param bool $groupBy
-     * @param int  $total
-     */
     #[DataProvider('provideFirstAggregate')]
-    public function testFirstAggregate($groupBy, $total): void
+    public function testFirstAggregate(bool $groupBy, int $total): void
     {
         $this->createModel(UserModel::class);
 
@@ -296,12 +292,8 @@ final class FindModelTest extends LiveModelTestCase
         ];
     }
 
-    /**
-     * @param bool $aggregate
-     * @param bool $groupBy
-     */
     #[DataProvider('provideAggregateAndGroupBy')]
-    public function testFirstRespectsSoftDeletes($aggregate, $groupBy): void
+    public function testFirstRespectsSoftDeletes(bool $aggregate, bool $groupBy): void
     {
         $this->db->table('user')
             ->where('id', 1)
@@ -341,12 +333,8 @@ final class FindModelTest extends LiveModelTestCase
         $this->assertSame(1, (int) $user->id);
     }
 
-    /**
-     * @param bool $aggregate
-     * @param bool $groupBy
-     */
     #[DataProvider('provideAggregateAndGroupBy')]
-    public function testFirstRecoverTempUseSoftDeletes($aggregate, $groupBy): void
+    public function testFirstRecoverTempUseSoftDeletes(bool $aggregate, bool $groupBy): void
     {
         $model = $this->createModel(UserModel::class);
         $model->delete(1);

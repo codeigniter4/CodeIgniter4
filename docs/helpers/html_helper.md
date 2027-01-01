@@ -25,7 +25,7 @@ The following functions are available:
 - **Parameters**  
     - **$src** `string|array` Image source URI, or array of attributes and values
     - **$indexPage** `bool` Should `Config\App::$indexPage` be added to the source path
-    - **$attributes** `mixed` Additional HTML attributes
+    - **$attributes** `array|object|string` Additional HTML attributes. An object is treated as an array of its public properties.
 
 - **Returns**: An HTML image element
 
@@ -105,7 +105,7 @@ Note that `$path` must exist and be a readable image format supported by the `da
 #### link_tag([$href = ''[, $rel = 'stylesheet'[, $type = 'text/css'[, $title = ''[, $media = ''[, $indexPage = false[, $hreflang = '']]]]]]])
 
 - **Parameters**  
-    - **$href** `string` The source of the link file
+    - **$href** `array|string` The source of the link file, or an array of attributes
     - **$rel** `string` Relation type
     - **$type** `string` Type of the related document
     - **$title** `string` Link title
@@ -199,7 +199,7 @@ echo script_tag($script);
 
 - **Parameters**  
     - **$list** `array` List entries
-    - **$attributes** `array` HTML attributes
+    - **$attributes** `array|object|string` HTML attributes
 
 - **Returns**: An HTML unordered list element
 
@@ -329,7 +329,7 @@ The above code will produce this:
 
 - **Parameters**  
     - **$list** `array` List entries
-    - **$attributes** `array` HTML attributes
+    - **$attributes** `array|object|string` HTML attributes
 
 - **Returns**: An HTML ordered list element
 
@@ -340,7 +340,7 @@ Identical to `ul()`, except that it produces an `<ol>` element for ordered lists
 #### video($src[, $unsupportedMessage = ''[, $attributes = ''[, $tracks = [][, $indexPage = false]]]])
 
 - **Parameters**  
-    - **$src** `mixed` Either a source string or an array of sources. See `source()` function
+    - **$src** `array|string` Either a source string or an array of sources. See `source()` function
     - **$unsupportedMessage** `string` The message to display if the video element is not supported by the browser
     - **$attributes** `string` HTML attributes
     - **$tracks** `array` Use the track function inside an array. See `track()` function
@@ -412,7 +412,7 @@ The above code will produce this:
 #### audio($src[, $unsupportedMessage = ''[, $attributes = ''[, $tracks = [][, $indexPage = false]]]])
 
 - **Parameters**  
-    - **$src** `mixed` Either a source string or an array of sources. See `source()` function
+    - **$src** `array|string` Either a source string or an array of sources. See `source()` function
     - **$unsupportedMessage** `string` The message to display if the audio element is not supported by the browser
     - **$attributes** `string` HTML attributes
     - **$tracks** `array` Use the track function inside an array. See `track()` function

@@ -24,8 +24,8 @@ if (! function_exists('ul')) {
      * Generates an HTML unordered list from a single or
      * multidimensional array.
      *
-     * @param array<array-key, array<array-key, mixed>|string> $list       List entries
-     * @param array<string, scalar|null>|object|string         $attributes HTML attributes string, array, object
+     * @param array<array-key, array<array-key, mixed>|string> $list
+     * @param array<string, scalar|null>|object|string         $attributes
      */
     function ul(array $list, $attributes = ''): string
     {
@@ -39,8 +39,8 @@ if (! function_exists('ol')) {
      *
      * Generates an HTML ordered list from a single or multidimensional array.
      *
-     * @param array<array-key, array<array-key, mixed>|string> $list       List entries
-     * @param array<string, scalar|null>|object|string         $attributes HTML attributes string, array, object
+     * @param array<array-key, array<array-key, mixed>|string> $list
+     * @param array<string, scalar|null>|object|string         $attributes
      */
     function ol(array $list, $attributes = ''): string
     {
@@ -54,8 +54,8 @@ if (! function_exists('_list')) {
      *
      * Generates an HTML ordered list from a single or multidimensional array.
      *
-     * @param array<array-key, array<array-key, mixed>|string> $list       List entries
-     * @param array<string, scalar|null>|object|string         $attributes HTML attributes string, array, object
+     * @param array<array-key, array<array-key, mixed>|string> $list
+     * @param array<string, scalar|null>|object|string         $attributes
      */
     function _list(string $type = 'ul', $list = [], $attributes = '', int $depth = 0): string
     {
@@ -93,17 +93,31 @@ if (! function_exists('img')) {
      *
      * Generates an image element
      *
-     * @param array<string, scalar|null>|string        $src        Image source URI, or array of attributes and values
-     * @param bool                                     $indexPage  Should `Config\App::$indexPage` be added to the source path
-     * @param array<string, scalar|null>|object|string $attributes Additional HTML attributes
+     * @param array<string, scalar|null>|string        $src        An array holds attributes, including src
+     * @param bool                                     $indexPage  Whether to add `Config\App::$indexPage` to the path
+     * @param array<string, scalar|null>|object|string $attributes
      */
     function img($src = '', bool $indexPage = false, $attributes = ''): string
     {
         if (! is_array($src)) {
             $src = ['src' => $src];
         }
-        $src['src'] ??= $attributes['src'] ?? '';
-        $src['alt'] ??= $attributes['alt'] ?? '';
+
+        $fallback = $attributes instanceof ArrayAccess ? $attributes : null;
+
+        if (is_object($attributes)) {
+            // An (array) cast prefixes private and protected property names with a null byte.
+            $attributes = array_filter(
+                (array) $attributes,
+                static fn (int|string $key): bool => ! str_starts_with((string) $key, "\0"),
+                ARRAY_FILTER_USE_KEY,
+            );
+        }
+
+        $fallback ??= $attributes;
+
+        $src['src'] ??= $fallback['src'] ?? '';
+        $src['alt'] ??= $fallback['alt'] ?? '';
 
         $img = '<img';
 
@@ -138,8 +152,7 @@ if (! function_exists('img_data')) {
      *
      * Generates a src-ready string from an image using the "data:" protocol
      *
-     * @param string      $path Image source path
-     * @param string|null $mime MIME type to use, or null to guess
+     * @param string|null $mime Null guesses from the file extension
      */
     function img_data(string $path, ?string $mime = null): string
     {
@@ -171,8 +184,6 @@ if (! function_exists('doctype')) {
      * Examples of valid options: html5, xhtml-11, xhtml-strict, xhtml-trans,
      * xhtml-frame, html4-strict, html4-trans, and html4-frame.
      * All values are saved in the doctypes config file.
-     *
-     * @param string $type The doctype to be generated
      */
     function doctype(string $type = 'html5'): string
     {
@@ -189,10 +200,10 @@ if (! function_exists('script_tag')) {
      *
      * Generates link to a JS file
      *
-     * @param array<string, scalar|null>|string $src       Script source or an array of attributes
-     * @param bool                              $indexPage Should `Config\App::$indexPage` be added to the JS path
+     * @param array<string, scalar|null>|string $src
+     * @param bool                              $indexPage Whether to add `Config\App::$indexPage` to the path
      */
-    function script_tag($src = '', bool $indexPage = false): string
+    function script_tag(array|string $src = '', bool $indexPage = false): string
     {
         $cspNonce = csp_script_nonce();
         $cspNonce = $cspNonce !== '' ? ' ' . $cspNonce : $cspNonce;
@@ -224,11 +235,11 @@ if (! function_exists('link_tag')) {
      *
      * Generates link tag
      *
-     * @param array<string, bool|string>|string $href      Stylesheet href or an array
-     * @param bool                              $indexPage Should `Config\App::$indexPage` be added to the CSS path.
+     * @param array<string, bool|string>|string $href
+     * @param bool                              $indexPage Whether to add `Config\App::$indexPage` to the path
      */
     function link_tag(
-        $href = '',
+        array|string $href = '',
         string $rel = 'stylesheet',
         string $type = 'text/css',
         string $title = '',
@@ -281,13 +292,11 @@ if (! function_exists('video')) {
      * Generates a video element to embed videos. The video element can
      * contain one or more video sources
      *
-     * @param list<string>|string $src                Either a source string or an array of sources
-     * @param string              $unsupportedMessage The message to display if the media tag is not supported by the browser
-     * @param string              $attributes         HTML attributes
-     * @param list<string>        $tracks             Track elements
-     * @param bool                $indexPage          Should `Config\App::$indexPage` be added to the source path
+     * @param list<string>|string $src
+     * @param list<string>        $tracks    Track elements
+     * @param bool                $indexPage Whether to add `Config\App::$indexPage` to the path
      */
-    function video($src, string $unsupportedMessage = '', string $attributes = '', array $tracks = [], bool $indexPage = false): string
+    function video(array|string $src, string $unsupportedMessage = '', string $attributes = '', array $tracks = [], bool $indexPage = false): string
     {
         if (is_array($src)) {
             return _media('video', $src, $unsupportedMessage, $attributes, $tracks);
@@ -327,13 +336,11 @@ if (! function_exists('audio')) {
     /**
      * Generates an audio element to embed sounds
      *
-     * @param list<string>|string $src                Either a source string or an array of sources
-     * @param string              $unsupportedMessage The message to display if the media tag is not supported by the browser.
-     * @param string              $attributes         HTML attributes
-     * @param list<string>        $tracks             Track elements
-     * @param bool                $indexPage          Should `Config\App::$indexPage` be added to the source path
+     * @param list<string>|string $src
+     * @param list<string>        $tracks    Track elements
+     * @param bool                $indexPage Whether to add `Config\App::$indexPage` to the path
      */
-    function audio($src, string $unsupportedMessage = '', string $attributes = '', array $tracks = [], bool $indexPage = false): string
+    function audio(array|string $src, string $unsupportedMessage = '', string $attributes = '', array $tracks = [], bool $indexPage = false): string
     {
         if (is_array($src)) {
             return _media('audio', $src, $unsupportedMessage, $attributes, $tracks);
@@ -371,9 +378,8 @@ if (! function_exists('_media')) {
     /**
      * Generate media based tag
      *
-     * @param list<string> $types              Source elements
-     * @param string       $unsupportedMessage The message to display if the media tag is not supported by the browser.
-     * @param list<string> $tracks             Track elements
+     * @param list<string> $types  Source elements
+     * @param list<string> $tracks Track elements
      */
     function _media(string $name, array $types = [], string $unsupportedMessage = '', string $attributes = '', array $tracks = []): string
     {
@@ -408,10 +414,8 @@ if (! function_exists('source')) {
      * Generates a source element that specifies multiple media resources
      * for either audio or video element
      *
-     * @param string $src        The path of the media resource
-     * @param string $type       The MIME-type of the resource with optional codecs parameters
-     * @param string $attributes HTML attributes
-     * @param bool   $indexPage  Should `Config\App::$indexPage` be added to the source path
+     * @param string $type      MIME type, with optional codecs
+     * @param bool   $indexPage Whether to add `Config\App::$indexPage` to the path
      */
     function source(string $src, string $type = 'unknown', string $attributes = '', bool $indexPage = false): string
     {
@@ -435,10 +439,7 @@ if (! function_exists('track')) {
      * Generates a track element to specify timed tracks. The tracks are
      * formatted in WebVTT format.
      *
-     * @param string $src         The path of the .VTT file
-     * @param string $kind        How the text track is meant to be used
-     * @param string $srcLanguage Language of the track text data
-     * @param string $label       A user-readable title of the text track
+     * @param string $src Path of a .vtt file
      */
     function track(string $src, string $kind, string $srcLanguage, string $label): string
     {
@@ -456,11 +457,10 @@ if (! function_exists('object')) {
      * as either image or a resource plugin such as audio, video,
      * Java applets, ActiveX, PDF and Flash
      *
-     * @param string       $data       A resource URL
-     * @param string       $type       Content-type of the resource
-     * @param string       $attributes HTML attributes
-     * @param list<string> $params     Param elements
-     * @param bool         $indexPage  Should `Config\App::$indexPage` be added to the data path
+     * @param string       $data      URL of the resource
+     * @param string       $type      MIME type
+     * @param list<string> $params    Param elements
+     * @param bool         $indexPage Whether to add `Config\App::$indexPage` to the path
      */
     function object(string $data, string $type = 'unknown', string $attributes = '', array $params = [], bool $indexPage = false): string
     {
@@ -488,10 +488,7 @@ if (! function_exists('param')) {
      * Generates a param element that defines parameters
      * for the object element.
      *
-     * @param string $name       The name of the parameter
-     * @param string $value      The value of the parameter
-     * @param string $type       The MIME-type
-     * @param string $attributes HTML attributes
+     * @param string $type MIME type
      */
     function param(string $name, string $value, string $type = 'ref', string $attributes = ''): string
     {
@@ -506,10 +503,8 @@ if (! function_exists('embed')) {
     /**
      * Generates an embed element
      *
-     * @param string $src        The path of the resource to embed
-     * @param string $type       MIME-type
-     * @param string $attributes HTML attributes
-     * @param bool   $indexPage  Should `Config\App::$indexPage` be added to the source path
+     * @param string $type      MIME type
+     * @param bool   $indexPage Whether to add `Config\App::$indexPage` to the path
      */
     function embed(string $src, string $type = 'unknown', string $attributes = '', bool $indexPage = false): string
     {

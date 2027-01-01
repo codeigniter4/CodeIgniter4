@@ -48,10 +48,11 @@ final class ProgressBar
             throw new InvalidArgumentException(sprintf('The total steps must be one or more, %d given.', $totalSteps));
         }
 
+        $step       = min($step, $totalSteps);
         $redraw     = $this->step !== null && $this->step <= $step;
         $this->step = $step;
 
-        $percent = min(100, (int) ($step / $totalSteps * 100));
+        $percent = (int) ($step / $totalSteps * 100);
         $filled  = (int) round($percent / 10);
 
         $this->output->print(sprintf(

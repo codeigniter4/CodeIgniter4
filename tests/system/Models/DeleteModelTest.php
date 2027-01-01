@@ -169,11 +169,9 @@ final class DeleteModelTest extends LiveModelTestCase
      * Then an exception should not be thrown
      *
      * This test uses where() so values go into WHERE clause, not through validateID().
-     *
-     * @param int|string|null $emptyValue
      */
     #[DataProvider('provideDontThrowExceptionWhenSoftDeleteConditionIsSetWithEmptyValue')]
-    public function testDontThrowExceptionWhenSoftDeleteConditionIsSetWithEmptyValue($emptyValue): void
+    public function testDontThrowExceptionWhenSoftDeleteConditionIsSetWithEmptyValue(bool|int|string|null $emptyValue): void
     {
         $this->createModel(UserModel::class);
 
@@ -211,11 +209,11 @@ final class DeleteModelTest extends LiveModelTestCase
     }
 
     /**
-     * @param int|string|null $emptyValue
-     * @param class-string    $exception
+     * @param bool|int|list<mixed>|string|null $emptyValue
+     * @param class-string                     $exception
      */
     #[DataProvider('emptyPkValues')]
-    public function testThrowExceptionWhenSoftDeleteParamIsEmptyValue($emptyValue, string $exception, string $exceptionMessage): void
+    public function testThrowExceptionWhenSoftDeleteParamIsEmptyValue(array|bool|int|string|null $emptyValue, string $exception, string $exceptionMessage): void
     {
         $this->expectException($exception);
         $this->expectExceptionMessage($exceptionMessage);
@@ -226,11 +224,11 @@ final class DeleteModelTest extends LiveModelTestCase
     }
 
     /**
-     * @param int|string|null $emptyValue
-     * @param class-string    $exception
+     * @param bool|int|list<mixed>|string|null $emptyValue
+     * @param class-string                     $exception
      */
     #[DataProvider('emptyPkValues')]
-    public function testDontDeleteRowsWhenSoftDeleteParamIsEmpty($emptyValue, string $exception, string $exceptionMessage): void
+    public function testDontDeleteRowsWhenSoftDeleteParamIsEmpty(array|bool|int|string|null $emptyValue, string $exception, string $exceptionMessage): void
     {
         $this->seeInDatabase('user', ['name' => 'Derek Jones', 'deleted_at IS NULL' => null]);
 
@@ -277,11 +275,11 @@ final class DeleteModelTest extends LiveModelTestCase
     }
 
     /**
-     * @param int|string|null $id
-     * @param class-string    $exception
+     * @param bool|int|list<mixed>|string|null $id
+     * @param class-string                     $exception
      */
     #[DataProvider('emptyPkValues')]
-    public function testDeleteThrowDatabaseExceptionWithoutWhereClause($id, string $exception, string $exceptionMessage): void
+    public function testDeleteThrowDatabaseExceptionWithoutWhereClause(array|bool|int|string|null $id, string $exception, string $exceptionMessage): void
     {
         $this->expectException($exception);
         $this->expectExceptionMessage($exceptionMessage);
@@ -293,11 +291,11 @@ final class DeleteModelTest extends LiveModelTestCase
     }
 
     /**
-     * @param int|string|null $id
-     * @param class-string    $exception
+     * @param bool|int|list<mixed>|string|null $id
+     * @param class-string                     $exception
      */
     #[DataProvider('emptyPkValues')]
-    public function testDeleteWithSoftDeleteThrowDatabaseExceptionWithoutWhereClause($id, string $exception, string $exceptionMessage): void
+    public function testDeleteWithSoftDeleteThrowDatabaseExceptionWithoutWhereClause(array|bool|int|string|null $id, string $exception, string $exceptionMessage): void
     {
         $this->expectException($exception);
         $this->expectExceptionMessage($exceptionMessage);

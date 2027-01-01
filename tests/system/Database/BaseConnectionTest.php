@@ -1091,6 +1091,94 @@ final class BaseConnectionTest extends CIUnitTestCase
         $this->assertTrue($db->callFunction('contains', 'CodeIgniter', 'Ignite'));
     }
 
+    public function testNonStrictNestedFailureRollsBackOutermostTransaction(): void
+    {
+        $db = $this->getMockBuilder(MockConnection::class)
+            ->setConstructorArgs([$this->options])
+            ->onlyMethods(['_transCommit', '_transRollback'])
+            ->getMock();
+        $db->expects($this->once())->method('_transRollback')->willReturn(true);
+        $db->expects($this->once())->method('_transCommit')->willReturn(true);
+        $db->transStrict(false);
+
+        $db->transStart();
+        $db->transStart();
+        $db->handleTransStatus();
+
+        $this->assertFalse($db->transComplete());
+        $this->assertFalse($db->transComplete());
+
+        $db->transStart();
+        $this->assertTrue($db->transComplete());
+    }
+
+    public function testNonStrictFailedOutermostRollbackCannotBeCommitted(): void
+    {
+        $db = $this->getMockBuilder(MockConnection::class)
+            ->setConstructorArgs([$this->options])
+            ->onlyMethods(['_transCommit', '_transRollback'])
+            ->getMock();
+        $db->expects($this->exactly(2))->method('_transRollback')->willReturn(false);
+        $db->expects($this->never())->method('_transCommit');
+        $db->transStrict(false);
+
+        $db->transStart();
+        $db->handleTransStatus();
+
+        $this->assertFalse($db->transComplete());
+        $this->assertFalse($db->transComplete());
+    }
+
+    public function testNonStrictNextGroupCommitsAfterManualOutermostRollback(): void
+    {
+        $db = new MockConnection($this->options);
+        $db->transStrict(false);
+
+        $db->transBegin();
+        $db->transStart();
+        $db->handleTransStatus();
+        $db->transComplete();
+        $db->transRollback();
+
+        $db->transStart();
+        $this->assertTrue($db->transComplete());
+    }
+
+    public function testNonStrictStatusStaysFailedAfterManualRollback(): void
+    {
+        $db = new MockConnection($this->options);
+        $db->transStrict(false);
+
+        $db->transBegin();
+        $db->handleTransStatus();
+        $db->transRollback();
+
+        $this->assertFalse($db->transStatus());
+    }
+
+    public function testNonStrictStatusResetsWhenCompletingLostTransaction(): void
+    {
+        $db = new MockConnection($this->options);
+        $db->transStrict(false);
+
+        $db->transStart();
+        self::getPrivateMethodInvoker($db, 'abandonLostTransaction')();
+
+        $this->assertFalse($db->transComplete());
+        $this->assertTrue($db->transStatus());
+    }
+
+    public function testStrictStatusStaysFailedAfterOutermostRollback(): void
+    {
+        $db = new MockConnection($this->options);
+
+        $db->transStart();
+        $db->handleTransStatus();
+        $db->transComplete();
+
+        $this->assertFalse($db->transStatus());
+    }
+
     private static function invalidTransactionAttempts(): int
     {
         return 0;

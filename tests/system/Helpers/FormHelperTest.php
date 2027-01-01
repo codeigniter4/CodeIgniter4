@@ -334,6 +334,17 @@ final class FormHelperTest extends CIUnitTestCase
         $this->assertSame($expected, form_hidden('name', $data));
     }
 
+    public function testFormHiddenNullValue(): void
+    {
+        $expected = <<<'EOH'
+
+            <input type="hidden" name="foo" value="">
+
+            EOH;
+        $this->assertSame($expected, form_hidden('foo', null));
+        $this->assertSame($expected, form_hidden(['foo' => null]));
+    }
+
     public function testFormInput(): void
     {
         $expected = <<<EOH
@@ -1317,5 +1328,10 @@ final class FormHelperTest extends CIUnitTestCase
     {
         $expected = 'ok="1"';
         $this->assertSame($expected, parse_form_attributes(['ok' => 1], []));
+    }
+
+    public function testFormDropdownAcceptsMissingOldInputAsSelected(): void
+    {
+        $this->assertStringNotContainsString('selected', form_dropdown('size', ['S' => 'Small'], old('size')));
     }
 }

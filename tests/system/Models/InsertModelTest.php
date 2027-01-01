@@ -396,12 +396,12 @@ final class InsertModelTest extends LiveModelTestCase
     }
 
     /**
-     * @param mixed        $invalidKey
-     * @param class-string $exception
+     * @param bool|int|list<mixed>|string|null $invalidKey
+     * @param class-string                     $exception
      */
     #[DataProvider('provideInvalidPrimaryKeyValues')]
     public function testInsertWithInvalidPrimaryKeyWhenAutoIncrementDisabled(
-        $invalidKey,
+        array|bool|int|string|null $invalidKey,
         string $exception,
         string $exceptionMessage,
     ): void {
@@ -417,11 +417,11 @@ final class InsertModelTest extends LiveModelTestCase
     }
 
     /**
-     * @param mixed        $invalidKey
-     * @param class-string $exception
+     * @param bool|int|list<mixed>|string|null $invalidKey
+     * @param class-string                     $exception
      */
     #[DataProvider('provideInvalidPrimaryKeyValues')]
-    public function testInsertBatchWithInvalidPrimaryKeyWhenAutoIncrementDisabled($invalidKey, string $exception, string $exceptionMessage): void
+    public function testInsertBatchWithInvalidPrimaryKeyWhenAutoIncrementDisabled(array|bool|int|string|null $invalidKey, string $exception, string $exceptionMessage): void
     {
         $this->expectException($exception);
         $this->expectExceptionMessage($exceptionMessage);

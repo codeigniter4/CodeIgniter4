@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\ExpectationFailedException;
+use stdClass;
 use Tests\Support\Validation\TestRules;
 use Throwable;
 
@@ -228,10 +229,10 @@ class ValidationTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $rules
+     * @param list<string>|stdClass|string|Validation $rules
      */
     #[DataProvider('provideSetRuleRulesFormat')]
-    public function testSetRuleRulesFormat(bool $expected, $rules): void
+    public function testSetRuleRulesFormat(bool $expected, array|stdClass|string|Validation $rules): void
     {
         if (! $expected) {
             $this->expectException(InvalidArgumentException::class);
@@ -664,13 +665,68 @@ class ValidationTest extends CIUnitTestCase
         );
     }
 
+    public static function ruleAlwaysPass(): bool
+    {
+        return true;
+    }
+
+    public function testPermitEmptyWithCallableArrayRuleAndEmptyValue(): void
+    {
+        $method = 'rule1';
+
+        $this->validation->setRules([
+            // Keep callable-array syntax so Rector does not convert it to a Closure.
+            'foo' => ['permit_empty', [$this, $method]],
+        ]);
+
+        $this->assertTrue($this->validation->run(['foo' => '']));
+    }
+
+    public function testPermitEmptyWithRequiredWithAndCallableArrayRule(): void
+    {
+        $this->validation->setRules([
+            'foo' => ['permit_empty', 'required_with[bar]', [self::class, 'ruleAlwaysPass']],
+        ]);
+
+        $this->assertFalse($this->validation->run(['foo' => '', 'bar' => '1']));
+
+        $errors = $this->validation->getErrors();
+
+        $this->assertArrayHasKey('foo', $errors);
+        $this->assertSame('The foo field is required when bar is present.', $errors['foo']);
+    }
+
+    public function testPermitEmptyWithCallableArrayRuleAndNonEmptyValue(): void
+    {
+        $method = 'rule1';
+
+        $this->validation->setRules(
+            [
+                // Keep callable-array syntax so Rector does not convert it to a Closure.
+                'foo' => ['permit_empty', [$this, $method]],
+            ],
+            [
+                'foo' => [
+                    // Specify the array key for the callable rule.
+                    1 => 'The value is not "abc"',
+                ],
+            ],
+        );
+
+        $this->assertFalse($this->validation->run(['foo' => 'xyz']));
+        $this->assertSame(
+            ['foo' => 'The value is not "abc"'],
+            $this->validation->getErrors(),
+        );
+    }
+
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/5368
      *
-     * @param mixed $value
+     * @param array<int|string, int|string>|bool|int|string|null $value
      */
     #[DataProvider('provideCanValidatetArrayData')]
-    public function testCanValidatetArrayData($value, bool $expected): void
+    public function testCanValidatetArrayData(array|bool|int|string|null $value, bool $expected): void
     {
         $data = [];
         $this->validation->setRules(['arr' => 'is_array']);
@@ -722,10 +778,10 @@ class ValidationTest extends CIUnitTestCase
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/5374
      *
-     * @param mixed $value
+     * @param bool|list<int>|null $value
      */
     #[DataProvider('provideIsIntWithInvalidTypeData')]
-    public function testIsIntWithInvalidTypeData($value, bool $expected): void
+    public function testIsIntWithInvalidTypeData(array|bool|null $value, bool $expected): void
     {
         $this->validation->setRules(['foo' => 'is_int']);
 

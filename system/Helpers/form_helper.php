@@ -24,9 +24,9 @@ if (! function_exists('form_open')) {
      *
      * Creates the opening portion of the form.
      *
-     * @param string                            $action     The URI segments of the form destination
-     * @param array<string, scalar|null>|string $attributes A key/value pair of attributes, or string representation
-     * @param array<string, mixed>              $hidden     A key/value pair hidden data
+     * @param string                            $action     '' is the current URL
+     * @param array<string, scalar|null>|string $attributes
+     * @param array<string, mixed>              $hidden
      */
     function form_open(string $action = '', $attributes = [], array $hidden = []): string
     {
@@ -81,9 +81,9 @@ if (! function_exists('form_open_multipart')) {
      *
      * Creates the opening portion of the form, but with "multipart/form-data".
      *
-     * @param string                            $action     The URI segments of the form destination
-     * @param array<string, scalar|null>|string $attributes A key/value pair of attributes, or the same as a string
-     * @param array<string, mixed>              $hidden     A key/value pair hidden data
+     * @param string                            $action     '' is the current URL
+     * @param array<string, scalar|null>|string $attributes
+     * @param array<string, mixed>              $hidden
      */
     function form_open_multipart(string $action = '', $attributes = [], array $hidden = []): string
     {
@@ -104,8 +104,8 @@ if (! function_exists('form_hidden')) {
      * Generates hidden fields. You can pass a simple key/value string or
      * an associative array with multiple values.
      *
-     * @param array<string, mixed>|string         $name  Field name or associative array to create multiple fields
-     * @param array<array-key, mixed>|string|null $value Field value
+     * @param array<string, mixed>|string         $name  An array creates one field per entry
+     * @param array<array-key, mixed>|string|null $value
      */
     function form_hidden($name, $value = '', bool $recursing = false): string
     {
@@ -124,7 +124,7 @@ if (! function_exists('form_hidden')) {
         }
 
         if (! is_array($value)) {
-            $form .= form_input($name, $value, '', 'hidden');
+            $form .= form_input($name, $value ?? '', '', 'hidden');
         } else {
             foreach ($value as $k => $v) {
                 $k = is_int($k) ? '' : $k;
@@ -142,7 +142,7 @@ if (! function_exists('form_input')) {
      * used as the input type, for making 'email', 'phone', etc input fields.
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_input($data = '', string $value = '', $extra = '', string $type = 'text'): string
     {
@@ -163,7 +163,7 @@ if (! function_exists('form_password')) {
      * Identical to the input function but adds the "password" type
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_password($data = '', string $value = '', $extra = ''): string
     {
@@ -183,7 +183,7 @@ if (! function_exists('form_upload')) {
      * Identical to the input function but adds the "file" type
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_upload($data = '', string $value = '', $extra = ''): string
     {
@@ -207,7 +207,7 @@ if (! function_exists('form_textarea')) {
      * Textarea field
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_textarea($data = '', string $value = '', $extra = ''): string
     {
@@ -245,7 +245,7 @@ if (! function_exists('form_multiselect')) {
      * @param array<string, mixed>|string                       $name
      * @param array<array-key, array<array-key, string>|string> $options
      * @param array<array-key, int|string>                      $selected
-     * @param array<string, scalar|null>|object|string          $extra    String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string          $extra
      */
     function form_multiselect($name = '', array $options = [], array $selected = [], $extra = ''): string
     {
@@ -265,8 +265,8 @@ if (! function_exists('form_dropdown')) {
      *
      * @param array<string, mixed>|string                              $data
      * @param array<array-key, array<array-key, string>|string>|string $options
-     * @param array<array-key, int|string>|string                      $selected
-     * @param array<string, scalar|null>|object|string                 $extra    String, array, object that can be cast to array
+     * @param array<array-key, int|string>|int|string|null             $selected
+     * @param array<string, scalar|null>|object|string                 $extra
      */
     function form_dropdown($data = '', $options = [], $selected = [], $extra = ''): string
     {
@@ -350,7 +350,7 @@ if (! function_exists('form_checkbox')) {
      * Checkbox Field
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_checkbox($data = '', string $value = '', bool $checked = false, $extra = ''): string
     {
@@ -383,7 +383,7 @@ if (! function_exists('form_radio')) {
      * Radio Button
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_radio($data = '', string $value = '', bool $checked = false, $extra = ''): string
     {
@@ -401,7 +401,7 @@ if (! function_exists('form_submit')) {
      * Submit Button
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_submit($data = '', string $value = '', $extra = ''): string
     {
@@ -414,7 +414,7 @@ if (! function_exists('form_reset')) {
      * Reset Button
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_reset($data = '', string $value = '', $extra = ''): string
     {
@@ -427,7 +427,7 @@ if (! function_exists('form_button')) {
      * Form Button
      *
      * @param array<string, scalar|null>|string        $data
-     * @param array<string, scalar|null>|object|string $extra String, array, object that can be cast to array
+     * @param array<string, scalar|null>|object|string $extra
      */
     function form_button($data = '', string $content = '', $extra = ''): string
     {
@@ -451,9 +451,8 @@ if (! function_exists('form_label')) {
     /**
      * Form Label Tag
      *
-     * @param string                     $labelText  The text to appear onscreen
-     * @param string                     $id         The id the label applies to
-     * @param array<string, scalar|null> $attributes Additional attributes
+     * @param string                     $id         ID of the element being labelled
+     * @param array<string, scalar|null> $attributes
      */
     function form_label(string $labelText = '', string $id = '', array $attributes = []): string
     {
@@ -509,8 +508,7 @@ if (! function_exists('form_fieldset')) {
      * Used to produce <fieldset><legend>text</legend>.  To close fieldset
      * use form_fieldset_close()
      *
-     * @param string                     $legendText The legend text
-     * @param array<string, scalar|null> $attributes Additional attributes
+     * @param array<string, scalar|null> $attributes
      */
     function form_fieldset(string $legendText = '', array $attributes = []): string
     {
@@ -549,9 +547,7 @@ if (! function_exists('set_value')) {
      * Grabs a value from the POST array for the specified field so you can
      * re-populate an input field or textarea
      *
-     * @param string                              $field      Field name
-     * @param list<string>|scalar|Stringable|null $default    Default value
-     * @param bool                                $htmlEscape Whether to escape HTML special characters or not
+     * @param list<string>|scalar|Stringable|null $default
      *
      * @return list<string>|string
      */
@@ -761,8 +757,8 @@ if (! function_exists('parse_form_attributes')) {
      *
      * @internal
      *
-     * @param array<string, scalar|null>|string $attributes List of attributes
-     * @param array<string, scalar|null>        $default    Default values
+     * @param array<string, scalar|null>|string $attributes
+     * @param array<string, scalar|null>        $default
      */
     function parse_form_attributes($attributes, array $default): string
     {

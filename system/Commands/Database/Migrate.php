@@ -83,16 +83,18 @@ class Migrate extends AbstractCommand
                 $runner->setNamespace($namespace);
             }
 
-            $this->withSignalsBlocked(static function () use ($runner, $group, $output): void {
-                if (! $runner->latest($group)) {
-                    $output->error(lang('Migrations.generalFault'), 'light_gray', 'red');
-                }
-            });
+            $migrated = $this->withSignalsBlocked(static fn (): bool => $runner->latest($group));
 
             $messages = $runner->getCliMessages();
 
             foreach ($messages as $message) {
                 $output->write($message);
+            }
+
+            if (! $migrated) {
+                $output->error(lang('Migrations.generalFault'), 'light_gray', 'red');
+
+                return EXIT_ERROR;
             }
 
             $output->write(lang('Migrations.migrated'), 'green');

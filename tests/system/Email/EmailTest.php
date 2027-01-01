@@ -173,11 +173,8 @@ final class EmailTest extends CIUnitTestCase
         fclose($stream);
     }
 
-    /**
-     * @param bool $autoClear
-     */
     #[DataProvider('provideEmailSendWithClearance')]
-    public function testEmailSendWithClearance($autoClear): void
+    public function testEmailSendWithClearance(bool $autoClear): void
     {
         $email = $this->createMockEmail();
 

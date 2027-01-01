@@ -13,11 +13,14 @@ declare(strict_types=1);
 
 namespace CodeIgniter\CLI;
 
+use Closure;
 use CodeIgniter\Log\Logger;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\StreamFilterTrait;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use RuntimeException;
 use Tests\Support\Commands\Legacy\SignalCommand;
 use Tests\Support\Commands\Legacy\SignalCommandNoPcntl;
 use Tests\Support\Commands\Legacy\SignalCommandNoPosix;
@@ -32,6 +35,11 @@ final class SignalTest extends CIUnitTestCase
 
     private SignalCommand $command;
     private Logger $logger;
+
+    /**
+     * @var list<int>
+     */
+    private array $originalSignalMask;
 
     #[Override]
     protected function setUp(): void
@@ -51,13 +59,18 @@ final class SignalTest extends CIUnitTestCase
         $this->resetServices();
         parent::setUp();
 
-        $this->logger  = service('logger');
-        $this->command = new SignalCommand($this->logger, service('commands'));
+        $this->logger             = service('logger');
+        $this->command            = new SignalCommand($this->logger, service('commands'));
+        $this->originalSignalMask = $this->getSignalMask();
     }
 
     #[Override]
     protected function tearDown(): void
     {
+        if (isset($this->originalSignalMask)) {
+            pcntl_sigprocmask(SIG_SETMASK, $this->originalSignalMask);
+        }
+
         CLI::reset();
 
         parent::tearDown();
@@ -172,6 +185,115 @@ final class SignalTest extends CIUnitTestCase
         $this->assertFalse($this->command->testSignalsBlocked());
     }
 
+    #[DataProvider('provideNestedBlockingKeepsOuterScopeBlocked')]
+    public function testNestedBlockingKeepsOuterScopeBlocked(bool $sameInstance): void
+    {
+        $inner      = $sameInstance ? $this->command : new SignalCommand($this->logger, service('commands'));
+        $insideMask = [];
+
+        $this->command->testWithSignalsBlocked(function () use ($inner, &$insideMask): void {
+            $inner->testWithSignalsBlocked(static fn (): bool => true);
+
+            $insideMask = $this->getSignalMask();
+            $this->assertTrue($this->command->testSignalsBlocked());
+        });
+
+        $this->assertContains(SIGINT, $insideMask);
+        $this->assertSame($this->originalSignalMask, $this->getSignalMask());
+    }
+
+    #[DataProvider('provideNestedBlockingKeepsOuterScopeBlocked')]
+    public function testNestedBlockingSurvivesExceptionFromInnerScope(bool $sameInstance): void
+    {
+        $inner      = $sameInstance ? $this->command : new SignalCommand($this->logger, service('commands'));
+        $insideMask = [];
+
+        $this->command->testWithSignalsBlocked(function () use ($inner, &$insideMask): void {
+            try {
+                $inner->testWithSignalsBlocked(static function (): never {
+                    throw new RuntimeException('Inner operation failed.');
+                });
+            } catch (RuntimeException) {
+                $insideMask = $this->getSignalMask();
+            }
+        });
+
+        $this->assertContains(SIGINT, $insideMask);
+        $this->assertSame($this->originalSignalMask, $this->getSignalMask());
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function provideNestedBlockingKeepsOuterScopeBlocked(): iterable
+    {
+        yield 'same instance' => [true];
+
+        yield 'another instance' => [false];
+    }
+
+    public function testUnblockingKeepsSignalsAlreadyBlockedByCaller(): void
+    {
+        pcntl_sigprocmask(SIG_BLOCK, [SIGUSR1]);
+        $callerMask = $this->getSignalMask();
+
+        $this->command->testWithSignalsBlocked(static fn (): bool => true);
+
+        $this->assertSame($callerMask, $this->getSignalMask());
+    }
+
+    public function testSignalsAreBlockedAgainAfterPendingSignalHandlerThrows(): void
+    {
+        pcntl_sigprocmask(SIG_UNBLOCK, [SIGUSR1]);
+        $previousAsync   = pcntl_async_signals(true);
+        $previousHandler = pcntl_signal_get_handler(SIGUSR1);
+        pcntl_signal(SIGUSR1, static function (): never {
+            throw new RuntimeException('Signal received.');
+        });
+
+        $exception = null;
+
+        try {
+            $this->command->testWithSignalsBlocked(static fn (): bool => posix_kill(posix_getpid(), SIGUSR1));
+        } catch (RuntimeException $exception) {
+        } finally {
+            $this->restoreSignalHandler(SIGUSR1, $previousHandler);
+            pcntl_async_signals($previousAsync);
+        }
+
+        $this->assertSame($previousHandler, pcntl_signal_get_handler(SIGUSR1));
+        $this->assertInstanceOf(RuntimeException::class, $exception);
+        $this->assertFalse($this->command->testSignalsBlocked());
+
+        $insideMask = [];
+        $this->command->testWithSignalsBlocked(function () use (&$insideMask): void {
+            $insideMask = $this->getSignalMask();
+        });
+
+        $this->assertContains(SIGUSR1, $insideMask);
+    }
+
+    public function testSingleUnblockReleasesRepeatedBlocking(): void
+    {
+        self::getPrivateMethodInvoker($this->command, 'blockSignals')();
+        self::getPrivateMethodInvoker($this->command, 'blockSignals')();
+        self::getPrivateMethodInvoker($this->command, 'unblockSignals')();
+
+        $this->assertSame($this->originalSignalMask, $this->getSignalMask());
+    }
+
+    public function testUnblockingOutOfOrderLeavesNoSignalBlocked(): void
+    {
+        $other = new SignalCommand($this->logger, service('commands'));
+
+        self::getPrivateMethodInvoker($this->command, 'blockSignals')();
+        self::getPrivateMethodInvoker($other, 'blockSignals')();
+        self::getPrivateMethodInvoker($this->command, 'unblockSignals')();
+        self::getPrivateMethodInvoker($other, 'unblockSignals')();
+
+        $this->assertSame($this->originalSignalMask, $this->getSignalMask());
+    }
+
     public function testSignalMethodMapping(): void
     {
         $this->command->testMapSignal(SIGUSR1, 'customHandler');
@@ -242,5 +364,27 @@ final class SignalTest extends CIUnitTestCase
 
         $this->assertFalse($this->command->testIsRunning());
         $this->assertTrue($this->command->testShouldTerminate());
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function getSignalMask(): array
+    {
+        pcntl_sigprocmask(SIG_BLOCK, [SIGCHLD], $mask);
+        pcntl_sigprocmask(SIG_SETMASK, $mask);
+
+        return $mask;
+    }
+
+    private function restoreSignalHandler(int $signal, mixed $handler): void
+    {
+        $restore = static fn (): bool => pcntl_signal($signal, $handler);
+
+        if (is_array($handler) && is_object($handler[0])) {
+            $restore = Closure::bind($restore, null, $handler[0]);
+        }
+
+        $restore();
     }
 }

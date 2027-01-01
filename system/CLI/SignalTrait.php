@@ -43,6 +43,11 @@ trait SignalTrait
     private bool $signalsBlocked = false;
 
     /**
+     * @var list<int>
+     */
+    private array $signalsToUnblock = [];
+
+    /**
      * Array of registered signals.
      *
      * @var list<int>
@@ -329,12 +334,16 @@ trait SignalTrait
      *
      * @template TReturn
      *
-     * @param Closure():TReturn $operation
+     * @param Closure(): TReturn $operation
      *
      * @return TReturn
      */
     protected function withSignalsBlocked(Closure $operation)
     {
+        if ($this->signalsBlocked) {
+            return $operation();
+        }
+
         $this->blockSignals();
 
         try {
@@ -351,14 +360,18 @@ trait SignalTrait
     protected function blockSignals(): void
     {
         if (! $this->signalsBlocked && $this->isPcntlAvailable()) {
-            // Block ALL signals that could interrupt critical operations
-            pcntl_sigprocmask(SIG_BLOCK, [
+            $signals = [
                 SIGTERM, SIGINT, SIGHUP, SIGQUIT, // Termination signals
                 SIGTSTP, SIGCONT,                 // Pause/resume signals
                 SIGUSR1, SIGUSR2,                 // Custom signals
                 SIGPIPE, SIGALRM,                 // Other common signals
-            ]);
-            $this->signalsBlocked = true;
+            ];
+
+            // Block ALL signals that could interrupt critical operations
+            pcntl_sigprocmask(SIG_BLOCK, $signals, $previousMask);
+
+            $this->signalsToUnblock = array_values(array_diff($signals, $previousMask));
+            $this->signalsBlocked   = true;
         }
     }
 
@@ -368,14 +381,15 @@ trait SignalTrait
     protected function unblockSignals(): void
     {
         if ($this->signalsBlocked && $this->isPcntlAvailable()) {
-            // Unblock the same signals we blocked
-            pcntl_sigprocmask(SIG_UNBLOCK, [
-                SIGTERM, SIGINT, SIGHUP, SIGQUIT, // Termination signals
-                SIGTSTP, SIGCONT,                 // Pause/resume signals
-                SIGUSR1, SIGUSR2,                 // Custom signals
-                SIGPIPE, SIGALRM,                 // Other common signals
-            ]);
-            $this->signalsBlocked = false;
+            $signals = $this->signalsToUnblock;
+
+            $this->signalsToUnblock = [];
+            $this->signalsBlocked   = false;
+
+            // Unblocking can run a pending signal's handler, which may throw
+            if ($signals !== []) {
+                pcntl_sigprocmask(SIG_UNBLOCK, $signals);
+            }
         }
     }
 

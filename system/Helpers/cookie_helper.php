@@ -38,20 +38,15 @@ if (! function_exists('set_cookie')) {
      *   httponly?: bool,
      *   samesite?: string,
      *   raw?: bool
-     *  }|Cookie|string $name     Cookie name / array containing binds / Cookie object
-     * @param string      $value    The value of the cookie
-     * @param int         $expire   The number of seconds until expiration
-     * @param string      $domain   For site-wide cookie. Usually: .yourdomain.com
-     * @param string      $path     The cookie path
-     * @param string      $prefix   The cookie prefix ('': the default prefix)
-     * @param bool|null   $secure   True makes the cookie secure
-     * @param bool|null   $httpOnly True makes the cookie accessible via http(s) only (no javascript)
-     * @param string|null $sameSite The cookie SameSite value
+     *  }|Cookie|string $name
+     * @param int    $expire Seconds from now
+     * @param string $domain Usually .yourdomain.com for a site-wide cookie
+     * @param string $prefix '' uses the default prefix
      *
      * @see \CodeIgniter\HTTP\Response::setCookie()
      */
     function set_cookie(
-        $name,
+        array|Cookie|string $name,
         string $value = '',
         int $expire = 0,
         string $domain = '',
@@ -71,8 +66,7 @@ if (! function_exists('get_cookie')) {
      * Fetch an item from the $_COOKIE array
      *
      * @param string      $index
-     * @param string|null $prefix Cookie name prefix.
-     *                            '': the prefix in Config\Cookie
+     * @param string|null $prefix '': the prefix in Config\Cookie
      *                            null: no prefix
      *
      * @return array<string, mixed>|string|null
@@ -98,14 +92,12 @@ if (! function_exists('delete_cookie')) {
     /**
      * Delete a cookie
      *
-     * @param string $name
-     * @param string $domain the cookie domain. Usually: .yourdomain.com
-     * @param string $path   the cookie path
-     * @param string $prefix the cookie prefix
+     * @param string $domain Usually .yourdomain.com
+     * @param string $prefix '' uses the default prefix
      *
      * @see \CodeIgniter\HTTP\Response::deleteCookie()
      */
-    function delete_cookie($name, string $domain = '', string $path = '/', string $prefix = ''): void
+    function delete_cookie(string $name, string $domain = '', string $path = '/', string $prefix = ''): void
     {
         service('response')->deleteCookie($name, $domain, $path, $prefix);
     }

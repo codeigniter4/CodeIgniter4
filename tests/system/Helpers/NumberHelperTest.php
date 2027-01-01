@@ -196,4 +196,9 @@ final class NumberHelperTest extends CIUnitTestCase
         $this->assertFalse(number_to_amount('   '));
         $this->assertFalse(number_to_amount(',,,'));
     }
+
+    public function testAmountKeepsFraction(): void
+    {
+        $this->assertSame('999.9', number_to_amount(999.9, 1, 'en_US'));
+    }
 }

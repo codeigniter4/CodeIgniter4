@@ -909,7 +909,7 @@ final class CodeIgniterTest extends CIUnitTestCase
      */
     #[DataProvider('providePageCacheWithCacheQueryString')]
     public function testPageCacheWithCacheQueryString(
-        $cacheQueryStringValue,
+        array|bool $cacheQueryStringValue,
         int $expectedPagesInCache,
         array $testingUrls,
     ): void {
@@ -1533,6 +1533,24 @@ final class CodeIgniterTest extends CIUnitTestCase
         $this->assertNotSame('http://changed.example.com/', config(App::class)->baseURL);
         $this->assertSame([], Events::listeners('worker-test'));
         $this->assertSame([], $this->getPrivateProperty(DatabaseCollector::class, 'queries'));
+    }
+
+    public function testResetForWorkerModeUsesFreshApplicationConfig(): void
+    {
+        $this->resetServices();
+
+        $config      = config(App::class);
+        $codeigniter = new MockCodeIgniter($config);
+
+        $config->defaultLocale = 'id';
+        $config->appTimezone   = 'Asia/Jakarta';
+
+        Factories::reset();
+
+        $codeigniter->resetForWorkerMode();
+
+        $this->assertSame('en', Locale::getDefault());
+        $this->assertSame('UTC', date_default_timezone_get());
     }
 
     public function testGatherOutputCalledOnceWhenControllerReturnsResponse(): void

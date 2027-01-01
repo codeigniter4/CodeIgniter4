@@ -210,10 +210,19 @@ class PredisHandler extends BaseHandler implements LockStoreProviderInterface
     #[Override]
     public function deleteMatching(string $pattern): int
     {
-        $matchedKeys = [];
+        $matchedKeys  = [];
+        $prefixLength = strlen($this->prefix);
 
-        foreach (new Keyspace($this->redis, $pattern) as $key) {
-            $matchedKeys[] = $key;
+        // Predis does not apply the client prefix to SCAN MATCH arguments.
+        // Escape meta chars in the prefix
+        $match = addcslashes($this->prefix, '\\*?[]') . $pattern;
+
+        foreach (new Keyspace($this->redis, $match) as $key) {
+            if ($prefixLength > 0 && ! str_starts_with($key, $this->prefix)) {
+                continue;
+            }
+
+            $matchedKeys[] = $prefixLength > 0 ? substr($key, $prefixLength) : $key;
         }
 
         if ($matchedKeys === []) {

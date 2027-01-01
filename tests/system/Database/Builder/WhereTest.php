@@ -904,11 +904,8 @@ final class WhereTest extends CIUnitTestCase
         $this->assertSameSql($expectedSQL, $builder->getCompiledSelect());
     }
 
-    /**
-     * @param mixed $key
-     */
     #[DataProvider('provideWhereInvalidKeyThrowInvalidArgumentException')]
-    public function testWhereInvalidKeyThrowInvalidArgumentException($key): void
+    public function testWhereInvalidKeyThrowInvalidArgumentException(?string $key): void
     {
         $this->expectException('InvalidArgumentException');
         $builder = $this->db->table('jobs');

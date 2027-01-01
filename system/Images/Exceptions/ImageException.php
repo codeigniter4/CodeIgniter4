@@ -42,6 +42,14 @@ class ImageException extends FrameworkException
     }
 
     /**
+     * Thrown when the crop width or height is missing.
+     */
+    public static function forMissingCropDimensions(): static
+    {
+        return new static(lang('Images.cropDimensionsRequired'));
+    }
+
+    /**
      * Thrown when the direction property is invalid.
      */
     public static function forInvalidDirection(?string $dir = null): static

@@ -95,10 +95,8 @@ class Plugins
      * Wrap helper function to use as view plugin.
      *
      * @param list<string> $params
-     *
-     * @return false|string
      */
-    public static function route(array $params = [])
+    public static function route(array $params = []): false|string
     {
         return route_to(...$params);
     }

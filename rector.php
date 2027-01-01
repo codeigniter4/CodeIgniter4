@@ -33,6 +33,7 @@ use Rector\Privatization\Rector\Property\PrivatizeFinalClassPropertyRector;
 use Rector\Renaming\Rector\ConstFetch\RenameConstantRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\KnownMagicClassMethodTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
@@ -149,6 +150,11 @@ return RectorConfig::configure()
             __DIR__ . '/system/Entity/Entity.php',
         ],
 
+        AddParamTypeBasedOnPHPUnitDataProviderRector::class => [
+            // passes invalid values to whereIn() on purpose
+            __DIR__ . '/tests/system/Database/Builder/WhereTest.php',
+        ],
+
         CompactToVariablesRector::class,
 
         // possibly isset() on purpose, on updated Config classes property across versions
@@ -173,6 +179,7 @@ return RectorConfig::configure()
         AddClosureVoidReturnTypeWhereNoReturnRector::class,
         AddFunctionVoidReturnTypeWhereNoReturnRector::class,
         AddMethodCallBasedStrictParamTypeRector::class,
+        AddParamTypeBasedOnPHPUnitDataProviderRector::class,
         TypedPropertyFromAssignsRector::class,
         ClosureReturnTypeRector::class,
         AddArrowFunctionReturnTypeRector::class,

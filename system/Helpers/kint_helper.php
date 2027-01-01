@@ -18,29 +18,22 @@ if (! function_exists('dd')) {
         /**
          * Prints a Kint debug report and exits.
          *
-         * @param mixed ...$vars
-         *
          * @return never
          *
          * @codeCoverageIgnore Can't be tested ... exits
          */
-        function dd(...$vars): void
+        function dd(mixed ...$vars): void
         {
-            // @codeCoverageIgnoreStart
             Kint::$aliases[] = 'dd';
             Kint::dump(...$vars);
 
             exit;
-            // @codeCoverageIgnoreEnd
         }
     } else {
-        // In case that Kint is not loaded.
         /**
          * dd function
-         *
-         * @param mixed ...$vars
          */
-        function dd(...$vars): int
+        function dd(mixed ...$vars): int
         {
             return 0;
         }
@@ -48,13 +41,10 @@ if (! function_exists('dd')) {
 }
 
 if (! function_exists('d') && ! class_exists(Kint::class)) {
-    // In case that Kint is not loaded.
     /**
      * d function
-     *
-     * @param mixed ...$vars
      */
-    function d(...$vars): int
+    function d(mixed ...$vars): int
     {
         return 0;
     }

@@ -49,7 +49,7 @@ The following functions are available:
 
 - **Parameters**  
     - **$action** `string` Form action/target URI string
-    - **$attributes** `mixed` HTML attributes, as an array or escaped string
+    - **$attributes** `array|string` HTML attributes, as an array or escaped string
     - **$hidden** `array` An array of hidden fields' definitions
 
 - **Returns**: An HTML form opening tag
@@ -161,7 +161,7 @@ The above example would create a form similar to this:
 
 - **Parameters**  
     - **$action** `string` Form action/target URI string
-    - **$attributes** `mixed` HTML attributes, as an array or escaped string
+    - **$attributes** `array|string` HTML attributes, as an array or escaped string
     - **$hidden** `array` An array of hidden fields' definitions
 
 - **Returns**: An HTML multipart form opening tag
@@ -173,8 +173,8 @@ This function is identical to `form_open()` above, except that it adds a *multip
 #### form_hidden($name[, $value = ''])
 
 - **Parameters**  
-    - **$name** `string` Field name
-    - **$value** `string` Field value
+    - **$name** `array|string` Field name, or an array of names and values
+    - **$value** `array|string|null` Field value. A `null` value renders an empty value.
 
 - **Returns**: An HTML hidden input element
 
@@ -252,9 +252,9 @@ echo form_input($data);
 #### form_input([$data = ''[, $value = ''[, $extra = ''[, $type = 'text']]]])
 
 - **Parameters**  
-    - **$data** `array` Field attributes data
+    - **$data** `array|string` Field name or attributes data
     - **$value** `string` Field value
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
     - **$type** `string` The type of input field, e.g., 'text', 'email', 'number', etc.
 
 - **Returns**: An HTML text input element
@@ -352,9 +352,9 @@ echo form_input('email', 'joe@example.com', ['placeholder' => 'Email Address...'
 #### form_password([$data = ''[, $value = ''[, $extra = '']]])
 
 - **Parameters**  
-    - **$data** `array` Field attributes data
+    - **$data** `array|string` Field name or attributes data
     - **$value** `string` Field value
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML password input element
 
@@ -365,9 +365,9 @@ This function is identical in all respects to the `form_input()` function above 
 #### form_upload([$data = ''[, $value = ''[, $extra = '']]])
 
 - **Parameters**  
-    - **$data** `array` Field attributes data
+    - **$data** `array|string` Field name or attributes data
     - **$value** `string` Field value
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML file upload input element
 
@@ -378,9 +378,9 @@ This function is identical in all respects to the `form_input()` function above 
 #### form_textarea([$data = ''[, $value = ''[, $extra = '']]])
 
 - **Parameters**  
-    - **$data** `array` Field attributes data
+    - **$data** `array|string` Field name or attributes data
     - **$value** `string` Field value
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML textarea element
 
@@ -394,10 +394,10 @@ This function is identical in all respects to the `form_input()` function above 
 #### form_dropdown([$name = ''[, $options = [][, $selected = [][, $extra = '']]]])
 
 - **Parameters**  
-    - **$name** `string` Field name
-    - **$options** `array` An associative array of options to be listed
-    - **$selected** `array` List of fields to mark with the *selected* attribute
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$name** `array|string` Field name or attributes data
+    - **$options** `array|string` An associative array of options to be listed
+    - **$selected** `array|int|string|null` Value or list of values to mark with the *selected* attribute
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML select (dropdown) element
 
@@ -474,10 +474,10 @@ If no value is passed to `$selected` (or if it is an empty array), `form_dropdow
 #### form_multiselect([$name = ''[, $options = [][, $selected = [][, $extra = '']]]])
 
 - **Parameters**  
-    - **$name** `string` Field name
+    - **$name** `array|string` Field name or attributes data
     - **$options** `array` An associative array of options to be listed
     - **$selected** `array` List of fields to mark with the *selected* attribute
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML select element with the multiple attribute
 
@@ -580,10 +580,10 @@ echo form_fieldset_close($string);
 #### form_checkbox([$data = ''[, $value = ''[, $checked = false[, $extra = '']]]])
 
 - **Parameters**  
-    - **$data** `array` Field attributes data
+    - **$data** `array|string` Field name or attributes data
     - **$value** `string` Field value
     - **$checked** `bool` Whether to mark the checkbox as being *checked*
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML checkbox input element
 
@@ -638,10 +638,10 @@ echo form_checkbox('newsletter', 'accept', true, $js);
 #### form_radio([$data = ''[, $value = ''[, $checked = false[, $extra = '']]]])
 
 - **Parameters**  
-    - **$data** `array` Field attributes data
+    - **$data** `array|string` Field name or attributes data
     - **$value** `string` Field value
     - **$checked** `bool` Whether to mark the radio button as being *checked*
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML radio input element
 
@@ -688,9 +688,9 @@ echo form_label('What is your Name', 'username', $attributes);
 #### form_submit([$data = ''[, $value = ''[, $extra = '']]])
 
 - **Parameters**  
-    - **$data** `string` Button name
+    - **$data** `array|string` Button name or attributes data
     - **$value** `string` Button value
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML input submit element
 
@@ -710,9 +710,9 @@ Similar to other functions, you can submit an associative array in the first par
 #### form_reset([$data = ''[, $value = ''[, $extra = '']]])
 
 - **Parameters**  
-    - **$data** `string` Button name
+    - **$data** `array|string` Button name or attributes data
     - **$value** `string` Button value
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML input reset element
 
@@ -723,9 +723,9 @@ Lets you generate a standard reset button. Use is identical to `form_submit()`.
 #### form_button([$data = ''[, $content = ''[, $extra = '']]])
 
 - **Parameters**  
-    - **$data** `string` Button name
+    - **$data** `array|string` Button name or attributes data
     - **$content** `string` Button label
-    - **$extra** `mixed` Extra attributes to be added to the tag either as an array or a literal string
+    - **$extra** `array|object|string` Extra attributes to be added to the tag either as an array or a literal string
 
 - **Returns**: An HTML button element
 
@@ -789,7 +789,7 @@ echo form_close($string);
 
 - **Parameters**  
     - **$field** `string` Field name
-    - **$default** `mixed` Default value. An array is returned as is, any other value is converted to a string.
+    - **$default** `array|scalar|Stringable|null` Default value. An array is returned as is, any other value is converted to a string.
     - **$html_escape** `bool` Whether to turn off HTML escaping of the value
 
 - **Returns**: Field value

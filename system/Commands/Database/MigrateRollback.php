@@ -94,24 +94,18 @@ class MigrateRollback extends AbstractCommand
 
             $output->write(lang('Migrations.rollingBack') . ' ' . $batch, 'yellow');
 
-            $exit = $this->withSignalsBlocked(static function () use ($runner, $batch, $output): int {
-                if (! $runner->regress($batch)) {
-                    $output->error(lang('Migrations.generalFault'), 'light_gray', 'red');
-
-                    return EXIT_ERROR;
-                }
-
-                return EXIT_SUCCESS;
-            });
-
-            if ($exit !== EXIT_SUCCESS) {
-                return $exit;
-            }
+            $rolledBack = $this->withSignalsBlocked(static fn (): bool => $runner->regress($batch));
 
             $messages = $runner->getCliMessages();
 
             foreach ($messages as $message) {
                 $output->write($message);
+            }
+
+            if (! $rolledBack) {
+                $output->error(lang('Migrations.generalFault'), 'light_gray', 'red');
+
+                return EXIT_ERROR;
             }
 
             $output->write('Done rolling back migrations.', 'green');

@@ -15,6 +15,7 @@ namespace CodeIgniter\Cache\Handlers;
 
 use CodeIgniter\I18n\Time;
 use CodeIgniter\Test\CIUnitTestCase;
+use Config\Cache;
 
 /**
  * @internal
@@ -26,6 +27,19 @@ abstract class AbstractHandlerTestCase extends CIUnitTestCase
     protected static string $key2  = 'key2';
     protected static string $key3  = 'key3';
     protected static string $dummy = 'dymmy';
+
+    /**
+     * Isolate live handlers from Session: a key prefix plus Redis DB 1,
+     * so testClean()/FLUSHDB cannot wipe Session keys on DB 0.
+     */
+    protected function cacheConfig(): Cache
+    {
+        $config                    = new Cache();
+        $config->prefix            = 'cicache_p' . getmypid() . '_';
+        $config->redis['database'] = 1;
+
+        return $config;
+    }
 
     public function testGetMetaDataMiss(): void
     {

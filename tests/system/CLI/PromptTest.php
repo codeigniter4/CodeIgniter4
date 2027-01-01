@@ -287,11 +287,8 @@ final class PromptTest extends CIUnitTestCase
         $this->createPrompt(['9'])->askByMultipleKeys('Hobbies:', ['Games', 'Sleep']);
     }
 
-    /**
-     * @param int|string|null $default
-     */
     #[DataProvider('provideSelectFollowsTheKeys')]
-    public function testSelectFollowsTheKeys(string $keys, $default, int|string $expected): void
+    public function testSelectFollowsTheKeys(string $keys, ?string $default, int|string $expected): void
     {
         $options = ['a' => 'Alpha', 'b' => 'Bravo', 'c' => 'Charlie'];
 

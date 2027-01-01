@@ -281,6 +281,10 @@ class RedisHandler extends BaseHandler implements LockStoreProviderInterface
             }
         } while ($iterator > 0);
 
+        if ($matchedKeys === []) {
+            return 0;
+        }
+
         return (int) $this->redis->del($matchedKeys);
     }
 

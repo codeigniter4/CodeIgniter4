@@ -74,6 +74,23 @@ use Throwable;
 abstract class BaseConnection implements ConnectionInterface
 {
     /**
+     * Connection properties reset between Worker Mode requests.
+     *
+     * @var list<string>
+     */
+    private const array WORKER_MODE_STATE = [
+        'transEnabled',
+        'transStrict',
+        'transException',
+        'transFailure',
+        'pretend',
+        'aliasedTables',
+        'protectIdentifiers',
+        'dataCache',
+        'DBPrefix',
+    ];
+
+    /**
      * Cached builtin type names per class/property.
      *
      * @var array<class-string, array<string, list<string>>>
@@ -215,7 +232,7 @@ abstract class BaseConnection implements ConnectionInterface
      * The last query object that was executed
      * on this connection.
      *
-     * @var Query
+     * @var Query|null
      */
     protected $lastQuery;
 
@@ -381,6 +398,14 @@ abstract class BaseConnection implements ConnectionInterface
     protected $aliasedTables = [];
 
     /**
+     * Initial values of per-request runtime state properties captured right
+     * after construction, used by resetForWorkerMode().
+     *
+     * @var array<string, mixed>
+     */
+    private array $workerModeInitialState = [];
+
+    /**
      * @var string
      */
     protected $queryClass = Query::class;
@@ -423,6 +448,10 @@ abstract class BaseConnection implements ConnectionInterface
 
         if (class_exists($queryClass)) {
             $this->queryClass = $queryClass;
+        }
+
+        foreach (self::WORKER_MODE_STATE as $property) {
+            $this->workerModeInitialState[$property] = $this->{$property};
         }
 
         if ($this->failover !== []) {
@@ -602,6 +631,10 @@ abstract class BaseConnection implements ConnectionInterface
                                 $val,
                                 $typedPropertyTypes[$key] ?? [],
                             );
+
+                            if (array_key_exists($key, $this->workerModeInitialState)) {
+                                $this->workerModeInitialState[$key] = $this->{$key};
+                            }
                         }
                     }
 
@@ -1028,16 +1061,19 @@ abstract class BaseConnection implements ConnectionInterface
             return false;
         }
 
-        // The query() function will set this flag to FALSE in the event that a query failed
+        // A failed query sets transStatus to false
         if ($this->transStatus === false || $this->transFailure === true) {
             try {
                 $this->transRollback();
             } finally {
-                // If we are NOT running in strict mode, we will reset
-                // the _trans_status flag so that subsequent groups of
-                // transactions will be permitted.
+                // Non-strict mode treats each outermost transaction independently
                 if ($this->transStrict === false) {
                     $this->transStatus = true;
+
+                    // transFailure marks the outer rollback so that transStatus() can still reset here
+                    if ($this->transDepth > 0) {
+                        $this->transFailure = true;
+                    }
                 }
             }
 
@@ -1288,6 +1324,27 @@ abstract class BaseConnection implements ConnectionInterface
     public function resetTransStatus(): static
     {
         $this->transStatus = true;
+
+        return $this;
+    }
+
+    /**
+     * Resets per-request runtime state to the values the connection had right
+     * after construction.
+     *
+     * Used in Worker Mode so changes made by one request do not leak into the
+     * next request. It also clears the last executed query so its statement and
+     * bound values are not retained across requests. Transaction depth and
+     * status are handled separately by resetTransStatus() and the Config
+     * cleanup routines.
+     */
+    public function resetForWorkerMode(): static
+    {
+        foreach ($this->workerModeInitialState as $property => $value) {
+            $this->{$property} = $value;
+        }
+
+        $this->lastQuery = null;
 
         return $this;
     }

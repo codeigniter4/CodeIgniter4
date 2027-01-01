@@ -201,7 +201,7 @@ final class MessageTest extends CIUnitTestCase
      * @param list<string> $arrayHeaderValue
      */
     #[DataProvider('provideArrayHeaderValue')]
-    public function testSetHeaderWithExistingArrayValuesAppendStringValue($arrayHeaderValue): void
+    public function testSetHeaderWithExistingArrayValuesAppendStringValue(array $arrayHeaderValue): void
     {
         $this->message->setHeader('Accept', $arrayHeaderValue);
         $this->message->setHeader('Accept', 'xml');
@@ -213,7 +213,7 @@ final class MessageTest extends CIUnitTestCase
      * @param list<string> $arrayHeaderValue
      */
     #[DataProvider('provideArrayHeaderValue')]
-    public function testSetHeaderWithExistingArrayValuesAppendArrayValue($arrayHeaderValue): void
+    public function testSetHeaderWithExistingArrayValuesAppendArrayValue(array $arrayHeaderValue): void
     {
         $this->message->setHeader('Accept', $arrayHeaderValue);
         $this->message->setHeader('Accept', ['xml']);

@@ -101,11 +101,23 @@ class XMLFormatter implements FormatterInterface
 
         $key = (string) $key;
 
-        $key = trim($key);
-        $key = preg_replace("/[^{$validName}-]+/u", '', $key);
-        $key = preg_replace("/^[^{$startChar}]+/u", 'item$0', $key);
+        // Invalid UTF-8 bytes make the /u patterns fail and preg_replace() return null.
+        if (! mb_check_encoding($key, 'UTF-8')) {
+            $substitute = mb_substitute_character();
+            mb_substitute_character('none');
 
-        $key = preg_replace('/^(xml).*/iu', 'item$0', $key); // XML is a reserved starting word
+            try {
+                $key = mb_scrub($key, 'UTF-8');
+            } finally {
+                mb_substitute_character($substitute);
+            }
+        }
+
+        $key = trim($key);
+        $key = preg_replace("/[^{$validName}-]+/u", '', $key) ?? '';
+        $key = preg_replace("/^[^{$startChar}]+/u", 'item$0', $key) ?? '';
+
+        $key = preg_replace('/^(xml).*/iu', 'item$0', $key) ?? ''; // XML is a reserved starting word
 
         return $key === '' ? 'item' : $key;
     }

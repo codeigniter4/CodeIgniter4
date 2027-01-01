@@ -148,10 +148,10 @@ final class LikeTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $fields
+     * @param array<array-key, int|string> $fields
      */
     #[DataProvider('provideLikeAnyInvalidFieldsThrowInvalidArgumentException')]
-    public function testLikeAnyInvalidFieldsThrowInvalidArgumentException($fields): void
+    public function testLikeAnyInvalidFieldsThrowInvalidArgumentException(array $fields): void
     {
         $this->expectException(InvalidArgumentException::class);
 

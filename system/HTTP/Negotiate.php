@@ -425,35 +425,22 @@ class Negotiate
 
         // Sort to get the highest results first
         usort($results, static function (array $a, array $b): int {
-            if ($a['q'] === $b['q']) {
-                $aAst = substr_count($a['value'], '*');
-                $bAst = substr_count($b['value'], '*');
-
-                // '*/*' has lower precedence than 'text/*',
-                // and 'text/*' has lower priority than 'text/plain'
-                //
-                // This seems backwards, but needs to be that way
-                // due to the way PHP7 handles ordering or array
-                // elements created by reference.
-                if ($aAst > $bAst) {
-                    return 1;
-                }
-
-                // If the counts are the same, but one element
-                // has more params than another, it has higher precedence.
-                //
-                // This seems backwards, but needs to be that way
-                // due to the way PHP7 handles ordering or array
-                // elements created by reference.
-                if ($aAst === $bAst) {
-                    return count($b['params']) - count($a['params']);
-                }
-
-                return 0;
+            // Higher q values have precedence.
+            if ($a['q'] !== $b['q']) {
+                return $b['q'] <=> $a['q'];
             }
 
-            // Still here? Higher q values have precedence.
-            return ($a['q'] > $b['q']) ? -1 : 1;
+            $aAst = substr_count($a['value'], '*');
+            $bAst = substr_count($b['value'], '*');
+
+            // '*/*' has lower precedence than 'text/*',
+            // and 'text/*' has lower precedence than 'text/plain'.
+            if ($aAst !== $bAst) {
+                return $aAst <=> $bAst;
+            }
+
+            // If the wildcard counts are the same, more parameters have higher precedence.
+            return count($b['params']) <=> count($a['params']);
         });
 
         return $results;

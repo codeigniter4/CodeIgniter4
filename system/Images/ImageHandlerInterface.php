@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace CodeIgniter\Images;
 
+use CodeIgniter\Images\Exceptions\ImageException;
+
 /**
  * Expected behavior of an Image handler
  */
@@ -29,13 +31,15 @@ interface ImageHandlerInterface
 
     /**
      * Crops the image to the desired height and width. If one of the height/width values
-     * is not provided, that value will be set the appropriate value based on offsets and
-     * image dimensions.
+     * is not provided, that value will only be calculated based on the image dimensions
+     * when `$maintainRatio` is true.
      *
      * @param int|null $x X-axis coord to start cropping from the left of image
      * @param int|null $y Y-axis coord to start cropping from the top of image
      *
      * @return $this
+     *
+     * @throws ImageException
      */
     public function crop(?int $width = null, ?int $height = null, ?int $x = null, ?int $y = null, bool $maintainRatio = false, string $masterDim = 'auto');
 

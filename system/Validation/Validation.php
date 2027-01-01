@@ -459,7 +459,7 @@ class Validation implements ValidationInterface
                 $passed = true;
 
                 foreach ($rules as $rule) {
-                    if (! $this->isClosure($rule) && preg_match('/(.*?)\[(.*)\]/', $rule, $match)) {
+                    if (is_string($rule) && preg_match('/(.*?)\[(.*)\]/', $rule, $match)) {
                         $rule  = $match[1];
                         $param = $match[2];
 

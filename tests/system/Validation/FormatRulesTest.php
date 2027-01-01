@@ -891,10 +891,10 @@ class FormatRulesTest extends CIUnitTestCase
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/5374
      *
-     * @param mixed $value
+     * @param bool|list<int>|null $value
      */
     #[DataProvider('provideInvalidIntegerType')]
-    public function testIntegerWithInvalidTypeData($value, bool $expected): void
+    public function testIntegerWithInvalidTypeData(array|bool|null $value, bool $expected): void
     {
         $this->validation->setRules([
             'foo' => 'integer',
@@ -909,10 +909,10 @@ class FormatRulesTest extends CIUnitTestCase
     /**
      * @see https://github.com/codeigniter4/CodeIgniter4/issues/5374
      *
-     * @param mixed $value
+     * @param bool|list<int>|null $value
      */
     #[DataProvider('provideInvalidIntegerType')]
-    public function testNumericWithInvalidTypeData($value, bool $expected): void
+    public function testNumericWithInvalidTypeData(array|bool|null $value, bool $expected): void
     {
         $this->validation->setRules([
             'foo' => 'numeric',

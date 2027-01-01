@@ -179,10 +179,10 @@ final class GroupTest extends CIUnitTestCase
     }
 
     /**
-     * @param mixed $values
+     * @param list<int>|null $values
      */
     #[DataProvider('provideHavingBetweenInvalidValuesThrowInvalidArgumentException')]
-    public function testHavingBetweenInvalidValuesThrowInvalidArgumentException($values): void
+    public function testHavingBetweenInvalidValuesThrowInvalidArgumentException(?array $values): void
     {
         $this->expectException(InvalidArgumentException::class);
 

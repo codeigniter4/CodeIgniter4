@@ -1023,6 +1023,62 @@ final class CLITest extends CIUnitTestCase
         $this->assertSame($expected, $this->getStreamFilterBuffer());
     }
 
+    #[DataProvider('provideShowProgressExceedsTotalSteps')]
+    public function testShowProgressExceedsTotalSteps(int $thisStep, int $totalSteps): void
+    {
+        CLI::showProgress($thisStep, $totalSteps);
+
+        $this->assertSame("[\033[32m##########\033[0m] 100% Complete" . PHP_EOL, $this->getStreamFilterBuffer());
+    }
+
+    /**
+     * @return iterable<string, array{int, int}>
+     */
+    public static function provideShowProgressExceedsTotalSteps(): iterable
+    {
+        yield 'step exceeds total' => [11, 10];
+
+        yield 'rounds above 10' => [105, 100];
+
+        yield 'between 100 and 105 percent' => [104, 100];
+
+        yield 'zero total steps' => [2, 0];
+
+        yield 'negative total steps' => [2, -5];
+
+        yield 'negative step exceeds total' => [-11, 10];
+
+        yield 'min int step' => [PHP_INT_MIN, 10];
+
+        yield 'min int step with max int total' => [PHP_INT_MIN, PHP_INT_MAX];
+
+        yield 'min int plus one with max int total' => [PHP_INT_MIN + 1, PHP_INT_MAX];
+    }
+
+    public function testShowProgressContinuingPastTotalSteps(): void
+    {
+        CLI::showProgress(10, 10);
+        CLI::showProgress(11, 10);
+        CLI::showProgress(12, 10);
+
+        $expected = "[\033[32m##########\033[0m] 100% Complete" . PHP_EOL
+            . "\033[1A[\033[32m##########\033[0m] 100% Complete" . PHP_EOL
+            . "\033[1A[\033[32m##########\033[0m] 100% Complete" . PHP_EOL;
+
+        $this->assertSame($expected, $this->getStreamFilterBuffer());
+    }
+
+    public function testShowProgressZeroThenFalseDoesNotMoveCursorUp(): void
+    {
+        CLI::showProgress(0, 10);
+        CLI::showProgress(false);
+
+        $this->assertSame(
+            "[\033[32m..........\033[0m]   0% Complete" . PHP_EOL . "\007",
+            $this->getStreamFilterBuffer(),
+        );
+    }
+
     public function testWrap(): void
     {
         $this->assertSame('', CLI::wrap(''));

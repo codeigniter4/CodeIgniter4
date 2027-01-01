@@ -111,6 +111,56 @@ final class ShowTableInfoTest extends CIUnitTestCase
         $this->assertMatchesRegularExpression('/\|\s+db_user\s+\|\s+4\s+\|\s+7\s+\|/', $result);
     }
 
+    public function testDbTableShowSkipsTableMissingAfterListing(): void
+    {
+        $keep  = 'show_keep';
+        $gone  = 'show_gone';
+        $forge = Database::forge($this->db);
+
+        $forge->addField([
+            'id' => ['type' => 'INT', 'constraint' => 1],
+        ]);
+        $forge->addKey('id', true);
+        $forge->createTable($keep, true);
+
+        $forge->addField([
+            'id' => ['type' => 'INT', 'constraint' => 1],
+        ]);
+        $forge->addKey('id', true);
+        $forge->createTable($gone, true);
+
+        $keepTable = $this->db->prefixTable($keep);
+        $goneTable = $this->db->prefixTable($gone);
+
+        try {
+            $this->db->resetDataCache();
+            $this->assertContains($goneTable, $this->db->listTables());
+
+            // Drop without Forge so listTables() can still return the stale cached name.
+            $this->db->query('DROP TABLE ' . $this->db->protectIdentifiers($goneTable));
+
+            command('db:table --show');
+
+            $result = $this->getNormalizedResult();
+
+            $this->assertStringContainsString(
+                'Unable to read table "' . $goneTable . '": table does not exist.',
+                $result,
+            );
+            $this->assertStringContainsString($keepTable, $result);
+            $this->assertDoesNotMatchRegularExpression(
+                '/\|[[:blank:]]+\d+[[:blank:]]+\|[[:blank:]]+' . preg_quote($goneTable, '/') . '[[:blank:]]+\|/',
+                $result,
+            );
+
+            preg_match_all('/^\|[[:blank:]]+(\d+)[[:blank:]]+\|/m', $result, $ids);
+            $this->assertSame(range(1, count($ids[1])), array_map(intval(...), $ids[1]));
+        } finally {
+            $forge->dropTable($keep, true);
+            $forge->dropTable($gone, true);
+        }
+    }
+
     public function testDbTableMetadata(): void
     {
         command('db:table db_migrations --metadata');
