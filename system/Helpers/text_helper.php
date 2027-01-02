@@ -316,7 +316,7 @@ if (! function_exists('convert_accented_characters')) {
                 return $str;
             }
             $arrayFrom = array_keys($config->characterList);
-            $arrayTo   = array_values($config->characterList);
+            $arrayTo   = $config->characterList;
 
             unset($config);
         }

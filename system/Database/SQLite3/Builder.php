@@ -245,7 +245,7 @@ class Builder extends BaseBuilder
 
             if (is_string(array_key_first($constraints))) {
                 $concat1 = implode(' || ', array_keys($constraints));
-                $concat2 = implode(' || ', array_values($constraints));
+                $concat2 = implode(' || ', $constraints);
             } else {
                 $concat1 = implode(' || ', $constraints);
                 $concat2 = $concat1;

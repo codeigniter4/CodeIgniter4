@@ -217,7 +217,6 @@ class URI implements Stringable
 
         if ($input[0] === '') {
             unset($input[0]);
-            $input = array_values($input);
         }
 
         // This is not a perfect representation of the
