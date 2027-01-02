@@ -1773,6 +1773,10 @@ abstract class BaseConnection implements ConnectionInterface
 
         $query = $this->query($sql);
 
+        if ($query === false) {
+            return false;
+        }
+
         foreach ($query->getResultArray() as $row) {
             /** @var string $table */
             $table = $row['table_name'] ?? $row['TABLE_NAME'] ?? $row[array_key_first($row)];
@@ -1791,7 +1795,13 @@ abstract class BaseConnection implements ConnectionInterface
     public function tableExists(string $tableName, bool $cached = true): bool
     {
         if ($cached) {
-            return in_array($this->protectIdentifiers($tableName, true, false, false), $this->listTables(), true);
+            $tables = $this->listTables();
+
+            if ($tables === false) {
+                return false;
+            }
+
+            return in_array($this->protectIdentifiers($tableName, true, false, false), $tables, true);
         }
 
         if (false === ($sql = $this->_listTables(false, $tableName))) {

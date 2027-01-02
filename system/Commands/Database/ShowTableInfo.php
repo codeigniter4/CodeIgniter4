@@ -123,6 +123,13 @@ class ShowTableInfo extends BaseCommand
             $this->sortDesc = true;
         }
 
+        if ($tables === false) {
+            CLI::error('Unable to list database tables.');
+            CLI::newLine();
+
+            return EXIT_ERROR;
+        }
+
         if ($tables === []) {
             CLI::error('Database has no tables!', 'light_gray', 'red');
             CLI::newLine();

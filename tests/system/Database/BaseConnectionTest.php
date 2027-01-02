@@ -588,6 +588,40 @@ final class BaseConnectionTest extends CIUnitTestCase
         $this->assertFalse($db->tableExists('any_table', false));
     }
 
+    public function testTableExistsCachedReturnsFalseWhenListTablesFailsAndDBDebugIsDisabled(): void
+    {
+        $db = new class ([...$this->options, 'DBDebug' => false]) extends MockConnection {
+            protected function _listTables(bool $constrainByPrefix = false, ?string $tableName = null): string
+            {
+                return 'SELECT 1';
+            }
+
+            public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = '')
+            {
+                return false;
+            }
+        };
+
+        $this->assertFalse($db->tableExists('any_table'));
+    }
+
+    public function testListTablesReturnsFalseWhenQueryFailsAndDBDebugIsDisabled(): void
+    {
+        $db = new class ([...$this->options, 'DBDebug' => false]) extends MockConnection {
+            protected function _listTables(bool $constrainByPrefix = false, ?string $tableName = null): string
+            {
+                return 'SELECT 1';
+            }
+
+            public function query(string $sql, $binds = null, bool $setEscapeFlags = true, string $queryClass = '')
+            {
+                return false;
+            }
+        };
+
+        $this->assertFalse($db->listTables());
+    }
+
     public function testCallFunctionDoesNotDoublePrefixAlreadyPrefixedName(): void
     {
         $db = new class ($this->options) extends MockConnection {

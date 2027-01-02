@@ -16,6 +16,7 @@ namespace CodeIgniter\Commands\Database;
 use CodeIgniter\CLI\CLI;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use CodeIgniter\Test\Mock\MockConnection;
 use CodeIgniter\Test\StreamFilterTrait;
 use Config\Database;
 use PHPUnit\Framework\Attributes\Group;
@@ -45,6 +46,8 @@ final class ShowTableInfoTest extends CIUnitTestCase
     protected function tearDown(): void
     {
         parent::tearDown();
+
+        $this->setPrivateProperty(Database::class, 'instances', [$this->DBGroup => $this->db]);
 
         putenv('NO_COLOR');
         CLI::init();
@@ -76,6 +79,42 @@ final class ShowTableInfoTest extends CIUnitTestCase
 
         $expected = '"invalid" is not a valid database connection group.';
         $this->assertStringContainsString($expected, $result);
+    }
+
+    public function testDbTableShowReportsErrorWhenTablesCannotBeListed(): void
+    {
+        $this->useConnectionThatCannotListTables();
+
+        $command = new ShowTableInfo(service('logger'), service('commands'));
+
+        $this->assertSame(EXIT_ERROR, $command->run(['show' => null]));
+        $this->assertStringContainsString('Unable to list database tables.', $this->getNormalizedResult());
+    }
+
+    public function testDbTableReportsErrorWhenTablesCannotBeListed(): void
+    {
+        $this->useConnectionThatCannotListTables();
+
+        $command = new ShowTableInfo(service('logger'), service('commands'));
+
+        $this->assertSame(EXIT_ERROR, $command->run(['db_user']));
+        $this->assertStringContainsString('Unable to list database tables.', $this->getNormalizedResult());
+    }
+
+    private function useConnectionThatCannotListTables(): void
+    {
+        $config = config(Database::class)->{$this->DBGroup};
+
+        $db = new class ($config) extends MockConnection {
+            public function listTables(bool $constrainByPrefix = false)
+            {
+                return false;
+            }
+        };
+
+        $instances                 = $this->getPrivateProperty(Database::class, 'instances');
+        $instances[$this->DBGroup] = $db;
+        $this->setPrivateProperty(Database::class, 'instances', $instances);
     }
 
     public function testDbTableShowsDBConfig(): void
