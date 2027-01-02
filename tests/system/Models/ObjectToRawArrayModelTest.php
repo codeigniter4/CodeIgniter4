@@ -27,15 +27,15 @@ final class ObjectToRawArrayModelTest extends CIUnitTestCase
     private function createModel(): Model
     {
         return new class () extends Model {
-            public function __construct()
-            {
-                // Skip DB connection — we only test objectToRawArray
-            }
-
             protected $table          = 'test';
             protected $allowedFields  = ['name', 'nested', 'entity'];
             protected $returnType     = 'array';
             protected $useSoftDeletes = false;
+
+            public function __construct()
+            {
+                // Skip DB connection — we only test objectToRawArray
+            }
         };
     }
 
