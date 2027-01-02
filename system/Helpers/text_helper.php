@@ -192,6 +192,7 @@ if (! function_exists('word_censor')) {
         // set for performance reasons. As a result words like über
         // will not match on a word boundary. Instead, we'll assume that
         // a bad word will be bookended by any of these characters.
+        // They are only looked at, as two bad words can share one.
         $delim = '[-_\'\"`(){}<>\[\]|!?@#%&,.:;^~*+=\/ 0-9\n\r\t]';
 
         foreach ($censored as $badword) {
@@ -199,12 +200,12 @@ if (! function_exists('word_censor')) {
 
             if ($replacement !== '') {
                 $str = preg_replace(
-                    "/({$delim})(" . $badword . ")({$delim})/i",
-                    "\\1{$replacement}\\3",
+                    "/(?<={$delim})" . $badword . "(?={$delim})/i",
+                    $replacement,
                     $str,
                 );
-            } elseif (preg_match_all("/{$delim}(" . $badword . "){$delim}/i", $str, $matches, PREG_PATTERN_ORDER | PREG_OFFSET_CAPTURE) >= 1) {
-                $matches = $matches[1];
+            } elseif (preg_match_all("/(?<={$delim})" . $badword . "(?={$delim})/i", $str, $matches, PREG_PATTERN_ORDER | PREG_OFFSET_CAPTURE) >= 1) {
+                $matches = $matches[0];
 
                 for ($i = count($matches) - 1; $i >= 0; $i--) {
                     $length = strlen($matches[$i][0]);

@@ -362,6 +362,7 @@ final class TextHelperTest extends CIUnitTestCase
             'Did Mary Fart?'               => 'Did Mary $*#?',
             'Jake is really a boob'        => 'Jake is really a $*#',
             'Jake is really a (boob)'      => 'Jake is really a ($*#)',
+            'nerd nerd, nerd'              => '$*# $*#, $*#',
         ];
 
         foreach ($strs as $str => $expect) {
@@ -385,6 +386,7 @@ final class TextHelperTest extends CIUnitTestCase
             'I am fine, thankyou!'        => 'I am fine, thankyou!',
             'Are you fucking kidding me?' => 'Are you ####### kidding me?',
             'Fucking asshole!'            => '####### #######!',
+            'nerd nerd, nerd'             => '#### ####, ####',
         ];
 
         foreach ($strs as $str => $expected) {
